@@ -49,3 +49,10 @@ node apps/lab/scripts/self-hosted-catalog.mjs publish
 - 실제 배포 패키지는 실행·desktop/mobile 원본 비교를 함께 통과한 27개다. 기존 12개를 포함하므로 순증은 15개다. 미리보기·상세에 같은 버전을 연결하고 공개 전체 수는 변경하지 않는다.
 - 보류는 `YIKES!`의 네트워크 대기 시간 초과, `3D Dancing Bugs (Animated)`의 모바일 화면 차이 5.18%, `Snake Cube Roll`의 화면 차이 25.55%/36.17%다. 오류·차이 기준을 완화하지 않는다.
 - `script.js`, `normalize.css`의 Raw 404 두 건은 같은 Pen의 공개 빌드 파일에서도 404를 확인했다. 임의 코드나 다른 라이브러리로 채우지 않는다. 403·429 항목은 재시도하지 않았다.
+
+## 운영 반영 확인
+
+- 구현 커밋 `e00aaf2`를 작업 브랜치와 master에 푸시했다. [CI 및 자동 배포 실행 47048849683](https://github.com/hoseonkwak/animation-Ex/actions/runs/47048849683)이 성공했다.
+- [운영 증거](evidence/SELF_HOSTED_CATALOG_PRODUCTION_2026-12-03.json): API의 자체 실행 연결 27개, 배포 파일 176개의 SHA-256·sandbox CSP, 썸네일 27개의 검증 캡처 해시를 대조했다. 공개 총수는 3,009개다.
+- 신규 Game Boy 예제에서 desktop 1280×800과 mobile 390×844의 실제 상세·모달 실행 및 닫기 후 iframe 제거를 확인했다. CodePen 도메인을 차단한 상태에서 내부 실행의 CodePen 요청은 0건이었다.
+- 전체 3,009개 자체 실행 전환은 **미완료**다. 미연결 2,982개는 구형 주소 경로 미해결 2,954개, 원본 확보 실패 25개, 배포 검사 보류 3개로 구성된다.
