@@ -3,14 +3,16 @@ import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
+import {
+  manifestPath,
+  releaseReportPath,
+  rawDirectory as cache,
+  stageDirectory as stage,
+  fullCatalog,
+} from './self-hosted-paths.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
-const evidence = path.resolve(root, '../../docs/evidence')
-const cache = path.join(root, '.wrangler/self-hosted-raw-pilot')
-const stage = path.join(root, '.wrangler/internal-preview')
-const manifest = JSON.parse(
-  await readFile(path.join(evidence, 'SELF_HOSTED_RAW_PILOT_2026-11-18.json'), 'utf8'),
-)
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const policyVersion = 'opaque-snapshot-v1'
 const candidates = {}
@@ -153,11 +155,11 @@ if (process.argv[2] === 'serve') {
     'Prepared LOCAL-only seed. Apply with wrangler d1 execute kwak-motion-lab-local --local --file .wrangler/internal-preview-seed-local.sql',
   )
 } else if (process.argv[2] === 'publish') {
-  const decisions = JSON.parse(
-    await readFile(path.join(evidence, 'SELF_HOSTED_RELEASE_2026-11-18.json'), 'utf8'),
-  )
+  const decisions = JSON.parse(await readFile(releaseReportPath, 'utf8'))
   if (!decisions.complete) throw new Error('INCOMPLETE_RELEASE_VERIFICATION')
-  const catalog = {}
+  const catalog = fullCatalog
+    ? JSON.parse(await readFile(path.join(root, 'server/internalPreviewCatalog.json'), 'utf8'))
+    : {}
   for (const decision of decisions.items.filter(
     (item) => item.runtime === 'passed' && item.visual === 'passed',
   )) {

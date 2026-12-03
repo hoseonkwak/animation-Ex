@@ -1,0 +1,400 @@
+@import url(https://fonts.bunny.net/css?family=jura:300,500);
+@layer base, demo;
+
+@layer demo {
+	html{
+		scroll-behavior: smooth;
+	}
+	body{
+	  background: #080d1b;
+		&::before{
+			content: '';
+			position: fixed;
+			inset: 0;
+			background-image: 
+				radial-gradient(rgb(49 65 88 / .35),#0000),
+				url('assets/space.jpeg');
+			background-size: cover;
+			opacity: .25;
+		}
+	}
+	
+	.solar-system {
+		--orbit-scale-factor: 0.1;
+	  --orbit-speed-factor: .25;
+		--planet-size-factor: 1cqi;/* planet size factor */
+		--planet-details-width: min(80vw, 500px);
+	
+		/* marker prev and  next arrow buttons */
+		--nav-x-offset: calc(var(--planet-details-width) / 2 - 2rem); /* to place the nav arrows either side of the info box */
+		--nav-btn-size: 30px;
+		--nav-btn-border: 1px solid rgb(231 0 11 / .25);
+		--nav-btn-bg: rgb(198 0 92 / .5);
+		--nav-btn-bg-hover: rgb(198 0 92 / .75);
+		--nav-btn-font-size: 1rem;
+		--nav-btn-txt: rgb(245 245 111);
+		--nav-btn-txt-hover: white;
+	
+		container-type: size;
+	  position: fixed;
+	  inset: 0;
+	  margin:auto;
+	}
+
+
+	.planet-carousel {
+	  position: absolute;
+	  inset: 0;
+	  overflow-y: hidden;
+	  scroll-marker-group: after;
+	  scrollbar-width: none;
+		scroll-snap-type: x mandatory;
+		overscroll-behaviour-x: contain; 
+		scroll-behavior: smooth; 
+	  scroll-marker-group: after;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 100vw; 
+		anchor-name: --a-carousel;
+	
+	
+		timeline-trigger: --t-world-cup view()  contain 5% contain 20% / entry 100% exit 0%;
+	
+		/* add pseudo element at either end to allow us to not show any planets if desired*/
+		/*
+		&::before{
+			content: '';
+			height: 100svh;
+		  scroll-snap-align: start;
+		}
+		*/
+	}
+	.planet {
+		/* define custom properties from data attributes */
+	  --planet-color: attr(data-color type(<color>), rgb(255 255 255 / .25));
+	  --planet-size: calc(attr(data-size type(<number>), 16) * var(--planet-size-factor));
+	  --orbit-radius: calc(attr(data-orbit type(<number>), 30) * var(--orbit-scale-factor) * 1cqw);
+	  --orbit-speed: attr(data-speed s, 12s);
+	  --orbit-position: attr(data-position %);
+	
+		height: 100svh;
+	  scroll-snap-align: start;
+	  color: white;
+		position: relative;
+		&.scroll-start {
+			/* scroll to this item on load */
+			scroll-initial-target: nearest;
+		}
+	}
+	.planet-details{
+		position: sticky;
+		top: 1rem;
+		width: var(--planet-details-width);
+	  padding: 1rem;
+		margin-inline: auto;
+		z-index: 999;
+		pointer-events:none;
+	  border: 1px solid oklch(from var(--planet-color) l c h / 60%);
+	  border-radius: 3px;
+		background: oklch(from var(--planet-color) l c h / .15);
+	  backdrop-filter: blur(4px);
+		font-size: .8rem;
+		isolation: isolate;
+		overflow: hidden;
+		color: white;
+			
+		/* planet image */
+		&::after{
+			content: '';
+			position: absolute;
+			inset: 30% -25% 0 ;
+			z-index: -1;
+			opacity: .25;
+			background-image: var(--bg-img,"");
+			background-size: cover;
+		}
+
+		h2 {
+		  margin: 0 0 .5rem;
+			padding-block-end: .5rem;
+			line-height:1;
+			text-align: center;
+			text-transform: uppercase;
+			font-weight: 300;
+			font-size: clamp(1rem, 4cqw, 3rem);
+			border-bottom: 1px solid oklch(from var(--planet-color) l c h / 60%);
+		}
+		> p {
+		  margin-block:0.5rem;
+			display: none; /* not showing this for now */
+		}
+		.planet-stats {
+		  display: grid;
+			grid-template-columns: 1fr;
+			@media (width > 500px) {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		  gap: 0.75rem;
+		  margin: 1rem 0 0 0;
+			> div {
+			  padding: 0.5rem .75rem;
+			  border: 1px solid rgb(255 255 255 / .15);
+			  border-radius: 3px;
+			  background: rgb(255 255 255 / .05);
+			  min-width: 0;
+			}
+			dt {
+			  font-size: 0.75rem;
+			  opacity: 0.7;
+			  margin-bottom: 0.25rem;
+			}
+			dd {
+			  margin: 0;
+			  font-size: clamp(0.85rem, 1.2cqw, 1rem);
+			  font-weight: 600;
+			  overflow-wrap: anywhere;
+			}
+		}
+	}
+	/* only if browser support */
+	@supports selector(::scroll-marker-group) {
+		
+		/* planet info box animation reveal*/
+		.planet-details {
+		  opacity: 0;
+			scale: 0;
+			animation: --k-info-reveal 1ms linear;
+			animation-timeline: view(x);	
+		}
+		
+		/* orbit paths */
+		.planet::before {
+		  content: "";
+		  position: fixed;
+		  top: 50%;
+		  left: 50%;
+		  translate: -50% -50%;
+		  width: calc(var(--orbit-radius) * 2);
+		  aspect-ratio: 1;
+		  border: 1px dotted rgb(255 255 255 / 15%);
+		  border-radius: 50%;
+		}
+			
+		/* planet labels */
+		.planet:not(:first-child)::after {
+		  content: attr(data-planet);
+		  position: fixed;
+		  color: white;
+		  font-size: .7rem;
+			text-transform: capitalize;
+		  offset-anchor: center calc(var(--planet-size) + 1lh);
+			offset-rotate: 0deg; /* keep them horizontal whilst rotating*/
+		}
+		/*
+		This demo uses the scroll markers as the planets (and sun), rotating them round the sun at differing distances and velocities.
+		*/
+		.planet-carousel::scroll-marker-group {
+		  position: absolute;
+		  inset: 0;
+		  pointer-events: none;
+		}
+		.planet::scroll-marker {
+		  content: "";
+		  position: absolute;
+		  width: var(--planet-size);
+		  aspect-ratio: 1;
+		  border-radius: 50%;
+		  pointer-events: auto;
+		  cursor: pointer;  
+			/* for hover and current - defaults for transition */
+			box-shadow: 0 0 0 0 transparent;
+			outline: 1px dashed transparent;
+			outline-offset: 0;
+		
+			background: var(--bg-marker);
+			background-size:contain;
+			background-repeat: no-repeat;
+			transition: 
+				box-shadow 150ms ease-in-out,
+				outline 150ms ease-in-out;
+			
+		}
+		
+		/* marker hover */
+		.planet::scroll-marker:hover{
+			outline-color:var(--planet-color);
+			outline-offset: 5px;
+		}
+		/* current marker */
+		.planet::scroll-marker:target-current {
+			box-shadow: 0 0 0 10px oklch(from var(--planet-color) l c h / 25%);
+		}
+		/* marker and labels offset positioning an animation around sun */
+		.planet::after,
+		.planet::scroll-marker{
+			offset-path: circle(var(--orbit-radius) at 50% 50%);
+		  offset-distance: var(--orbit-position);
+		  animation: --k-orbit calc(var(--orbit-speed) * var(--orbit-speed-factor)) linear infinite;
+		}
+		
+		
+		/* NAV BUTTONS (left and right) */
+		.planet-carousel{
+			&::scroll-button(*){
+				position: absolute;
+				top: 2rem;
+				position-anchor: --a-carousel;
+				top: anchor(block-start);
+				left: 50%;
+				transform: translateX(-50%);
+				width: var(--nav-btn-size);
+				aspect-ratio: 1/1;
+				font: inherit;
+				font-size: var(--nav-btn-font-size);
+				background-color: var(--nav-btn-bg);
+				display: grid;
+				place-content: center;
+				color: var(--nav-btn-txt);
+				border: var(--nav-btn-border);
+				border-radius: 50%;
+				cursor: pointer;
+				pointer-events: auto;
+				transition-property: opacity,scale,outline,color,background-color,border;
+				transition-duration: 150ms;
+				transition-timing-function: ease-in-out;
+				outline-offset: 0px;
+				z-index: 9999;
+		
+			}
+			/* button - prev */
+			&::scroll-button(inline-start){
+				content: '❮';
+				translate: calc(var(--nav-x-offset) * -1);
+			}
+			/* button - next */
+			&::scroll-button(inline-end){
+				content: '❯';
+				translate: calc(var(--nav-x-offset) );
+			}
+			/* hover and keyboard focus */
+			&::scroll-button(*):not(:disabled):hover{
+				opacity: 1;
+				scale: 1.1;
+				background-color: var(--nav-btn-bg-hover);
+				color: var(--nav-btn-txt-hover);
+			}
+			/* keyboard focus*/
+			&::scroll-button(*):focus-visible{
+				outline: 1px dashed var(--nav-btn-bg-hover);
+				outline-offset: 4px;
+			}
+			/* disabled */
+			&::scroll-button(*):disabled{
+				opacity: .25;
+				cursor: unset;
+				color:red;
+			}
+		}
+	}
+	/* keyframe animations */
+	@keyframes --k-orbit {
+	  from {
+	    offset-distance: attr(data-position %);
+	  }
+	  to {
+	    offset-distance: calc(attr(data-position %) + 100%);
+	  }
+	}
+
+	@keyframes --k-info-reveal{
+		50%{
+			opacity: 1;
+			scale: 1;
+		}
+		to{	
+			scale: 0;
+			opacity: 0;
+		}
+	}
+}
+  
+  
+  /* general styling not relevant for this demo */
+@layer base {
+	*,::before,::after {
+		box-sizing: border-box;
+	}
+	:root {
+		color-scheme: light dark;
+		--bg-dark: rgb(24 24 27);
+		--bg-light: rgb(248 244 238);
+		--txt-light: rgb(10 10 10);
+		--txt-dark: rgb(245 245 245);
+		--line-light: rgb(0 0 0 / .25);
+		--line-dark: rgb(255 255 255 / .25);
+    
+    --clr-bg: light-dark(var(--bg-light), var(--bg-dark));
+    --clr-txt: light-dark(var(--txt-light), var(--txt-dark));
+    --clr-lines: light-dark(var(--line-light), var(--line-dark));
+	}
+ 
+	body {
+		background-color: var(--clr-bg);
+		color: var(--clr-txt);
+		min-height: 100svh;
+		margin: 0;
+		padding:0;
+		font-family: "Jura", sans-serif;
+		font-size: 1rem;
+		line-height: 1.5;
+    display: grid;
+    place-items: center;
+    gap: 2rem;
+    @supports not selector(::scroll-marker-group) {
+			&::after {
+  				content:"Sorry, your browser doesn't support ::scroll-* so you aren't seeing the complete demo.\ It currently only works on Chromium browsers and possibly behind a flag.";
+    white-space: pre-line;
+  				position: fixed;
+  				bottom: 1rem;
+  				left: 50%;
+  				translate: -50% 0;
+  				font-size: 0.8rem;
+          color: white;
+					background-color: red;
+					padding: .5em 1em;
+  		}
+		}
+    
+		& > * {
+			/*outline: 1px dashed red;*/
+		}
+	}
+	h1 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+	.visually-hidden {
+	  position: absolute;
+	  width: 1px;
+	  height: 1px;
+	  padding: 0;
+	  margin: -1px;
+	  overflow: hidden;
+	  clip: rect(0, 0, 0, 0);
+	  white-space: nowrap;
+	  border: 0;
+	}
+
+	.source{
+		position: absolute; 
+		bottom: .5em;
+		left: 1rem;
+		font-size: .6rem;
+		color: white;
+		a{
+			color: white;
+			text-decoration: none;
+		}
+	}
+
+}

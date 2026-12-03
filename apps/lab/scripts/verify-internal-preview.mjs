@@ -4,22 +4,26 @@ import { chromium } from '@playwright/test'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { createHash } from 'node:crypto'
-const root = path.resolve(import.meta.dirname, '..')
-const stage = path.join(root, '.wrangler/internal-preview')
+import {
+  stageDirectory as stage,
+  releaseReportPath as reportPath,
+  fullCatalog,
+} from './self-hosted-paths.mjs'
 const catalog = JSON.parse(await readFile(path.join(stage, 'catalog.json'), 'utf8'))
-const reportPath = path.resolve(root, '../../docs/evidence/SELF_HOSTED_RELEASE_2026-11-18.json')
 const browser = await chromium.launch()
 const report = {
   checkedAt: new Date().toISOString(),
-  validator: 'packaged-sandbox-and-official-live-view-v1',
+  validator: fullCatalog
+    ? 'packaged-sandbox-stepped-clock-and-css-v4'
+    : 'packaged-sandbox-and-official-live-view-v1',
   complete: false,
   items: [],
 }
 if (process.env.VERIFY_SLUGS) {
   const previous = JSON.parse(await readFile(reportPath, 'utf8'))
-  report.items = previous.items.filter(
-    (item) => !process.env.VERIFY_SLUGS.split(',').includes(item.slug),
-  )
+  report.items = previous.items
+    .filter((item) => !process.env.VERIFY_SLUGS.split(',').includes(item.slug))
+    .map((item) => ({ ...item, validator: item.validator ?? previous.validator }))
 }
 const codepenHost = (host) =>
   /(^|\.)(codepen\.io|cdpn\.io|codepen\.dev|codepenusercontent\.com|pens\.io)$/.test(host)
@@ -30,6 +34,7 @@ try {
     const referenceUrl = `https://${penId}.codepen.dev/`
     const result = {
       slug,
+      validator: report.validator,
       version: item.version,
       artifactSha256: createHash('sha256').update(JSON.stringify(item.hashes)).digest('hex'),
       files: item.hashes,
@@ -40,6 +45,13 @@ try {
     }
     report.items.push(result)
     const context = await browser.newContext()
+    let timedOut = false
+    const deadline = fullCatalog
+      ? setTimeout(() => {
+          timedOut = true
+          void context.close()
+        }, 120000)
+      : null
     context.setDefaultTimeout(30000)
     try {
       await context.addInitScript(() => {
@@ -56,6 +68,10 @@ try {
         const capture = async (original) => {
           const page = await context.newPage({ viewport })
           await page.setViewportSize(viewport)
+          if (fullCatalog) {
+            await page.clock.install({ time: new Date('2026-12-03T00:00:00.000Z') })
+            await page.clock.pauseAt(new Date('2026-12-03T00:00:01.000Z'))
+          }
           const errors = []
           const blocked = []
           if (!original)
@@ -84,7 +100,26 @@ try {
           }
           const scope = original ? page : page.frameLocator('iframe')
           await scope.locator('body').waitFor({ state: 'attached' })
-          await page.waitForTimeout(2500)
+          const synchronizeCss = async (time) => {
+            if (!fullCatalog) return
+            await scope.locator('body').evaluate((_, milliseconds) => {
+              for (const animation of document.getAnimations()) {
+                // Scroll-driven timelines use CSSUnitValue, not milliseconds.
+                if (
+                  animation instanceof CSSAnimation &&
+                  (typeof animation.currentTime === 'number' || animation.currentTime === null)
+                ) {
+                  animation.pause()
+                  animation.currentTime = milliseconds
+                }
+              }
+            }, time)
+          }
+          if (fullCatalog) {
+            await page.waitForLoadState('networkidle', { timeout: 15000 })
+            await scope.locator('body').evaluate(() => document.fonts.ready.then(() => true))
+            await page.clock.fastForward(2500)
+          } else await page.waitForTimeout(2500)
           const content = await scope.locator('body').evaluate(() => ({
             children: document.body.children.length,
             text: document.body.innerText.slice(0, 200),
@@ -94,10 +129,13 @@ try {
               getComputedStyle(document.body).overflowX,
             ].some((value) => ['clip', 'hidden'].includes(value)),
           }))
+          await synchronizeCss(2500)
           const first = original
             ? await page.screenshot({ timeout: 30000 })
             : await page.locator('iframe').screenshot({ timeout: 30000 })
-          await page.waitForTimeout(500)
+          if (fullCatalog) await page.clock.fastForward(500)
+          else await page.waitForTimeout(500)
+          await synchronizeCss(3000)
           const second = original
             ? await page.screenshot({ timeout: 30000 })
             : await page.locator('iframe').screenshot({ timeout: 30000 })
@@ -106,7 +144,8 @@ try {
             const toggle = scope.getByRole('switch')
             const before = await toggle.isChecked()
             await scope.locator('label.switch').click()
-            await page.waitForTimeout(750)
+            if (fullCatalog) await page.clock.fastForward(750)
+            else await page.waitForTimeout(750)
             const after = await toggle.isChecked()
             interaction = before !== after ? 'passed' : 'failed'
             if (interaction === 'failed') errors.push('SWITCH_DID_NOT_CHANGE')
@@ -127,7 +166,8 @@ try {
             ['bulk-01m6n39z35d5myxhfy1zfc0wm9', 'bulk-01m6n3a36jehzat4cv2qg3yza1'].includes(slug)
           ) {
             await scope.locator('button').first().hover()
-            await page.waitForTimeout(600)
+            if (fullCatalog) await page.clock.fastForward(600)
+            else await page.waitForTimeout(600)
             const hoverImage = original
               ? await page.screenshot()
               : await page.locator('iframe').screenshot()
@@ -164,6 +204,10 @@ try {
           blockedCodepen: local.blocked,
           localContent: local.content,
           motion: local.motion,
+          captureSha256: {
+            local: createHash('sha256').update(local.bytes).digest('hex'),
+            original: createHash('sha256').update(original.bytes).digest('hex'),
+          },
           interaction: local.interaction,
           differingPixelRatio: ratio,
           runtimePassed:
@@ -183,8 +227,9 @@ try {
           ? 'passed'
           : 'review-required'
     } catch (error) {
-      result.failureCode = error.message
+      result.failureCode = timedOut ? 'VALIDATION_TIME_BUDGET_EXCEEDED' : error.message
     } finally {
+      if (deadline) clearTimeout(deadline)
       await context.close()
     }
     console.log(slug, result.runtime, result.visual)

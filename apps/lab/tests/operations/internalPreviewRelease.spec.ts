@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
@@ -11,10 +11,22 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
       readFileSync(path.resolve('../../docs/evidence/SELF_HOSTED_RELEASE_2026-11-18.json'), 'utf8'),
     )
     expect(report.complete).toBe(true)
-    const ready = report.items.filter(
-      (item: { runtime: string; visual: string }) =>
-        item.runtime === 'passed' && item.visual === 'passed',
-    )
+    const expansionPath = path.resolve('../../docs/evidence/SELF_HOSTED_CATALOG_RELEASE.json')
+    const expansion = existsSync(expansionPath)
+      ? JSON.parse(readFileSync(expansionPath, 'utf8'))
+      : { complete: false, items: [] }
+    const reports = [report, ...(expansion.complete ? [expansion] : [])]
+    const allPassed = reports
+      .flatMap((proof) => proof.items)
+      .filter(
+        (item: { runtime: string; visual: string }) =>
+          item.runtime === 'passed' && item.visual === 'passed',
+      )
+    // Preserve exact correspondence: every approved slug must be in the catalog,
+    // and every catalog file must match the newest passed proof for that slug.
+    const ready = [
+      ...new Map(allPassed.map((item: { slug: string }) => [item.slug, item])).values(),
+    ]
     expect(Object.keys(catalog).sort()).toEqual(
       ready.map((item: { slug: string }) => item.slug).sort(),
     )

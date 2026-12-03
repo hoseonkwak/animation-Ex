@@ -1,0 +1,1029 @@
+@property --rxa {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -45;
+}
+
+@property --rxb {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -45;
+}
+
+@property --rxc {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -45;
+}
+
+@property --rxd {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -45;
+}
+
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -10;
+}
+
+@property --d {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 6.35;
+}
+
+@property --half-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 9.525;
+}
+
+@property --dx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --dz {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --up {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@function --pz(--k <number>, --d <number>, --b <number>) returns <number> {
+  result: if(
+    style(--b = 1): calc(var(--hw) - var(--d) + var(--d) * sin(var(--k) * 11.25deg));
+    style(--b = 2): calc(var(--hw) - var(--d) * cos(var(--k) * 11.25deg));
+    style(--b = 3): calc(var(--hw) - var(--d) + var(--d) * var(--k) / 8);
+    else: calc(var(--hw) - var(--d) + var(--d) * max(var(--k) - 4, 0) / 4)
+  );
+}
+
+@function --py(--k <number>, --d <number>, --b <number>) returns <number> {
+  result: if(
+    style(--b = 1): calc(var(--d) - var(--d) * cos(var(--k) * 11.25deg));
+    style(--b = 2): calc(var(--d) * sin(var(--k) * 11.25deg));
+    style(--b = 3): calc(var(--d) * var(--k) / 8);
+    else: calc(var(--d) * min(var(--k), 4) / 4)
+  );
+}
+
+@function --cut-corner(--progress <number>) returns <length> {
+  result: calc(var(--d) * clamp(0, var(--progress) * 4, 1) * var(--mm));
+}
+
+@layer base, demo;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --page: oklch(18% 0.004 250);
+    --ink-light: oklch(91% 0.005 250);
+    --ink-muted: oklch(70% 0.008 250);
+    --pegboard: oklch(31% 0.006 250);
+    --pegboard-hole: oklch(13% 0.004 250);
+    --beech: oklch(60% 0.075 62);
+    --beech-dark: oklch(52% 0.075 58);
+    --beech-apron: oklch(40% 0.06 55);
+    --maple: oklch(86% 0.05 80);
+    --maple-end: oklch(79% 0.06 74);
+    --maple-ring: oklch(68% 0.075 68);
+    --maple-line: oklch(64% 0.07 64);
+    --wood-shade: oklch(22% 0.04 55);
+    --acrylic: oklch(93% 0.02 210 / 0.14);
+    --acrylic-edge: oklch(96% 0.02 210 / 0.55);
+    --motor-dark: oklch(27% 0.008 250);
+    --motor-alu: oklch(70% 0.008 250);
+    --steel-dark: oklch(42% 0.01 250);
+    --steel-mid: oklch(66% 0.01 250);
+    --steel-light: oklch(90% 0.006 250);
+    --tape: oklch(88% 0.04 92);
+    --tape-ink: oklch(24% 0.02 260);
+    --switch: oklch(74% 0.16 70);
+    --switch-ink: oklch(22% 0.03 70);
+    --control: oklch(26% 0.006 250);
+    --control-line: oklch(40% 0.008 250);
+    --stamp-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: var(--page);
+    color: var(--ink-light);
+    font: 1rem / 1.5 system-ui, sans-serif;
+  }
+
+  code {
+    font-family: var(--stamp-font);
+    font-size: 0.9em;
+  }
+}
+
+@layer demo {
+  .unsupported {
+    display: none;
+    max-inline-size: 70rem;
+    margin: 0 auto 1rem;
+    color: var(--switch);
+  }
+
+  @supports not (corner-shape: round) {
+    .unsupported {
+      display: block;
+    }
+  }
+
+  .shop {
+    --L: 180;
+    --W: 70;
+    --hw: 35;
+    --T: 19.05;
+    --half-t: 9.525;
+    --b: 1;
+    --material: round;
+    --cutter: scoop;
+    --bit-name: "roundover";
+    --pair-name: "bullnose";
+    --quad-name: "";
+    --size-name: "1/4 in";
+    max-inline-size: 70rem;
+    margin-inline: auto;
+  }
+
+  .shop:has([value="round"]:checked) { --b: 1; --material: round; --cutter: scoop; --bit-name: "roundover"; --pair-name: "bullnose"; --quad-name: ""; }
+  .shop:has([value="cove"]:checked) { --b: 2; --material: scoop; --cutter: round; --bit-name: "cove"; --pair-name: "double cove"; --quad-name: ""; }
+  .shop:has([value="chamfer"]:checked) { --b: 3; --material: bevel; --cutter: bevel; --bit-name: "chamfer"; --pair-name: "double chamfer"; --quad-name: ": an eight-sided section"; }
+  .shop:has([value="rabbet"]:checked) { --b: 4; --material: notch; --cutter: square; --bit-name: "rabbet"; --pair-name: "tongue"; --quad-name: ": a cross-shaped section"; }
+  .shop:has([value="6.35"]:checked) { --d: 6.35; --size-name: "1/4 in"; }
+  .shop:has([value="9.525"]:checked) { --d: 9.525; --size-name: "3/8 in"; }
+  .shop:has([value="12.7"]:checked) { --d: 12.7; --size-name: "1/2 in"; }
+
+  .stage-frame {
+    container: stage / inline-size;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    box-shadow: 0 1.2rem 3rem oklch(0% 0 0 / 0.55);
+  }
+
+  .stage {
+    --scene: 330;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    perspective: 240cqw;
+    background:
+      radial-gradient(60% 55% at 50% 25%, oklch(100% 0 0 / 0.09), transparent 70%),
+      radial-gradient(circle, var(--pegboard-hole) 0 18%, transparent 22%) 0 0 / 2.4cqw 2.4cqw,
+      linear-gradient(var(--pegboard), oklch(24% 0.006 250));
+  }
+
+  @container stage (width < 40rem) {
+    .stage {
+      --scene: 250;
+      aspect-ratio: 1 / 1;
+    }
+  }
+
+  .world {
+    --mm: calc(100cqw / var(--scene));
+    position: absolute;
+    inset-inline-start: 54%;
+    inset-block-start: 63%;
+    transform-style: preserve-3d;
+    transform: rotateX(-24deg) rotateY(-30deg);
+  }
+
+  .origin {
+    position: absolute;
+    transform-style: preserve-3d;
+    transform: translate3d(calc(var(--L) * -0.5 * var(--mm)), calc(var(--T) * -0.5 * var(--mm)), 0);
+  }
+
+  .origin :is(.bench, .board-reveal, .flip-2, .roll, .board-flip, .cut, .router, .body, .chips) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    transform-style: preserve-3d;
+  }
+
+  .bench-top,
+  .bench-front,
+  .board-shadow,
+  .face,
+  .base,
+  .cap {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    transform-origin: 0 0;
+  }
+
+  .bench-top {
+    inline-size: calc(380 * var(--mm));
+    block-size: calc(240 * var(--mm));
+    transform: translate3d(calc(-100 * var(--mm)), calc(var(--T) * var(--mm)), calc(-120 * var(--mm))) rotateX(90deg);
+    background:
+      radial-gradient(45% 55% at 45% 55%, oklch(100% 0 0 / 0.12), transparent 75%),
+      repeating-linear-gradient(180deg, transparent 0 calc(1.2 * var(--mm)), oklch(40% 0.06 55 / 0.12) calc(1.2 * var(--mm)) calc(1.5 * var(--mm)), transparent calc(1.5 * var(--mm)) calc(2.6 * var(--mm))),
+      repeating-linear-gradient(180deg, var(--beech) 0 calc(38 * var(--mm)), var(--beech-dark) calc(38 * var(--mm)) calc(76 * var(--mm)), oklch(57% 0.07 66) calc(76 * var(--mm)) calc(114 * var(--mm)));
+  }
+
+  .bench-front {
+    inline-size: calc(380 * var(--mm));
+    block-size: calc(70 * var(--mm));
+    transform: translate3d(calc(-100 * var(--mm)), calc(var(--T) * var(--mm)), calc(120 * var(--mm)));
+    background:
+      linear-gradient(oklch(0% 0 0 / 0.15), oklch(0% 0 0 / 0.55)),
+      repeating-linear-gradient(90deg, var(--beech-apron) 0 calc(38 * var(--mm)), oklch(36% 0.055 52) calc(38 * var(--mm)) calc(76 * var(--mm)));
+  }
+
+  .board-reveal {
+    --cA: clamp(0, var(--rxa), var(--L));
+    --cB: clamp(0, var(--rxb), var(--L));
+    --cC: clamp(0, var(--rxc), var(--L));
+    --cD: clamp(0, var(--rxd), var(--L));
+    --pose: translate3d(calc(-34 * var(--mm)), calc(-10 * var(--mm)), calc(10 * var(--mm))) rotateY(-36deg) scale(1.32);
+    transform-origin: calc(var(--L) * 0.5 * var(--mm)) calc(var(--T) * 0.5 * var(--mm));
+  }
+
+  .board-shadow {
+    inline-size: calc((var(--L) + 10) * var(--mm));
+    block-size: calc((var(--W) + 10) * var(--mm));
+    transform: translate3d(calc(-5 * var(--mm)), calc((var(--T) - 0.3) * var(--mm)), calc(-40 * var(--mm))) rotateX(90deg);
+    border-radius: calc(4 * var(--mm));
+    background: oklch(0% 0 0 / 0.5);
+    filter: blur(calc(2.5 * var(--mm)));
+  }
+
+  .flip-2,
+  .roll,
+  .board-flip {
+    transform-origin: calc(var(--L) * 0.5 * var(--mm)) calc(var(--T) * 0.5 * var(--mm));
+  }
+
+  .face,
+  .cut i {
+    --shade: 0.3;
+    background:
+      linear-gradient(oklch(from var(--wood-shade) l c h / var(--shade)) 0 0),
+      repeating-linear-gradient(180deg, transparent 0 calc(1.7 * var(--mm)), oklch(from var(--maple-line) l c h / 0.2) calc(1.7 * var(--mm)) calc(1.95 * var(--mm)), transparent calc(1.95 * var(--mm)) calc(3.1 * var(--mm)), oklch(from var(--maple-line) l c h / 0.12) calc(3.1 * var(--mm)) calc(3.3 * var(--mm))),
+      repeating-linear-gradient(179.2deg, transparent 0 calc(4.3 * var(--mm)), oklch(from var(--maple-line) l c h / 0.15) calc(4.3 * var(--mm)) calc(4.7 * var(--mm))),
+      var(--maple);
+  }
+
+  .face-top,
+  .face-bottom {
+    --shade: 0.12;
+    inline-size: calc(var(--L) * var(--mm));
+    block-size: calc(var(--W) * var(--mm));
+  }
+
+  .face-top {
+    transform: translateZ(calc(var(--hw) * -1 * var(--mm))) rotateX(90deg);
+    clip-path: polygon(
+      0 0, calc((var(--L) - var(--cC)) * var(--mm)) 0, calc((var(--L) - var(--cC)) * var(--mm)) calc(var(--d) * var(--mm)), 100% calc(var(--d) * var(--mm)),
+      100% 100%, calc(var(--cA) * var(--mm)) 100%, calc(var(--cA) * var(--mm)) calc(100% - var(--d) * var(--mm)), 0 calc(100% - var(--d) * var(--mm))
+    );
+  }
+
+  .face-bottom {
+    transform: translate3d(0, calc(var(--T) * var(--mm)), calc(var(--hw) * -1 * var(--mm))) rotateX(90deg);
+    clip-path: polygon(
+      0 calc(var(--d) * var(--mm)), calc(var(--cD) * var(--mm)) calc(var(--d) * var(--mm)), calc(var(--cD) * var(--mm)) 0, 100% 0,
+      100% calc(100% - var(--d) * var(--mm)), calc((var(--L) - var(--cB)) * var(--mm)) calc(100% - var(--d) * var(--mm)), calc((var(--L) - var(--cB)) * var(--mm)) 100%, 0 100%
+    );
+  }
+
+  .face-front,
+  .face-back {
+    inline-size: calc(var(--L) * var(--mm));
+    block-size: calc(var(--T) * var(--mm));
+  }
+
+  .face-front {
+    --shade: 0.4;
+    transform: translateZ(calc(var(--hw) * var(--mm)));
+    clip-path: polygon(
+      0 calc(var(--d) * var(--mm)), calc(var(--cA) * var(--mm)) calc(var(--d) * var(--mm)), calc(var(--cA) * var(--mm)) 0, 100% 0,
+      100% calc(100% - var(--d) * var(--mm)), calc((var(--L) - var(--cB)) * var(--mm)) calc(100% - var(--d) * var(--mm)), calc((var(--L) - var(--cB)) * var(--mm)) 100%, 0 100%
+    );
+  }
+
+  .face-back {
+    --shade: 0.6;
+    transform: translateZ(calc(var(--hw) * -1 * var(--mm)));
+    clip-path: polygon(
+      0 0, calc((var(--L) - var(--cC)) * var(--mm)) 0, calc((var(--L) - var(--cC)) * var(--mm)) calc(var(--d) * var(--mm)), 100% calc(var(--d) * var(--mm)),
+      100% 100%, calc(var(--cD) * var(--mm)) 100%, calc(var(--cD) * var(--mm)) calc(100% - var(--d) * var(--mm)), 0 calc(100% - var(--d) * var(--mm))
+    );
+  }
+
+  .face-end {
+    inline-size: calc(var(--W) * var(--mm));
+    block-size: calc(var(--T) * var(--mm));
+    corner-shape: var(--material);
+    background:
+      linear-gradient(oklch(from var(--wood-shade) l c h / 0.22) 0 0),
+      repeating-radial-gradient(circle at 30% 420%, var(--maple-end) 0 calc(1.2 * var(--mm)), var(--maple-ring) calc(1.2 * var(--mm)) calc(1.5 * var(--mm)), var(--maple-end) calc(1.5 * var(--mm)) calc(2.3 * var(--mm)));
+  }
+
+  .face-left {
+    transform: translate3d(0, 0, calc(var(--hw) * var(--mm))) rotateY(90deg);
+    border-top-left-radius: --cut-corner(var(--rxa));
+    border-bottom-left-radius: --cut-corner(calc(var(--rxb) - var(--L)));
+    border-top-right-radius: --cut-corner(calc(var(--rxc) - var(--L)));
+    border-bottom-right-radius: --cut-corner(var(--rxd));
+  }
+
+  .face-right {
+    transform: translate3d(calc(var(--L) * var(--mm)), 0, calc(var(--hw) * var(--mm))) rotateY(90deg);
+    border-top-left-radius: --cut-corner(calc(var(--rxa) - var(--L)));
+    border-bottom-left-radius: --cut-corner(var(--rxb));
+    border-top-right-radius: --cut-corner(var(--rxc));
+    border-bottom-right-radius: --cut-corner(calc(var(--rxd) - var(--L)));
+  }
+
+  .cut-a { --c: var(--cA); }
+  .cut-b { --c: var(--cB); }
+  .cut-c { --c: var(--cC); }
+  .cut-d { --c: var(--cD); }
+
+  .cut-b,
+  .cut-c,
+  .cut-d {
+    transform-origin: 0 0;
+  }
+
+  .cut-b {
+    transform: translateY(calc(var(--T) * var(--mm))) scaleY(-1);
+  }
+
+  .cut-c {
+    transform: scale3d(1, 1, -1);
+  }
+
+  .cut-d {
+    transform: translateY(calc(var(--T) * var(--mm))) scale3d(1, -1, -1);
+  }
+
+  .cut i {
+    --k: calc(sibling-index() - 1);
+    --z1: --pz(var(--k), var(--d), var(--b));
+    --z2: --pz(calc(var(--k) + 1), var(--d), var(--b));
+    --y1: --py(var(--k), var(--d), var(--b));
+    --y2: --py(calc(var(--k) + 1), var(--d), var(--b));
+    --len: hypot(calc(var(--z2) - var(--z1)), calc(var(--y2) - var(--y1)));
+    --a: atan2(calc(var(--z2) - var(--z1)), calc(var(--y2) - var(--y1)));
+    --shade: calc((1 - max(0, cos(55deg - var(--a)))) * 0.55);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    inline-size: calc(var(--L) * var(--mm));
+    block-size: calc(var(--len) * var(--mm) + 1px);
+    transform:
+      translate3d(
+        0,
+        calc((var(--y1) + var(--y2)) / 2 * var(--mm) - (var(--len) * var(--mm) + 1px) / 2),
+        calc((var(--z1) + var(--z2)) / 2 * var(--mm))
+      )
+      rotateX(var(--a));
+  }
+
+  .cut-a i,
+  .cut-d i {
+    clip-path: inset(0 calc((var(--L) - var(--c)) * var(--mm)) 0 0);
+  }
+
+  .cut-b i,
+  .cut-c i {
+    clip-path: inset(0 0 0 calc((var(--L) - var(--c)) * var(--mm)));
+  }
+
+  @container style(--d > --half-t) {
+    .cut-a i {
+      background:
+        radial-gradient(calc(2.2 * var(--mm)) 40% at 30% 45%, oklch(45% 0.07 55 / 0.55), transparent) 0 0 / calc(17.3 * var(--mm)) 100%,
+        radial-gradient(calc(1.4 * var(--mm)) 30% at 60% 60%, oklch(50% 0.07 58 / 0.45), transparent) calc(5 * var(--mm)) 0 / calc(11.9 * var(--mm)) 100%,
+        radial-gradient(calc(3 * var(--mm)) 25% at 50% 40%, oklch(55% 0.06 60 / 0.35), transparent) calc(2 * var(--mm)) 0 / calc(29.7 * var(--mm)) 100%,
+        linear-gradient(oklch(from var(--wood-shade) l c h / var(--shade)) 0 0),
+        var(--maple-end);
+      background-position-x: calc(var(--k) * 3.1 * var(--mm)), calc(var(--k) * 5.3 * var(--mm) + 5 * var(--mm)), calc(var(--k) * 7.9 * var(--mm)), 0, 0;
+    }
+  }
+
+  .router {
+    --rx: var(--rxa);
+    --window: calc(clamp(0, var(--rx) * 4, 1) * clamp(0, (var(--L) - var(--rx)) * 4, 1));
+    transform: translate3d(calc(var(--rx) * var(--mm)), calc(var(--lift) * var(--mm)), calc((var(--hw) + 6) * var(--mm)));
+  }
+
+  .base {
+    inline-size: calc(90 * var(--mm));
+    block-size: calc(90 * var(--mm));
+    transform: translate3d(calc(-45 * var(--mm)), calc(-0.4 * var(--mm)), calc(-45 * var(--mm))) rotateX(90deg);
+    border: 1px solid var(--acrylic-edge);
+    border-radius: calc(24 * var(--mm));
+    corner-shape: squircle;
+    background: radial-gradient(circle, transparent 0 calc(11 * var(--mm)), oklch(96% 0.02 210 / 0.4) calc(11 * var(--mm)) calc(11.4 * var(--mm)), var(--acrylic) calc(11.6 * var(--mm)));
+  }
+
+  .base-lower {
+    transform: translate3d(calc(-45 * var(--mm)), calc(-6 * var(--mm)), calc(-45 * var(--mm))) rotateX(90deg);
+  }
+
+  .body i {
+    --i: calc(sibling-index() - 1);
+    --shade: calc(0.85 - 0.75 * max(0, cos(var(--i) * 30deg - 20deg)));
+    position: absolute;
+    inset-inline-start: calc(-8.1 * var(--mm));
+    inset-block-start: calc(-76 * var(--mm));
+    inline-size: calc(16.3 * var(--mm));
+    block-size: calc(70 * var(--mm));
+    transform: rotateY(calc(var(--i) * 30deg)) translateZ(calc(30 * var(--mm)));
+    background:
+      linear-gradient(oklch(0% 0 0 / var(--shade)) 0 0),
+      linear-gradient(transparent calc(10 * var(--mm)), oklch(12% 0.005 250) calc(10 * var(--mm)) calc(11.5 * var(--mm)), transparent calc(11.5 * var(--mm)) calc(14 * var(--mm)), oklch(12% 0.005 250) calc(14 * var(--mm)) calc(15.5 * var(--mm)), transparent calc(15.5 * var(--mm))),
+      linear-gradient(var(--motor-dark) 0 64%, oklch(18% 0.005 250) 64% 65.5%, var(--motor-alu) 65.5%);
+  }
+
+  .cap {
+    inline-size: calc(60 * var(--mm));
+    block-size: calc(60 * var(--mm));
+    transform: translate3d(calc(-30 * var(--mm)), calc(-76 * var(--mm)), calc(-30 * var(--mm))) rotateX(90deg);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, oklch(20% 0.005 250) 0 calc(6 * var(--mm)), transparent calc(6.3 * var(--mm))),
+      radial-gradient(circle at 40% 35%, oklch(40% 0.008 250), var(--motor-dark));
+  }
+
+  .bit {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    transform: translateZ(calc(8 * var(--mm))) rotateY(30deg);
+
+    & span {
+      position: absolute;
+      display: block;
+    }
+  }
+
+  .shank {
+    inset-inline-start: calc(-3.2 * var(--mm));
+    inset-block-start: calc(-6 * var(--mm));
+    inline-size: calc(6.4 * var(--mm));
+    block-size: calc(6.2 * var(--mm));
+    background: linear-gradient(90deg, var(--steel-dark), var(--steel-light) 40%, var(--steel-mid));
+  }
+
+  .cutter {
+    inset-inline-start: calc((6 + var(--d)) * -1 * var(--mm));
+    inset-block-start: 0;
+    inline-size: calc((6 + var(--d)) * 2 * var(--mm));
+    block-size: calc(var(--d) * var(--mm));
+    border-bottom-left-radius: calc(var(--d) * var(--mm));
+    border-bottom-right-radius: calc(var(--d) * var(--mm));
+    corner-shape: square square var(--cutter) var(--cutter);
+    background:
+      linear-gradient(90deg, oklch(0% 0 0 / 0.45), transparent 35%, oklch(100% 0 0 / 0.15) 45%, transparent 60%, oklch(0% 0 0 / 0.5)),
+      repeating-linear-gradient(90deg, var(--steel-dark) 0 calc(1.5 * var(--mm)), var(--steel-light) calc(1.5 * var(--mm)) calc(4 * var(--mm)), var(--steel-mid) calc(4 * var(--mm)) calc(6 * var(--mm)));
+  }
+
+  .bearing {
+    inset-inline-start: calc(-6 * var(--mm));
+    inset-block-start: calc(var(--d) * var(--mm));
+    inline-size: calc(12 * var(--mm));
+    block-size: calc(4.5 * var(--mm));
+    border-radius: calc(1 * var(--mm));
+    background:
+      linear-gradient(transparent 46%, oklch(30% 0.01 250) 46% 54%, transparent 54%),
+      linear-gradient(90deg, var(--steel-mid), var(--steel-light) 35%, var(--steel-mid) 70%, var(--steel-dark));
+  }
+
+  .chips {
+    display: none;
+    transform: translate3d(0, calc(var(--d) * 0.5 * var(--mm)), calc(-6 * var(--mm)));
+
+    & i {
+      --dx: random(-85, 10);
+      --dz: random(10, 95);
+      --up: random(10, 50);
+      position: absolute;
+      inline-size: calc(5.5 * var(--mm));
+      block-size: calc(2.8 * var(--mm));
+      border-shape: shape(from 0 60%, curve to 100% 40% with 50% -60%, curve to 0 60% with 45% 40%, close);
+      background: var(--maple);
+      rotate: random(0deg, 360deg);
+      scale: var(--window);
+      animation-name: fly;
+      animation-duration: random(0.45s, 0.9s);
+      animation-delay: random(-0.9s, 0s);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+      animation-iteration-count: infinite;
+    }
+  }
+
+  @keyframes fly {
+    0% {
+      translate: 0 0 0;
+      opacity: 1;
+    }
+    35% {
+      translate: calc(var(--dx) * 0.45 * var(--mm)) calc(var(--up) * -1 * var(--mm)) calc(var(--dz) * 0.45 * var(--mm));
+    }
+    100% {
+      translate: calc(var(--dx) * var(--mm)) calc(22 * var(--mm)) calc(var(--dz) * var(--mm));
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes run-a {
+    0% { --rxa: -45; --lift: -10; animation-timing-function: ease-in-out; }
+    8% { --rxa: -45; --lift: 0; animation-timing-function: linear; }
+    88% { --rxa: 250; --lift: 0; animation-timing-function: ease-in; }
+    100% { --rxa: 250; --lift: -260; }
+  }
+
+  @keyframes run-b {
+    0% { --rxb: -45; --lift: -260; animation-timing-function: ease-out; }
+    8% { --rxb: -45; --lift: 0; animation-timing-function: linear; }
+    88% { --rxb: 250; --lift: 0; animation-timing-function: ease-in; }
+    100% { --rxb: 250; --lift: -260; }
+  }
+
+  @keyframes run-c {
+    0% { --rxc: -45; --lift: -260; animation-timing-function: ease-out; }
+    8% { --rxc: -45; --lift: 0; animation-timing-function: linear; }
+    88% { --rxc: 250; --lift: 0; animation-timing-function: ease-in; }
+    100% { --rxc: 250; --lift: -260; }
+  }
+
+  @keyframes run-d {
+    0% { --rxd: -45; --lift: -260; animation-timing-function: ease-out; }
+    8% { --rxd: -45; --lift: 0; animation-timing-function: linear; }
+    88% { --rxd: 250; --lift: 0; animation-timing-function: ease-in; }
+    100% { --rxd: 250; --lift: -260; }
+  }
+
+  @keyframes reveal-1 {
+    from { transform: none; }
+    to { transform: var(--pose); }
+  }
+
+  @keyframes reveal-2 {
+    from { transform: none; }
+    to { transform: var(--pose); }
+  }
+
+  @keyframes reveal-3 {
+    from { transform: none; }
+    to { transform: var(--pose); }
+  }
+
+  @keyframes reveal-4 {
+    from { transform: none; }
+    to { transform: var(--pose); }
+  }
+
+  @keyframes unreveal-2 {
+    from { transform: var(--pose); }
+    to { transform: none; }
+  }
+
+  @keyframes unreveal-3 {
+    from { transform: var(--pose); }
+    to { transform: none; }
+  }
+
+  @keyframes unreveal-4 {
+    from { transform: var(--pose); }
+    to { transform: none; }
+  }
+
+  @keyframes flip-end {
+    0% { transform: none; }
+    50% { transform: translateY(calc(-40 * var(--mm))) rotateZ(90deg); }
+    100% { transform: rotateZ(180deg); }
+  }
+
+  @keyframes roll-over {
+    0% { transform: none; }
+    50% { transform: translateY(calc(-40 * var(--mm))) rotateX(90deg); }
+    100% { transform: rotateX(180deg); }
+  }
+
+  @keyframes spin {
+    to { background-position: 0 0, calc(6 * var(--mm)) 0; }
+  }
+
+  @keyframes appear {
+    from { opacity: 0; visibility: hidden; translate: 0 0.4rem; }
+    to { opacity: 1; visibility: visible; translate: 0 0; }
+  }
+
+  @keyframes tape-1 {
+    from { opacity: 0; visibility: hidden; translate: 0 0.4rem; }
+    to { opacity: 1; visibility: visible; translate: 0 0; }
+  }
+
+  @keyframes tape-2 {
+    from { opacity: 0; visibility: hidden; translate: 0 0.4rem; }
+    to { opacity: 1; visibility: visible; translate: 0 0; }
+  }
+
+  @keyframes tape-3 {
+    from { opacity: 0; visibility: hidden; translate: 0 0.4rem; }
+    to { opacity: 1; visibility: visible; translate: 0 0; }
+  }
+
+  @keyframes tape-4 {
+    from { opacity: 0; visibility: hidden; translate: 0 0.4rem; }
+    to { opacity: 1; visibility: visible; translate: 0 0; }
+  }
+
+  .shop:has(#feed:checked) {
+    & .world {
+      animation: run-a 6s linear 0.3s both;
+    }
+
+    & .board-reveal {
+      animation: reveal-1 1.4s cubic-bezier(0.4, 0, 0.2, 1) 6.3s both;
+    }
+
+    & .chips {
+      display: block;
+    }
+
+    & .cutter {
+      opacity: 0.8;
+      animation: spin 0.09s linear infinite;
+    }
+  }
+
+  .shop:has(#pass2:checked) {
+    & .world {
+      --rxa: 400;
+      animation: run-b 6s linear 2s both;
+    }
+
+    & .router {
+      --rx: var(--rxb);
+    }
+
+    & .board-reveal {
+      animation: unreveal-2 0.8s ease-in-out both, reveal-2 1.4s cubic-bezier(0.4, 0, 0.2, 1) 8s forwards;
+    }
+
+    & .board-flip {
+      animation: flip-end 1.2s ease-in-out 0.8s both;
+    }
+  }
+
+  .shop:has(#pass3:checked) {
+    & .world {
+      --rxb: 400;
+      animation: run-c 6s linear 2s both;
+    }
+
+    & .router {
+      --rx: var(--rxc);
+    }
+
+    & .board-reveal {
+      animation: unreveal-3 0.8s ease-in-out both, reveal-3 1.4s cubic-bezier(0.4, 0, 0.2, 1) 8s forwards;
+    }
+
+    & .board-flip {
+      animation: none;
+      transform: rotateZ(180deg);
+    }
+
+    & .roll {
+      animation: roll-over 1.2s ease-in-out 0.8s both;
+    }
+  }
+
+  .shop:has(#pass4:checked) {
+    & .world {
+      --rxc: 400;
+      animation: run-d 6s linear 2s both;
+    }
+
+    & .router {
+      --rx: var(--rxd);
+    }
+
+    & .board-reveal {
+      animation: unreveal-4 0.8s ease-in-out both, reveal-4 1.4s cubic-bezier(0.4, 0, 0.2, 1) 8s forwards;
+    }
+
+    & .roll {
+      animation: none;
+      transform: rotateX(180deg);
+    }
+
+    & .flip-2 {
+      animation: flip-end 1.2s ease-in-out 0.8s both;
+    }
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-block-start: 1.5rem;
+  }
+
+  @media (width >= 54rem) {
+    .controls {
+      grid-template-columns: auto auto 1fr;
+      align-items: start;
+      column-gap: 2rem;
+    }
+
+    .tape {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .bits,
+  .sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transition: opacity 0.2s ease;
+
+    & legend {
+      margin-block-end: 0.5rem;
+      padding: 0;
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+    }
+
+    & input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      opacity: 0;
+    }
+
+    & label {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 0.4rem;
+      min-block-size: 2.75rem;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--control-line);
+      border-radius: 0.6rem;
+      corner-shape: squircle;
+      background: var(--control);
+      font-size: 0.9rem;
+      cursor: pointer;
+
+      &:has(:checked) {
+        border-color: var(--switch);
+        background: oklch(from var(--switch) 32% 0.05 h);
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--switch);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .shop:has(#feed:checked) :is(.bits, .sizes) {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .bit-icon {
+    position: relative;
+    display: block;
+    inline-size: 2.6rem;
+    block-size: 0.85rem;
+    margin-block: 0.9rem 0.45rem;
+    border-bottom-left-radius: 0.85rem;
+    border-bottom-right-radius: 0.85rem;
+    background: linear-gradient(90deg, var(--steel-dark), var(--steel-light) 40%, var(--steel-mid) 65%, var(--steel-dark));
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 50%;
+      translate: -50% 0;
+      background: linear-gradient(90deg, var(--steel-dark), var(--steel-light) 40%, var(--steel-mid));
+    }
+
+    &::before {
+      inset-block-end: 100%;
+      inline-size: 0.5rem;
+      block-size: 0.8rem;
+    }
+
+    &::after {
+      inset-block-start: 100%;
+      inline-size: 0.9rem;
+      block-size: 0.35rem;
+      border-radius: 0.1rem;
+    }
+  }
+
+  [data-bit="round"] .bit-icon { corner-shape: square square scoop scoop; }
+  [data-bit="cove"] .bit-icon { corner-shape: square square round round; }
+  [data-bit="chamfer"] .bit-icon { corner-shape: square square bevel bevel; }
+  [data-bit="rabbet"] .bit-icon { corner-shape: square; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block-start: 1.6rem;
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--control-line);
+    border-radius: 0.6rem;
+    corner-shape: squircle;
+    background: var(--control);
+    color: var(--ink-light);
+    font: 600 0.95rem / 1.2 system-ui, sans-serif;
+    cursor: pointer;
+
+    & input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      opacity: 0;
+    }
+
+    &:has(:focus-visible),
+    &:focus-visible {
+      outline: 2px solid var(--switch);
+      outline-offset: 2px;
+    }
+  }
+
+  .btn-run {
+    border-color: var(--switch);
+    background: var(--switch);
+    color: var(--switch-ink);
+  }
+
+  .btn-next,
+  .btn-reset {
+    display: none;
+  }
+
+  .shop:has(#feed:checked) {
+    & .btn-run {
+      display: none;
+    }
+
+    & .btn-reset {
+      display: inline-flex;
+    }
+
+    & [data-pass="2"] {
+      display: inline-flex;
+      animation: appear 0.3s ease 7s both;
+    }
+  }
+
+  .shop:has(#pass2:checked) {
+    & [data-pass="2"] {
+      display: none;
+    }
+
+    & [data-pass="3"] {
+      display: inline-flex;
+      animation: appear 0.3s ease 9.6s both;
+    }
+  }
+
+  .shop:has(#pass3:checked) {
+    & [data-pass="3"] {
+      display: none;
+    }
+
+    & [data-pass="4"] {
+      display: inline-flex;
+      animation: appear 0.3s ease 9.6s both;
+    }
+  }
+
+  .shop:has(#pass4:checked) [data-pass="4"] {
+    display: none;
+  }
+
+  .tape {
+    justify-self: start;
+    margin: 0;
+    padding: 0.45rem 1.4rem;
+    border-shape: shape(
+      from 0 0, hline to 100%,
+      line to calc(100% - 5px) 17%, line to 100% 34%, line to calc(100% - 4px) 50%,
+      line to 100% 67%, line to calc(100% - 5px) 84%, line to 100% 100%,
+      hline to 0,
+      line to 5px 84%, line to 0 67%, line to 4px 50%, line to 0 34%, line to 5px 17%,
+      close
+    );
+    background: var(--tape);
+    color: var(--tape-ink);
+    font: 700 1.05rem / 1.35 ui-rounded, system-ui, sans-serif;
+    rotate: -1deg;
+  }
+
+  .tape-warning {
+    display: none;
+  }
+
+  @container style(--d > --half-t) {
+    .controls .tape-warning {
+      display: block;
+    }
+
+    .shop:has(#feed:checked) .btn-next {
+      display: none;
+    }
+  }
+
+  .tape-result {
+    display: none;
+    rotate: 0.8deg;
+
+    &::before {
+      content: var(--size-name) " " var(--bit-name);
+    }
+  }
+
+  .shop:has(#feed:checked) .tape-result {
+    display: block;
+    animation: tape-1 0.4s ease 6.6s both;
+  }
+
+  .shop:has(#pass2:checked) .tape-result {
+    animation: tape-2 0.4s ease 8.6s both;
+
+    &::before {
+      content: var(--size-name) " " var(--bit-name) " on two edges: a " var(--pair-name);
+    }
+  }
+
+  .shop:has(#pass3:checked) .tape-result {
+    animation: tape-3 0.4s ease 8.6s both;
+
+    &::before {
+      content: var(--size-name) " " var(--bit-name) " on three edges";
+    }
+  }
+
+  .shop:has(#pass4:checked) .tape-result {
+    animation: tape-4 0.4s ease 8.6s both;
+
+    &::before {
+      content: var(--size-name) " " var(--bit-name) " on all four edges" var(--quad-name);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shop *,
+    .shop *::before {
+      animation-duration: 1ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+    }
+
+    .shop:has(#feed:checked) .chips {
+      display: none;
+    }
+  }
+}

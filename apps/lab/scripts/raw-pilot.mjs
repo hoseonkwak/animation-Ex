@@ -7,15 +7,27 @@ import { parse } from 'parse5'
 import { chromium } from '@playwright/test'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
+import {
+  fullCatalog,
+  manifestPath,
+  runtimeReportPath as reportPath,
+  rawDirectory as directory,
+} from './self-hosted-paths.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const root = path.resolve(appRoot, '../..')
-const directory = path.join(appRoot, '.wrangler/self-hosted-raw-pilot')
-const manifestPath = path.join(root, 'docs/evidence/SELF_HOSTED_RAW_PILOT_2026-11-18.json')
-const reportPath = path.join(root, 'docs/evidence/SELF_HOSTED_RAW_RESULT_2026-11-18.json')
 const codepenHost = (host) =>
   /(^|\.)(codepen\.io|cdpn\.io|codepen\.dev|codepenusercontent\.com|pens\.io)$/.test(host)
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const blockedOrigins = new Map()
+
+function preserveAccessBlocks(items) {
+  for (const item of items) {
+    if (!/^ACQUISITION_STOP_(403|429)$/.test(item.failureCode ?? '')) continue
+    const url = item.failedUrl ?? item.rawOrigin
+    if (url) blockedOrigins.set(new URL(url).origin, item.failureCode)
+  }
+}
 
 async function json(file, value) {
   await mkdir(path.dirname(file), { recursive: true })
@@ -23,14 +35,25 @@ async function json(file, value) {
 }
 
 async function request(url) {
+  const origin = new URL(url).origin
+  if (blockedOrigins.has(origin)) {
+    const error = new Error(blockedOrigins.get(origin))
+    error.url = String(url)
+    throw error
+  }
   const response = await fetch(url, { signal: AbortSignal.timeout(20000) })
   if ([403, 429].includes(response.status)) {
+    blockedOrigins.set(origin, 'ACQUISITION_STOP_' + response.status)
     const error = new Error('ACQUISITION_STOP_' + response.status)
     error.url = String(url)
     error.mitigation = response.headers.get('cf-mitigated')
     throw error
   }
-  if (!response.ok) throw new Error('HTTP_' + response.status + ': ' + url)
+  if (!response.ok) {
+    const error = new Error('HTTP_' + response.status + ': ' + url)
+    error.status = response.status
+    throw error
+  }
   return response
 }
 
@@ -75,6 +98,14 @@ function localFile(base, pathname) {
 }
 
 async function selectTargets() {
+  if (fullCatalog) {
+    const inventory = JSON.parse(
+      await readFile(path.join(appRoot, '.wrangler/self-hosted-expansion/inventory.json'), 'utf8'),
+    )
+    if (!inventory.complete || inventory.items.length !== inventory.expectedTotal)
+      throw new Error('INCOMPLETE_CATALOG_INVENTORY')
+    return inventory.items
+  }
   const base = 'https://kwak-motion-lab-production.kwak-motion-lab.workers.dev'
   const candidates = []
   let cursor
@@ -119,6 +150,15 @@ async function acquire() {
   } catch {
     /* 첫 실행 */
   }
+  if (fullCatalog && previous.length === 0) {
+    previous = JSON.parse(
+      await readFile(
+        path.join(root, 'docs/evidence/SELF_HOSTED_RAW_PILOT_2026-11-18.json'),
+        'utf8',
+      ),
+    ).items
+  }
+  preserveAccessBlocks(previous)
   const manifest = {
     schemaVersion: 1,
     selectedAt: new Date().toISOString(),
@@ -126,15 +166,24 @@ async function acquire() {
     documentationUrl: 'https://blog.codepen.io/docs/live-view/raw-file-urls/',
     items: [],
   }
+  const batchLimit = fullCatalog ? Number(process.env.SELF_HOSTED_BATCH_SIZE ?? 25) : Infinity
+  if (fullCatalog && (!Number.isInteger(batchLimit) || batchLimit < 1 || batchLimit > 50))
+    throw new Error('INVALID_BATCH_SIZE')
+  let attempted = 0
   for (const item of items) {
     const existing = previous.find((record) => record.slug === item.slug)
     const importMapFix =
       existing?.status === 'failed' &&
       existing.failureCode?.startsWith('HTTP_404:') &&
       existing.failureCode.includes('/three/')
-    if (existing && existing.status !== 'pending' && !importMapFix) {
+    const missingFileRepair =
+      fullCatalog &&
+      existing?.failureCode?.startsWith('HTTP_404:') &&
+      !existing.failureCode.includes('.codepen.dev/') &&
+      !existing.failureCode.endsWith('/index.html')
+    if (existing && existing.status !== 'pending' && !importMapFix && !missingFileRepair) {
       manifest.items.push(existing)
-      console.log('preserved', existing.slug, existing.status)
+      if (!fullCatalog) console.log('preserved', existing.slug, existing.status)
       continue
     }
     const record = {
@@ -149,6 +198,13 @@ async function acquire() {
       externalOrigins: [],
     }
     manifest.items.push(record)
+    if (!item.rawOrigin) {
+      record.status = 'blocked'
+      record.failureCode = item.resolutionFailure ?? 'LEGACY_RAW_ORIGIN_UNRESOLVED'
+      continue
+    }
+    if (attempted >= batchLimit) continue
+    attempted++
     try {
       const queue = [item.rawOrigin + '/index.html']
       const visited = new Set()
@@ -162,7 +218,34 @@ async function acquire() {
         visited.add(key)
         if (visited.size > 80) throw new Error('FILE_LIMIT')
         const cached = existing?.files.find((file) => file.path === parsed.pathname)
-        const response = cached ? null : await request(url)
+        let response = null
+        let acquiredFrom = url
+        if (!cached) {
+          try {
+            response = await request(url)
+          } catch (error) {
+            if (
+              !fullCatalog ||
+              error.status !== 404 ||
+              key === '/index.html' ||
+              !/\.(css|m?js)$/.test(key)
+            )
+              throw error
+            // Raw and built output can differ for platform-generated files.
+            // Use the same Pen's public build only for a missing file, never for
+            // an access denial, and never accept an HTML error page as code.
+            const liveOrigin = item.rawOrigin.replace('.codepenusercontent.com', '.codepen.dev')
+            acquiredFrom = liveOrigin + parsed.pathname + parsed.search
+            response = await request(acquiredFrom)
+            const type = response.headers.get('content-type') ?? ''
+            if (
+              key.endsWith('.css')
+                ? !type.includes('text/css')
+                : !/(javascript|ecmascript)/.test(type)
+            )
+              throw new Error('INVALID_BUILD_FILE_CONTENT_TYPE: ' + acquiredFrom, { cause: error })
+          }
+        }
         const bytes = cached
           ? await readFile(localFile(path.join(directory, item.slug, 'files'), parsed.pathname))
           : Buffer.from(await response.arrayBuffer())
@@ -176,6 +259,7 @@ async function acquire() {
         record.files.push({
           path: parsed.pathname,
           sourceUrl: url,
+          acquiredFrom: cached?.acquiredFrom ?? acquiredFrom,
           contentType,
           bytes: bytes.length,
           sha256: digest(bytes),
@@ -216,6 +300,21 @@ async function acquire() {
       console.log('failed', item.slug, error.message)
     }
     await json(manifestPath, manifest)
+  }
+  await json(manifestPath, manifest)
+  if (fullCatalog) {
+    console.log(
+      JSON.stringify({
+        total: manifest.items.length,
+        attempted,
+        statuses: Object.fromEntries(
+          ['acquired', 'failed', 'blocked', 'pending'].map((status) => [
+            status,
+            manifest.items.filter((item) => item.status === status).length,
+          ]),
+        ),
+      }),
+    )
   }
 }
 
@@ -352,6 +451,7 @@ async function cacheCodepenAssets(manifest) {
 
 async function verify() {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+  preserveAccessBlocks(manifest.items)
   for (const item of manifest.items.filter((record) => record.status === 'acquired')) {
     const extra = new Set()
     for (const file of item.files.filter((record) => /\.(html|m?js)$/.test(record.path))) {
@@ -401,7 +501,7 @@ async function verify() {
         item.status === 'acquired' &&
         (!process.env.PILOT_SLUGS || process.env.PILOT_SLUGS.split(',').includes(item.slug)),
     )
-    .slice(0, 24)
+    .slice(0, fullCatalog ? Infinity : 24)
   let current
   const server = createServer(async (req, res) => {
     try {
@@ -463,7 +563,16 @@ async function verify() {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const origin = 'http://127.0.0.1:' + server.address().port
   const browser = await chromium.launch()
-  const results = []
+  let results = []
+  if (fullCatalog && process.env.PILOT_SLUGS) {
+    try {
+      const previous = JSON.parse(await readFile(reportPath, 'utf8'))
+      const tested = new Set(targets.map((item) => item.slug))
+      results = previous.results.filter((item) => !tested.has(item.slug))
+    } catch {
+      /* 첫 부분 검증 */
+    }
+  }
   try {
     for (const item of targets) {
       current = item
@@ -598,13 +707,16 @@ async function verify() {
     checkedAt: new Date().toISOString(),
     complete: true,
     sourceCandidates: manifest.items.length,
-    acquisitionFailures: manifest.items.filter((item) => item.status !== 'acquired').length,
+    acquisitionFailures: manifest.items.filter((item) => item.status === 'failed').length,
+    sourceBlocked: manifest.items.filter((item) => item.status === 'blocked').length,
+    pending: manifest.items.filter((item) => item.status === 'pending').length,
     selected: targets.length,
     acquired: manifest.items.filter((item) => item.status === 'acquired').length,
     runtimePassed: results.filter((item) => item.runtimeStatus === 'passed').length,
     pixelComparisonPassed: results.filter((item) => item.comparisonStatus === 'passed').length,
     readyForExpansion:
       results.length >= 20 &&
+      (!fullCatalog || results.length === manifest.items.length) &&
       results.every(
         (item) => item.runtimeStatus === 'passed' && item.comparisonStatus === 'passed',
       ),

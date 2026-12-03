@@ -1,0 +1,326 @@
+@import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap");
+
+/* ------------------------------------------------------------
+   Registered properties: a random() value assigned to one of
+   these is computed ONCE per element, stored, and inherited.
+   Each lily rolls its dice a single time; stem and bloom read
+   the same result.
+   ------------------------------------------------------------ */
+@property --x     { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --depth { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --tall  { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --hue   { syntax: "<number>"; inherits: true; initial-value: 28; }
+@property --lean  { syntax: "<angle>";  inherits: true; initial-value: 0deg; }
+@property --t     { syntax: "<time>";   inherits: true; initial-value: 0s; }
+@property --sway  { syntax: "<time>";   inherits: true; initial-value: 6s; }
+
+@property --mx { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --my { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --mz { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --mo { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --md { syntax: "<time>";   inherits: true; initial-value: 12s; }
+@property --mw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+:root {
+  --ink: #050506;
+  --paper: #e9e4da;
+  --blood: oklch(.55 .2 25);
+  --horizon: 40vh; /* distance from the bottom of the screen */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: linear-gradient(to bottom, #040406 0%, #0a0b10 55%, #050506 100%);
+  color: var(--paper);
+  font-family: "Shippori Mincho", serif;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+}
+
+/* vignette */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2000;
+  background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgb(0 0 0 / .8) 100%);
+}
+
+.defs { position: absolute; }
+
+/* ------------------------------------------------------------
+   Sky, moon, hills, ground
+   ------------------------------------------------------------ */
+.moon {
+  position: fixed;
+  top: 11vh;
+  right: 15vw;
+  width: 7vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #f1ece2, #cfc8bb 70%);
+  opacity: .78;
+  box-shadow:
+    0 0 4vmin hsl(40 30% 85% / .18),
+    0 0 18vmin hsl(220 30% 80% / .08);
+}
+
+.hills {
+  position: fixed;
+  left: 0;
+  bottom: calc(var(--horizon) - 1vh);
+  width: 100%;
+  height: 13vh;
+}
+.hills .far  { fill: #0e1016; }
+.hills .near { fill: #0a0b0f; }
+
+.ground {
+  position: fixed;
+  inset: auto 0 0;
+  height: calc(var(--horizon) + 1vh);
+  /* the red haze near the horizon reads as countless distant blooms */
+  background: linear-gradient(to bottom,
+    oklch(.3 .1 27 / 0) 0%,
+    oklch(.3 .1 27 / .5) 5%,
+    oklch(.17 .06 25 / .7) 16%,
+    oklch(.08 .02 25) 55%,
+    #050506 100%);
+}
+
+/* horizon mist */
+.ground::before {
+  content: "";
+  position: absolute;
+  inset: -4vh 0 auto;
+  height: 10vh;
+  background: linear-gradient(to bottom, transparent, hsl(220 18% 75% / .1) 50%, transparent);
+  filter: blur(6px);
+}
+
+/* ------------------------------------------------------------
+   The meadow
+   ------------------------------------------------------------ */
+.field, .spirits {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lily {
+  /* perspective: scale grows with the square of nearness */
+  --s: calc(.12 + var(--depth) * var(--depth) * 1.05);
+  --h: calc((14 + var(--tall) * 12) * 1vh);
+
+  position: absolute;
+  left: calc(var(--x) * 110% - 5%);
+  bottom: calc((1 - var(--depth)) * (var(--horizon) - 2vh) - 3vh);
+  width: 0;
+
+  scale: var(--s);
+  z-index: calc(var(--depth) * 1000);
+  opacity: calc(.45 + var(--depth) * .55);
+  color: oklch(calc(.36 + var(--depth) * .24) calc(.12 + var(--depth) * .09) var(--hue));
+  /* only the closest few slip out of focus */
+  filter: blur(max(0px, (var(--depth) - .86) * 24px));
+
+  transform-origin: 0 100%;
+  animation: sway var(--sway) ease-in-out calc(var(--t) * -4) infinite alternate;
+}
+
+.stem {
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 2px;
+  height: var(--h);
+  border-radius: 2px;
+  background: linear-gradient(to top, oklch(.18 .04 150), oklch(.38 .08 140));
+  scale: 1 0;
+  transform-origin: 50% 100%;
+  animation: grow 1.8s cubic-bezier(.2, .7, .2, 1) var(--t) forwards;
+}
+
+.head {
+  position: absolute;
+  left: 0;
+  width: 8.5rem;
+  /* bloom center sits 34% up from the svg's bottom edge */
+  bottom: calc(var(--h) - 2.33rem);
+  translate: -50% 0;
+  overflow: visible;
+  opacity: 0;
+  scale: .3;
+  transform-origin: 50% 66%;
+  animation: bloom 2.4s cubic-bezier(.2, .8, .2, 1) calc(var(--t) + 1.2s) forwards;
+}
+
+@keyframes sway {
+  from { rotate: calc(var(--lean) - 1.4deg); }
+  to   { rotate: calc(var(--lean) + 1.4deg); }
+}
+@keyframes grow  { to { scale: 1 1; } }
+@keyframes bloom { to { opacity: 1; scale: 1; } }
+
+/* ------------------------------------------------------------
+   Spirit lights over the meadow
+   ------------------------------------------------------------ */
+.spirits { z-index: 1500; }
+
+.mote {
+  position: absolute;
+  left: calc(var(--mx) * 100%);
+  top: calc(44% + var(--my) * 48%);
+  width: calc(2px + var(--mz) * 4px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: hsl(195 70% 88%);
+  box-shadow: 0 0 calc(6px + var(--mz) * 14px) hsl(195 90% 75% / .7);
+  opacity: 0;
+  animation: drift var(--md) ease-in-out calc(var(--md) * var(--mo) * -1) infinite;
+}
+
+@keyframes drift {
+  0%   { opacity: 0;   translate: 0 0; }
+  20%  { opacity: .7; }
+  50%  { opacity: .3;  translate: var(--mw) -6vh; }
+  80%  { opacity: .6; }
+  100% { opacity: 0;   translate: 0 -12vh; }
+}
+
+/* ------------------------------------------------------------
+   The verse, in the sky
+   ------------------------------------------------------------ */
+.verse {
+  position: relative;
+  z-index: 1600;
+  align-self: start;
+  margin-top: 13vh;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 2rem;
+  row-gap: 1.25rem;
+  padding-inline: 1.5rem;
+  opacity: 0;
+  animation: rise 3s ease 3s forwards;
+}
+
+.kanji {
+  grid-row: span 2;
+  writing-mode: vertical-rl;
+  font-size: .95rem;
+  letter-spacing: .6em;
+  color: var(--blood);
+  padding-right: 2rem;
+  border-right: 1px solid rgb(233 228 218 / .14);
+}
+
+blockquote {
+  font-size: clamp(1.05rem, 2.3vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.9;
+  letter-spacing: .04em;
+}
+
+blockquote em {
+  font-style: normal;
+  opacity: .55;
+}
+
+figcaption {
+  font-size: .68rem;
+  letter-spacing: .35em;
+  opacity: .32;
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 .6rem; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* ------------------------------------------------------------
+   Reroll
+   ------------------------------------------------------------ */
+.again {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.75rem;
+  z-index: 3000;
+  background: none;
+  border: 0;
+  padding: .4rem .2rem;
+  color: var(--paper);
+  font: 400 .72rem/1 "Shippori Mincho", serif;
+  letter-spacing: .4em;
+  opacity: .32;
+  cursor: pointer;
+  transition: opacity .6s ease;
+}
+.again:hover,
+.again:focus-visible { opacity: .9; }
+.again:focus-visible { outline: 1px solid rgb(233 228 218 / .4); outline-offset: 4px; }
+
+/* ------------------------------------------------------------
+   random(): every lily and every spirit rolls its own dice
+   ------------------------------------------------------------ */
+@supports (order: random(1, 2)) {
+  .lily {
+    --x: random(0, 1);
+    /* pow() skews toward the distance, so the far meadow stays full */
+    --depth: pow(random(0, 1), 1.4);
+    --tall: random(0, 1);
+    --hue: random(24, 36);
+    --lean: random(-7deg, 7deg);
+    --sway: random(4s, 9s);
+    /* the bloom rolls from the horizon toward you */
+    --t: calc(var(--depth) * 2.2s + random(0s, .9s));
+  }
+
+  .mote {
+    --mx: random(0, 1);
+    --my: random(0, 1);
+    --mz: random(0, 1);
+    --mo: random(0, 1);
+    --md: random(9s, 18s);
+    --mw: random(-3vw, 3vw);
+  }
+}
+
+/* ------------------------------------------------------------
+   Fallback: no random()? A golden-ratio scatter seeded by --i,
+   plus nth-child cycles, so the meadow still fills in.
+   ------------------------------------------------------------ */
+@supports not (order: random(1, 2)) {
+  .lily {
+    --x: mod(var(--i) * .618034, 1);
+    --depth: pow(mod(var(--i) * .414214 + .07, 1), 1.4);
+    --t: calc(var(--depth) * 2.2s + mod(var(--i) * .3s, .9s));
+  }
+
+  .lily:nth-child(3n)   { --lean: -4deg; }
+  .lily:nth-child(3n+1) { --lean: 3deg; }
+  .lily:nth-child(3n+2) { --lean: -1deg; }
+
+  .lily:nth-child(4n)   { --tall: .8;  --hue: 28; }
+  .lily:nth-child(4n+1) { --tall: .2;  --hue: 34; }
+  .lily:nth-child(4n+2) { --tall: .55; --hue: 24; }
+  .lily:nth-child(4n+3) { --tall: .35; --hue: 31; }
+
+  .lily:nth-child(5n)   { --sway: 7s; }
+  .lily:nth-child(5n+2) { --sway: 5s; }
+  .lily:nth-child(5n+4) { --sway: 8.5s; }
+
+  .spirits { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lily { animation: none; rotate: var(--lean); }
+  .stem, .head, .verse { animation-duration: .01s; animation-delay: 0s; }
+  .mote { animation: none; opacity: .35; }
+}

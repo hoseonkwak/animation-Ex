@@ -62,6 +62,8 @@ export default tseslint.config(
       'scripts/raw-pilot.mjs',
       'scripts/prepare-internal-preview.mjs',
       'scripts/verify-internal-preview.mjs',
+      'scripts/self-hosted-paths.mjs',
+      'scripts/self-hosted-catalog.mjs',
     ],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser },

@@ -1,0 +1,77 @@
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #000;
+  color: #fff;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  perspective: 800px;
+  
+  * {
+    transform-style: preserve-3d;
+  }
+}
+
+.scene {
+  --duration: 2s;
+  --rotateDuration: 80s;
+  
+  position: relative;
+  animation: ballRotate var(--rotateDuration) infinite linear reverse;
+
+  * { position: absolute; }
+}
+
+.row {
+  translate: 0 8em calc((var(--r) - 5.5) * 2em);
+}
+
+.ball {
+  --posX: calc((var(--b) - 5.5) * 2em);
+  --posY: calc((sin((var(--b) / 11) * 360deg - 90deg) + 1) * (sin((var(--r) / 11) * 360deg - 90deg) + 1));
+    
+  inset: -0.5em;
+  background-image: radial-gradient(circle at top, hsl(calc(var(--r) * 30) 100% 50%), #333);
+  border-radius: 50%;
+  animation:
+    ballRotate var(--rotateDuration) infinite linear,
+    ball calc(var(--duration) * 2) ease-in-out infinite;
+}
+
+@keyframes ball {
+  0%, 100% { translate: var(--posX) calc(var(--posY) * 2em); }
+  30% { translate: var(--posX) calc(var(--posY) * -0.75em); }
+  50% { translate: var(--posX) calc(var(--posY) * 0.5em); }
+  60% { translate: var(--posX) calc(var(--posY) * -0.25em); }
+  65% { translate: var(--posX) calc(var(--posY) * 0.15em); }
+  70% { translate: var(--posX) calc(var(--posY) * -0.1em); }
+  75% { translate: var(--posX) calc(var(--posY) * 0.05em); }
+  80%, 82% {
+    translate: var(--posX) 0;
+    animation-timing-function: ease-out;
+  }
+}
+
+.jumpBall {
+  inset: -4em;
+  border-radius: 50%;
+  background-image: radial-gradient(circle at top, #fff, #333);
+  animation:
+    ballRotate var(--rotateDuration) infinite linear,
+    jumpBall var(--duration) ease-in-out alternate infinite;
+}
+
+@keyframes jumpBall {
+  from { translate: 0 12em; }
+  to { translate: 0 -16em; }
+}
+
+@keyframes ballRotate {
+  from { rotate: y 0deg; }
+  to { rotate: y -360deg; }
+}
