@@ -93,3 +93,11 @@ node apps/lab/scripts/self-hosted-catalog.mjs publish
 - 검증기는 리소스와 이미지 디코딩이 끝난 뒤 2.5초·3초 두 프레임을 비교한다. 두 프레임 중 큰 차이를 판정에 사용하고, 모바일은 PC에서 실제 수신한 동일 공개 문서를 재사용해 소스 변경과 불필요한 재요청을 줄인다.
 - 새 편집기에서만 확보한 코드는 실행 성공과 별개로 원본 화면 비교가 없으면 보류한다. 빌드가 필요한 파일은 전체 작업을 중단하지 않고 개별 상태로 남긴다.
 - 최신 개별 원인과 소스 해시는 [상태](evidence/SELF_HOSTED_CATALOG_STATUS.json), [출처 증거](evidence/SELF_HOSTED_CATALOG_PROVENANCE.json), [배포 검증](evidence/SELF_HOSTED_CATALOG_RELEASE.json)에 기록한다. 운영 배포 성공은 별도 운영 증거로 확인한다.
+
+## 재확보 버전 운영 반영 증거
+
+- 구현 커밋은 `1062a94`이며 작업 브랜치와 master에 반영했다. [CI 및 자동 배포 47261705480](https://github.com/hoseonkwak/animation-Ex/actions/runs/47261705480)이 성공했다.
+- [운영 재확보 증거](evidence/SELF_HOSTED_CATALOG_REACQUISITION_PRODUCTION.json): 1,557개 전부의 API 연결·canonical·버전, 실행 파일 3,747개의 SHA-256 및 sandbox CSP, 썸네일 1,557개의 캡처 해시가 일치한다. 공개 총수 3,009개는 유지된다.
+- 새로 전환한 Fold와 Goo Toggle의 PC 1280×800·모바일 390×844에서 실제 상세·모달 실행과 닫기 후 iframe 제거를 확인했다. CodePen 실행 도메인을 차단한 상태에서 해당 내부 실행의 CodePen 요청은 0건이다. 이 표본 검증을 운영의 모든 예제에 대한 육안 검사로 표현하지 않는다.
+- 로컬 검증: format, typecheck, lint, build, 172개 테스트 및 자체 실행 Playwright 1개 통과. 전체 파일 해시 검사의 수량 증가에 맞춰 해당 검사만 최대 120초를 허용했으며 판정 조건은 유지한다.
+- 전체 전환 미완료 항목은 1,452개다: 원본 404 응답 96개, 빌드 필요 6개, 실행 검사 보류 1,211개, 실행은 통과했으나 화면 비교가 보류된 139개. 404 응답만으로 삭제됐다고 단정하거나 예제를 일괄 삭제하지 않는다.
