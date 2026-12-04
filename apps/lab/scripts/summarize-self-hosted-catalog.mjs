@@ -41,6 +41,7 @@ const results = acquired.map((item) => {
       runtimePassed: view.runtimePassed,
       pixelComparisonPassed: view.visualPassed,
       differingPixelRatio: view.differingPixelRatio,
+      ...(view.horizontalPan ? { horizontalPan: view.horizontalPan } : {}),
     })),
   }
 })

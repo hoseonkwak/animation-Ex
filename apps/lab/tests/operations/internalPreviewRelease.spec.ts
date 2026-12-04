@@ -34,6 +34,16 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
     for (const [slug, record] of Object.entries(catalog)) {
       const proof = ready.find((item: { slug: string }) => item.slug === slug)
       expect(record.version).toBe(proof.version)
+      for (const view of proof.views) {
+        if (!view.horizontalPan) continue
+        expect(view.horizontalPan.passed, slug).toBe(true)
+        if (view.horizontalPan.local.maximum > 2) {
+          expect(view.horizontalPan.local.after).toBeGreaterThan(view.horizontalPan.local.before)
+          expect(view.horizontalPan.differingPixelRatio).toBeLessThanOrEqual(0.05)
+          expect(view.captureSha256.localPanned).toMatch(/^[a-f0-9]{64}$/)
+          expect(view.captureSha256.originalPanned).toMatch(/^[a-f0-9]{64}$/)
+        }
+      }
       for (const file of proof.files) {
         const bytes = readFileSync(path.join('public/runtime', slug, record.version, file.path))
         expect(createHash('sha256').update(bytes).digest('hex'), slug + file.path).toBe(file.sha256)

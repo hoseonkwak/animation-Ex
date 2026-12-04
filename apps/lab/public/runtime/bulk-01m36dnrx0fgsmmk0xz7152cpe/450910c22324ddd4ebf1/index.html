@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dnrx0fgsmmk0xz7152cpe/450910c22324ddd4ebf1/"><!-- Source and license: /runtime/bulk-01m36dnrx0fgsmmk0xz7152cpe/450910c22324ddd4ebf1/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Parallax w/ Vector Scroll + GSAP (v2)</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/JjoLZBb">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@import url('https://fonts.googleapis.com/css?family=Roboto:300i&display=swap');
+
+html, body, .container {
+  width:100%;
+  height:100%;
+  background:#222;
+  font-family: 'Roboto', sans-serif;
+}
+
+.container {
+  overflow:hidden;
+  position: fixed;
+  top:0;
+}
+
+.imageGroup, .imageGroupHeight {
+  width:500px;
+  margin:0 auto;
+}
+
+.imgBox {
+  overflow:hidden;
+  height:500px;
+  position:relative;
+}
+
+.txt, img {
+  position:absolute;
+  color:#fff;
+}
+
+.txt {
+  left:25px;
+  top:35px;
+  width:120px;
+  line-height:1.25em;
+  font-size:1.1em;
+  text-shadow: 0 0 10px #000;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style></head>
+
+<body translate="no">
+  <div class="imageGroupHeight"></div>
+
+<div class="container">  
+  <div class="imageGroup">
+      
+      <div class="imgBox imgBox1">
+        <img class="img1" src="https://images.unsplash.com/photo-1576183135095-4b52bdbb849c?w=500">
+        <div class="txt txt1">Never twist the throttle with your ego.</div>
+      </div>
+      <div class="imgBox imgBox2">
+        <img class="img2" src="https://images.unsplash.com/photo-1578355924525-5d91f5160939?w=500">
+        <div class="txt txt2">Life is a journey, fill  your tank with joy.</div>
+      </div>
+      <div class="imgBox imgBox3">
+        <img class="img3" src="https://images.unsplash.com/photo-1578394349001-9302cf6d8d39?w=500">
+        <div class="txt txt3">Why don't my house plants look like this?</div>
+      </div>
+      <div class="imgBox imgBox4">
+        <img class="img4" src="https://images.unsplash.com/photo-1578469093311-baff355cbf8b?&amp;w=500">
+        <div class="txt txt4">Wherever you go, go with all your heart.</div>        
+      </div>
+      
+  </div>  
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.0.4/gsap.min.js"></script>
+<script src="https://gistcdn.githack.com/motionharvest/e0ab725d842b8834b193d1daf4ac13df/raw/1e78fcf3020f4374db02eb00eb82bf6609e63821/vs.js"></script>
+    <script id="rendered-js">
+// HUGE thanks to Aaron Sherrill @https://codepen.io/motionharvest for use of his Vector Scroll script!!
+
+document.querySelectorAll('.imgBox').forEach((elem, num) => {//loop over all the image boxes and 'add' them to Vector Scroll
+  vs.add(elem, [0, 1, 1, 0], offset => gsap.set(String('.img' + (num + 1)), { y: -250 * offset })); //vs.add(element, vectors, callback) 
+  vs.add(elem, [0, 0.66, 1, 1], offset => gsap.set(String('.txt' + (num + 1)), { alpha: offset })); //use different vector settings to reveal the captions 
+});
+
+// eased scrolling with gsap
+gsap.set('.imageGroupHeight', { height: gsap.getProperty('.imageGroup', 'height') });
+window.onscroll = e => gsap.to('.imageGroup', { duration: 0.8, ease: 'power3.out', y: -e.currentTarget.pageYOffset, onUpdate: vs.onScroll });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

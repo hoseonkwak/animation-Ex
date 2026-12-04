@@ -10,6 +10,7 @@ import {
   resolveStylesheetUrls,
   upgradeResourceTransport,
   extractEmbeddedFonts,
+  containMobileLayout,
 } from './snapshot-assets.mjs'
 import {
   manifestPath,
@@ -23,6 +24,19 @@ const root = path.resolve(import.meta.dirname, '..')
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const policyVersion = 'opaque-snapshot-v1'
+let responsiveRepairs = []
+if (fullCatalog) {
+  try {
+    responsiveRepairs = JSON.parse(
+      await readFile(
+        path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_REPAIRS.json'),
+        'utf8',
+      ),
+    ).items
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+}
 const candidates = {}
 const writeImmutable = async (file, bytes) => {
   try {
@@ -59,6 +73,17 @@ const license = (item) =>
 for (const item of manifest.items.filter(
   (record) => record.status === 'acquired' && record.source.licenseCode === 'MIT',
 )) {
+  const sourceSignature = hash(
+    JSON.stringify(item.files.map(({ path, sha256 }) => ({ path, sha256 }))),
+  )
+  const responsiveRepair = responsiveRepairs.find(
+    (repair) => repair.slug === item.slug && repair.sourceSignature === sourceSignature,
+  )
+  if (
+    responsiveRepair &&
+    !['media-width-containment-v2', 'mobile-horizontal-pan-v1'].includes(responsiveRepair.strategy)
+  )
+    throw new Error('UNSUPPORTED_RESPONSIVE_REPAIR')
   let verifiedTransportUrls = []
   if (item.legacyCompiled) {
     let dependencies
@@ -163,6 +188,7 @@ for (const item of manifest.items.filter(
       files: files.map(({ path, sha256 }) => ({ path, sha256 })),
       origins: item.externalOrigins,
       source: item.source,
+      ...(responsiveRepair ? { responsiveRepair: responsiveRepair.strategy } : {}),
       ...(item.dynamicAssetOrigins?.length
         ? { dynamicAssetOrigins: item.dynamicAssetOrigins }
         : {}),
@@ -206,6 +232,8 @@ for (const item of manifest.items.filter(
           /<head([^>]*)>/i,
           `$&<base href="${prefix}/"><!-- Source and license: ${prefix}/LICENSE.txt -->`,
         )
+      if (file.path === '/index.html' && responsiveRepair)
+        text = containMobileLayout(text, responsiveRepair.strategy)
       bytes = Buffer.from(text)
     }
     const output = path.join(target, file.path)
@@ -262,6 +290,7 @@ for (const item of manifest.items.filter(
       publicEditorImport: item.publicEditorImport ?? null,
       normalizationVersion: item.normalizationVersion ?? null,
       transportUpgrades,
+      ...(responsiveRepair ? { responsiveRepair } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
       inputs: files.map((file) => ({
         path: file.path,

@@ -1,4 +1,8 @@
-import { upgradeResourceTransport, extractEmbeddedFonts } from '../../scripts/snapshot-assets.mjs'
+import {
+  upgradeResourceTransport,
+  extractEmbeddedFonts,
+  containMobileLayout,
+} from '../../scripts/snapshot-assets.mjs'
 import { describe, expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import {
@@ -263,5 +267,23 @@ it('일반 HTTP 에셋은 원본에서 실제 성공한 정확한 HTTPS 주소�
   )
   expect(upgradeResourceTransport(input, [], ['https://media.example.com/old.svg']).text).toBe(
     input,
+  )
+})
+
+it('모바일 폭 수선은 작은 viewport에만 적용하고 콘텐츠를 감추거나 삭제하지 않는다', () => {
+  const original = '<html><body><main><canvas></canvas><p>keep this text</p></main></body></html>'
+  const repaired = containMobileLayout(original)
+  expect(repaired).toContain('@media(max-width:640px)')
+  expect(repaired).toContain('<main><canvas></canvas><p>keep this text</p></main>')
+  expect(repaired).not.toMatch(/overflow|display\s*:\s*none|visibility|clip-path/)
+  const fullDocument =
+    '<html><head><title>Pen</title></head><body><main>unchanged body order</main></body></html>'
+  expect(containMobileLayout(fullDocument).split('<body>')[1]).toBe(fullDocument.split('<body>')[1])
+  const pan = containMobileLayout(fullDocument, 'mobile-horizontal-pan-v1')
+  expect(pan).toContain('overflow-x:auto')
+  expect(pan).not.toMatch(/hidden|\bclip\b|display\s*:\s*none/)
+  expect(pan.split('<body>')[1]).toBe(fullDocument.split('<body>')[1])
+  expect(() => containMobileLayout(fullDocument, 'unknown')).toThrow(
+    'UNSUPPORTED_RESPONSIVE_REPAIR',
   )
 })

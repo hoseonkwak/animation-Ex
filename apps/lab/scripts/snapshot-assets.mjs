@@ -1,5 +1,27 @@
 import { createHash } from 'node:crypto'
 
+export function containMobileLayout(html, strategy = 'media-width-containment-v2') {
+  const rules = {
+    'media-width-containment-v2':
+      'html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}',
+    'mobile-horizontal-pan-v1':
+      'html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}',
+  }
+  if (!Object.hasOwn(rules, strategy)) throw new Error('UNSUPPORTED_RESPONSIVE_REPAIR')
+  const style =
+    '<style data-motion-repair="' +
+    strategy +
+    '">@media(max-width:640px){' +
+    rules[strategy] +
+    '}</style>'
+  // Keep body child order and :last-child selectors intact.
+  return /<\/head\s*>/i.test(html)
+    ? html.replace(/<\/head\s*>/i, style + '$&')
+    : /<\/body\s*>/i.test(html)
+      ? html.replace(/<\/body\s*>/i, style + '$&')
+      : html + style
+}
+
 // Keep the same embedded font bytes while serving them through the snapshot's
 // existing file allowlist. No data: font permission or new host is required.
 export function extractEmbeddedFonts(text) {

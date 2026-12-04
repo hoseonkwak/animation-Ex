@@ -289,6 +289,27 @@ try {
             const second = original
               ? await originalSurface.screenshot({ timeout: 30000 })
               : await page.locator('iframe').screenshot({ timeout: 30000 })
+            let horizontalPan = null
+            let pannedBytes = null
+            if (
+              viewport.width === 390 &&
+              item.provenance.responsiveRepair?.strategy === 'mobile-horizontal-pan-v1'
+            ) {
+              horizontalPan = await scope.locator('body').evaluate((body, original) => {
+                const scroller = original ? document.scrollingElement : body
+                const maximum = scroller.scrollWidth - scroller.clientWidth
+                const before = scroller.scrollLeft
+                scroller.scrollLeft = maximum
+                return { maximum, before, after: scroller.scrollLeft }
+              }, original)
+              if (horizontalPan.maximum > 2) {
+                if (horizontalPan.after <= horizontalPan.before)
+                  errors.push('HORIZONTAL_PAN_NOT_WORKING')
+                pannedBytes = original
+                  ? await originalSurface.screenshot()
+                  : await page.locator('iframe').screenshot()
+              }
+            }
             let interaction = 'not-applicable'
             if (slug === 'bulk-01m6n39yq3hceq7ajctb3yv4cm') {
               const toggle = scope.getByRole('switch')
@@ -330,10 +351,17 @@ try {
               path.join(folder, `${original ? 'original' : 'local'}-${viewport.width}.png`),
               first,
             )
+            if (pannedBytes)
+              await writeFile(
+                path.join(folder, `${original ? 'original' : 'local'}-pan-${viewport.width}.png`),
+                pannedBytes,
+              )
             await page.close()
             return {
               bytes: first,
               secondBytes: second,
+              horizontalPan,
+              pannedBytes,
               motion: !first.equals(second),
               errors: [...new Set(errors)],
               blocked,
@@ -367,7 +395,21 @@ try {
             ? pixelmatch(a2.data, b2.data, null, a2.width, a2.height, { threshold: 0.15 }) /
               (a2.width * a2.height)
             : null
-          const ratio = original ? Math.max(firstRatio, secondRatio) : null
+          let panRatio = null
+          if (local.pannedBytes && original?.pannedBytes) {
+            const panned = PNG.sync.read(local.pannedBytes),
+              reference = PNG.sync.read(original.pannedBytes)
+            panRatio =
+              pixelmatch(panned.data, reference.data, null, panned.width, panned.height, {
+                threshold: 0.15,
+              }) /
+              (panned.width * panned.height)
+          }
+          const panMatches =
+            !local.horizontalPan ||
+            (!!local.pannedBytes === !!original?.pannedBytes &&
+              (panRatio === null || panRatio <= 0.05))
+          const ratio = original ? Math.max(firstRatio, secondRatio, panRatio ?? 0) : null
           result.views.push({
             ...viewport,
             localErrors: local.errors,
@@ -380,16 +422,34 @@ try {
             captureSha256: {
               local: createHash('sha256').update(local.bytes).digest('hex'),
               original: original ? createHash('sha256').update(original.bytes).digest('hex') : null,
+              ...(local.pannedBytes
+                ? { localPanned: createHash('sha256').update(local.pannedBytes).digest('hex') }
+                : {}),
+              ...(original?.pannedBytes
+                ? {
+                    originalPanned: createHash('sha256').update(original.pannedBytes).digest('hex'),
+                  }
+                : {}),
             },
             interaction: local.interaction,
             differingPixelRatio: ratio,
             differingPixelRatios: { first: firstRatio, second: secondRatio },
+            ...(local.horizontalPan
+              ? {
+                  horizontalPan: {
+                    local: local.horizontalPan,
+                    original: original?.horizontalPan,
+                    differingPixelRatio: panRatio,
+                    passed: panMatches,
+                  },
+                }
+              : {}),
             runtimePassed:
               local.errors.length === 0 &&
               local.blocked.length === 0 &&
               contentRendered &&
               (!local.content.overflow || local.content.clippedBySource),
-            visualPassed: !!original && original.errors.length === 0 && ratio <= 0.05,
+            visualPassed: !!original && original.errors.length === 0 && ratio <= 0.05 && panMatches,
           })
         }
         result.runtime =

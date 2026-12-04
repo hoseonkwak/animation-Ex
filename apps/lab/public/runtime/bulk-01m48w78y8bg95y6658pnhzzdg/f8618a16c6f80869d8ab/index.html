@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w78y8bg95y6658pnhzzdg/f8618a16c6f80869d8ab/"><!-- Source and license: /runtime/bulk-01m48w78y8bg95y6658pnhzzdg/f8618a16c6f80869d8ab/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Paint Drop Hover</title>
+
+    <link rel="canonical" href="https://codepen.io/MarioD/pen/BXZomr">
+  <link href="https://fonts.googleapis.com/css?family=Heebo:700&amp;display=swap" rel="stylesheet">
+  
+  
+  
+<style>
+html,
+body {
+  height: 100%;
+}
+
+html {
+  font-size: 62.5%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #202020;
+}
+
+.font-style {
+  font-family: 'Heebo', sans-serif;
+  font-size: 9rem;
+  font-weight: 700;
+  line-height: 1;
+  text-stroke: 0.1rem rgba(255,255,255, 0.5);
+  -webkit-text-stroke: 0.1rem rgba(255,255,255, 0.5);
+  white-space: nowrap;
+  /* Unfortunately letter-spacing and text-length don't line up with HTML text across the different browsers... */
+  /* ...so you're forced to just leave the letter spacing as is. */
+}
+
+button {
+  margin: 0;
+  padding: 8px 19px 0 16px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 1px;
+  width: 100%;
+  height: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style></head>
+
+<body translate="no">
+  <button class="font-style">
+  Hover Me
+
+  <!-- If you have time, it would be better to generate this SVG for each button you want the effect on -->
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 98">
+    <defs>
+      <mask id="mask">
+        <circle class="mask" r="0" fill="#fff" cx="0" cy="50"></circle>
+      </mask>
+    </defs> 
+
+    <g id="toBeRevealed" mask="url(#mask)">
+    <linearGradient id="gradient">
+        <stop stop-color="#fc0f47" offset="0%"></stop>
+        <stop stop-color="#9b040c" offset="100%"></stop>
+      </linearGradient>
+      <rect width="426" height="98" fill="url(#gradient)"></rect>
+      <text x="15" y="81" class="font-style" textanchor="start" fill="#fff">Hover Me</text>
+    </g>
+  </svg>
+</button>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.3/TweenMax.min.js"></script>
+    <script id="rendered-js">
+const button = document.querySelector('button');
+const buttonWidth = button.clientWidth;
+const buttonHeight = button.clientHeight;
+const buttonStyles = button.getBoundingClientRect();
+
+button.addEventListener('mouseenter', mouseEnter);
+button.addEventListener('mouseleave', mouseLeave);
+
+function mouseEnter(e) {
+  // Figure out the co-ordinates of the cursor over the button
+  // We will trigger the hover animation from that position
+  const xPercent = (e.clientX - buttonStyles.left) / buttonWidth * 100;
+  const yPercent = (e.clientY - buttonStyles.top) / buttonHeight * 100;
+
+  // If the cursor is far from the center of the button the hover will be slower since we have more area to fill
+  // To fix this we increase the animation speed the further you are from the center of the button
+  let transitionMultiplier = xPercent < 50 ? (xPercent - 50) * -1 / 50 : (xPercent - 50) / 50;
+  const speed = 1.3;
+  const speedBasedOnCursorPosition = speed - speed * 0.65 * transitionMultiplier;
+
+  TweenMax.set('.mask', {
+    opacity: 1,
+    attr: {
+      r: 0,
+      cx: e.clientX - buttonStyles.left,
+      cy: e.clientY - buttonStyles.top } });
+
+
+  new TimelineMax().to('.mask', speedBasedOnCursorPosition, {
+    ease: Power4.easeOut,
+    attr: { r: buttonWidth * 0.4 } });
+
+}
+
+function mouseLeave() {
+  const tl = new TimelineMax().
+  to('.mask', 0.2, { ease: Power1.easeOut, opacity: 0 });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

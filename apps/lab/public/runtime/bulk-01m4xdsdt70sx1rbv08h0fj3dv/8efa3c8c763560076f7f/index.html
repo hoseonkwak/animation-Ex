@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdsdt70sx1rbv08h0fj3dv/8efa3c8c763560076f7f/"><!-- Source and license: /runtime/bulk-01m4xdsdt70sx1rbv08h0fj3dv/8efa3c8c763560076f7f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Rainbow dots</title>
+
+    <link rel="canonical" href="https://codepen.io/enxaneta/pen/bByeWe">
+  
+  
+  
+  
+<style>
+body {
+  background: #000;
+}
+
+canvas {
+  width: 500px;
+  margin: 0 auto;
+  margin: calc(50vh - 250px) auto;
+  display: block;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style></head>
+
+<body translate="no">
+  <canvas id="canvas"> </canvas>
+  
+    <script id="rendered-js">
+var canvas = document.getElementById("canvas");
+var ctx = canvas.getContext("2d");
+
+var cw = canvas.width = 500;
+cx = cw / 2;
+var ch = canvas.height = 500;
+cy = ch / 2;
+ctx.strokeStyle = "#fff";
+
+var rad = Math.PI / 180;
+var nDots = 32;
+var R = 230;
+var r = 130;
+var star = 6;
+var hf = (R - r) / 2;
+var a = 360 / nDots * rad;
+var middlePoint = mp = r + hf;
+
+var phi = 0;
+var dots = [];
+
+function Dot(angle) {
+  this.r = 8;
+  this.angle = angle;
+  this.history = [];
+  this.pos = {
+    x: cx + (mp + hf * Math.cos(angle * star)) * Math.cos(angle),
+    y: cy + (mp + hf * Math.cos(angle * star)) * Math.sin(angle) };
+
+  this.draw = function () {
+    for (var i = 0; i < this.history.length; i++) {
+      ctx.fillStyle = this.history[i].color;
+      ctx.beginPath();
+      ctx.arc(this.history[i].x, this.history[i].y, this.history[i].r, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  };
+
+  this.update = function (phi) {
+    this.pos = {
+      x: cx + (mp + hf * Math.cos((this.angle + phi) * star)) * Math.cos(this.angle),
+      y: cy + (mp + hf * Math.cos((this.angle + phi) * star)) * Math.sin(this.angle) };
+
+    var moment = {
+      x: this.pos.x,
+      y: this.pos.y,
+      r: this.r,
+      color: this.color };
+
+    this.history.push(moment);
+
+    // update history
+    for (var i = 0; i < this.history.length; i++) {
+      this.history[i].r -= .2;
+      this.history[i].color = "hsla(" + angle * 180 * 3 / Math.PI + ",95%,50%," + i * 0.01 + ")";
+
+      if (this.history[i].r < .2) {
+        this.history.splice(0, 1);
+      }
+    }
+  };
+}
+
+for (var i = 0; i < 2 * Math.PI; i += a) {
+  var dot = new Dot(i);
+  dots.push(dot);
+}
+
+function Draw() {
+  requestId = window.requestAnimationFrame(Draw);
+  phi += .01;
+  ctx.clearRect(0, 0, cw, ch);
+  for (var i = 0; i < dots.length; i++) {
+    dots[i].update(phi);
+    dots[i].draw();
+  }
+}
+
+Draw();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
