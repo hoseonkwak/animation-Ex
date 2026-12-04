@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48wfxsht54dhynz7r046n1q/6849b8ab27349dae6742/"><!-- Source and license: /runtime/bulk-01m48wfxsht54dhynz7r046n1q/6849b8ab27349dae6742/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>animation - flip</title>
+
+    <link rel="canonical" href="https://codepen.io/shed_codepen/pen/obXoLL">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  
+<style>
+/* @IMPORT FONTS */
+@import url(https://fonts.googleapis.com/css?family=Abel);
+@import url(https://fonts.googleapis.com/css?family=Permanent+Marker);
+/* BASE */
+body {
+  background-color: #000;
+  color: #fff;
+  font-family: sans-serif;
+  line-height: 1;
+  font-smoothing: antialiased;
+}
+
+#app {
+  width: 80%;
+  margin: 0 auto;
+  padding: 5% 0 0;
+}
+
+/**
+ * ANIMATION - FLIP
+ */
+.m-flip {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.m-flip_item {
+  display: block;
+  position: relative;
+  top: 0;
+  transition: top 0.2s ease-out 0s;
+}
+.m-flip_item:nth-child(1) {
+  color: #666;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="app">
+	<p class="m-flip js-flip" style="font-size: 60px; font-family:Abel;">
+		<span class="m-flip_item">ABCDEFGHIJKLMNOPQRSTUVWXYZ</span>
+		<span class="m-flip_item">ABCDEFGHIJKLMNOPQRSTUVWXYZ</span>
+	</p>
+	
+	<p class="m-flip js-flip" style="font-size: 30px; font-family:'Permanent Marker', cursive;">
+		<span class="m-flip_item">ABCDEFGHIJKL<br>MNOPQRSTUVWXYZ</span>
+		<span class="m-flip_item">あいうえおかきくけこさし<br>すせそたちつてとなにぬねのはひふへほ</span>
+	</p>
+	
+	<p class="m-flip js-flip" style="font-size: 10px;">
+		<span class="m-flip_item">あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ</span>
+		<span class="m-flip_item">ABCDEFGHIJKLMNOPQRSTUVWXYZ</span>
+	</p>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+(function ($) {
+  $.fn.flip = function (options) {
+    var options = $.extend({
+      targetClass: '.m-flip_item' },
+    options);
+
+    return this.each(function () {
+      console.log(this);
+      var $this = $(this),
+      $target = $this.find(options.targetClass);
+
+      $this.
+      on({
+        'init.flip': function () {
+          var targetFirst_height = $target.eq(0).height();
+
+          $this.
+          data('height', targetFirst_height).
+          css({ height: targetFirst_height });
+        },
+        'mouseenter.flip': function () {
+          $target.css({ top: -$this.data('height') + 'px' });
+        },
+        'mouseleave.flip': function () {
+          $target.css({ top: 0 + 'px' });
+        } }).
+
+      trigger('init.flip');
+    });
+  };
+})(jQuery);
+
+$(function () {
+  $('.js-flip').flip();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

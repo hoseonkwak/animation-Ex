@@ -1,3 +1,4 @@
+import { buildEditorFiles } from './public-editor-build.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -34,9 +35,22 @@ for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')
   const expected = new URL(item.source.canonicalUrl).pathname.split('/').at(-1)
   if (![capture.penInfo.cpid, capture.penInfo.id].includes(expected))
     throw new Error('PUBLIC_CAPTURE_IDENTITY_MISMATCH')
-  const sourceFiles = capture.files.filter((entry) => /\.(html|css|m?js|svg)$/.test(entry.name))
+  let builtFiles
+  try {
+    builtFiles = buildEditorFiles(capture.files)
+  } catch (error) {
+    item.failureCode = 'PUBLIC_EDITOR_BUILD_REQUIRED'
+    item.publicEditorImport = {
+      checkedAt: new Date().toISOString(),
+      status: 'build-required',
+      failureCode: error.message,
+      captureSha256: digest(captureBytes),
+    }
+    continue
+  }
+  const sourceFiles = builtFiles.filter((entry) => /\.(html|css|m?js|svg)$/.test(entry.name))
   const hasIndex = sourceFiles.some((entry) => entry.path === '/' && entry.name === 'index.html')
-  let unsupported = capture.files.some((entry) => /\.(scss|sass|pug|jsx|tsx|ts)$/.test(entry.name))
+  let unsupported = builtFiles.some((entry) => /\.(scss|sass|pug|jsx|tsx|ts)$/.test(entry.name))
   for (const entry of sourceFiles) {
     if (
       digest(entry.content) !== entry.sha256 ||
@@ -77,7 +91,8 @@ for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')
       retrievalMethod: capture.method,
       retrievalUrl: capture.sourceUrl,
       clientFileId: entry.cpid,
-      clientSha256: entry.sha256,
+      clientSha256: entry.clientSha256 ?? entry.sha256,
+      ...(entry.buildMethod ? { buildMethod: entry.buildMethod } : {}),
       sha256: digest(content),
       bytes: Buffer.byteLength(content),
     })

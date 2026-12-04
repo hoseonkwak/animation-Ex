@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w86envr321f6t0qnm621z/2c3e0e3b1169f9962b1a/"><!-- Source and license: /runtime/bulk-01m48w86envr321f6t0qnm621z/2c3e0e3b1169f9962b1a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Haunted Text</title>
+
+    <link rel="canonical" href="https://codepen.io/fabricelejeune/pen/wMzVXr">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Playfair+Display);
+html {
+  box-sizing: border-box;
+  font-family: "Playfair Display", serif;
+  font-size: 62.5%;
+  line-height: 1.6;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  color: #ffffff;
+  background-color: #11172f;
+}
+
+main {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: radial-gradient(50% 50%, circle cover, #11172f 50%, rgba(0, 0, 0, 0.5));
+}
+
+.haunted-text {
+  position: relative;
+  top: 50%;
+  left: 50%;
+  width: 40%;
+  max-width: 680px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: 2.4rem;
+  line-height: 1.4;
+  text-align: center;
+  visibility: hidden;
+}
+.haunted-text .blast {
+  will-change: opacity, filter;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main>
+   <p class="haunted-text" data-haunted-text="">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce venenatis molestie est quis sodales.</p>
+</main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/jquery.velocity/0.11.9/jquery.velocity.min.js"></script>
+<script src="https://cdn.jsdelivr.net/jquery.blast/2.0.0/jquery.blast.min.js"></script>
+    <script id="rendered-js">
+var $hauntedText = $('[data-haunted-text]');
+var maxDuration = 2000;
+var maxDelay = 500;
+var minDuration = maxDuration - maxDelay;
+
+$hauntedText.blast({
+  delimiter: 'character' });
+
+
+setTimeout(function () {
+  $hauntedText.find('.blast').each(function (i, el) {
+    var $el = $(el);
+
+    var duration = getRandomValue(minDuration, maxDuration);
+    var delay = maxDuration - duration;
+    var blur = getRandomValue(2, 10);
+
+    // From
+    $el.velocity({
+      opacity: 0,
+      blur: blur },
+    {
+      duration: 0 });
+
+
+    // To
+    $el.velocity({
+      opacity: 1,
+      blur: 0 },
+    {
+      duration: duration,
+      delay: delay,
+      ease: [250, 0] });
+
+  });
+
+  $hauntedText.css({ visibility: 'visible' });
+}, 500);
+
+var getRandomValue = function (min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

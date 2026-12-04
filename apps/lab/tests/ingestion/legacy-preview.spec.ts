@@ -1,3 +1,4 @@
+import { upgradeResourceTransport } from '../../scripts/snapshot-assets.mjs'
 import { describe, expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import {
@@ -199,4 +200,37 @@ describe('공개 구형 실행 문서 확보', () => {
     expect(result).toContain('url(#shape)')
     expect(result).toContain('url(data:image/png;base64,AA==)')
   })
+})
+
+it('기존 CDN의 경로와 버전을 보존해 HTTPS로 바꾸되 SVG namespace·외부 호스트·로컬 주소는 보존한다', () => {
+  const input =
+    '<svg xmlns="http://www.w3.org/2000/svg"></svg><script src="http://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>'
+  const result = upgradeResourceTransport(input)
+  expect(result.text).toContain('https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js')
+  expect(result.text).toContain('http://www.w3.org/2000/svg')
+  expect(result.origins).toEqual(['https://cdnjs.cloudflare.com'])
+  const other = 'http://127.0.0.1/a http://cdnjs.cloudflare.com.evil.example/a http://example.com/a'
+  expect(upgradeResourceTransport(other)).toEqual({ text: other, origins: [] })
+})
+
+it('프로토콜 상대 CDN을 로컬 HTTP에서도 HTTPS로 해석하고 기존 HTTPS 주소는 손대지 않는다', () => {
+  const text =
+    '<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>url(//fonts.googleapis.com/css?family=Test) https://unpkg.com/a.js'
+  const result = upgradeResourceTransport(text)
+  expect(result.text).toContain(
+    'src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"',
+  )
+  expect(result.text).toContain('url(https://fonts.googleapis.com/css?family=Test)')
+  expect(result.text).toContain(' https://unpkg.com/a.js')
+  expect(result.text).not.toContain('https:https:')
+})
+
+it('이미 허용된 이미지 CDN의 프로토콜 상대 주소만 HTTPS로 고정하고 새로운 호스트를 허용하지 않는다', () => {
+  const input =
+    'url(//images.example.com/photo.png) url(//other.example.com/a.png) http://images.example.com/old.png'
+  const result = upgradeResourceTransport(input, ['https://images.example.com'])
+  expect(result.text).toBe(
+    'url(https://images.example.com/photo.png) url(//other.example.com/a.png) http://images.example.com/old.png',
+  )
+  expect(result.origins).toEqual(['https://images.example.com'])
 })

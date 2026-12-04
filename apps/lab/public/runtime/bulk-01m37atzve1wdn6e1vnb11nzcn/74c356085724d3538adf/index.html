@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37atzve1wdn6e1vnb11nzcn/74c356085724d3538adf/"><!-- Source and license: /runtime/bulk-01m37atzve1wdn6e1vnb11nzcn/74c356085724d3538adf/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Dizzy Pattern (SVG + GSAP)</title>
+
+    <link rel="canonical" href="https://codepen.io/yoksel/pen/zrKPOz">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+BODY {
+  background: #ffbf00;
+}
+
+svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  /* border: 1px solid; */
+}
+
+.shape--mask {
+  fill: #FFF;
+}
+
+.shape {
+  fill: transparent;
+  filter: url(#drop-shadow);
+}
+.shape--1 {
+  stroke: #2e005c;
+  stroke-width: 78;
+}
+.shape--2 {
+  stroke: #660066;
+  stroke-width: 64;
+}
+.shape--3 {
+  stroke: #99004d;
+  stroke-width: 46;
+}
+.shape--4 {
+  stroke: #d60036;
+  stroke-width: 26;
+}
+.shape--5 {
+  stroke: #ff531a;
+  stroke-width: 10;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <svg>
+    <symbol id="s-hexagon">
+        <path d="M45,0 L90,30 90,80 45,110 0,80 0,30 z">
+         </path>
+    </symbol>
+    
+    <mask id="mask">
+        <use xlink:href="#s-hexagon" class="shape--mask"></use>
+    </mask>
+    
+    <filter id="drop-shadow">
+      <feGaussianBlur stdDeviation="2.7" in="SourceAlpha"></feGaussianBlur>
+      <feOffset dx="0" dy="0" result="offsetblur"></feOffset>
+      <feFlood flood-color="rgba(0,0,0,.7)"></feFlood>
+      <feComposite operator="in" in2="offsetblur"></feComposite>
+      <feMerge>
+        <feMergeNode></feMergeNode>
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+      </feMerge>
+    </filter>
+    
+    <pattern id="patt" class="pattern" width="90" height="156" patternUnits="userSpaceOnUse" viewBox="0 0 90 156">
+
+        <g mask="url(#mask)">
+            <use xlink:href="#s-hexagon" class="shape shape--1"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--2"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--3"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--4"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--5" "=""></use>
+        </g>
+        
+        <g mask="url(#mask)" transform="translate(45,-78)">
+            <use xlink:href="#s-hexagon" class="shape shape--1"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--2"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--3"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--4"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--5"></use>
+        </g>
+        
+        <g mask="url(#mask)" transform="translate(-45,-78)">
+            <use xlink:href="#s-hexagon" class="shape shape--1"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--2"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--3"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--4"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--5"></use>
+        </g>
+        
+        
+        <g mask="url(#mask)" transform="translate(45,78)">
+            <use xlink:href="#s-hexagon" class="shape shape--1"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--2"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--3"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--4"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--5"></use>
+        </g>
+        
+       <g mask="url(#mask)" transform="translate(-45,78)">
+            <use xlink:href="#s-hexagon" class="shape shape--1"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--2"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--3"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--4"></use>
+            <use xlink:href="#s-hexagon" class="shape shape--5"></use>
+        </g>
+        
+    </pattern>    
+    
+    <rect width="100%" height="100%" fill="url(#patt)"></rect>
+</svg>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.0/TweenMax.min.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+var doc = document;
+var shapes = [];
+
+var duration = .5;
+var angle = '12deg';
+var transformOrig = '45px 55px';
+var ease = 'Power0.easeNone';
+
+getShapes();
+
+function getShapes() {
+  var max = 4;
+
+  for (var i = 1; i <= max; i++) {if (window.CP.shouldStopExecution(0)) break;
+    var items = doc.querySelectorAll('.shape--' + i);
+    shapes.push(items);
+  }window.CP.exitedLoop(0);
+}
+
+function Elem(item, i) {
+  this.elem = item;
+  this.i = i;
+  this.duration = duration * (i + 1);
+
+  this.timeline = new TimelineLite({ repeat: -1 });
+  this.anim = new Anim(this.elem, this.duration);
+};
+
+
+function Anim(elem, duration) {
+
+  var to1 = {
+    transform: 'rotate(0deg)',
+    'transform-origin': transformOrig,
+    ease: ease };
+
+  var to2 = {
+    transform: 'rotate(-' + angle + ')',
+    'transform-origin': transformOrig,
+    ease: ease };
+
+  var to3 = {
+    transform: 'rotate(' + angle + ')',
+    'transform-origin': transformOrig,
+    ease: ease,
+    onComplete: forward };
+
+
+  var timeline = new TimelineLite();
+
+  forward();
+
+  function forward() {
+    timeline.to(elem, duration, to1);
+    timeline.to(elem, duration, to2);
+    timeline.to(elem, duration, to3);
+    timeline.to(elem, duration, to1);
+  }
+
+};
+
+
+for (var i = 0; i < shapes.length; i++) {if (window.CP.shouldStopExecution(1)) break;
+  var elem = new Elem(shapes[i], i);
+}window.CP.exitedLoop(1);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

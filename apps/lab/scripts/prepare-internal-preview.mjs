@@ -8,6 +8,7 @@ import {
   dynamicAssetPath,
   rewriteSnapshotAssets,
   resolveStylesheetUrls,
+  upgradeResourceTransport,
 } from './snapshot-assets.mjs'
 import {
   manifestPath,
@@ -109,9 +110,26 @@ for (const item of manifest.items.filter(
     }
   }
   const files = [...item.files, ...(item.codepenAssets ?? []).filter((record) => record.path)]
+  const sourceBytes = new Map()
+  const transportOrigins = new Set()
+  for (const file of files) {
+    const bytes = await readFile(path.join(cache, item.slug, 'files', file.path))
+    if (hash(bytes) !== file.sha256)
+      throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
+    sourceBytes.set(file.path, bytes)
+    if (/\.(html|css|m?js|svg)$/.test(file.path)) {
+      for (const origin of upgradeResourceTransport(bytes.toString('utf8'), item.externalOrigins)
+        .origins)
+        transportOrigins.add(origin)
+    }
+  }
+  const transportUpgrades = [...transportOrigins].sort()
+  if (transportUpgrades.length)
+    item.externalOrigins = [...new Set([...item.externalOrigins, ...transportUpgrades])].sort()
   const version = hash(
     JSON.stringify({
       policyVersion,
+      ...(transportUpgrades.length ? { transportUpgrades } : {}),
       files: files.map(({ path, sha256 }) => ({ path, sha256 })),
       origins: item.externalOrigins,
       source: item.source,
@@ -124,11 +142,11 @@ for (const item of manifest.items.filter(
   const target = path.join(stage, prefix)
   const outputs = []
   for (const file of files) {
-    let bytes = await readFile(path.join(cache, item.slug, 'files', file.path))
+    let bytes = sourceBytes.get(file.path)
     if (hash(bytes) !== file.sha256)
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
     if (/\.(html|css|m?js|svg)$/.test(file.path)) {
-      let text = bytes.toString('utf8')
+      let text = upgradeResourceTransport(bytes.toString('utf8'), item.externalOrigins).text
       if (
         file.path.endsWith('.css') &&
         (item.codepenAssets ?? []).some((asset) => asset.path === file.path)
@@ -206,6 +224,7 @@ for (const item of manifest.items.filter(
       sourceDocument: item.sourceDocument ?? null,
       publicEditorImport: item.publicEditorImport ?? null,
       normalizationVersion: item.normalizationVersion ?? null,
+      transportUpgrades,
       inputs: files.map((file) => ({
         path: file.path,
         retrievalUrl: file.retrievalUrl ?? file.sourceUrl,

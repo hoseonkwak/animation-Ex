@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n4zw45xqsk66kqbmc1ppet/47a8abd99087b780cadb/"><!-- Source and license: /runtime/bulk-01m3n4zw45xqsk66kqbmc1ppet/47a8abd99087b780cadb/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Dark Picker Icon</title>
+
+    <link rel="canonical" href="https://codepen.io/mallendeo/pen/wBJQvp">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+.icon > * {
+  position: absolute;
+  bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+}
+
+html, body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 0, #3C3B4D 0%, #15131A 50%);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+h4 {
+  color: #3C3B4D;
+  font-family: "Helvetica Neue", sans-serif;
+  font-weight: 200;
+}
+
+.icon {
+  width: 14em;
+  height: 14em;
+  border-radius: 3em;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.3), inset 0 0.2em 0.4em -0.2em rgba(255, 255, 255, 0.2), 0 0 0.2em rgba(0, 0, 0, 0.4);
+  background: linear-gradient(to bottom, #3F3F4C, #191720);
+}
+.wheel {
+  width: 6em;
+  height: 6em;
+  border-radius: 50%;
+  box-shadow: inset 0 0.1em 0.2em rgba(255, 255, 255, 0.2), 0 1em 2em 0.4em rgba(0, 0, 0, 0.5), 0 -1em 2em 0.1em rgba(255, 255, 255, 0.1);
+  background: linear-gradient(to bottom, #525161, #322E3D);
+}
+.wheel .indicator {
+  width: 100%;
+  height: 100%;
+}
+.wheel .indicator:after {
+  content: "";
+  display: block;
+  position: absolute;
+  background: #3B3A46;
+  border-radius: 50%;
+  width: 0.65em;
+  height: 0.65em;
+  top: 0.6em;
+  left: 0;
+  right: 0;
+  margin: auto;
+  box-shadow: 0 1px 1px -1px rgba(255, 255, 255, 0.4), inset 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+.outline {
+  width: 12.5em;
+  height: 12.5em;
+  transform: translateZ(0) rotateZ(90deg);
+}
+
+.path {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="icon" class="icon">
+  <svg class="outline" viewBox="0 0 216 216" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient x1="16.291%" y1="13.917%" x2="88.893%" y2="80.425%" id="a">
+          <stop stop-color="#B0DBDD" offset="0%"></stop>
+          <stop stop-color="#0AA3C9" offset="100%"></stop>
+      </linearGradient>
+    </defs>
+    <g fill="none" fill-rule="evenodd">
+      <path d="M10 108c0-54.124 43.876-98 98-98s98 43.876 98 98-43.876 98-98 98-98-43.876-98-98z" stroke="rgba(0,0,0,.4)" stroke-width="6"></path>
+      
+      <path id="path" class="path" d="M10 108c0-54.124 43.876-98 98-98s98 43.876 98 98-43.876 98-98 98-98-43.876-98-98z" stroke="url(#a)" stroke-width="4"></path>
+    </g>
+  </svg>
+  <div class="wheel">
+    <div id="indicator" class="indicator"></div>
+  </div>
+</div>
+
+<h4>Spin the wheel</h4>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenLite.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/utils/Draggable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/plugins/CSSPlugin.min.js"></script>
+<script src="/runtime/bulk-01m3n4zw45xqsk66kqbmc1ppet/47a8abd99087b780cadb/__codepen_assets__/4767cc567d92c8f6a25f04ea.js"></script>
+    <script id="rendered-js">
+'use strict';
+const path = document.querySelector('#path');
+
+function updatePath(r) {
+  path.style.strokeDashoffset = 620 * (1 - r / 360);
+}
+
+Draggable.create("#indicator", {
+  type: "rotation",
+  throwProps: true,
+  onDrag: function () {
+    updatePath(this.rotation);
+  },
+  onDragEnd: function () {
+    TweenLite.to(this.target, 2, {
+      throwProps: {
+        rotation: "auto" },
+
+      onUpdate: function () {
+        updatePath(this.target._gsTransform.rotation);
+      },
+      ease: Strong.easeOut });
+
+  } });
+
+
+TweenLite.to("#indicator", 2, {
+  rotationZ: 135,
+  onUpdate: function () {
+    updatePath(this.target[0]._gsTransform.rotation);
+  },
+  ease: Strong.easeInOut });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

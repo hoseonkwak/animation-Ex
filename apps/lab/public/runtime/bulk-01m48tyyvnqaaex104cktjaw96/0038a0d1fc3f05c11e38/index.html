@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48tyyvnqaaex104cktjaw96/0038a0d1fc3f05c11e38/"><!-- Source and license: /runtime/bulk-01m48tyyvnqaaex104cktjaw96/0038a0d1fc3f05c11e38/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>POP Out Navigation</title>
+
+    <link rel="canonical" href="https://codepen.io/hexagoncircle/pen/BKmWyv">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Enriqueta:400,700);
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Enriqueta", serif;
+  color: #3d3d3d;
+  background-color: #D7F1EA;
+}
+body.is-open {
+  overflow: hidden;
+}
+
+h1 {
+  margin-bottom: 36px;
+  font-size: 50px;
+  line-height: 1.1;
+  text-transform: capitalize;
+}
+
+p {
+  font-size: 20px;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+
+article {
+  margin: auto;
+  padding: 100px 24px;
+  width: 100%;
+  max-width: 800px;
+  transition: transform 0s ease-out;
+  z-index: 2;
+}
+.is-open article {
+  opacity: 0;
+  transform: scale(0.9) rotate(4deg);
+  transition: opacity 20s linear, transform 50s ease-out;
+}
+
+nav {
+  position: fixed;
+  padding: 24px;
+  width: 100%;
+  height: 0;
+  transform: translateZ(0);
+  transition: background-color 0.4s ease-out, height 0s 0.4s;
+}
+.is-open nav {
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.9);
+  transition: background-color 2s ease-out;
+  z-index: 2;
+}
+
+ul {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  font-size: 30px;
+  text-transform: capitalize;
+  color: #3d3d3d;
+  transform-origin: 0 0;
+  transform: scale(0.1);
+  transition: transform 0.2s ease-out;
+  z-index: 2;
+}
+ul:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+ul li {
+  display: none;
+  clear: both;
+  float: left;
+  margin: 0 0 48px;
+  padding: 0 60px;
+  background-color: #3d3d3d;
+  cursor: pointer;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  transition: background-color 0s 0.2s ease-out, margin 0.2s ease-out, padding 0.2s ease-out, opacity 0.2s ease-out;
+}
+ul li:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: 0;
+  background-color: #216c57;
+  transition: width 0.2s ease-out;
+}
+ul li:nth-child(n+3) {
+  display: block;
+}
+ul li:nth-child(1) {
+  animation: bounce-out 0.2s ease-out;
+}
+ul li:nth-child(2) {
+  animation: bounce-out 0.2s ease-out;
+}
+ul li:nth-child(3) {
+  animation: bounce-out 0.2s ease-out;
+}
+ul li:nth-child(4) {
+  animation: bounce-out 0.2s ease-out;
+}
+ul li:nth-child(5) {
+  animation: bounce-out 0.2s ease-out;
+}
+ul li:hover {
+  color: #216c57;
+}
+ul li:hover:after {
+  width: 100%;
+}
+.is-open ul {
+  transform: translateY(30px) scale(1);
+}
+.is-open ul li {
+  display: block;
+  padding: 12px 0;
+  margin: 0;
+  background-color: transparent;
+  transform: scale(0.6);
+  transition: background-color 0s ease-out, margin 0.2s ease-out, padding 0.2s ease-out, opacity 0.2s ease-out;
+}
+.is-open ul li:nth-child(1) {
+  animation: bounce-in 1s 0.04s ease-out forwards;
+}
+.is-open ul li:nth-child(2) {
+  animation: bounce-in 1s 0.08s ease-out forwards;
+}
+.is-open ul li:nth-child(3) {
+  animation: bounce-in 1s 0.12s ease-out forwards;
+}
+.is-open ul li:nth-child(4) {
+  animation: bounce-in 1s 0.16s ease-out forwards;
+}
+.is-open ul li:nth-child(5) {
+  animation: bounce-in 1s 0.2s ease-out forwards;
+}
+
+button {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 24px;
+  height: 24px;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  z-index: 3;
+}
+button:before, button:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: 3px;
+  height: 100%;
+  background-color: #3d3d3d;
+}
+button:before {
+  transform: rotate(45deg);
+}
+button:after {
+  transform: rotate(-45deg);
+}
+.is-open button {
+  opacity: 1;
+  transform: rotate(360deg);
+  transition: opacity 0.2s 0.1s ease-out, transform 0.4s 0.1s ease-out;
+}
+
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.8);
+  }
+  20% {
+    transform: scale(1.1);
+  }
+  40% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  80% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <nav>
+  <ul>
+    <li>home</li>
+    <li>journey</li>
+    <li>about</li>
+    <li>store</li>
+    <li>contact</li>
+  </ul>
+  <button class="is-closed"></button>
+</nav>
+<article>
+  <h1>how approvals can be tigers</h1>
+  <p>In recent years, the talk of a flame becomes an ortho rise. Authors often misinterpret the uncle as a hydric butter, when in actuality it feels more like a scungy plywood. Before literatures, accelerators were only indices. This could be, or perhaps a feeling is the house of a market.</p>
+  <p>Few can name a drifty flesh that isn't a tubate sea. Some posit the added fisherman to be less than deictic. In recent years, some plodding winters are thought of simply as riverbeds. We know that the turkishes could be said to resemble juicy outriggers.</p>
+  <p>Extending this logic, stretchy moles show us how approvals can be tigers. Framed in a different way, the weekly discovery comes from a seismic men. Those parties are nothing more than waiters. A halting eight without farms is truly a nancy of unmade moustaches.</p>
+  <p>Honest cheetahs show us how toenails can be kidneies. Extending this logic, a gadrooned toothbrush is a snowplow of the mind. The talking maria reveals itself as a shieldless clipper to those who look. Their wire was, in this moment, a displayed cello.</p>
+  <p>A kitten can hardly be considered an amused slipper without also being a banker. A narcissus of the Wednesday is assumed to be a diglot vision. The trombone is a palm. Far from the truth, few can name a thriftless payment that isn't a brilliant t-shirt.</p>
+  <p>A religion of the snail is assumed to be a plumose math. Before bolts, folds were only congos. We can assume that any instance of a recorder can be construed as a roomy novel. Some sliest layers are thought of simply as enquiries.</p>
+  <p>The death is a tire. We can assume that any instance of an arm can be construed as an undubbed stocking. The tailing distance comes from a stripeless appendix. Authors often misinterpret the nephew as a tangy stepmother, when in actuality it feels more like a juiceless puffin.</p>
+  <p>A text sees a park as a shotten beam. A ferryboat can hardly be considered a bristly mark without also being a smash. It's an undeniable fact, really; a shield is a bespoke woman. Extending this logic, a yoke is a droopy love.</p>
+  <p>Authors often misinterpret the giant as a chasmal step-grandmother, when in actuality it feels more like an able sign. It's an undeniable fact, really; they were lost without the squally jar that composed their swordfish. Before snowstorms, treatments were only undershirts. Extending this logic, the unfished television reveals itself as a connate september to those who look.</p>
+</article>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
+    <script id="rendered-js">
+var bod = $('body');
+var tog = $('button');
+
+tog.on("click", function () {
+  $(this).toggleClass('is-closed');
+  if (!$(this).hasClass('is-closed')) {
+    bod.addClass('is-open');
+  } else {
+    bod.removeClass('is-open');
+  }
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

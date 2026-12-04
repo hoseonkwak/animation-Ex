@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6z923zywk6nb2pe6hz844/55be739af92dd5936cad/"><!-- Source and license: /runtime/bulk-01m7a6z923zywk6nb2pe6hz844/55be739af92dd5936cad/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>ajax load button animation</title>
+
+    <link rel="canonical" href="https://codepen.io/ianchouinard/pen/Xmdwav">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Ubuntu:400,300);
+body {
+  background-color: #2d2d2d;
+  font-family: "Ubuntu", sans-serif;
+  color: white;
+}
+
+.center, .content {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  position: absolute;
+}
+
+.load, .content .reset {
+  border: 4px solid #e13b3b;
+  font-size: 1.2em;
+  cursor: pointer;
+  width: auto;
+  height: auto;
+  padding: 0.8em 1.5em;
+  border-radius: 0;
+  transition: all 500ms;
+}
+.load:hover, .content .reset:hover {
+  padding: 0.9em 1.75em;
+  background-color: rgba(225, 59, 59, 0.18);
+}
+
+.bar {
+  width: 155px;
+  height: 3px;
+  padding: 0;
+  background-color: rgba(225, 59, 59, 0.7);
+  border: none;
+}
+.bar .loader {
+  width: 20px;
+  height: 3px;
+  background-image: linear-gradient(to right, rgba(250, 250, 250, 0.3), #fff);
+  animation: slide infinite 0.75s linear;
+}
+.bar:hover {
+  padding: 0;
+  background-color: rgba(225, 59, 59, 0.7);
+}
+
+@keyframes slide {
+  from {
+    margin-left: -20px;
+  }
+  to {
+    margin-left: 135px;
+  }
+}
+.content h1 {
+  text-align: center;
+  font-size: 1.6em;
+}
+.content .reset {
+  text-align: center;
+  margin-top: 1em;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <section class="action">
+  <div class="load center">
+    <p>Load It</p>
+    <div class="loader"></div>
+  </div>
+</section>  
+
+<article class="content"></article>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+$(document).ready(function () {
+
+  //ajax
+  function loadMe() {
+    $.get('https://s3-us-west-2.amazonaws.com/s.cdpn.io/242749/loadMe.html', function (data) {
+      $('.content').html(data);});
+    $('.load').hide();
+  };
+
+  //kicks things off
+  $('.action').on('click', '.load', function () {
+    //starts load animation
+    $(this).find('p').
+    html('');
+    $(this).addClass('bar');
+    //sim load time and run ajax function
+    setTimeout(loadMe, 3000);
+  });
+
+  //restarts demo
+  $('.content').on('click', '.reset', function () {
+    $('.content').html("");
+    $('.load').removeClass('bar').
+    find('p').
+    html('Load It');
+    $('.load').fadeIn();
+  });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

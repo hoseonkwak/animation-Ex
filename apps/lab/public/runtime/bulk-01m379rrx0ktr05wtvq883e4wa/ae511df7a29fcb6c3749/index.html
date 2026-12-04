@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m379rrx0ktr05wtvq883e4wa/ae511df7a29fcb6c3749/"><!-- Source and license: /runtime/bulk-01m379rrx0ktr05wtvq883e4wa/ae511df7a29fcb6c3749/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Galaxy Progress Loader</title>
+
+    <link rel="canonical" href="https://codepen.io/z-/pen/bpmxBb">
+  
+  
+  
+  
+<style>
+body {
+  background-color: #212121 !important;
+  overflow: hidden;
+}
+body .loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+body .loader .bar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #F5F5F5;
+  width: 100px;
+  height: 10px;
+  border: 2px solid #F5F5F5;
+  border-radius: 2px;
+}
+body .loader .bar .loaded {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #607D8B;
+  height: 100%;
+  max-width: 100%;
+  width: 0%;
+  border-radius: 2px;
+  transition: width 1s linear;
+}
+body .loader .spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 200px;
+  animation: bar 8s linear infinite;
+  transition: height 1s ease-in;
+}
+body .loader .spinner:before {
+  content: "";
+  position: absolute;
+  top: 0px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 100px;
+  background-color: #607D8B;
+}
+
+@keyframes bar {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="loader">
+   <div class="bar">
+      <div class="loaded"></div>
+   </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
+<script src="https://i.koya.io/kpt.js"></script>
+    <script id="rendered-js">
+//okpt("Galaxy Progress Loader");
+for (var i = 0; i < 40; i++) {
+  var radius = rnd(1600, 3400) / 10;
+  var modifier = radius / 160;
+  $(".loader").append("<div class=\"spinner\" style=\"animation: bar " + 4 * modifier + "s linear infinite; height: " + radius + "px; animation-delay: -" + rnd(40, 80) / 10 + "s\"></div>");
+}
+
+var loaded = 0;
+function loader() {
+  if (rnd(0, 1) == 1) {
+    loaded++;
+    $(".spinner:nth-child(" + Math.floor(loaded / 2.5) + ")").css("height", "0px");
+    $(".loaded").css("width", loaded + "%");
+  }
+  if (loader >= 100) {
+    clearInterval(runloader);
+  }
+}
+var runloader = setInterval(loader, 50);
+
+function rnd(m, n) {
+  m = parseInt(m);
+  n = parseInt(n);
+  return Math.floor(Math.random() * (n - m + 1)) + m;
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a736t3wyb4nsmdfxeh7x8g/30bfa2ee5ac14c5de848/"><!-- Source and license: /runtime/bulk-01m7a736t3wyb4nsmdfxeh7x8g/30bfa2ee5ac14c5de848/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Windows 10 toggle buttons</title>
+
+    <link rel="canonical" href="https://codepen.io/kunukn/pen/KMqopm">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans">
+  
+<style>
+*,
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  font-size: 16px;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: "Open Sans", sans-serif;
+  margin-top: 4rem;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
+  background-color: #fafafa;
+}
+
+.about {
+  color: #0078d7;
+}
+
+.toggles-info {
+  border-top: 1px solid darkgray;
+  transition: 0.2s;
+  text-align: center;
+  margin-top: 1rem;
+  padding: 2rem;
+  max-width: 30em;
+}
+.toggles-info > div {
+  overflow: hidden;
+}
+.toggles-info > div span {
+  position: relative;
+  display: inline-block;
+  min-width: 2.5rem;
+}
+.toggles-info > div span[on] {
+  color: #0078d7;
+  float: left;
+}
+.toggles-info > div span[off] {
+  color: black;
+  float: left;
+}
+.toggles-info > div span[click] {
+  color: gray;
+  margin-left: 0.5rem;
+  float: left;
+}
+
+.disappear-from-screen, .toggle input {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.toggle-component {
+  margin-bottom: 3rem;
+}
+.toggle-component p {
+  margin: 0.7rem 0;
+}
+
+.toggle {
+  display: table;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  margin-bottom: 1rem;
+}
+.toggle input:focus + div {
+  text-decoration: underline;
+}
+.toggle > div {
+  cursor: pointer;
+  border-radius: 2rem;
+  width: 5rem;
+  height: 2rem;
+  background: white;
+  border: 2px solid black;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  position: relative;
+  transition: 200ms ease-out;
+  font-size: 0;
+}
+.toggle > div:hover {
+  box-shadow: 0 0 6px #005ca4;
+}
+.toggle > div:before {
+  will-change: translate;
+  display: block;
+  position: absolute;
+  top: calc(50% - .5rem);
+  left: 0.5rem;
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: black;
+  border-radius: 50%;
+  transition: 200ms;
+}
+.toggle > div:after {
+  font-size: 1rem;
+  position: absolute;
+  right: -50%;
+  top: 50%;
+  transform: translateY(-50%);
+  content: attr(data-off);
+  pointer-events: none;
+}
+.toggle input:checked + div {
+  background: #0078d7;
+  border-color: #0078d7;
+}
+.toggle input:checked + div:before {
+  color: #0078d7;
+  transform: translateX(280%);
+  transform: translateX(calc(2.5*100% + 4px));
+  background: white;
+}
+.toggle input:checked + div:after {
+  content: attr(data-on);
+}
+
+input:focus + div:after {
+  text-decoration: underline;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="about">
+  <h1>Windows 10 toggle buttons</h1>
+</div>
+
+
+<section class="toggles">
+
+  <div class="toggle-component">
+    <p>Show app notifications</p>
+    <label class="toggle">
+        <input type="checkbox" onclick="toggle(this,event)">
+        <div data-off="Off" data-on="On">app-notifition</div>
+      </label>
+  </div>
+
+  <div class="toggle-component">
+    <p>Show notifications on the lock screen</p>
+    <label class="toggle">
+        <input type="checkbox" onclick="toggle(this,event)">
+        <div data-off="Off" data-on="On">lock-screen</div>
+      </label>
+  </div>
+
+</section>
+
+
+<div class="toggles-info"></div>
+  
+    <script id="rendered-js">
+window.log = console.log.bind(console);
+
+function $(expr, context) {
+  return (context || document).querySelector(expr);
+}
+
+function $$(expr, context) {
+  return [].slice.call((context || document).querySelectorAll(expr), 0);
+}
+
+function prepend(element, into) {
+  if (element && into)
+  into.insertBefore(element, into.firstChild);
+}
+
+let info = $('.toggles-info'),
+inputs = $$('.toggle input');
+
+function showInfo(styledElement) {
+  let div = document.createElement('div'),
+  str = '';
+  inputs.forEach(input => {
+    str += input.checked ? '<span on> on </span> ' : '<span off> off </span>';
+  });
+
+  if (styledElement) {
+    str += `<span click>click: ${styledElement.innerHTML}</span>`;
+  }
+
+  div.innerHTML = str;
+  prepend(div, info);
+}
+
+function toggle(element, event) {
+  showInfo(element.nextElementSibling);
+}
+
+showInfo();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -71,6 +71,7 @@ export default tseslint.config(
       'scripts/audit-self-hosted-acquisition.mjs',
       'scripts/atomic-json.mjs',
       'scripts/import-public-editor.mjs',
+      'scripts/public-editor-build.mjs',
       'scripts/summarize-self-hosted-catalog.mjs',
       'scripts/discover-preview-resources.mjs',
       'scripts/snapshot-assets.mjs',

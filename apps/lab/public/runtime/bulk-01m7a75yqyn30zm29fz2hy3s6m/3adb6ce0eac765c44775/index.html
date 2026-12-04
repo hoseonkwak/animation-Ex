@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a75yqyn30zm29fz2hy3s6m/3adb6ce0eac765c44775/"><!-- Source and license: /runtime/bulk-01m7a75yqyn30zm29fz2hy3s6m/3adb6ce0eac765c44775/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Google Menu Toggle Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/seanseansean/pen/BoqEKj">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans">
+  
+<style>
+.container {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-50%) translateY(-50%);
+}
+
+html {
+  box-sizing: border-box;
+}
+
+* {
+  box-sizing: inherit;
+}
+*:before, *:after {
+  box-sizing: inherit;
+}
+
+body {
+  background: #607d8b;
+  color: #fff;
+  font-family: "Open Sans", sans-serif;
+}
+
+.toggle {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  width: 6.25em;
+}
+.toggle .text {
+  font-size: 1.125em;
+  transform: translate3d(0, 0, 0);
+}
+
+.icon {
+  display: block;
+  height: 1.5625em;
+  position: relative;
+  width: 2.1875em;
+  transform: rotateZ(0);
+}
+.icon div {
+  background-color: #fff;
+  height: 2px;
+  left: 0;
+  position: absolute;
+  width: 100%;
+}
+.icon div.middle {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.icon div.bottom {
+  bottom: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+    <div class="toggle" id="toggle">
+        <span class="text" id="text">Menu</span>
+        <div class="icon" id="icon">
+            <div class="top"></div>
+            <div class="middle"></div>
+            <div class="bottom"></div>
+        </div>
+    </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.0/TweenMax.min.js"></script>
+    <script id="rendered-js">
+(function ($) {
+
+  var toggle, icon;
+
+  function onDocumentReady() {
+    toggle = $('#toggle');
+    icon = $('#icon');
+    toggle.on('click', onToggleClick);
+  }
+
+  function onToggleClick() {
+    var aniEasing = Quart.easeInOut,
+    aniDuration = 0.75,
+    top = icon.find('.top'),
+    middle = icon.find('.middle'),
+    bottom = icon.find('.bottom');
+
+    toggle.toggleClass('active');
+
+    if (!toggle.hasClass('animating')) {
+      toggle.addClass('animating');
+      TweenMax.to(icon, aniDuration, {
+        rotation: '+=180',
+        ease: aniEasing,
+        onComplete: function () {
+          toggle.removeClass('animating');
+        } });
+
+
+      if (toggle.hasClass('active')) {
+        TweenMax.to(top, aniDuration, {
+          width: '50%',
+          rotation: 45,
+          x: '104%',
+          y: 5,
+          ease: aniEasing,
+          yoyo: true });
+
+        TweenMax.to(bottom, aniDuration, {
+          width: '50%',
+          rotation: -45,
+          x: '108%',
+          y: -5,
+          ease: aniEasing });
+
+      } else {
+        TweenMax.to(top, aniDuration, {
+          width: '100%',
+          rotation: 0,
+          x: '0%',
+          y: 0,
+          ease: aniEasing });
+
+        TweenMax.to(bottom, aniDuration, {
+          width: '100%',
+          rotation: 0,
+          x: '0%',
+          y: 0,
+          ease: aniEasing });
+
+      }
+    }
+  }
+
+  $(onDocumentReady);
+
+})(jQuery);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

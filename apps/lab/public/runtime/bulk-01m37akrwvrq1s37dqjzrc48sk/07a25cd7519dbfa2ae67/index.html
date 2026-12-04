@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37akrwvrq1s37dqjzrc48sk/07a25cd7519dbfa2ae67/"><!-- Source and license: /runtime/bulk-01m37akrwvrq1s37dqjzrc48sk/07a25cd7519dbfa2ae67/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>random  flowery SVG filter on random unplash photo</title>
+
+    <link rel="canonical" href="https://codepen.io/andyfitz/pen/NWbeZWL">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: #e2e6e9;
+  color: #E9336B;
+}
+
+circle {
+  stroke-width: 4;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  transform-origin: 50% 50%;
+}
+
+rect {
+  mix-blend-mode: screen;
+}
+
+svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  height: 100vh;
+  width: 100vw;
+  left: 0;
+  display: block;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  <script src="https://public.codepenassets.com/js/prefixfree-1.0.7.min.js"></script>
+
+  
+</head>
+
+<body translate="no">
+  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <filter id="noise" color-interpolation-filters="sRGB">
+  <!-- 
+randomly generated filter goes here  
+-->
+
+      <feTurbulence seed="76088990" baseFrequency="0.00318963681916998" type="turbulence" numOctaves="3" id="noised" result="grain"></feTurbulence><feColorMatrix type="matrix" id="colored" values="2 2 1.7 0 0.1 0 0.4 1.6 -0.4 0 0 -1 2 0 0 0 0 0 35 -9"></feColorMatrix>
+</filter>
+  </defs>
+  <g>
+
+    <g mask="url(#make-mask)"> 
+    <use href="#make-mark-path" stroke="#560d6e"></use>
+        <image id="randomPhoto" filter="url(#duo)" href="https://source.unsplash.com/collection/16599199/" height="1024" width="1025" x="-256" y="-256"></image>
+      
+   
+    <g>
+      
+      <rect fill="#555" width="100%" height="100%" filter="url(#noise)"></rect>
+    </g>
+  </g>
+   </g>
+  <defs>
+    <!-- tightening up the palette of the splotches -->
+  <filter id="duo">
+      <feComponentTransfer color-interpolation-filters="sRGB">
+        <feFuncR type="table" tableValues=".4  .999"></feFuncR>
+        <feFuncG type="table" tableValues=".123  .6"></feFuncG>
+        <feFuncB type="table" tableValues=".505  .7"></feFuncB>
+      </feComponentTransfer>
+    </filter>
+<!--  the make logomark silhouette -->
+    <path id="make-mark-path" d="m 1 6 a 1 1 0 0 1 4 0 m -2 -3.25 a 1 -1 0 0 1 4 0 v 3.25" fill="transparent" stroke-width="1.5" transform="translate(-10 50) scale(66)"></path>
+
+    <mask id="make-mask">
+      <use href="#make-mark-path" stroke="white"></use>
+
+    </mask>
+</defs>
+</svg>
+  
+    <script id="rendered-js">
+var intervalId = window.setInterval(function () {
+  removeAll();
+  drawNoise();
+}, 150);
+
+var photoUpdateSpeed = window.setInterval(function () {
+  newPhoto();
+}, 1500);
+
+function newPhoto() {
+  document.getElementById("randomPhoto").setAttribute("href", "https://source.unsplash.com/collection/16599199/?discard" + Math.floor(Math.random() * 10) + "/1");
+}
+
+
+let svg = document.getElementById("noise");
+
+function drawNoise() {
+  turbulence = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "feTurbulence");
+
+  turbulence.setAttribute("seed", Math.floor(Math.random() * 99999999));
+  turbulence.setAttribute("baseFrequency", Math.random() * 0.0099 + .001);
+  turbulence.setAttribute("type", "turbulence");
+  turbulence.setAttribute("numOctaves", "3");
+  turbulence.setAttribute("id", "noised");
+  turbulence.setAttribute("result", "grain");
+  svg.appendChild(turbulence);
+
+  colors = document.createElementNS(
+  "http://www.w3.org/2000/svg",
+  "feColorMatrix");
+
+  colors.setAttribute("type", "matrix");
+  colors.setAttribute("id", "colored");
+  colors.setAttribute(
+  "values",
+  "2 2 1.7 0 0.1 0 0.4 1.6 -0.4 0 0 -1 2 0 0 0 0 0 35 -9");
+
+
+  svg.appendChild(colors);
+}
+
+function removeAll() {
+  const container = document.getElementById("noised");
+  container.remove();
+
+  const colored = document.getElementById("colored");
+  colored.remove();
+}
+
+document.addEventListener("click", function () {
+  removeAll();
+  drawNoise();
+  newPhoto();
+});
+
+drawNoise();
+//# sourceURL=pen.js
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdsc9d4h3kbxqgrqqx6q1v/2eb53ad72303d06e39d6/"><!-- Source and license: /runtime/bulk-01m4xdsc9d4h3kbxqgrqqx6q1v/2eb53ad72303d06e39d6/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Earth &amp; Venus Tango Around Sun</title>
+
+    <link rel="canonical" href="https://codepen.io/gogachinchaladze/pen/grejQw">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+.is-invisible {
+  visibility: hidden;
+  opacity: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+}
+
+body {
+  overflow: hidden;
+  position: relative;
+  transition: opacity 0.3s ease 0s;
+  background-color: #110A23;
+}
+
+canvas {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+}
+canvas#lines {
+  z-index: 0;
+}
+canvas#planets {
+  z-index: 5;
+  transition: opacity 0.7s ease 0s, visibility 0s ease 0.7s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="planets"></canvas>
+<canvas id="lines"></canvas>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
+    <script id="rendered-js">
+(function (window, document) {
+  "use strict";
+  var windowWidth = document.documentElement.clientWidth,
+  windowHeight = document.documentElement.clientHeight,
+  canvasWidth = 2000,
+  canvasHeight = canvasWidth * 9 / 16,
+  planetsCanvas = document.getElementById('planets'),
+  planetsCtx = planetsCanvas.getContext("2d"),
+  planetPathStrokeWidth = 3,
+  venusPathRadius = 30 * 13,
+  earthPathRadius = 30 * 8,
+  sunColor = "#FCD848",
+  sunRadius = 35,
+  linesCanvas = document.getElementById('lines'),
+  linesCtx = linesCanvas.getContext("2d"),
+  lineColor = "rgba(255,255,255,.25)",
+  lineWidth = 2,
+  starsAmount = randBetween(500, 300),
+  animationEnded = false,
+  raf;
+
+  planetsCanvas.width = linesCanvas.width = canvasWidth;
+  planetsCanvas.height = linesCanvas.height = canvasHeight;
+
+  var scaleCanvas = function () {
+    var scale = windowHeight / planetsCanvas.height;
+
+    var transformString = "translate3d(-50%,-50%,0) scale(" + scale + ")";
+    $('canvas').css({
+      'transform': transformString,
+      'webkitTransform': transformString });
+
+  };
+
+  var DeltaTimeComputer = function () {
+    this.date = window.performance ? window.performance.now() : new Date().getDate;
+    this.now = 0;
+    this.time = 0;
+    this.dt = 0;
+    this.getDeltaTimeInSeconds = function () {
+      if (window.performance) {
+        this.now = window.performance.now();
+      } else {
+        this.now = new Date().getTime();
+      }
+      this.dt = this.now - (this.time || this.now);
+      this.time = this.now;
+      return this.dt / 1000.0;
+    };
+  };
+  var dtc = new DeltaTimeComputer();
+
+  var Planet = function (name, color, speed, size, position) {
+    this.name = name;
+    this.color = color;
+    this.speed = speed;
+    this.size = size;
+    this.angle = 1.5 * Math.PI;
+    var position = position ? position : {
+      x: 0,
+      y: 0,
+      z: 0 };
+
+
+    this.getX = function () {
+      return position.x;
+    };
+    this.getY = function () {
+      return position.y;
+    };
+    this.getZ = function () {
+      return position.z;
+    };
+    this.setX = function (x) {
+      position.x = x;
+    };
+    this.setY = function (y) {
+      position.y = y;
+    };
+    this.setZ = function (z) {
+      position.z = z;
+    };
+
+    this.draw = function () {
+      planetsCtx.beginPath();
+      planetsCtx.arc(this.getX(), this.getY(), this.size, 0, 2 * Math.PI);
+      planetsCtx.fillStyle = this.color;
+      planetsCtx.shadowBlur = this.size / 1.5;
+      planetsCtx.shadowColor = this.color;
+      planetsCtx.fill();
+      planetsCtx.closePath();
+    };
+
+    return this;
+  };
+
+  var drawLine = function (startX, startY, endX, endY, ctx) {
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  };
+
+
+  var drawBackground = function () {
+    var centerX = planetsCanvas.width / 2,
+    centerY = planetsCanvas.height / 2;
+
+    function drawVenusPath(ctx) {
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, venusPathRadius, 0, 2 * Math.PI);
+      ctx.lineWidth = planetPathStrokeWidth;
+      ctx.strokeStyle = lineColor;
+      ctx.stroke();
+    }
+
+    function drawEarthPath(ctx) {
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, earthPathRadius, 0, 2 * Math.PI);
+      ctx.lineWidth = planetPathStrokeWidth;
+      ctx.strokeStyle = lineColor;
+      ctx.stroke();
+    }
+
+    function drawStars(ctx) {
+      var stars = [];
+      for (var i = 0, length = starsAmount; i < length; i++) {
+        stars.push({
+          x: randBetween(0, canvasWidth),
+          y: randBetween(0, canvasHeight),
+          radius: randBetween(7, 30) / 10,
+          color: "rgba(255,255,255," + randBetween(1, 10) / 10 + ")" });
+
+      }
+      for (var i = 0, length = starsAmount; i < length; i++) {
+        var star = stars[i];
+        ctx.beginPath();
+        ctx.moveTo(star.x - star.radius, star.y);
+        ctx.quadraticCurveTo(star.x, star.y, star.x, star.y - star.radius);
+        ctx.quadraticCurveTo(star.x, star.y, star.x + star.radius, star.y);
+        ctx.quadraticCurveTo(star.x, star.y, star.x, star.y + star.radius);
+        ctx.quadraticCurveTo(star.x, star.y, star.x - star.radius, star.y);
+        ctx.lineWidth = 0;
+        ctx.fillStyle = star.color;
+        ctx.fill();
+        ctx.closePath();
+      }
+    }
+
+    function drawSun() {
+      planetsCtx.beginPath();
+      planetsCtx.arc(centerX, centerY, sunRadius, 0, 2 * Math.PI);
+      planetsCtx.lineWidth = 0;
+      planetsCtx.fillStyle = sunColor;
+      planetsCtx.shadowBlur = sunRadius / 1.5;
+      planetsCtx.shadowColor = sunColor;
+      planetsCtx.fill();
+    }
+
+    return {
+      drawVenusPath: drawVenusPath,
+      drawEarthPath: drawEarthPath,
+      drawStars: drawStars,
+      drawSun: drawSun };
+
+  }();
+
+  var earth = new Planet("Earth", '#266DA8', 1, 15, {
+    x: planetsCanvas.width / 2,
+    y: planetsCanvas.height / 2 - earthPathRadius,
+    z: 0 });
+
+
+  var venus = new Planet("Venus", '#F69059', 1, 25, {
+    x: planetsCanvas.width / 2,
+    y: planetsCanvas.height / 2 - venusPathRadius,
+    z: 0 });
+
+
+  drawBackground.drawEarthPath(linesCtx);
+  drawBackground.drawVenusPath(linesCtx);
+  drawBackground.drawStars(linesCtx);
+
+  var dtsCounter = 0;
+  var render = function render() {
+    var dts = dtc.getDeltaTimeInSeconds(),
+    centerX = planetsCanvas.width / 2,
+    centerY = planetsCanvas.height / 2,
+    distanceToAdd = .075;
+
+    if (!animationEnded) {
+      if (!((venus.angle - 1.5 * Math.PI) / (2 * Math.PI) > 8.005)) {
+        dtsCounter += .5;
+        earth.setX(centerX + Math.cos(earth.angle) * earthPathRadius);
+        earth.setY(centerY + Math.sin(earth.angle) * earthPathRadius);
+        earth.angle += distanceToAdd;
+        venus.setX(centerX + Math.cos(venus.angle) * venusPathRadius);
+        venus.setY(centerY + Math.sin(venus.angle) * venusPathRadius);
+        venus.angle += distanceToAdd * (earthPathRadius / venusPathRadius);
+      } else {
+        $('#planets').addClass('is-invisible');
+        animationEnded = true;
+      }
+      //if(Math.floor(dtsCounter * 10) % 5 == 0){
+      //}
+      drawLine(earth.getX(), earth.getY(), venus.getX(), venus.getY(), linesCtx);
+
+      planetsCtx.clearRect(0, 0, planetsCanvas.width, planetsCanvas.height);
+      drawBackground.drawSun(planetsCtx);
+      earth.draw();
+      venus.draw();
+      requestAnimationFrame(render);
+    } else {
+      cancelAnimationFrame(raf);
+    }
+  };
+
+  function randBetween(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  var main = function () {
+    scaleCanvas();
+    raf = requestAnimationFrame(render);
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+
+  });
+
+  window.addEventListener('load', function (e) {
+    main();
+  });
+
+  window.addEventListener('resize', function (e) {
+    windowWidth = document.documentElement.clientWidth;
+    windowHeight = document.documentElement.clientHeight;
+    scaleCanvas();
+    console.log(windowWidth, windowHeight);
+  });
+
+})(window, document);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

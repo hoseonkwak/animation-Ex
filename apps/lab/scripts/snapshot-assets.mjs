@@ -53,3 +53,34 @@ export function rewriteSnapshotAssets(text, assets, prefix, dynamicOrigins = [])
   }
   return text
 }
+
+// Upgrade only known CDN transports, preserving host/path/version and namespaces.
+const secureCdnHosts = new Set([
+  'cdnjs.cloudflare.com',
+  'ajax.googleapis.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'cdn.skypack.dev',
+  'maxcdn.bootstrapcdn.com',
+  'netdna.bootstrapcdn.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'use.fontawesome.com',
+  'cdn.materialdesignicons.com',
+])
+export function upgradeResourceTransport(text, allowedOrigins = []) {
+  const declaredHosts = new Set(
+    allowedOrigins
+      .filter((origin) => /^https:\/\/[a-z0-9.-]+$/i.test(origin))
+      .map((origin) => new URL(origin).hostname),
+  )
+  const upgrades = new Set()
+  const result = text.replace(/(?<![:\w])(?:http:)?\/\/([a-z0-9.-]+)(?=\/)/gi, (whole, host) => {
+    const knownCdn = secureCdnHosts.has(host.toLowerCase())
+    if (!knownCdn && (whole.startsWith('http:') || !declaredHosts.has(host.toLowerCase())))
+      return whole
+    upgrades.add('https://' + host.toLowerCase())
+    return 'https://' + host
+  })
+  return { text: result, origins: [...upgrades].sort() }
+}

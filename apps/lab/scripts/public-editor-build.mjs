@@ -1,0 +1,66 @@
+import { compileString } from 'sass'
+import { createHash } from 'node:crypto'
+const hash = (value) => createHash('sha256').update(value).digest('hex')
+const attribute = (value) =>
+  String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+export function buildEditorFiles(files) {
+  for (const file of files)
+    if (hash(file.content) !== file.sha256) throw new Error('PUBLIC_FILE_HASH_MISMATCH')
+  const outputs = files.map((file) => ({ ...file }))
+  const derived = (file, name, content) => ({
+    ...file,
+    name,
+    content,
+    sha256: hash(content),
+    contentHash: null,
+    clientSha256: file.sha256,
+    buildMethod: 'captured-classic-or-sass-v1',
+  })
+  for (let index = 0; index < outputs.length; index++) {
+    const file = outputs[index]
+    if (/\.s[ac]ss$/.test(file.name)) {
+      // No filesystem importer, source configuration, custom functions or package scripts.
+      const css = compileString(file.content, {
+        syntax: file.name.endsWith('.sass') ? 'indented' : 'scss',
+        importers: [
+          {
+            canonicalize(url) {
+              throw new Error('CAPTURE_IMPORT_NOT_AVAILABLE: ' + url)
+            },
+            load() {
+              throw new Error('CAPTURE_IMPORT_NOT_AVAILABLE')
+            },
+          },
+        ],
+        logger: { warn() {}, debug() {} },
+      }).css
+      outputs[index] = derived(file, file.name.replace(/\.s[ac]ss$/, '.css'), css)
+    }
+  }
+  const fragment = outputs.find((file) => file.path === '/' && file.name === 'index.pen.html')
+  const settings = outputs.find((file) => file.name === 'classic.config.json')
+  if (fragment && settings) {
+    const config = JSON.parse(settings.content)
+    const include = (values, type) =>
+      (values ?? [])
+        .filter((value) => outputs.some((file) => file.path + file.name === value))
+        .map((value) =>
+          type === 'style'
+            ? '<link rel="stylesheet" href="' + attribute(value) + '">'
+            : '<script type="module" src="' + attribute(value) + '"></script>',
+        )
+        .join('')
+    const html =
+      '<!doctype html><html class="' +
+      attribute(config.htmlClasses ?? '') +
+      '"><head><meta charset="utf-8">' +
+      (config.head ?? '') +
+      include(config.styles, 'style') +
+      '</head><body>' +
+      fragment.content +
+      include(config.scripts, 'script') +
+      '</body></html>'
+    outputs[outputs.indexOf(fragment)] = derived(fragment, 'index.html', html)
+  }
+  return outputs
+}

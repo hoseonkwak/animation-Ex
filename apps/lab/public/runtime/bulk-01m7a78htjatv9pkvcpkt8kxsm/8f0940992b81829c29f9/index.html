@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a78htjatv9pkvcpkt8kxsm/8f0940992b81829c29f9/"><!-- Source and license: /runtime/bulk-01m7a78htjatv9pkvcpkt8kxsm/8f0940992b81829c29f9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Material navigation with CSS</title>
+
+    <link rel="canonical" href="https://codepen.io/abacaj/pen/gpKEqJ">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:400,300" rel="stylesheet" type="text/css">
+
+  
+  
+  
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  color: #FFF;
+  background: #383C55;
+  overflow: hidden;
+}
+
+.navigation {
+  width: 100%;
+}
+
+.nav {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  width: 100%;
+}
+
+.nav-item {
+  overflow: hidden;
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: 20%;
+  padding: 15px 10px;
+  text-align: center;
+}
+.nav-item:first-child {
+  width: 40%;
+}
+
+.nav-item-bg {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #F1682F;
+}
+.nav-item-bg:after {
+  position: absolute;
+  background-color: #F1682F;
+  content: "";
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 100%;
+  transition: all 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.nav-item a {
+  color: #FFF;
+  font-size: 16px;
+  text-decoration: none;
+  display: block;
+}
+
+.nav-item:hover .nav-item-bg:after {
+  width: 100%;
+  background-color: #de4c0f;
+}
+
+.hero {
+  height: 450px;
+  background: #385E97;
+}
+
+.overlay {
+  border-radius: 50%;
+  width: 0px;
+  height: 0px;
+  position: absolute;
+  top: -100%;
+  left: -50%;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  border-radius: 50%;
+  transition: all 1200ms cubic-bezier(0, 0.995, 0.99, 1);
+  transition-delay: 350ms;
+}
+.overlay.is-active {
+  width: 200%;
+  height: 300%;
+  opacity: 1;
+  transition: all 600ms cubic-bezier(0, 0.995, 0.99, 1);
+}
+.overlay.is-active .modal {
+  width: 800px;
+  height: 450px;
+  opacity: 1;
+  border-radius: 0;
+  transition: all 600ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: 600ms;
+}
+.overlay.is-active .modal .modal-content-right {
+  background: #FFF;
+  height: 100%;
+}
+.overlay.is-active .modal .modal-content-right li {
+  color: #385e97;
+  border-bottom: 1px solid #385e97;
+  opacity: 1;
+  transform: translateX(0);
+  transition: all 250ms cubic-bezier(0, 0.995, 0.99, 1);
+}
+.overlay.is-active .modal .modal-content-right li:first-of-type {
+  border-bottom: 0;
+}
+.overlay.is-active .modal .modal-content-right li:nth-of-type(1) {
+  transition-delay: 2000ms;
+}
+.overlay.is-active .modal .modal-content-right li:nth-of-type(2) {
+  transition-delay: 2200ms;
+}
+.overlay.is-active .modal .modal-content-right li:nth-of-type(3) {
+  transition-delay: 2400ms;
+}
+.overlay.is-active .modal .modal-content-right li:nth-of-type(4) {
+  transition-delay: 2600ms;
+}
+.overlay.is-active .modal .modal-content-right li:nth-of-type(5) {
+  transition-delay: 2800ms;
+}
+.overlay.is-active .modal .modal-content li:nth-of-type(1) {
+  transform: translateX(0);
+  transition: all 250ms cubic-bezier(0, 0.995, 0.99, 1);
+  transition-delay: 1000ms;
+  background: #FFF;
+}
+.overlay.is-active .modal .modal-content li:nth-of-type(1) .content {
+  color: #385e97;
+}
+.overlay.is-active .modal .modal-content li {
+  transform: translateX(0);
+  transition: transform 250ms cubic-bezier(0, 0.995, 0.99, 1);
+}
+.overlay.is-active .modal .modal-content li:nth-of-type(1) {
+  transition-delay: 1100ms;
+}
+.overlay.is-active .modal .modal-content li:nth-of-type(2) {
+  transition-delay: 1300ms;
+}
+.overlay.is-active .modal .modal-content li:nth-of-type(3) {
+  transition-delay: 1500ms;
+}
+.overlay.is-active .modal .modal-content li:nth-of-type(4) {
+  transition-delay: 1700ms;
+}
+
+.modal {
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin: auto;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #31558A;
+  color: #7f8c8d;
+  opacity: 1;
+  transition: all 200ms cubic-bezier(0, 0.995, 0.99, 1);
+  overflow: hidden;
+}
+.modal .modal-content {
+  margin: 0;
+  padding: 0;
+  width: 30%;
+  float: left;
+  height: 100%;
+  overflow: hidden;
+}
+.modal .modal-content li {
+  list-style: none;
+  display: block;
+  height: 25%;
+  overflow: hidden;
+  width: 100%;
+  background: #385E97;
+  border-bottom: 1px solid #214273;
+  transform: translateX(-110%);
+}
+.modal .modal-content li:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  height: 100%;
+}
+.modal .modal-content-right {
+  float: left;
+  width: 70%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.modal .modal-content-right li {
+  display: block;
+  padding: 10px 5px;
+  color: #FFF;
+  font-size: 16px;
+  margin: 10px 20px;
+  border-bottom: 1px solid white;
+  transform: translateY(10px);
+  opacity: 0;
+}
+.modal .modal-content-right li.title {
+  border-bottom: 0;
+  color: #ededed;
+  font-size: 18px;
+  font-weight: bold;
+  font-style: italic;
+  margin-bottom: 30px;
+}
+.modal h1 {
+  margin: 0;
+}
+.modal .content {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 3px 15px;
+  color: #FFF;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+@media only screen and (max-width: 800px) {
+  .nav-item {
+    width: 100%;
+  }
+
+  .nav-item.logo {
+    width: 100%;
+  }
+
+  .overlay {
+    top: -25%;
+    left: -100%;
+    border-radius: 50%;
+  }
+
+  .overlay.is-active {
+    width: 300%;
+    height: 150%;
+  }
+  .overlay.is-active .modal {
+    width: 30%;
+    margin: auto;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <nav class="navigation">
+  <ul class="nav">
+    <li class="nav-item logo">
+      <div class="nav-item-bg"></div>
+      <a href="#">Policy<b>Genius</b></a>
+    </li>
+    <li class="nav-item" data-hover="Insurance Types">
+      <div class="nav-item-bg"></div>
+      <a href="#">Insurance Types</a>
+    </li>
+    <li class="nav-item" data-hover="Insurance Checkup">
+      <div class="nav-item-bg"></div>
+      <a href="#">Insurance Checkup</a>
+    </li>
+    <li class="nav-item" data-hover="About">
+      <div class="nav-item-bg"></div>
+      <a href="#">About</a>
+    </li>
+  </ul>
+</nav>
+<section class="hero"></section>
+<div class="overlay">
+  <div class="modal">
+    <ul class="modal-content">
+      <li>
+        <div class="content">
+          Life
+        </div>
+      </li>
+      <li>
+        <div class="content">
+          Long-Term Disability
+        </div>
+      </li>
+      <li>
+        <div class="content">
+          Pet
+        </div>
+      </li>
+      <li>
+        <div class="content">
+          Renters
+        </div>
+      </li>
+    </ul>
+    <ul class="modal-content-right">
+      <li class="title">
+        Your one stop shop for life insurance
+      </li>
+      <li>
+        Get a life insurance quote
+      </li>
+      <li>
+        Get a life insurance quote
+      </li>
+      <li>
+        Get a life insurance quote
+      </li>
+    </ul>
+  </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+var navItem = $('.nav-item');
+var overlay = $('.overlay');
+navItem.click(function () {
+  overlay.addClass('is-active');
+});
+
+overlay.click(function (e) {
+  if ($(event.target).hasClass("overlay")) {
+    $(this).removeClass('is-active');
+  } else {
+    return false;
+  }
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
