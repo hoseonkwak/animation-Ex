@@ -246,6 +246,8 @@ it('내장 폰트는 MIME 명칭보다 실제 형식을 확인하고 같은 바�
   expect(result.files).toHaveLength(1)
   expect(result.files[0]!.path).toMatch(/\/[a-f0-9]{64}\.woff2$/)
   expect(result.files[0]!.bytes).toEqual(bytes)
+  const legacyUri = uri.replace('font/ttf', 'font/x-font-woff')
+  expect(extractEmbeddedFonts(legacyUri).files[0]!.bytes).toEqual(bytes)
   expect(result.replacements.get(uri)).toBe(result.files[0]!.path)
   expect(extractEmbeddedFonts('data:font/woff;base64,SGVsbG8=')).toEqual({
     files: [],

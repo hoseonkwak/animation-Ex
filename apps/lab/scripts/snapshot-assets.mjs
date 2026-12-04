@@ -32,7 +32,7 @@ export function extractEmbeddedFonts(text) {
   const files = new Map()
   const replacements = new Map()
   const pattern =
-    /data:(?:application\/(?:font-woff2?|x-font-woff|x-font-ttf|x-font-opentype)|font\/(?:woff2?|ttf|truetype|otf|opentype))(?:;charset=[^;,"'\s]*)?;base64,\s*([A-Za-z0-9+/=\s]+)/gi
+    /data:(?:application\/(?:font-woff2?|x-font-woff|x-font-ttf|x-font-opentype)|font\/(?:x-font-woff2?|woff2?|ttf|truetype|otf|opentype))(?:;charset=[^;,"'\s]*)?;base64,\s*([A-Za-z0-9+/=\s]+)/gi
   for (const match of text.matchAll(pattern)) {
     const encoded = match[1].replace(/\s/g, '')
     const bytes = Buffer.from(encoded, 'base64')

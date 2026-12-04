@@ -500,7 +500,9 @@ async function cacheCodepenAssets(manifest, persist = true) {
       const url = queue.shift()
       const parsed = new URL(url)
       if (
-        !['assets.codepen.io', 's.cdpn.io', 'codepen.io'].includes(parsed.hostname) ||
+        !['assets.codepen.io', 's.cdpn.io', 'codepen.io', 'public.codepenassets.com'].includes(
+          parsed.hostname,
+        ) ||
         visited.has(url) ||
         !/\.(js|css|png|jpe?g|gif|webp|avif|svg|woff2?|ttf|otf|mp3|mp4|webm)$/i.test(
           parsed.pathname,

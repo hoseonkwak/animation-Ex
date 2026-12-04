@@ -23,6 +23,15 @@ const embeddedFontSlugs = new Set(
     )
     .map((item) => item.slug),
 )
+const platformAssetSlugs = new Set(
+  release.items
+    .filter((item) =>
+      item.views.some((view) =>
+        view.localErrors.some((error) => error.includes('https://public.codepenassets.com/')),
+      ),
+    )
+    .map((item) => item.slug),
+)
 let processed = 0
 while (true) {
   const manifest = JSON.parse(await readFile(sourcePath, 'utf8'))
@@ -118,16 +127,21 @@ while (true) {
       const previous = JSON.parse(await readFile(file, 'utf8'))
       if (previous.sourceSignature === sourceSignature) {
         const needsStyleMirror =
-          (embeddedFontSlugs.has(item.slug) && !previous.embeddedFontsInspected) ||
+          (embeddedFontSlugs.has(item.slug) && previous.embeddedFontsInspectionVersion !== 2) ||
           previous.externalOrigins.some((origin) =>
             ['https://assets.codepen.io', 'https://s.cdpn.io'].includes(origin),
           ) ||
           previous.stylesheets.some((style) => style.failureCode === 'STYLESHEET_TOO_LARGE')
         if (
-          (previous.policyVersion === 'public-compiled-dependencies-v7' ||
-            (previous.policyVersion === 'public-compiled-dependencies-v6' && !needsStyleMirror)) &&
+          (previous.policyVersion === 'public-compiled-dependencies-v8' ||
+            (previous.policyVersion === 'public-compiled-dependencies-v7' &&
+              !platformAssetSlugs.has(item.slug) &&
+              !needsStyleMirror) ||
+            (previous.policyVersion === 'public-compiled-dependencies-v6' &&
+              !platformAssetSlugs.has(item.slug) &&
+              !needsStyleMirror)) &&
           previous.observedSignature === observedSignature &&
-          (!embeddedFontSlugs.has(item.slug) || previous.embeddedFontsInspected)
+          (!embeddedFontSlugs.has(item.slug) || previous.embeddedFontsInspectionVersion === 2)
         )
           continue
         Object.assign(item, {
@@ -157,8 +171,9 @@ while (true) {
     const [prepared] = await prepareSnapshotDependencies([item])
     const result = {
       sourceSignature,
-      policyVersion: 'public-compiled-dependencies-v7',
+      policyVersion: 'public-compiled-dependencies-v8',
       embeddedFontsInspected: true,
+      embeddedFontsInspectionVersion: 2,
       observedSignature,
       dynamicAssetOrigins: item.dynamicAssetOrigins,
       checkedAt: new Date().toISOString(),

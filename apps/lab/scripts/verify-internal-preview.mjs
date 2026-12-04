@@ -241,7 +241,7 @@ try {
               }, time)
             }
             if (fullCatalog) {
-              await page.waitForLoadState('networkidle', { timeout: 15000 })
+              await page.waitForLoadState('networkidle', { timeout: 30000 })
               await scope.locator('body').evaluate(() => document.fonts.ready.then(() => true))
               await page.clock.fastForward(2500)
             } else await page.waitForTimeout(2500)
@@ -269,7 +269,7 @@ try {
                   .map((image) => image.currentSrc || image.src)
               })
               for (const url of broken) errors.push('IMAGE_DECODE_FAILED: ' + url)
-              await page.waitForLoadState('networkidle', { timeout: 15000 })
+              await page.waitForLoadState('networkidle', { timeout: 30000 })
             }
             await settle(2500)
             if (fullCatalog) {
