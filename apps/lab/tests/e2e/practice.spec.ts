@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import catalog from '../../server/internalPreviewCatalog.json' with { type: 'json' }
 
 test('Practice 홈에서 준비된 Kit 10개를 보고 바로 연습한다', async ({ page }, testInfo) => {
   await page.goto('/practice')
@@ -18,7 +19,10 @@ test('Practice 홈에서 준비된 Kit 10개를 보고 바로 연습한다', asy
   const card = page.locator('[data-example-id="entry-basic-1"]')
   await expect(card.getByRole('button', { name: /미리보기/ })).toBeVisible()
   const thumbnail = card.locator('.preview-thumbnail img')
-  await expect(thumbnail).toHaveAttribute('src', '/practice-thumbnails/gsap-basic-tween.png')
+  await expect(thumbnail).toHaveAttribute(
+    'src',
+    `/self-hosted-thumbnails/gsap-basic-tween-${catalog['gsap-basic-tween'].version}.png`,
+  )
   await expect
     .poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0)

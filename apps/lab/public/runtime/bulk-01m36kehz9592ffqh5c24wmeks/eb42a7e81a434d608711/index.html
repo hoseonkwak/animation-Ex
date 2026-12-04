@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kehz9592ffqh5c24wmeks/eb42a7e81a434d608711/"><!-- Source and license: /runtime/bulk-01m36kehz9592ffqh5c24wmeks/eb42a7e81a434d608711/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>CSS 3d mouse tracking with React</title>
+
+    <link rel="canonical" href="https://codepen.io/agathaco/pen/bGpzQgL">
+  
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Montserrat");
+body {
+  box-sizing: border-box;
+  background: #f1faee;
+  font-family: "Montserrat", sans-serif;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+}
+
+.wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) perspective(600px) rotateY(20deg) rotateX(10deg);
+  background: #1d3557;
+  transform-style: preserve-3d;
+  width: 200px;
+  height: 300px;
+  border-radius: 10px;
+}
+.wrapper .shape {
+  background: #457b9d;
+  border-radius: 10px;
+  width: 200px;
+  height: 300px;
+  transform: translateZ(50px) scale(0.85);
+  opacity: 0.8;
+}
+.wrapper .shape2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 250px;
+  height: 350px;
+  transform: translateZ(150px) translateX(-27px) translateY(-26px) scale(0.55);
+  border: 3px solid white;
+  background: #a8dadc;
+  opacity: 0.3;
+  border-radius: 8px;
+}
+.wrapper .shape3 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 150px;
+  height: 250px;
+  background: pink;
+  opacity: 0.5;
+  border-radius: 8px;
+  border: 3px solid hotpink;
+  transform: translateZ(200px) translateX(25px) translateY(25px) scale(0.65);
+}
+.wrapper p {
+  text-align: center;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="all-width-horizontal-pan-v1">html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}</style></head>
+
+<body translate="no">
+  <div id="app"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/15.3.1/react.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/15.3.1/react-dom.min.js"></script>
+    <script id="rendered-js">
+class App extends React.Component {
+  constructor(props) {
+    super(props);
+    this.init();
+  }
+  init() {
+    this.state = {
+      offsetX: '',
+      offsetY: '',
+      friction: 1 / 32 };
+
+    this.mouseMove = this.mouseMove.bind(this);
+  }
+  componentDidMount() {
+    document.addEventListener('mousemove', this.mouseMove);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('mousemove', this.mouseMove);
+  }
+
+  mouseMove(e) {
+    let followX = window.innerWidth / 2 - e.clientX;
+    let followY = window.innerHeight / 2 - e.clientY;
+
+    let x = 0,
+    y = 0;
+    x += (-followX - x) * this.state.friction;
+    y += (followY - y) * this.state.friction;
+    this.setState({
+      offsetX: x,
+      offsetY: y });
+
+  }
+  render() {
+    let offset = {
+      transform: `translate(-50%, -50%) perspective(600px)
+                  rotateY(${this.state.offsetX}deg)
+                  rotateX(${this.state.offsetY}deg)` };
+
+
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "wrapper", style: offset }, /*#__PURE__*/
+      React.createElement("div", { className: "shape" }), /*#__PURE__*/
+
+      React.createElement("div", { className: "shape2" }), /*#__PURE__*/
+
+      React.createElement("div", { className: "shape3" }), /*#__PURE__*/
+
+      React.createElement("p", null, "Move your mouse or finger around")));
+
+
+  }}
+
+
+ReactDOM.render( /*#__PURE__*/React.createElement(App, null), document.getElementById('app'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

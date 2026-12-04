@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7k9fzt5dt9e22vbnqk4j/1746d5b6ea11ca305526/"><!-- Source and license: /runtime/bulk-01m48w7k9fzt5dt9e22vbnqk4j/1746d5b6ea11ca305526/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Primary Colors Isometric Text</title>
+
+    <link rel="canonical" href="https://codepen.io/ykadosh/pen/jXdVdQ">
+  
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Bungee">
+  
+<style>
+html {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: Bungee;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(#fa9028, #F44336 80%);
+}
+
+.iso-text {
+  font-size: 50vmin;
+  font-weight: 700;
+  letter-spacing: 5vmin;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  white-space: pre;
+}
+.iso-text div {
+  transform: rotateX(60deg) rotateZ(-45deg) translateX(-50%) translateY(-50%) translateZ(calc(var(--depth) * 0.4vmin));
+  transform-origin: 0 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--depth);
+  text-shadow: 0 -2px 0 rgba(0, 0, 0, 0.5), 2px 0 0 rgba(0, 0, 0, 0.5), 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.iso-text div:first-child {
+  text-shadow: 0 -2px 0 rgba(0, 0, 0, 0.5), 2px 0 0 rgba(0, 0, 0, 0.5);
+}
+.iso-text div:nth-child(2) {
+  color: black;
+}
+.iso-text div:last-child {
+  color: rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 -2px 0 rgba(0, 0, 0, 0.5), 2px 0 0 rgba(0, 0, 0, 0.5), -2px 0 0 rgba(0, 0, 0, 0.5), -10px 10px 5px rgba(0, 0, 0, 0.2), -10px 10px 55px rgba(0, 0, 0, 0.3);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style></head>
+
+<body translate="no">
+  <div id="my-isometric-text">#CPC</div>
+  
+    <script id="rendered-js">
+// Play with these options to create different designs!
+const defaults = {
+  depth: 30,
+  gap: 1,
+  layersPerColor: 7,
+  faceColor: '#FDD835',
+  sideColors: ['#1E88E5', '#F44336', '#FDD835'] };
+
+
+const getColor = (i, { depth, sideColors, layersPerColor, faceColor }) => {
+  if (i === 0) {
+    return faceColor;
+  }
+  if (i > 1 && i < depth - 1) {
+    return sideColors[Math.floor((i - 2) / layersPerColor) % sideColors.length];
+  }
+};
+
+const isometricText = (target, options = {}) => {
+
+  options = { ...defaults, options };
+
+  const text = target.innerText;
+  target.innerText = '';
+  target.classList.add('iso-text');
+
+  for (let i = 0, color = 0; i < options.depth; i++, color++) {if (window.CP.shouldStopExecution(0)) break;
+    const div = document.createElement('div');
+    div.innerText = text;
+    div.style.setProperty("--depth", options.depth - i * options.gap);
+    div.style.setProperty("color", getColor(i, options));
+    target.appendChild(div);
+  }window.CP.exitedLoop(0);
+};
+
+isometricText(document.getElementById('my-isometric-text'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

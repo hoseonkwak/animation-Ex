@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m6n3a0ppn1t9h7vxw7328ccq/da1144be266b2f86b9bc/"><!-- Source and license: /runtime/bulk-01m6n3a0ppn1t9h7vxw7328ccq/da1144be266b2f86b9bc/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>CSS anchor navigation with spring-easing glow</title>
+
+    <link rel="canonical" href="https://codepen.io/editor/mysth/pen/0199620a-4588-7c47-988e-ca00d92f4ac4">
+  
+  
+  
+  
+<style>
+/* Positioning */
+:root {
+  --spring-easing: linear(0, .0018, .0069 1.15%, .026 2.3%, .0637, .1135 5.18%, .2229 7.78%, .5977 15.84%, .7014, .7904, .8641, .9228, .9676 28.8%, 1.0032 31.68%, 1.0225, 1.0352 36.29%, 1.0431 38.88%, 1.046 42.05%, 1.0448 44.35%, 1.0407 47.23%, 1.0118 61.63%, 1.0025 69.41%, .9981 80.35%, .9992 99.94%);
+  --left : 12px;
+  --top : -33px;
+}
+
+.menu {
+  list-style: none;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background-color: #fcfcfc;
+  border: 1px solid lightgray;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+}
+
+.link {
+  position: relative;
+  padding: 10px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  margin: 0 4px;
+  cursor: pointer;
+  transition: background-color .3s ease, color .3s ease;
+  
+  &:is(:hover,:focus) {
+    background-color: #f0f0f0;
+  }
+}
+
+.link:focus {
+  outline: none;
+}
+
+@keyframes dip-and-rise {
+  0% {
+    translate: 0 20px;
+  }
+  
+  40% {
+    translate: 0 20px;
+  }
+  
+  100% {
+    translate: 0 0;
+  }
+}
+
+.menu:not(:has(.link:hover, .link:focus)) li:first-of-type > .link {
+  anchor-name: --selected;
+  color: #F00;
+}
+
+.menu:has(.link:hover, .link:focus)+.anchored-pointer {
+   animation: dip-and-rise 1s ease-out;
+}
+
+.link:is(:hover, :focus) {
+  anchor-name: --selected;  
+}
+
+.anchored-pointer {
+  position: absolute;
+  position-anchor: --selected;
+  top: calc(anchor(top) - var(--top));
+  left: calc(anchor(left) - var(--left));
+  width: 10px;
+  height: 10px;
+  margin-top: calc(anchor-size(height) * -0.5);
+  display: block;
+  background-image: radial-gradient(#f44, #ffff);
+  border-radius: 50%;
+  transition: left 1s var(--spring-easing);
+  translate: 0 0;
+  will-change: transform, left;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body {
+  background-color: #f0f0f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: sans-serif;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style></head>
+
+<body translate="no">
+  <ul class="menu">
+  <li class="menu-item">
+    <a href="#" class="link">Home</a>      
+  </li>
+  <li class="menu-item">
+    <a href="#" class="link">Services</a>      
+  </li>
+  <li class="menu-item">
+    <a href="#" class="link">Team</a>
+  </li>
+  <li class="menu-item">
+    <a href="#" class="link">FAQ</a>
+  </li>
+  <li class="menu-item">
+    <a href="#" class="link">Contact</a>
+  </li>
+</ul>
+<div class="anchored-pointer">
+</div>
+  
+  
+  
+
+
+
+</body></html>

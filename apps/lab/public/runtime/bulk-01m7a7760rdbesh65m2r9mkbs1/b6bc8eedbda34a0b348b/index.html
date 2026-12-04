@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a7760rdbesh65m2r9mkbs1/b6bc8eedbda34a0b348b/"><!-- Source and license: /runtime/bulk-01m7a7760rdbesh65m2r9mkbs1/b6bc8eedbda34a0b348b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Solar System animation - Pure CSS</title>
+
+    <link rel="canonical" href="https://codepen.io/kowlor/pen/ZYYQoy">
+  
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.2.0/css/font-awesome.min.css">
+  
+<style>
+/*
+  Malik Dellidj - @Dathink
+
+  Solar System orbit animation true time scaled
+
+  Revolution of planets in earth days (from Wikipedia)
+  Mercury : ~87,5 days
+  Venus : ~224,7 days
+  Earth : ~365,2563 days
+    + Moon : ~27,3216 days (around earth)
+  Mars : ~687 days (~1,8 year)
+  Jupiter : ~4 331 days (~12 years)
+  Saturn : ~10 747 days (~30 years)
+  Uranus : ~30 589 days (~84 years)
+  Neptune : ~59 802 days (~165 years)
+  Pluto : ~90 580 days (~248 years)
+*/
+*, *:before, *:after {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font: normal 1em/1.45em "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #fff;
+  background: radial-gradient(ellipse at bottom, #1C2837 0%, #050608 100%);
+  background-attachment: fixed;
+}
+
+h1 {
+  font-weight: 300;
+  font-size: 2.5em;
+  text-transform: uppercase;
+  font-family: Lato;
+  line-height: 1.6em;
+  letter-spacing: 0.1em;
+}
+
+a, a:visited {
+  text-decoration: none;
+  color: white;
+  opacity: 0.7;
+}
+a:hover, a:visited:hover {
+  opacity: 1;
+}
+a.icon, a:visited.icon {
+  margin-right: 2px;
+  padding: 3px;
+}
+
+.description {
+  padding: 30px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  z-index: 999;
+}
+.description p {
+  font-size: 0.9em;
+}
+.description p + p {
+  margin-top: 20px;
+}
+.description p.author {
+  font-size: 0.7em;
+}
+.description p.author .fa-heart {
+  color: #860014;
+}
+
+hr {
+  margin: 26px 0;
+  border: 0;
+  border-top: 1px solid white;
+  background: transparent;
+  width: 25%;
+  opacity: 0.1;
+}
+
+code {
+  color: #ae94c0;
+  font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+  font-size: 0.9em;
+}
+
+.solar-syst {
+  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.solar-syst:after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  width: 2px;
+  top: -2px;
+  background: white;
+  box-shadow: 341px 1178px 0 0px rgba(255, 255, 255, 0.627) , 232px 1576px 0 0px rgba(255,255,255, 0.198) , 207px 206px 0 0px rgba(255,255,255, 0.512) , 1800px 758px 0 0px rgba(255,255,255, 0.576) , 1333px 569px 0 0px rgba(255,255,255, 0.952) , 1648px 1666px 0 0px rgba(255,255,255, 0.506) , 1683px 347px 0 0px rgba(255,255,255, 0.602) , 103px 83px 0 0px rgba(255,255,255, 0.138) , 958px 1082px 0 0px rgba(255,255,255, 0.104) , 1096px 1027px 0 0px rgba(255,255,255, 0.269) , 1050px 658px 0 0px rgba(255,255,255, 0.557) , 634px 83px 0 0px rgba(255,255,255, 0.388) , 421px 1783px 0 0px rgba(255,255,255, 0.899) , 1683px 1714px 0 0px rgba(255,255,255, 0.18) , 311px 858px 0 0px rgba(255,255,255, 0.881) , 465px 267px 0 0px rgba(255,255,255, 0.06) , 297px 545px 0 0px rgba(255,255,255, 0.253) , 1740px 592px 0 0px rgba(255,255,255, 0.524) , 739px 1525px 0 0px rgba(255,255,255, 0.841) , 1725px 255px 0 0px rgba(255,255,255, 0.805) , 1166px 189px 0 0px rgba(255,255,255, 0.596) , 1214px 530px 0 0px rgba(255,255,255, 0.52) , 1070px 655px 0 0px rgba(255,255,255, 0.801) , 1772px 1154px 0 0px rgba(255,255,255, 0.244) , 1221px 556px 0 0px rgba(255,255,255, 0.67) , 445px 261px 0 0px rgba(255,255,255, 0.77) , 701px 1310px 0 0px rgba(255,255,255, 0.558) , 426px 1738px 0 0px rgba(255,255,255, 0.437) , 178px 205px 0 0px rgba(255,255,255, 0.672) , 1193px 1350px 0 0px rgba(255,255,255, 0.27) , 944px 1669px 0 0px rgba(255,255,255, 0.222) , 1311px 1145px 0 0px rgba(255,255,255, 0.794) , 136px 1234px 0 0px rgba(255,255,255, 0.106) , 1232px 657px 0 0px rgba(255,255,255, 0.721) , 886px 1074px 0 0px rgba(255,255,255, 0.585) , 962px 1249px 0 0px rgba(255,255,255, 0.511) , 732px 1352px 0 0px rgba(255,255,255, 0.171) , 1655px 43px 0 0px rgba(255,255,255, 0.217) , 448px 1677px 0 0px rgba(255,255,255, 0.252) , 368px 1319px 0 0px rgba(255,255,255, 0.181) , 667px 866px 0 0px rgba(255,255,255, 0.862) , 264px 200px 0 0px rgba(255,255,255, 0.784) , 1392px 852px 0 0px rgba(255,255,255, 0.176) , 323px 1702px 0 0px rgba(255,255,255, 0.842) , 1698px 239px 0 0px rgba(255,255,255, 0.154) , 1529px 524px 0 0px rgba(255,255,255, 0.446) , 403px 1724px 0 0px rgba(255,255,255, 0.03) , 535px 243px 0 0px rgba(255,255,255, 0.6) , 730px 1416px 0 0px rgba(255,255,255, 0.939) , 424px 1054px 0 0px rgba(255,255,255, 0.189) , 860px 943px 0 0px rgba(255,255,255, 0.413) , 1211px 1682px 0 0px rgba(255,255,255, 0.983) , 290px 1294px 0 0px rgba(255,255,255, 0.776) , 1586px 658px 0 0px rgba(255,255,255, 0.554) , 32px 1070px 0 0px rgba(255,255,255, 0.909) , 1178px 205px 0 0px rgba(255,255,255, 0.51) , 1376px 408px 0 0px rgba(255,255,255, 0.325) , 778px 799px 0 0px rgba(255,255,255, 0.195) , 727px 625px 0 0px rgba(255,255,255, 0.812) , 945px 1604px 0 0px rgba(255,255,255, 0.611) , 1320px 552px 0 0px rgba(255,255,255, 0.647) , 238px 1325px 0 0px rgba(255,255,255, 0.648) , 374px 1455px 0 0px rgba(255,255,255, 0.23) , 1144px 1223px 0 0px rgba(255,255,255, 0.886) , 1429px 360px 0 0px rgba(255,255,255, 0.119) , 179px 1551px 0 0px rgba(255,255,255, 0.866) , 708px 1576px 0 0px rgba(255,255,255, 0.451) , 1353px 1154px 0 0px rgba(255,255,255, 0.064) , 928px 396px 0 0px rgba(255,255,255, 0.68) , 1241px 1600px 0 0px rgba(255,255,255, 0.939) , 6px 237px 0 0px rgba(255,255,255, 0.649) , 1336px 1741px 0 0px rgba(255,255,255, 0.837) , 451px 1149px 0 0px rgba(255,255,255, 0.454) , 123px 1749px 0 0px rgba(255,255,255, 0.375) , 1262px 550px 0 0px rgba(255,255,255, 0.849) , 1494px 1235px 0 0px rgba(255,255,255, 0.064) , 456px 814px 0 0px rgba(255,255,255, 0.383) , 1512px 326px 0 0px rgba(255,255,255, 0.416) , 1036px 1331px 0 0px rgba(255,255,255, 0.59) , 24px 1699px 0 0px rgba(255,255,255, 0.281) , 1120px 1074px 0 0px rgba(255,255,255, 0.519) , 1698px 79px 0 0px rgba(255,255,255, 0.914) , 1453px 620px 0 0px rgba(255,255,255, 0.081) , 270px 103px 0 0px rgba(255,255,255, 0.566) , 652px 1066px 0 0px rgba(255,255,255, 0.837) , 1232px 926px 0 0px rgba(255,255,255, 0.276) , 1234px 1520px 0 0px rgba(255,255,255, 0.1) , 719px 1277px 0 0px rgba(255,255,255, 0.141) , 564px 344px 0 0px rgba(255,255,255, 0.744) , 1408px 890px 0 0px rgba(255,255,255, 0.494) , 1180px 463px 0 0px rgba(255,255,255, 0.929) , 1211px 164px 0 0px rgba(255,255,255, 0.459) , 864px 97px 0 0px rgba(255,255,255, 0.432) , 827px 538px 0 0px rgba(255,255,255, 0.349) , 656px 596px 0 0px rgba(255,255,255, 0.189) , 1524px 285px 0 0px rgba(255,255,255, 0.209) , 1669px 1786px 0 0px rgba(255,255,255, 0.933) , 912px 615px 0 0px rgba(255,255,255, 0.712) , 832px 189px 0 0px rgba(255,255,255, 0.023) , 1181px 823px 0 0px rgba(255,255,255, 0.807) , 388px 491px 0 0px rgba(255,255,255, 0.029) , 800px 2px 0 0px rgba(255,255,255, 0.553) , 253px 659px 0 0px rgba(255,255,255, 0.997) , 815px 239px 0 0px rgba(255,255,255, 0.138) , 113px 90px 0 0px rgba(255,255,255, 0.316) , 25px 1712px 0 0px rgba(255,255,255, 0.182) , 1559px 896px 0 0px rgba(255,255,255, 0.527) , 492px 522px 0 0px rgba(255,255,255, 0.875) , 581px 99px 0 0px rgba(255,255,255, 0.886) , 1158px 909px 0 0px rgba(255,255,255, 0.371) , 1010px 1613px 0 0px rgba(255,255,255, 0.97) , 565px 1092px 0 0px rgba(255,255,255, 0.988) , 1395px 2px 0 0px rgba(255,255,255, 0.669) , 758px 354px 0 0px rgba(255,255,255, 0.155) , 400px 759px 0 0px rgba(255,255,255, 0.825) , 1076px 377px 0 0px rgba(255,255,255, 0.56) , 711px 1568px 0 0px rgba(255,255,255, 0.961) , 359px 1211px 0 0px rgba(255,255,255, 0.182) , 209px 394px 0 0px rgba(255,255,255, 0.527) , 1195px 868px 0 0px rgba(255,255,255, 0.005) , 656px 1090px 0 0px rgba(255,255,255, 0.932) , 1721px 251px 0 0px rgba(255,255,255, 0.944) , 848px 1357px 0 0px rgba(255,255,255, 0.973) , 1419px 1099px 0 0px rgba(255,255,255, 0.418) , 620px 1687px 0 0px rgba(255,255,255, 0.197) , 1689px 1238px 0 0px rgba(255,255,255, 0.881) , 1121px 798px 0 0px rgba(255,255,255, 0.651) , 171px 809px 0 0px rgba(255,255,255, 0.762) , 1461px 424px 0 0px rgba(255,255,255, 0.023) , 431px 189px 0 0px rgba(255,255,255, 0.606) , 23px 325px 0 0px rgba(255,255,255, 0.055) , 1176px 475px 0 0px rgba(255,255,255, 0.947) , 672px 1330px 0 0px rgba(255,255,255, 0.25) , 584px 39px 0 0px rgba(255,255,255, 0.851) , 598px 342px 0 0px rgba(255,255,255, 0.22) , 520px 1018px 0 0px rgba(255,255,255, 0.408) , 1013px 1368px 0 0px rgba(255,255,255, 0.123) , 222px 762px 0 0px rgba(255,255,255, 0.305) , 1508px 1228px 0 0px rgba(255,255,255, 0.296) , 604px 1184px 0 0px rgba(255,255,255, 0.976) , 735px 1602px 0 0px rgba(255,255,255, 0.901) , 713px 134px 0 0px rgba(255,255,255, 0.101) , 1001px 629px 0 0px rgba(255,255,255, 0.873) , 1076px 1724px 0 0px rgba(255,255,255, 0.941) , 1257px 1417px 0 0px rgba(255,255,255, 0.572) , 56px 1523px 0 0px rgba(255,255,255, 0.838) , 1486px 1176px 0 0px rgba(255,255,255, 0.635) , 1467px 1798px 0 0px rgba(255,255,255, 0.059) , 1476px 1298px 0 0px rgba(255,255,255, 0.852) , 544px 395px 0 0px rgba(255,255,255, 0.946) , 466px 1324px 0 0px rgba(255,255,255, 0.277) , 1764px 711px 0 0px rgba(255,255,255, 0.574) , 580px 286px 0 0px rgba(255,255,255, 0.882) , 1140px 1422px 0 0px rgba(255,255,255, 0.02) , 1647px 697px 0 0px rgba(255,255,255, 0.462) , 451px 308px 0 0px rgba(255,255,255, 0.034) , 979px 1421px 0 0px rgba(255,255,255, 0.047) , 1704px 120px 0 0px rgba(255,255,255, 0.852) , 789px 716px 0 0px rgba(255,255,255, 0.583) , 928px 135px 0 0px rgba(255,255,255, 0.317) , 1651px 389px 0 0px rgba(255,255,255, 0.976) , 1126px 1485px 0 0px rgba(255,255,255, 0.65) , 1581px 1769px 0 0px rgba(255,255,255, 0.822) , 157px 1365px 0 0px rgba(255,255,255, 0.221) , 1313px 1680px 0 0px rgba(255,255,255, 0.797) , 1464px 714px 0 0px rgba(255,255,255, 0.486) , 1748px 1322px 0 0px rgba(255,255,255, 0.164) , 1310px 1533px 0 0px rgba(255,255,255, 0.231) , 423px 122px 0 0px rgba(255,255,255, 0.013) , 509px 939px 0 0px rgba(255,255,255, 0.456) , 175px 345px 0 0px rgba(255,255,255, 0.312) , 1689px 16px 0 0px rgba(255,255,255, 0.469) , 1118px 1658px 0 0px rgba(255,255,255, 0.701) , 1654px 33px 0 0px rgba(255,255,255, 0.644) , 1791px 1172px 0 0px rgba(255,255,255, 0.202) , 1621px 1744px 0 0px rgba(255,255,255, 0.278) , 137px 585px 0 0px rgba(255,255,255, 0.405) , 1781px 1074px 0 0px rgba(255,255,255, 0.601) , 855px 450px 0 0px rgba(255,255,255, 0.954) , 304px 1120px 0 0px rgba(255,255,255, 0.852) , 1254px 1px 0 0px rgba(255,255,255, 0.266) , 203px 814px 0 0px rgba(255,255,255, 0.373) , 1016px 523px 0 0px rgba(255,255,255, 0.901) , 1400px 467px 0 0px rgba(255,255,255, 0.995) , 1000px 599px 0 0px rgba(255,255,255, 0.631) , 286px 957px 0 0px rgba(255,255,255, 0.387) , 1054px 1657px 0 0px rgba(255,255,255, 0.648) , 170px 1509px 0 0px rgba(255,255,255, 0.997) , 758px 249px 0 0px rgba(255,255,255, 0.859) , 1186px 294px 0 0px rgba(255,255,255, 0.207) , 1078px 1501px 0 0px rgba(255,255,255, 0.507) , 169px 220px 0 0px rgba(255,255,255, 0.717) , 798px 1362px 0 0px rgba(255,255,255, 0.139) , 1127px 1783px 0 0px rgba(255,255,255, 0.384) , 420px 1487px 0 0px rgba(255,255,255, 0.385) , 686px 288px 0 0px rgba(255,255,255, 0.738) , 377px 1650px 0 0px rgba(255,255,255, 0.629) , 1524px 1690px 0 0px rgba(255,255,255, 0.029) , 1014px 1748px 0 0px rgba(255,255,255, 0.53) , 1356px 579px 0 0px rgba(255,255,255, 0.95) , 562px 1431px 0 0px rgba(255,255,255, 0.025) , 1212px 139px 0 0px rgba(255,255,255, 0.206) , 919px 142px 0 0px rgba(255,255,255, 0.908) , 1130px 666px 0 0px rgba(255,255,255, 0.953) , 804px 986px 0 0px rgba(255,255,255, 0.372) , 147px 776px 0 0px rgba(255,255,255, 0.508) , 656px 1314px 0 0px rgba(255,255,255, 0.537) , 730px 1288px 0 0px rgba(255,255,255, 0.73) , 564px 1088px 0 0px rgba(255,255,255, 0.901) , 825px 491px 0 0px rgba(255,255,255, 0.245) , 493px 1142px 0 0px rgba(255,255,255, 0.087) , 956px 450px 0 0px rgba(255,255,255, 0.765) , 289px 1106px 0 0px rgba(255,255,255, 0.855) , 1031px 925px 0 0px rgba(255,255,255, 0.071) , 277px 100px 0 0px rgba(255,255,255, 0.546) , 114px 41px 0 0px rgba(255,255,255, 0.685) , 83px 1112px 0 0px rgba(255,255,255, 0.436) , 1644px 1460px 0 0px rgba(255,255,255, 0.512) , 486px 421px 0 0px rgba(255,255,255, 0.859) , 1246px 968px 0 0px rgba(255,255,255, 0.943) , 886px 702px 0 0px rgba(255,255,255, 0.143) , 148px 620px 0 0px rgba(255,255,255, 0.01) , 442px 843px 0 0px rgba(255,255,255, 0.643) , 1785px 695px 0 0px rgba(255,255,255, 0.183) , 899px 804px 0 0px rgba(255,255,255, 0.162) , 771px 1015px 0 0px rgba(255,255,255, 0.346) , 1317px 1045px 0 0px rgba(255,255,255, 0.902) , 1163px 575px 0 0px rgba(255,255,255, 0.216) , 736px 694px 0 0px rgba(255,255,255, 0.053) , 733px 1532px 0 0px rgba(255,255,255, 0.44) , 239px 153px 0 0px rgba(255,255,255, 0.13) , 595px 304px 0 0px rgba(255,255,255, 0.678) , 1112px 422px 0 0px rgba(255,255,255, 0.337) , 773px 1416px 0 0px rgba(255,255,255, 0.686) , 1550px 870px 0 0px rgba(255,255,255, 0.866) , 1541px 1470px 0 0px rgba(255,255,255, 0.538) , 888px 1490px 0 0px rgba(255,255,255, 0.253) , 620px 1252px 0 0px rgba(255,255,255, 0.632) , 1229px 1752px 0 0px rgba(255,255,255, 0.863) , 679px 1559px 0 0px rgba(255,255,255, 0.01) , 366px 483px 0 0px rgba(255,255,255, 0.811) , 1232px 232px 0 0px rgba(255,255,255, 0.972) , 288px 1065px 0 0px rgba(255,255,255, 0.596) , 1723px 819px 0 0px rgba(255,255,255, 0.801) , 163px 1245px 0 0px rgba(255,255,255, 0.407) , 1621px 291px 0 0px rgba(255,255,255, 0.664) , 283px 467px 0 0px rgba(255,255,255, 0.216) , 970px 1014px 0 0px rgba(255,255,255, 0.018) , 131px 1403px 0 0px rgba(255,255,255, 0.299) , 910px 892px 0 0px rgba(255,255,255, 0.303) , 293px 1582px 0 0px rgba(255,255,255, 0.708) , 468px 1511px 0 0px rgba(255,255,255, 0.276) , 382px 39px 0 0px rgba(255,255,255, 0.873) , 177px 806px 0 0px rgba(255,255,255, 0.33) , 82px 1676px 0 0px rgba(255,255,255, 0.33) , 218px 402px 0 0px rgba(255,255,255, 0.408) , 643px 76px 0 0px rgba(255,255,255, 0.535) , 872px 626px 0 0px rgba(255,255,255, 0.414) , 352px 1739px 0 0px rgba(255,255,255, 0.695) , 1740px 533px 0 0px rgba(255,255,255, 0.913) , 1001px 736px 0 0px rgba(255,255,255, 0.997) , 11px 858px 0 0px rgba(255,255,255, 0.141) , 1133px 700px 0 0px rgba(255,255,255, 0.987) , 180px 1775px 0 0px rgba(255,255,255, 0.866) , 493px 1507px 0 0px rgba(255,255,255, 0.519) , 316px 420px 0 0px rgba(255,255,255, 0.983) , 1309px 1499px 0 0px rgba(255,255,255, 0.598) , 1788px 268px 0 0px rgba(255,255,255, 0.468) , 1448px 1166px 0 0px rgba(255,255,255, 0.947) , 838px 1752px 0 0px rgba(255,255,255, 0.01) , 1650px 1464px 0 0px rgba(255,255,255, 0.633) , 276px 84px 0 0px rgba(255,255,255, 0.787) , 320px 811px 0 0px rgba(255,255,255, 0.327) , 431px 648px 0 0px rgba(255,255,255, 0.754) , 1592px 403px 0 0px rgba(255,255,255, 0.673) , 597px 682px 0 0px rgba(255,255,255, 0.018) , 1318px 1536px 0 0px rgba(255,255,255, 0.708) , 1618px 971px 0 0px rgba(255,255,255, 0.201) , 1625px 113px 0 0px rgba(255,255,255, 0.133) , 1114px 593px 0 0px rgba(255,255,255, 0.012) , 301px 1070px 0 0px rgba(255,255,255, 0.307) , 1115px 416px 0 0px rgba(255,255,255, 0.811) , 1014px 1637px 0 0px rgba(255,255,255, 0.623) , 34px 1329px 0 0px rgba(255,255,255, 0.588) , 1262px 315px 0 0px rgba(255,255,255, 0.775) , 1714px 550px 0 0px rgba(255,255,255, 0.292) , 728px 985px 0 0px rgba(255,255,255, 0.734) , 1486px 478px 0 0px rgba(255,255,255, 0.217) , 72px 65px 0 0px rgba(255,255,255, 0.491) , 461px 1380px 0 0px rgba(255,255,255, 0.623) , 471px 553px 0 0px rgba(255,255,255, 0.48) , 1231px 1547px 0 0px rgba(255,255,255, 0.091) , 813px 1550px 0 0px rgba(255,255,255, 0.439) , 136px 1400px 0 0px rgba(255,255,255, 0.738) , 334px 1179px 0 0px rgba(255,255,255, 0.421) , 599px 89px 0 0px rgba(255,255,255, 0.471) , 873px 70px 0 0px rgba(255,255,255, 0.954) , 1436px 1749px 0 0px rgba(255,255,255, 0.897) , 508px 1237px 0 0px rgba(255,255,255, 0.114) , 199px 1314px 0 0px rgba(255,255,255, 0.652) , 765px 71px 0 0px rgba(255,255,255, 0.458) , 237px 1035px 0 0px rgba(255,255,255, 0.575) , 1139px 225px 0 0px rgba(255,255,255, 0.825) , 933px 1464px 0 0px rgba(255,255,255, 0.439) , 951px 1162px 0 0px rgba(255,255,255, 0.36) , 74px 247px 0 0px rgba(255,255,255, 0.444) , 744px 1061px 0 0px rgba(255,255,255, 0.273) , 947px 1022px 0 0px rgba(255,255,255, 0.495) , 212px 1468px 0 0px rgba(255,255,255, 0.271) , 1642px 1783px 0 0px rgba(255,255,255, 0.453) , 508px 1477px 0 0px rgba(255,255,255, 0.839) , 172px 522px 0 0px rgba(255,255,255, 0.91) , 651px 58px 0 0px rgba(255,255,255, 0.994) , 244px 823px 0 0px rgba(255,255,255, 0.878) , 1439px 1013px 0 0px rgba(255,255,255, 0.536) , 1491px 1257px 0 0px rgba(255,255,255, 0.371) , 217px 1146px 0 0px rgba(255,255,255, 0.608) , 1695px 1643px 0 0px rgba(255,255,255, 0.859) , 1310px 566px 0 0px rgba(255,255,255, 0.728) , 1652px 1079px 0 0px rgba(255,255,255, 0.528) , 1004px 1292px 0 0px rgba(255,255,255, 0.879) , 114px 16px 0 0px rgba(255,255,255, 0.315) , 1356px 1794px 0 0px rgba(255,255,255, 0.415) , 395px 659px 0 0px rgba(255,255,255, 0.06) , 699px 1242px 0 0px rgba(255,255,255, 0.334) , 270px 370px 0 0px rgba(255,255,255, 0.135) , 1170px 1536px 0 0px rgba(255,255,255, 0.595) , 1307px 1543px 0 0px rgba(255,255,255, 0.307) , 419px 510px 0 0px rgba(255,255,255, 0.065) , 1800px 1213px 0 0px rgba(255,255,255, 0.915) , 1715px 5px 0 0px rgba(255,255,255, 0.594) , 1305px 1608px 0 0px rgba(255,255,255, 0.167) , 720px 79px 0 0px rgba(255,255,255, 0.847) , 982px 1457px 0 0px rgba(255,255,255, 0.502) , 660px 577px 0 0px rgba(255,255,255, 0.947) , 916px 1383px 0 0px rgba(255,255,255, 0.051) , 104px 1246px 0 0px rgba(255,255,255, 0.327) , 167px 658px 0 0px rgba(255,255,255, 0.941) , 957px 1011px 0 0px rgba(255,255,255, 0.668) , 1297px 1226px 0 0px rgba(255,255,255, 0.306) , 1141px 146px 0 0px rgba(255,255,255, 0.461) , 947px 1194px 0 0px rgba(255,255,255, 0.608) , 1324px 1px 0 0px rgba(255,255,255, 0.222) , 1451px 833px 0 0px rgba(255,255,255, 0.704) , 457px 1755px 0 0px rgba(255,255,255, 0.981) , 381px 846px 0 0px rgba(255,255,255, 0.876) , 1784px 143px 0 0px rgba(255,255,255, 0.871) , 1246px 83px 0 0px rgba(255,255,255, 0.982) , 1445px 292px 0 0px rgba(255,255,255, 0.608) , 1400px 1370px 0 0px rgba(255,255,255, 0.35) , 272px 1711px 0 0px rgba(255,255,255, 0.365) , 53px 1441px 0 0px rgba(255,255,255, 0.479) , 302px 253px 0 0px rgba(255,255,255, 0.617) , 1477px 1593px 0 0px rgba(255,255,255, 0.393) , 1048px 1012px 0 0px rgba(255,255,255, 0.044) , 297px 904px 0 0px rgba(255,255,255, 0.371) , 133px 1328px 0 0px rgba(255,255,255, 0.231) , 1279px 1233px 0 0px rgba(255,255,255, 0.525) , 577px 1592px 0 0px rgba(255,255,255, 0.931) , 1663px 1353px 0 0px rgba(255,255,255, 0.985) , 658px 323px 0 0px rgba(255,255,255, 0.194) , 716px 446px 0 0px rgba(255,255,255, 0.008) , 1097px 1481px 0 0px rgba(255,255,255, 0.628) , 1609px 153px 0 0px rgba(255,255,255, 0.446) , 786px 378px 0 0px rgba(255,255,255, 0.684) , 1040px 249px 0 0px rgba(255,255,255, 0.478) , 974px 1524px 0 0px rgba(255,255,255, 0.167) , 1095px 479px 0 0px rgba(255,255,255, 0.133) , 1767px 1138px 0 0px rgba(255,255,255, 0.257) , 331px 1599px 0 0px rgba(255,255,255, 0.586) , 1638px 546px 0 0px rgba(255,255,255, 0.308) , 1463px 1447px 0 0px rgba(255,255,255, 0.546) , 1628px 1693px 0 0px rgba(255,255,255, 0.33) , 1018px 60px 0 0px rgba(255,255,255, 0.261) , 199px 181px 0 0px rgba(255,255,255, 0.306) , 783px 1259px 0 0px rgba(255,255,255, 0.677) , 1733px 736px 0 0px rgba(255,255,255, 0.031) , 1751px 1736px 0 0px rgba(255,255,255, 0.512) , 708px 680px 0 0px rgba(255,255,255, 0.782) , 1786px 510px 0 0px rgba(255,255,255, 0.5) , 313px 1332px 0 0px rgba(255,255,255, 0.913) , 377px 1471px 0 0px rgba(255,255,255, 0.956) , 1218px 1472px 0 0px rgba(255,255,255, 0.718) , 191px 998px 0 0px rgba(255,255,255, 0.037) , 1491px 1428px 0 0px rgba(255,255,255, 0.795) , 1449px 1220px 0 0px rgba(255,255,255, 0.855) , 1539px 1722px 0 0px rgba(255,255,255, 0.386) , 791px 1032px 0 0px rgba(255,255,255, 0.426) , 1548px 995px 0 0px rgba(255,255,255, 0.99) , 221px 656px 0 0px rgba(255,255,255, 0.282) , 474px 438px 0 0px rgba(255,255,255, 0.973) , 1340px 1516px 0 0px rgba(255,255,255, 0.608) , 11px 1009px 0 0px rgba(255,255,255, 0.976) , 1071px 940px 0 0px rgba(255,255,255, 0.828) , 654px 820px 0 0px rgba(255,255,255, 0.415) , 1613px 861px 0 0px rgba(255,255,255, 0.714) , 1409px 1265px 0 0px rgba(255,255,255, 0.245) , 955px 969px 0 0px rgba(255,255,255, 0.671) , 392px 1283px 0 0px rgba(255,255,255, 0.854) , 1021px 429px 0 0px rgba(255,255,255, 0.855) , 161px 1774px 0 0px rgba(255,255,255, 0.883) , 1220px 1466px 0 0px rgba(255,255,255, 0.75) , 530px 127px 0 0px rgba(255,255,255, 0.916) , 1076px 1796px 0 0px rgba(255,255,255, 0.782) , 824px 579px 0 0px rgba(255,255,255, 0.377) , 1363px 80px 0 0px rgba(255,255,255, 0.899) , 1290px 1355px 0 0px rgba(255,255,255, 0.169) , 360px 1314px 0 0px rgba(255,255,255, 0.119) , 1055px 1269px 0 0px rgba(255,255,255, 0.382) , 141px 1625px 0 0px rgba(255,255,255, 0.892) , 637px 6px 0 0px rgba(255,255,255, 0.407) , 1252px 260px 0 0px rgba(255,255,255, 0.22) , 1089px 585px 0 0px rgba(255,255,255, 0.364) , 1292px 1245px 0 0px rgba(255,255,255, 0.699) , 1486px 1552px 0 0px rgba(255,255,255, 0.481) , 488px 1367px 0 0px rgba(255,255,255, 0.698) , 336px 980px 0 0px rgba(255,255,255, 0.279) , 1591px 124px 0 0px rgba(255,255,255, 0.006) , 1233px 1398px 0 0px rgba(255,255,255, 0.052) , 816px 203px 0 0px rgba(255,255,255, 0.523) , 185px 569px 0 0px rgba(255,255,255, 0.982) , 1728px 1596px 0 0px rgba(255,255,255, 0.468) , 866px 1664px 0 0px rgba(255,255,255, 0.766) , 957px 1612px 0 0px rgba(255,255,255, 0.033) , 558px 1147px 0 0px rgba(255,255,255, 0.355) , 937px 1796px 0 0px rgba(255,255,255, 0.573) , 425px 1410px 0 0px rgba(255,255,255, 0.259) , 1664px 1251px 0 0px rgba(255,255,255, 0.326) , 832px 584px 0 0px rgba(255,255,255, 0.084) , 1080px 1504px 0 0px rgba(255,255,255, 0.818) , 1200px 936px 0 0px rgba(255,255,255, 0.823) , 741px 1579px 0 0px rgba(255,255,255, 0.111) , 37px 162px 0 0px rgba(255,255,255, 0.56) , 611px 880px 0 0px rgba(255,255,255, 0.395) , 762px 109px 0 0px rgba(255,255,255, 0.632) , 1236px 1772px 0 0px rgba(255,255,255, 0.68) , 62px 19px 0 0px rgba(255,255,255, 0.942) , 653px 84px 0 0px rgba(255,255,255, 0.043) , 1048px 805px 0 0px rgba(255,255,255, 0.127) , 1304px 207px 0 0px rgba(255,255,255, 0.479) , 919px 274px 0 0px rgba(255,255,255, 0.744) , 12px 436px 0 0px rgba(255,255,255, 0.278) , 1127px 1388px 0 0px rgba(255,255,255, 0.29) , 236px 1001px 0 0px rgba(255,255,255, 0.638) , 1076px 1731px 0 0px rgba(255,255,255, 0.942) , 936px 1296px 0 0px rgba(255,255,255, 0.722) , 313px 326px 0 0px rgba(255,255,255, 0.955) , 811px 1326px 0 0px rgba(255,255,255, 0.841) , 858px 1282px 0 0px rgba(255,255,255, 0.967) , 1616px 128px 0 0px rgba(255,255,255, 0.492) , 896px 191px 0 0px rgba(255,255,255, 0.251) , 1677px 1081px 0 0px rgba(255,255,255, 0.381) , 235px 1758px 0 0px rgba(255,255,255, 0.291) , 82px 424px 0 0px rgba(255,255,255, 0.722) , 1026px 522px 0 0px rgba(255,255,255, 0.989) , 825px 734px 0 0px rgba(255,255,255, 0.151) , 1646px 304px 0 0px rgba(255,255,255, 0.36) , 299px 1152px 0 0px rgba(255,255,255, 0.02) , 1564px 349px 0 0px rgba(255,255,255, 0.635) , 1178px 907px 0 0px rgba(255,255,255, 0.826) , 176px 90px 0 0px rgba(255,255,255, 0.226) , 940px 1454px 0 0px rgba(255,255,255, 0.955) , 718px 1784px 0 0px rgba(255,255,255, 0.922) , 195px 1542px 0 0px rgba(255,255,255, 0.971) , 1590px 1332px 0 0px rgba(255,255,255, 0.173) , 992px 602px 0 0px rgba(255,255,255, 0.359) , 1016px 308px 0 0px rgba(255,255,255, 0.423) , 1098px 925px 0 0px rgba(255,255,255, 0.761) , 450px 123px 0 0px rgba(255,255,255, 0.462) , 1603px 1156px 0 0px rgba(255,255,255, 0.937) , 1215px 1694px 0 0px rgba(255,255,255, 0.934) , 295px 1180px 0 0px rgba(255,255,255, 0.199) , 871px 1414px 0 0px rgba(255,255,255, 0.699) , 387px 424px 0 0px rgba(255,255,255, 0.057) , 741px 137px 0 0px rgba(255,255,255, 0.643) , 45px 1798px 0 0px rgba(255,255,255, 0.081) , 373px 1632px 0 0px rgba(255,255,255, 0.875) , 192px 1481px 0 0px rgba(255,255,255, 0.756) , 1797px 911px 0 0px rgba(255,255,255, 0.6) , 1191px 542px 0 0px rgba(255,255,255, 0.75) , 708px 1062px 0 0px rgba(255,255,255, 0.874) , 276px 934px 0 0px rgba(255,255,255, 0.434) , 747px 93px 0 0px rgba(255,255,255, 0.636) , 115px 1058px 0 0px rgba(255,255,255, 0.51) , 1178px 1023px 0 0px rgba(255,255,255, 0.757) , 682px 824px 0 0px rgba(255,255,255, 0.967) , 574px 1001px 0 0px rgba(255,255,255, 0.991) , 1366px 1054px 0 0px rgba(255,255,255, 0.694) , 552px 1477px 0 0px rgba(255,255,255, 0.618) , 28px 945px 0 0px rgba(255,255,255, 0.488) , 1671px 1492px 0 0px rgba(255,255,255, 0.196) , 1503px 493px 0 0px rgba(255,255,255, 0.892) , 1476px 335px 0 0px rgba(255,255,255, 0.265) , 1556px 1433px 0 0px rgba(255,255,255, 0.815) , 1300px 1531px 0 0px rgba(255,255,255, 0.667) , 1046px 944px 0 0px rgba(255,255,255, 0.849) , 726px 1115px 0 0px rgba(255,255,255, 0.303) , 868px 366px 0 0px rgba(255,255,255, 0.512) , 790px 782px 0 0px rgba(255,255,255, 0.438) , 545px 1149px 0 0px rgba(255,255,255, 0.432);
+  border-radius: 100px;
+}
+.solar-syst div {
+  border-radius: 1000px;
+  top: 50%;
+  left: 50%;
+  position: absolute;
+  z-index: 999;
+}
+.solar-syst div:not(.sun) {
+  border: 1px solid rgba(102, 166, 229, 0.12);
+}
+.solar-syst div:not(.sun):before {
+  left: 50%;
+  border-radius: 100px;
+  content: "";
+  position: absolute;
+}
+.solar-syst div:not(.asteroids-belt):before {
+  box-shadow: inset 0 6px 0 -2px rgba(0, 0, 0, 0.25);
+}
+
+.sun {
+  background: radial-gradient(ellipse at center, #ffd000 1%, #f9b700 39%, #f9b700 39%, #e06317 100%);
+  height: 40px;
+  width: 40px;
+  margin-top: -20px;
+  margin-left: -20px;
+  background-clip: padding-box;
+  border: 0 !important;
+  background-position: -28px -103px;
+  background-size: 175%;
+  box-shadow: 0 0 10px 2px rgba(255, 107, 0, 0.4), 0 0 22px 11px rgba(255, 203, 0, 0.13);
+}
+
+.mercury {
+  height: 70px;
+  width: 70px;
+  margin-top: -35px;
+  margin-left: -35px;
+  animation: orb 7.1867343561s linear infinite;
+}
+.mercury:before {
+  height: 4px;
+  width: 4px;
+  background: #9f5e26;
+  margin-top: -2px;
+  margin-left: -2px;
+}
+
+.venus {
+  height: 100px;
+  width: 100px;
+  margin-top: -50px;
+  margin-left: -50px;
+  animation: orb 18.4555338265s linear infinite;
+}
+.venus:before {
+  height: 8px;
+  width: 8px;
+  background: #BEB768;
+  margin-top: -4px;
+  margin-left: -4px;
+}
+
+.earth {
+  height: 145px;
+  width: 145px;
+  margin-top: -72.5px;
+  margin-left: -72.5px;
+  animation: orb 30s linear infinite;
+}
+.earth:before {
+  height: 6px;
+  width: 6px;
+  background: #11abe9;
+  margin-top: -3px;
+  margin-left: -3px;
+}
+.earth:after {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 50%;
+  top: 0px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 100px;
+  box-shadow: 0 -10px 0 -8px grey;
+  animation: orb 2.2440352158s linear infinite;
+}
+
+.mars {
+  height: 190px;
+  width: 190px;
+  margin-top: -95px;
+  margin-left: -95px;
+  animation: orb 56.4261314589s linear infinite;
+}
+.mars:before {
+  height: 6px;
+  width: 6px;
+  background: #cf3921;
+  margin-top: -3px;
+  margin-left: -3px;
+}
+
+.jupiter {
+  height: 340px;
+  width: 340px;
+  margin-top: -170px;
+  margin-left: -170px;
+  animation: orb 355.7228171013s linear infinite;
+}
+.jupiter:before {
+  height: 18px;
+  width: 18px;
+  background: #c76e2a;
+  margin-top: -9px;
+  margin-left: -9px;
+}
+
+.saturn {
+  height: 440px;
+  width: 440px;
+  margin-top: -220px;
+  margin-left: -220px;
+  animation: orb 882.6952471456s linear infinite;
+}
+.saturn:before {
+  height: 12px;
+  width: 12px;
+  background: #e7c194;
+  margin-top: -6px;
+  margin-left: -6px;
+}
+.saturn:after {
+  position: absolute;
+  content: "";
+  height: 2.34%;
+  width: 4.676%;
+  left: 50%;
+  top: 0px;
+  transform: rotateZ(-52deg);
+  margin-left: -2.3%;
+  margin-top: -1.2%;
+  border-radius: 50% 50% 50% 50%;
+  box-shadow: 0 1px 0 1px #987641, 3px 1px 0 #987641, -3px 1px 0 #987641;
+  animation: orb 882.6952471456s linear infinite;
+  animation-direction: reverse;
+  transform-origin: 52% 60%;
+}
+
+.uranus {
+  height: 520px;
+  width: 520px;
+  margin-top: -260px;
+  margin-left: -260px;
+  animation: orb 2512.4001967933s linear infinite;
+}
+.uranus:before {
+  height: 10px;
+  width: 10px;
+  background: #b5e3e3;
+  margin-top: -5px;
+  margin-left: -5px;
+}
+
+.neptune {
+  height: 630px;
+  width: 630px;
+  margin-top: -315px;
+  margin-left: -315px;
+  animation: orb 4911.7838624549s linear infinite;
+}
+.neptune:before {
+  height: 10px;
+  width: 10px;
+  background: #175e9e;
+  margin-top: -5px;
+  margin-left: -5px;
+}
+
+.asteroids-belt {
+  opacity: 0.7;
+  border-color: transparent !important;
+  height: 300px;
+  width: 300px;
+  margin-top: -150px;
+  margin-left: -150px;
+  animation: orb 179.9558282773s linear infinite;
+  overflow: hidden;
+}
+.asteroids-belt:before {
+  top: 50%;
+  height: 210px;
+  width: 210px;
+  margin-left: -105px;
+  margin-top: -105px;
+  background: transparent;
+  border-radius: 140px !important;
+  box-shadow: 86px -79px 0 -104px rgba(255, 255, 255, 0.648) , -39px -49px 0 -104px rgba(255,255,255, 0.177) , -99px 12px 0 -104px rgba(255,255,255, 0.828) , -78px -53px 0 -104px rgba(255,255,255, 0.285) , -132px -24px 0 -104px rgba(255,255,255, 0.223) , -72px -143px 0 -104px rgba(255,255,255, 0.963) , 96px 121px 0 -104px rgba(255,255,255, 0.184) , 68px -25px 0 -104px rgba(255,255,255, 0.052) , -45px -8px 0 -104px rgba(255,255,255, 0.805) , -65px -91px 0 -104px rgba(255,255,255, 0.528) , -56px 6px 0 -104px rgba(255,255,255, 0.4) , 104px 21px 0 -104px rgba(255,255,255, 0.367) , -60px 106px 0 -104px rgba(255,255,255, 0.491) , -120px 88px 0 -104px rgba(255,255,255, 0.586) , -47px 28px 0 -104px rgba(255,255,255, 0.074) , 130px -14px 0 -104px rgba(255,255,255, 0.581) , -107px -34px 0 -104px rgba(255,255,255, 0.642) , 61px 92px 0 -104px rgba(255,255,255, 0.605) , 43px 42px 0 -104px rgba(255,255,255, 0.223) , -49px 52px 0 -104px rgba(255,255,255, 0.584) , -88px 66px 0 -104px rgba(255,255,255, 0.789) , -9px 142px 0 -104px rgba(255,255,255, 0.684) , 102px -135px 0 -104px rgba(255,255,255, 0.79) , 89px 41px 0 -104px rgba(255,255,255, 0.47) , 58px 54px 0 -104px rgba(255,255,255, 0.673) , -33px 27px 0 -104px rgba(255,255,255, 0.101) , -2px -110px 0 -104px rgba(255,255,255, 0.072) , 9px 1px 0 -104px rgba(255,255,255, 0.943) , -69px 19px 0 -104px rgba(255,255,255, 0.549) , 112px 118px 0 -104px rgba(255,255,255, 0.023) , 47px -117px 0 -104px rgba(255,255,255, 0.725) , -114px -16px 0 -104px rgba(255,255,255, 0.481) , -11px 44px 0 -104px rgba(255,255,255, 0.463) , 89px 95px 0 -104px rgba(255,255,255, 0.711) , -31px -144px 0 -104px rgba(255,255,255, 0.767) , -105px 13px 0 -104px rgba(255,255,255, 0.161) , 21px 122px 0 -104px rgba(255,255,255, 0.795) , 32px 46px 0 -104px rgba(255,255,255, 0.262) , 47px -110px 0 -104px rgba(255,255,255, 0.426) , 78px -12px 0 -104px rgba(255,255,255, 0.704) , -88px -2px 0 -104px rgba(255,255,255, 0.715) , -15px -11px 0 -104px rgba(255,255,255, 0.402) , 27px -8px 0 -104px rgba(255,255,255, 0.513) , -2px -72px 0 -104px rgba(255,255,255, 0.572) , -19px 85px 0 -104px rgba(255,255,255, 0.582) , -138px 39px 0 -104px rgba(255,255,255, 0.514) , -60px -11px 0 -104px rgba(255,255,255, 0.195) , -121px 109px 0 -104px rgba(255,255,255, 0.975) , -16px -144px 0 -104px rgba(255,255,255, 0.705) , -120px -121px 0 -104px rgba(255,255,255, 0.104) , 132px 129px 0 -104px rgba(255,255,255, 0.746) , 59px 125px 0 -104px rgba(255,255,255, 0.383) , 94px -38px 0 -104px rgba(255,255,255, 0.623) , 13px -52px 0 -104px rgba(255,255,255, 0.466) , 88px -116px 0 -104px rgba(255,255,255, 0.097) , -64px 51px 0 -104px rgba(255,255,255, 0.376) , -124px -89px 0 -104px rgba(255,255,255, 0.349) , 109px 94px 0 -104px rgba(255,255,255, 0.044) , -81px 144px 0 -104px rgba(255,255,255, 0.126) , 22px -22px 0 -104px rgba(255,255,255, 0.22) , 50px -6px 0 -104px rgba(255,255,255, 0.089) , 85px -130px 0 -104px rgba(255,255,255, 0.059) , -46px 72px 0 -104px rgba(255,255,255, 0.386) , -136px -134px 0 -104px rgba(255,255,255, 0.804) , -37px -47px 0 -104px rgba(255,255,255, 0.894) , 101px -89px 0 -104px rgba(255,255,255, 0.276) , 44px 32px 0 -104px rgba(255,255,255, 0.766) , -104px -96px 0 -104px rgba(255,255,255, 0.728) , -120px 113px 0 -104px rgba(255,255,255, 0.182) , -111px 136px 0 -104px rgba(255,255,255, 0.554) , -16px -109px 0 -104px rgba(255,255,255, 0.589) , -139px -86px 0 -104px rgba(255,255,255, 0.841) , 26px 58px 0 -104px rgba(255,255,255, 0.284) , -41px -113px 0 -104px rgba(255,255,255, 0.061) , 54px -19px 0 -104px rgba(255,255,255, 0.157) , -35px -68px 0 -104px rgba(255,255,255, 0.672) , 70px -89px 0 -104px rgba(255,255,255, 0.433) , 91px -9px 0 -104px rgba(255,255,255, 0.24) , 3px 139px 0 -104px rgba(255,255,255, 0.095) , -132px -30px 0 -104px rgba(255,255,255, 0.151) , -66px 80px 0 -104px rgba(255,255,255, 0.16) , 40px -88px 0 -104px rgba(255,255,255, 0.305) , 61px 101px 0 -104px rgba(255,255,255, 0.594) , -7px 16px 0 -104px rgba(255,255,255, 0.612) , -2px 61px 0 -104px rgba(255,255,255, 0.695) , 37px -64px 0 -104px rgba(255,255,255, 0.152) , -85px 72px 0 -104px rgba(255,255,255, 0.486) , 79px 37px 0 -104px rgba(255,255,255, 0.236) , 114px 97px 0 -104px rgba(255,255,255, 0.646) , -80px -39px 0 -104px rgba(255,255,255, 0.051) , 50px -63px 0 -104px rgba(255,255,255, 0.81) , 50px -116px 0 -104px rgba(255,255,255, 0.799) , 14px -48px 0 -104px rgba(255,255,255, 0.773) , 3px 2px 0 -104px rgba(255,255,255, 0.592) , -25px -130px 0 -104px rgba(255,255,255, 0.323) , -67px -104px 0 -104px rgba(255,255,255, 0.765) , 64px -134px 0 -104px rgba(255,255,255, 0.277) , 119px -24px 0 -104px rgba(255,255,255, 0.652) , 98px 16px 0 -104px rgba(255,255,255, 0.131) , 54px -30px 0 -104px rgba(255,255,255, 0.535) , 62px -30px 0 -104px rgba(255,255,255, 0.563) , -26px -23px 0 -104px rgba(255,255,255, 0.4) , -47px -54px 0 -104px rgba(255,255,255, 0.018) , 6px 103px 0 -104px rgba(255,255,255, 0.179) , 16px 0px 0 -104px rgba(255,255,255, 0.632) , 138px -80px 0 -104px rgba(255,255,255, 0.593) , 14px 137px 0 -104px rgba(255,255,255, 0.963) , 22px 55px 0 -104px rgba(255,255,255, 0.651) , 12px -87px 0 -104px rgba(255,255,255, 0.23) , 0px 122px 0 -104px rgba(255,255,255, 0.282) , 65px -38px 0 -104px rgba(255,255,255, 0.401) , -42px 84px 0 -104px rgba(255,255,255, 0.861) , 7px 29px 0 -104px rgba(255,255,255, 0.307) , 96px -91px 0 -104px rgba(255,255,255, 0.052) , 73px -52px 0 -104px rgba(255,255,255, 0.886) , -33px 75px 0 -104px rgba(255,255,255, 0.687) , -50px 12px 0 -104px rgba(255,255,255, 0.402) , 96px -16px 0 -104px rgba(255,255,255, 0.875) , -78px 142px 0 -104px rgba(255,255,255, 0.591) , -137px -32px 0 -104px rgba(255,255,255, 0.131) , -119px 143px 0 -104px rgba(255,255,255, 0.141) , -2px -138px 0 -104px rgba(255,255,255, 0.521) , -104px -80px 0 -104px rgba(255,255,255, 0.265) , -75px -113px 0 -104px rgba(255,255,255, 0.42) , -69px -70px 0 -104px rgba(255,255,255, 0.771) , -14px 11px 0 -104px rgba(255,255,255, 0.957) , 6px -13px 0 -104px rgba(255,255,255, 0.097) , 91px 89px 0 -104px rgba(255,255,255, 0.271) , -102px -33px 0 -104px rgba(255,255,255, 0.484) , 37px -129px 0 -104px rgba(255,255,255, 0.382) , -62px 12px 0 -104px rgba(255,255,255, 0.29) , -97px 58px 0 -104px rgba(255,255,255, 0.245) , 13px -131px 0 -104px rgba(255,255,255, 0.088) , -115px -124px 0 -104px rgba(255,255,255, 0.739) , 102px 15px 0 -104px rgba(255,255,255, 0.079) , -123px -131px 0 -104px rgba(255,255,255, 0.591) , 66px -20px 0 -104px rgba(255,255,255, 0.72) , -19px 35px 0 -104px rgba(255,255,255, 0.132) , -74px 3px 0 -104px rgba(255,255,255, 0.034) , -97px 45px 0 -104px rgba(255,255,255, 0.108) , 69px 135px 0 -104px rgba(255,255,255, 0.994) , -27px -39px 0 -104px rgba(255,255,255, 0.441) , -52px -20px 0 -104px rgba(255,255,255, 0.595) , -111px -51px 0 -104px rgba(255,255,255, 0.102) , -93px 38px 0 -104px rgba(255,255,255, 0.2) , 108px 38px 0 -104px rgba(255,255,255, 0.952) , -122px -143px 0 -104px rgba(255,255,255, 0.216) , -81px -49px 0 -104px rgba(255,255,255, 0.346) , -79px -73px 0 -104px rgba(255,255,255, 0.535) , -115px 60px 0 -104px rgba(255,255,255, 0.737) , 48px 19px 0 -104px rgba(255,255,255, 0.743) , -107px -20px 0 -104px rgba(255,255,255, 0.569) , 130px 51px 0 -104px rgba(255,255,255, 0.039) , 111px 108px 0 -104px rgba(255,255,255, 0.141) , 46px 110px 0 -104px rgba(255,255,255, 0.443) , -50px -63px 0 -104px rgba(255,255,255, 0.178) , 55px -72px 0 -104px rgba(255,255,255, 0.618) , -56px -39px 0 -104px rgba(255,255,255, 0.766) , -4px 78px 0 -104px rgba(255,255,255, 0.886) , -43px 35px 0 -104px rgba(255,255,255, 0.4) , 55px -72px 0 -104px rgba(255,255,255, 0.61) , 138px 56px 0 -104px rgba(255,255,255, 0.33) , -112px -131px 0 -104px rgba(255,255,255, 0.713) , 44px -71px 0 -104px rgba(255,255,255, 0.504) , 76px 0px 0 -104px rgba(255,255,255, 0.177) , 9px 102px 0 -104px rgba(255,255,255, 0.676) , -1px 66px 0 -104px rgba(255,255,255, 0.424) , 103px -34px 0 -104px rgba(255,255,255, 0.075) , 39px 34px 0 -104px rgba(255,255,255, 0.372) , -81px -49px 0 -104px rgba(255,255,255, 0.925) , 69px 108px 0 -104px rgba(255,255,255, 0.199) , -57px -100px 0 -104px rgba(255,255,255, 0.037) , -64px -142px 0 -104px rgba(255,255,255, 0.257) , -14px -69px 0 -104px rgba(255,255,255, 0.912) , -16px 119px 0 -104px rgba(255,255,255, 0.966) , -26px -84px 0 -104px rgba(255,255,255, 0.594) , 127px -33px 0 -104px rgba(255,255,255, 0.045) , 41px 70px 0 -104px rgba(255,255,255, 0.401) , -85px -17px 0 -104px rgba(255,255,255, 0.057) , -34px -115px 0 -104px rgba(255,255,255, 0.316) , -116px -142px 0 -104px rgba(255,255,255, 0.526) , -142px 97px 0 -104px rgba(255,255,255, 0.641) , 117px 3px 0 -104px rgba(255,255,255, 0.949) , -20px -94px 0 -104px rgba(255,255,255, 0.223) , -122px -88px 0 -104px rgba(255,255,255, 0.54) , -72px -42px 0 -104px rgba(255,255,255, 0.609) , -4px -66px 0 -104px rgba(255,255,255, 0.095) , -6px -70px 0 -104px rgba(255,255,255, 0.584) , -27px 65px 0 -104px rgba(255,255,255, 0.203) , 112px -23px 0 -104px rgba(255,255,255, 0.523) , 113px 93px 0 -104px rgba(255,255,255, 0.967) , -6px 0px 0 -104px rgba(255,255,255, 0.979) , 143px -73px 0 -104px rgba(255,255,255, 0.986) , -88px 59px 0 -104px rgba(255,255,255, 0.122) , -36px -39px 0 -104px rgba(255,255,255, 0.601) , -45px 61px 0 -104px rgba(255,255,255, 0.794) , -50px -32px 0 -104px rgba(255,255,255, 0.03) , 23px 133px 0 -104px rgba(255,255,255, 0.446) , -85px 13px 0 -104px rgba(255,255,255, 0.369) , 142px 3px 0 -104px rgba(255,255,255, 0.02) , -116px 3px 0 -104px rgba(255,255,255, 0.052) , -76px -52px 0 -104px rgba(255,255,255, 0.53) , -21px -131px 0 -104px rgba(255,255,255, 0.493) , -58px -74px 0 -104px rgba(255,255,255, 0.383) , -56px 142px 0 -104px rgba(255,255,255, 0.971) , -53px 8px 0 -104px rgba(255,255,255, 0.841) , 130px -32px 0 -104px rgba(255,255,255, 0.097) , -63px 36px 0 -104px rgba(255,255,255, 0.606) , -110px 6px 0 -104px rgba(255,255,255, 0.974) , -35px -140px 0 -104px rgba(255,255,255, 0.288) , -1px 87px 0 -104px rgba(255,255,255, 0.746) , 128px -109px 0 -104px rgba(255,255,255, 0.501) , -33px -92px 0 -104px rgba(255,255,255, 0.576) , 30px 114px 0 -104px rgba(255,255,255, 0.574) , 14px 51px 0 -104px rgba(255,255,255, 0.096) , 43px -142px 0 -104px rgba(255,255,255, 0.454) , -7px 127px 0 -104px rgba(255,255,255, 0.698) , -74px 5px 0 -104px rgba(255,255,255, 0.5) , 48px -142px 0 -104px rgba(255,255,255, 0.338) , -137px 71px 0 -104px rgba(255,255,255, 0.972) , 94px 56px 0 -104px rgba(255,255,255, 0.12) , -101px -2px 0 -104px rgba(255,255,255, 0.44) , 26px -98px 0 -104px rgba(255,255,255, 0.976) , -127px 0px 0 -104px rgba(255,255,255, 0.918) , 35px 111px 0 -104px rgba(255,255,255, 0.537) , -1px 113px 0 -104px rgba(255,255,255, 0.187) , -61px 2px 0 -104px rgba(255,255,255, 0.307) , 70px -102px 0 -104px rgba(255,255,255, 0.926) , 86px 16px 0 -104px rgba(255,255,255, 0.347) , -36px -142px 0 -104px rgba(255,255,255, 0.362) , 25px 91px 0 -104px rgba(255,255,255, 0.942) , -27px 10px 0 -104px rgba(255,255,255, 0.25) , -11px -53px 0 -104px rgba(255,255,255, 0.833) , 104px 29px 0 -104px rgba(255,255,255, 0.394) , -84px 141px 0 -104px rgba(255,255,255, 0.733) , -64px -72px 0 -104px rgba(255,255,255, 0.996) , 83px 109px 0 -104px rgba(255,255,255, 0.84) , 35px 69px 0 -104px rgba(255,255,255, 0.57) , 138px -99px 0 -104px rgba(255,255,255, 0.023) , 29px 108px 0 -104px rgba(255,255,255, 0.042) , -91px -33px 0 -104px rgba(255,255,255, 0.297) , 62px 125px 0 -104px rgba(255,255,255, 0.418) , 108px -73px 0 -104px rgba(255,255,255, 0.139) , 138px 86px 0 -104px rgba(255,255,255, 0.4) , -97px -27px 0 -104px rgba(255,255,255, 0.674) , -111px 71px 0 -104px rgba(255,255,255, 0.521) , -70px 19px 0 -104px rgba(255,255,255, 0.905) , 4px 13px 0 -104px rgba(255,255,255, 0.622) , -143px 85px 0 -104px rgba(255,255,255, 0.131) , -127px 113px 0 -104px rgba(255,255,255, 0.322) , 128px -142px 0 -104px rgba(255,255,255, 0.604) , 116px 38px 0 -104px rgba(255,255,255, 0.899) , 61px -13px 0 -104px rgba(255,255,255, 0.532) , 98px 57px 0 -104px rgba(255,255,255, 0.747) , 118px -119px 0 -104px rgba(255,255,255, 0.387) , 103px 33px 0 -104px rgba(255,255,255, 0.405) , 31px -33px 0 -104px rgba(255,255,255, 0.934) , -41px 5px 0 -104px rgba(255,255,255, 0.173) , -70px -109px 0 -104px rgba(255,255,255, 0.499) , -24px 139px 0 -104px rgba(255,255,255, 0.716) , 64px -143px 0 -104px rgba(255,255,255, 0.078) , 1px 134px 0 -104px rgba(255,255,255, 0.823) , 120px -80px 0 -104px rgba(255,255,255, 0.141) , -141px 69px 0 -104px rgba(255,255,255, 0.073) , -118px -144px 0 -104px rgba(255,255,255, 0.816) , 38px 39px 0 -104px rgba(255,255,255, 0.661) , 27px 140px 0 -104px rgba(255,255,255, 0.553) , 22px -3px 0 -104px rgba(255,255,255, 0.183) , -141px -78px 0 -104px rgba(255,255,255, 0.382) , -75px 65px 0 -104px rgba(255,255,255, 0.89) , -118px -138px 0 -104px rgba(255,255,255, 0.569) , -106px -83px 0 -104px rgba(255,255,255, 0.301) , -67px -64px 0 -104px rgba(255,255,255, 0.146) , -84px 45px 0 -104px rgba(255,255,255, 0.24) , 41px -27px 0 -104px rgba(255,255,255, 0.48) , -141px -62px 0 -104px rgba(255,255,255, 0.673) , -113px -122px 0 -104px rgba(255,255,255, 0.048) , 94px -123px 0 -104px rgba(255,255,255, 0.971) , -142px 64px 0 -104px rgba(255,255,255, 0.499) , 131px -4px 0 -104px rgba(255,255,255, 0.335) , -33px 140px 0 -104px rgba(255,255,255, 0.357) , 120px 21px 0 -104px rgba(255,255,255, 0.58) , 84px -106px 0 -104px rgba(255,255,255, 0.803) , 113px 93px 0 -104px rgba(255,255,255, 0.93) , -141px 69px 0 -104px rgba(255,255,255, 0.153) , -68px -39px 0 -104px rgba(255,255,255, 0.477) , -85px -65px 0 -104px rgba(255,255,255, 0.674) , -111px -35px 0 -104px rgba(255,255,255, 0.795) , 66px -65px 0 -104px rgba(255,255,255, 0.008) , -115px 96px 0 -104px rgba(255,255,255, 0.074) , 22px 142px 0 -104px rgba(255,255,255, 0.33) , 108px -43px 0 -104px rgba(255,255,255, 0.114) , 49px -41px 0 -104px rgba(255,255,255, 0.27) , 103px 145px 0 -104px rgba(255,255,255, 0.682) , 106px 12px 0 -104px rgba(255,255,255, 0.816) , 100px 64px 0 -104px rgba(255,255,255, 0.721) , 98px 12px 0 -104px rgba(255,255,255, 0.121) , 112px -143px 0 -104px rgba(255,255,255, 0.3) , -29px -1px 0 -104px rgba(255,255,255, 0.271) , 120px 20px 0 -104px rgba(255,255,255, 0.668) , -78px 123px 0 -104px rgba(255,255,255, 0.642) , 101px 127px 0 -104px rgba(255,255,255, 0.263) , 43px -73px 0 -104px rgba(255,255,255, 0.369) , 84px 35px 0 -104px rgba(255,255,255, 0.83) , -106px -144px 0 -104px rgba(255,255,255, 0.322) , 97px -1px 0 -104px rgba(255,255,255, 0.924) , -22px 69px 0 -104px rgba(255,255,255, 0.486) , -36px 113px 0 -104px rgba(255,255,255, 0.492) , 134px 142px 0 -104px rgba(255,255,255, 0.088) , -102px -70px 0 -104px rgba(255,255,255, 0.151) , -121px -20px 0 -104px rgba(255,255,255, 0.433) , -74px 39px 0 -104px rgba(255,255,255, 0.403) , 131px -127px 0 -104px rgba(255,255,255, 0.42) , 124px -94px 0 -104px rgba(255,255,255, 0.756) , 89px 126px 0 -104px rgba(255,255,255, 0.944) , -94px -103px 0 -104px rgba(255,255,255, 0.249) , 4px 40px 0 -104px rgba(255,255,255, 0.455) , 7px -44px 0 -104px rgba(255,255,255, 0.071) , -125px -120px 0 -104px rgba(255,255,255, 0.76) , 68px 101px 0 -104px rgba(255,255,255, 0.77) , -83px 31px 0 -104px rgba(255,255,255, 0.981) , -141px 110px 0 -104px rgba(255,255,255, 0.694) , -29px -64px 0 -104px rgba(255,255,255, 0.151) , 75px -5px 0 -104px rgba(255,255,255, 0.082) , 86px 40px 0 -104px rgba(255,255,255, 0.633) , 30px 34px 0 -104px rgba(255,255,255, 0.526) , -28px -119px 0 -104px rgba(255,255,255, 0.2) , 73px 66px 0 -104px rgba(255,255,255, 0.115) , -3px -81px 0 -104px rgba(255,255,255, 0.161) , 120px 36px 0 -104px rgba(255,255,255, 0.69) , -117px -37px 0 -104px rgba(255,255,255, 0.084) , 40px 65px 0 -104px rgba(255,255,255, 0.195) , 105px 35px 0 -104px rgba(255,255,255, 0.535) , -21px 110px 0 -104px rgba(255,255,255, 0.19) , 97px 70px 0 -104px rgba(255,255,255, 0.836) , -83px -141px 0 -104px rgba(255,255,255, 0.469) , 2px -1px 0 -104px rgba(255,255,255, 0.986) , -44px 49px 0 -104px rgba(255,255,255, 0.965) , -98px 29px 0 -104px rgba(255,255,255, 0.324) , -142px -133px 0 -104px rgba(255,255,255, 0.497) , 135px 98px 0 -104px rgba(255,255,255, 0.549) , 61px 31px 0 -104px rgba(255,255,255, 0.152) , -109px -103px 0 -104px rgba(255,255,255, 0.663) , -7px 33px 0 -104px rgba(255,255,255, 0.12) , 33px 37px 0 -104px rgba(255,255,255, 0.94) , -31px 113px 0 -104px rgba(255,255,255, 0.803) , -2px 141px 0 -104px rgba(255,255,255, 0.049) , -116px -63px 0 -104px rgba(255,255,255, 0.326) , 127px 42px 0 -104px rgba(255,255,255, 0.159) , 1px -47px 0 -104px rgba(255,255,255, 0.609) , 18px -31px 0 -104px rgba(255,255,255, 0.939) , -35px -95px 0 -104px rgba(255,255,255, 0.23) , -122px 28px 0 -104px rgba(255,255,255, 0.147) , -99px 96px 0 -104px rgba(255,255,255, 0.205) , 64px -95px 0 -104px rgba(255,255,255, 0.358) , 120px 23px 0 -104px rgba(255,255,255, 0.998) , 125px 32px 0 -104px rgba(255,255,255, 0.776) , 85px -112px 0 -104px rgba(255,255,255, 0.161) , -60px 8px 0 -104px rgba(255,255,255, 0.904) , 17px -83px 0 -104px rgba(255,255,255, 0.463) , 55px -39px 0 -104px rgba(255,255,255, 0.08) , -84px 82px 0 -104px rgba(255,255,255, 0.789) , 96px -41px 0 -104px rgba(255,255,255, 0.547) , 137px -102px 0 -104px rgba(255,255,255, 0.141) , 111px 8px 0 -104px rgba(255,255,255, 0.169) , -52px -23px 0 -104px rgba(255,255,255, 0.389) , 54px 110px 0 -104px rgba(255,255,255, 0.175) , 66px -32px 0 -104px rgba(255,255,255, 0.463) , 126px 18px 0 -104px rgba(255,255,255, 0.979) , -69px 3px 0 -104px rgba(255,255,255, 0.466) , 91px 137px 0 -104px rgba(255,255,255, 0.027) , 129px 35px 0 -104px rgba(255,255,255, 0.364) , 34px -41px 0 -104px rgba(255,255,255, 0.51) , 104px 83px 0 -104px rgba(255,255,255, 0.302) , 75px -19px 0 -104px rgba(255,255,255, 0.369) , -121px 70px 0 -104px rgba(255,255,255, 0.122) , 44px 55px 0 -104px rgba(255,255,255, 0.584) , -67px 17px 0 -104px rgba(255,255,255, 0.293) , -4px 120px 0 -104px rgba(255,255,255, 0.606) , 39px 119px 0 -104px rgba(255,255,255, 0.558) , -121px 79px 0 -104px rgba(255,255,255, 0.254) , -108px -86px 0 -104px rgba(255,255,255, 0.081) , -10px -108px 0 -104px rgba(255,255,255, 0.898) , -52px -65px 0 -104px rgba(255,255,255, 0.544) , -78px 140px 0 -104px rgba(255,255,255, 0.4) , -66px 0px 0 -104px rgba(255,255,255, 0.695) , -60px 34px 0 -104px rgba(255,255,255, 0.239) , 7px 4px 0 -104px rgba(255,255,255, 0.001) , 80px -19px 0 -104px rgba(255,255,255, 0.521) , 50px 49px 0 -104px rgba(255,255,255, 0.723);
+}
+
+.pluto {
+  height: 780px;
+  width: 780px;
+  margin-top: -450px;
+  margin-left: -320px;
+  animation: orb 7439.7074054575s linear infinite;
+}
+.pluto:before {
+  height: 3px;
+  width: 3px;
+  background: #fff;
+  margin-top: -1.5px;
+  margin-left: -1.5px;
+}
+
+.hide {
+  display: none;
+}
+
+.links {
+  margin-top: 5px !important;
+  font-size: 1em !important;
+}
+
+@keyframes orb {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style></head>
+
+<body translate="no">
+  <div class="description">
+  <h1>Solar System</h1>
+  <hr>
+  <p>
+    I know this is not the first one on CodePen, but I'm a space and physics lover, and I wanted to create mine :)
+  </p>
+  <p>
+    Here is a true time scaled solar-system, which means that every objects have a time relative to an Earth year.
+    You can change the number in second of the
+    <br>
+    <code>$year-in-second</code>
+    variable to increase the speed of revolutions. Here 1 year = 30 seconds.
+  </p>
+  <p class="hide">
+    Note the css tricks for the Saturn rings (box-shadow) and reverse animation to compensate the orbit.
+  </p>
+  <hr>
+  <p class="author">
+    Made with
+    <i class="fa fa-heart"></i>
+    by Malik Dellidj
+  </p>
+  <p class="links">
+    <a class="fa fa-codepen icon" href="https://codepen.io/kowlor/" target="_blank"></a>
+    <a class="fa fa-github-alt icon" href="https://github.com/KOWLOR" target="_blank"></a>
+    <a class="fa fa-twitter icon" href="https://twitter.com/Dathink" target="_blank"></a>
+  </p>
+</div>
+<div class="solar-syst">
+  <div class="sun"></div>
+  <div class="mercury"></div>
+  <div class="venus"></div>
+  <div class="earth"></div>
+  <div class="mars"></div>
+  <div class="jupiter"></div>
+  <div class="saturn"></div>
+  <div class="uranus"></div>
+  <div class="neptune"></div>
+  <div class="pluto"></div>
+  <div class="asteroids-belt"></div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

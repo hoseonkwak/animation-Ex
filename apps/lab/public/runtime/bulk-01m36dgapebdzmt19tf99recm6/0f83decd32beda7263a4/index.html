@@ -1,0 +1,682 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/"><!-- Source and license: /runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Flavortown Scrolltrigger</title>
+
+    <link rel="canonical" href="https://codepen.io/cobra_winfrey/pen/mdVRPmL">
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: auto;
+  flex-wrap: wrap;
+  --pink: #F1A6BD;
+  --cream: #FDFCEA;
+  --green: #1F4339;
+  --blue: #3975B3;
+  --orange: #E77553;
+  --delay: 0s;
+  background: var(--pink);
+}
+
+body.loaded #backgrounds {
+  width: 1000vw;
+  height: 100%;
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  transform: translateX(calc(var(--total) * -1%)) skewX(calc(var(--velocity) * 5deg));
+}
+body.loaded #backgrounds .bg {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background: var(--pink);
+  overflow: visible;
+  position: relative;
+}
+body.loaded #backgrounds .bg:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  top: 0;
+  left: 100%;
+  background: var(--cream);
+  transform: scaleX(calc(var(--posvelocity)));
+  transform-origin: left;
+}
+body.loaded #backgrounds .bg:nth-of-type(1) {
+  z-index: 10;
+}
+body.loaded #backgrounds .bg:nth-of-type(2) {
+  z-index: 9;
+}
+body.loaded #backgrounds .bg:nth-of-type(3) {
+  z-index: 8;
+}
+body.loaded #backgrounds .bg:nth-of-type(4) {
+  z-index: 7;
+}
+body.loaded #backgrounds .bg:nth-of-type(5) {
+  z-index: 6;
+}
+body.loaded #backgrounds .bg:nth-of-type(6) {
+  z-index: 5;
+}
+body.loaded #backgrounds .bg:nth-of-type(7) {
+  z-index: 4;
+}
+body.loaded #backgrounds .bg:nth-of-type(8) {
+  z-index: 3;
+}
+body.loaded #backgrounds .bg:nth-of-type(9) {
+  z-index: 2;
+}
+body.loaded #backgrounds .bg:nth-of-type(10) {
+  z-index: 1;
+}
+body.loaded #backgrounds .bg:nth-of-type(2n) {
+  background: var(--cream);
+}
+body.loaded #backgrounds .bg:nth-of-type(2n):before {
+  background: var(--green);
+}
+body.loaded #backgrounds .bg:nth-of-type(3n) {
+  background: var(--orange);
+}
+body.loaded #backgrounds .bg:nth-of-type(3n):before {
+  background: var(--blue);
+}
+body.loaded #wrap {
+  width: calc(100% - 32px);
+  max-width: 1200px;
+  position: relative;
+  z-index: 1;
+}
+body.loaded #wrap #panels {
+  width: 100%;
+  height: 1000vh;
+}
+body.loaded #wrap #panels section.panel {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  box-sizing: border-box;
+  margin-bottom: 0vh;
+}
+body.loaded #wrap #panels section.panel .image {
+  transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+body.loaded #wrap #panels section.panel .image:before {
+  transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+body.loaded #wrap #panels section.panel .image .inner {
+  transform: translateY(125%);
+  transition: 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(2n) h1 span.word:before {
+  background-image: linear-gradient(to top, var(--green) 50%, var(--orange) 50%, var(--orange) 75%, var(--cream) 75%);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(3n) .image.right {
+  width: 40vh;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(3n) h1 span.word:before {
+  background-image: linear-gradient(to top, var(--green) 50%, var(--cream) 50%, var(--cream) 75%, var(--pink) 75%);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(4n) .image:first-of-type {
+  width: 40vh;
+}
+body.loaded #wrap #panels section.panel.active .image:nth-of-type(1) {
+  transition-delay: 1.15s;
+  transform: scaleY(1);
+}
+body.loaded #wrap #panels section.panel.active .image:nth-of-type(1):before {
+  transition-delay: 1.9s;
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel.active .image:nth-of-type(2) {
+  transition-delay: 1.55s;
+  transform: scaleY(1);
+}
+body.loaded #wrap #panels section.panel.active .image:nth-of-type(2):before {
+  transition-delay: 2.3s;
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel.active .image:nth-of-type(3) {
+  transition-delay: 1.95s;
+  transform: scaleY(1);
+}
+body.loaded #wrap #panels section.panel.active .image:nth-of-type(3):before {
+  transition-delay: 2.7s;
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel.active .image .inner {
+  transform: translateY(0);
+}
+body.loaded #wrap #panels section.panel.active ~ section.panel .image {
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition-delay: 0.5s;
+}
+body.loaded #wrap #panels section.panel.active ~ section.panel .image:before {
+  transform-origin: bottom;
+  transform: scaleY(1);
+  transition: transform 0.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+body.loaded #wrap #panels section.panel.active ~ section.panel .image .inner {
+  transform: translateY(125%);
+}
+body.loaded #wrap #panels section.panel.active ~ section.panel h1 span:nth-of-type(3n):before, body.loaded #wrap #panels section.panel.active ~ section.panel h1 span:nth-of-type(3n):after {
+  transform: translateX(-50%) translateY(-200%);
+}
+body.loaded #wrap #panels section.panel.active ~ section.panel h1 span:before, body.loaded #wrap #panels section.panel.active ~ section.panel h1 span:after {
+  transform: translateX(-50%) translateY(200%);
+  background-position: 0% 100%;
+}
+body.loaded #wrap #panels section.panel.active h1 {
+  font-family: "Shrikhand", serif;
+  font-weight: 100;
+}
+body.loaded #wrap #panels section.panel.active h1 span.word:before {
+  transform: translateX(-50%) translateY(-50%);
+  background-position: 0% 17.5%;
+  transition-delay: calc(((var(--word-index)) * 0.15s) + var(--delay) + 1.5s), calc(((var(--word-index)) * 0.15s) + var(--delay) + 1.75s);
+}
+body.loaded #wrap #panels section.panel h1 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 12vmin;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  margin: 0px;
+  line-height: 10vmin;
+  width: 70vmin;
+}
+body.loaded #wrap #panels section.panel h1 span.word {
+  padding: 1vmin 10px;
+  display: inline-block;
+  overflow: hidden;
+  margin: -1vmin 0;
+  position: relative;
+  color: transparent;
+}
+body.loaded #wrap #panels section.panel h1 span.word:before {
+  content: attr(data-word);
+  color: var(--green);
+  position: absolute;
+  transform: translateX(-50%) translateY(175%);
+  transition: transform 0.5s cubic-bezier(0.645, 0.045, 0.355, 1), background-position 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+  -webkit-text-stroke: 2px var(--green);
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-image: linear-gradient(to top, var(--green) 50%, var(--cream) 50%, var(--cream) 75%, var(--pink) 75%);
+  background-size: 450% 450%;
+  background-position: 0% 100%;
+  padding: 1vmin 20px;
+  top: 50%;
+  left: 50%;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(even) {
+  transform: scaleX(-1);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(even) h1 {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(1) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(1) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/71f88fc83976c602b9032884.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(1) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/7fbed467bb456765afca2228.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(1) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/18acfd2071c9d446f2ad6937.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(2) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(2) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/7fbed467bb456765afca2228.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(2) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/18acfd2071c9d446f2ad6937.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(2) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/a0d94f844359c8c0827b7c4a.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(3) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(3) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/18acfd2071c9d446f2ad6937.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(3) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/a0d94f844359c8c0827b7c4a.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(3) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/e1005075979fb476fe8356de.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(4) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(4) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/a0d94f844359c8c0827b7c4a.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(4) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/e1005075979fb476fe8356de.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(4) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/32bfb9f9748755e54a9ff8f6.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(5) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(5) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/e1005075979fb476fe8356de.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(5) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/32bfb9f9748755e54a9ff8f6.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(5) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ae9f1322632fc4b14a6b00bb.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(6) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(6) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/32bfb9f9748755e54a9ff8f6.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(6) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ae9f1322632fc4b14a6b00bb.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(6) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/5938af3257ca9fa7a080ac95.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(7) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(7) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ae9f1322632fc4b14a6b00bb.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(7) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/5938af3257ca9fa7a080ac95.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(7) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ea130fbc61181233d2cb7cfb.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(8) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(8) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/5938af3257ca9fa7a080ac95.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(8) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ea130fbc61181233d2cb7cfb.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(8) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/d890d48305d4864cfdf2f6d1.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(9) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(9) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ea130fbc61181233d2cb7cfb.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(9) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/d890d48305d4864cfdf2f6d1.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(9) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/aec9ca30e0064eb8f28668e0.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(10) .image {
+  transform: scaleY(0);
+}
+body.loaded #wrap #panels section.panel:nth-of-type(10) .image:nth-of-type(1) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/d890d48305d4864cfdf2f6d1.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(10) .image:nth-of-type(2) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/aec9ca30e0064eb8f28668e0.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel:nth-of-type(10) .image:nth-of-type(3) .inner:before {
+  background: url("/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/ee3d290043cfa882463bcead.jpg") center/cover;
+  opacity: 0.5;
+}
+body.loaded #wrap #panels section.panel .image {
+  width: 30vh;
+  height: 30vh;
+  position: absolute;
+  overflow: hidden;
+  top: 5vh;
+  left: 10vh;
+  z-index: 3;
+  box-sizing: border-box;
+  transform-origin: bottom;
+}
+body.loaded #wrap #panels section.panel .image:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  background: var(--blue);
+  transform-origin: top;
+}
+body.loaded #wrap #panels section.panel .image * {
+  box-sizing: border-box;
+}
+body.loaded #wrap #panels section.panel .image:nth-of-type(2) {
+  top: auto;
+  bottom: 7.5vh;
+  right: 10vh;
+  left: auto;
+  height: 50vh;
+}
+body.loaded #wrap #panels section.panel .image:nth-of-type(2):before {
+  background: var(--green);
+}
+body.loaded #wrap #panels section.panel .image:nth-of-type(3) {
+  top: auto;
+  bottom: 5vh;
+  left: 15vh;
+}
+body.loaded #wrap #panels section.panel .image .inner {
+  position: absolute;
+  width: calc(100% - 5px);
+  height: calc(100% - 5px);
+  left: 2.5px;
+  top: 2.5px;
+  z-index: -1;
+  background: var(--green);
+}
+body.loaded #wrap #panels section.panel .image .inner:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0px;
+  top: 0px;
+  z-index: 1;
+  background: var(--cream);
+  mix-blend-mode: darken;
+}
+body.loaded #wrap #panels section.panel .image .inner:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0px;
+  top: 0px;
+  z-index: 2;
+  filter: saturate(0) contrast(2);
+  mix-blend-mode: lighten;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style></head>
+
+<body translate="no">
+  <div id="wrap">
+  <div id="panels">
+    <section class="panel">
+      <h1 data-splitting="words">Holy Moly Stromboli</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">Welcome to Flavortown</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">I’ve Been Stricken by Chicken</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">Peace, Love and Taco Grease</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">That’ll Do, Donkey That’ll Do</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">Tastes Really Funky, It’s Funkalicious</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">It's a Festival of Funk</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">Serve It on a Trashcan Lid</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">Shut the Front Door</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h1 data-splitting="words">Bomb Dot Com Tasty</h1>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+      <div class="image right">
+        <div class="inner"></div>
+      </div>
+      <div class="image">
+        <div class="inner"></div>
+      </div>
+    </section>
+    <div id="backgrounds">
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+      <div class="bg"></div>
+    </div>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/c70d867d1fc99c2eb684fce7.js"></script>
+<script src="/runtime/bulk-01m36dgapebdzmt19tf99recm6/0f83decd32beda7263a4/__codepen_assets__/d1359cc93c4b34704194cc1e.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://unpkg.com/splitting@1.0.5/dist/splitting.min.js"></script>
+    <script id="rendered-js">
+Splitting();
+document.addEventListener("DOMContentLoaded", function () {gsap.registerPlugin(ScrollTrigger);
+  $('body').addClass("loaded");
+  gsap.utils.toArray("section").forEach(function (elem) {
+    ScrollTrigger.create({
+      trigger: elem,
+      onEnter: function () {$(elem).addClass('active');},
+      onEnterBack: function () {$(elem).addClass('active');},
+      onLeave: function () {$(elem).removeClass("active");},
+      onLeaveBack: function () {$(elem).removeClass("active");} });
+
+
+  });
+  function slideIn(elem) {gsap.fromTo(elem, {
+      y: "150%",
+      scale: 1,
+      duration: 1.5,
+      stagger: 1.5,
+      overwrite: "auto",
+      delay: 0 },
+
+    {
+      y: "0%",
+      scale: 1,
+      duration: 1.75,
+      stagger: 1.5,
+      delay: 1,
+      overwrite: "auto",
+      ease: "power4.inOut" });
+
+  }
+
+  ScrollTrigger.create({
+    trigger: document.body,
+    end: "bottom bottom",
+    snap: { snapTo: 0.1, duration: 0.6, delay: 0, ease: "power4.inOut" },
+    onUpdate: self => {
+      const totalVelocity = self.getVelocity() / 1400;
+      const posVelocity = Math.abs(self.getVelocity() / 2400);
+      const totalScroll = (self.progress - 0.1) * 100;
+      gsap.to("html", { "--velocity": totalVelocity, duration: 0.5 });
+      gsap.to("html", { "--posvelocity": posVelocity, duration: 0.5 });
+      gsap.to("html", { "--total": totalScroll, duration: 0.05, onComplete: () => {
+          gsap.to("html", { "--velocity": 0, "--posvelocity": 0, duration: 0.5, overwrite: "auto" });
+        } });
+    } });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

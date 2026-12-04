@@ -1,0 +1,485 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq5s9dpkvs9dmb621h9p6y/ec783839c91e7a711f02/"><!-- Source and license: /runtime/bulk-01m4wq5s9dpkvs9dmb621h9p6y/ec783839c91e7a711f02/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Elastic Pull To Refresh Concept</title>
+
+    <link rel="canonical" href="https://codepen.io/suez/pen/epgZjK">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
+  
+  
+  
+<style>
+*, *:before, *:after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-size: 62.5%;
+}
+@media (max-width: 320px) {
+  html, body {
+    font-size: 45%;
+  }
+}
+
+body {
+  background: #393A56;
+}
+
+.phone {
+  position: relative;
+  width: 42.3rem;
+  height: 87.9rem;
+  padding: 10.2rem 2rem;
+  margin: 3rem auto 3rem;
+  background: #000000;
+  border-radius: 5.6rem;
+  border: 0.4rem solid #B5B5B5;
+}
+@media (max-width: 320px) {
+  .phone {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+.phone__screen {
+  overflow: hidden;
+  position: relative;
+  width: 37.5rem;
+  height: 66.7rem;
+  background: #39425A;
+}
+@media (max-width: 320px) {
+  .phone__screen {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.demo {
+  position: relative;
+  height: 100%;
+}
+.demo__top {
+  position: relative;
+  height: 9rem;
+  padding-top: 3rem;
+  text-align: center;
+  font-size: 0;
+  color: #CECED6;
+  text-transform: uppercase;
+}
+.demo__text {
+  font-size: 1.2rem;
+  margin-bottom: 1.6rem;
+}
+.demo__text.half {
+  display: inline-block;
+  vertical-align: top;
+  width: 50%;
+}
+.demo__body {
+  position: relative;
+  min-height: 66.7rem;
+  padding: 1.5rem;
+  transform: translate3d(0, 0, 0);
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+.demo__body.reset {
+  transition: transform 0.5s;
+  transform: translate3d(0, 0, 0) !important;
+}
+.demo__body.waiting {
+  transition: transform 0.3s;
+  transform: translate3d(0, 5rem, 0) !important;
+}
+@media (max-width: 320px) {
+  .demo__body {
+    height: 500px;
+    padding: 0;
+  }
+}
+.demo__svg-bg {
+  overflow: visible;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 320px) {
+  .demo__svg-bg {
+    height: 390px;
+  }
+}
+.demo__svg-bg__path {
+  fill: #FAFAFB;
+  stroke: transparent;
+}
+.demo__content.reset {
+  transition: transform 0.5s;
+  transform: translate3d(0, 0, 0) !important;
+}
+.demo__el {
+  position: relative;
+  height: 16rem;
+  margin-bottom: 2rem;
+  background: #ffffff;
+}
+.demo__el:before {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  top: 1.5rem;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 1.5rem;
+  background: #5A534F;
+}
+@media (max-width: 320px) {
+  .demo__el:before {
+    left: 4.5rem;
+  }
+}
+.demo__el:after {
+  content: "";
+  position: absolute;
+  left: 12rem;
+  top: 1.5rem;
+  width: 21rem;
+  height: 1.5rem;
+  border-radius: 0.7rem;
+  background: #5A534F;
+  color: #5A534F;
+  box-shadow: 0 3rem, 0 6rem;
+}
+@media (max-width: 320px) {
+  .demo__el:after {
+    left: 16rem;
+    width: 24rem;
+  }
+}
+.demo__svg {
+  overflow: visible;
+  position: absolute;
+  left: 0;
+  top: 8.7rem;
+  width: 100%;
+  height: 3.7rem;
+}
+.demo__svg__line {
+  stroke: #4EDDC8;
+  stroke-dashoffset: 98.53px;
+  stroke-dasharray: 285.53px, 285.53px;
+  transform-origin: 187px 19px;
+}
+.demo__svg__line.show-circle {
+  transition: stroke-dashoffset 0.325s;
+  stroke-dashoffset: -187px !important;
+}
+.demo__svg__line.rotating {
+  animation: rotating 0.5s infinite linear;
+}
+.demo__svg__line.reset {
+  transition: stroke-dashoffset 0.5s;
+  stroke-dashoffset: 98.53px !important;
+  transform: rotate(0);
+}
+.demo__svg__smile {
+  stroke: #4EDDC8;
+  stroke-dashoffset: 30px;
+  stroke-dasharray: 30px, 30px;
+  transform-origin: 187px 19px;
+  opacity: 0;
+  transition: opacity 0.1s, stroke-dashoffset 0.5s;
+  transition-delay: 0.2s;
+  transform: rotate(0);
+}
+.demo__svg__smile.active {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+.demo__svg__smile.minified {
+  transition: stroke-dashoffset 0.5s 0.85s, opacity 0.1s 1.25s;
+  stroke-dashoffset: 25px;
+  opacity: 0;
+  animation: rotating 0.5s 0.35s infinite linear;
+}
+
+@keyframes rotating {
+  to {
+    transform: rotate(360deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style></head>
+
+<body translate="no">
+  <div class="phone">
+  <div class="phone__screen">
+    <div class="demo__top">
+      <p class="demo__text">Pull down content part</p>
+      <p class="demo__text half">Activities</p>
+      <p class="demo__text half">Saved</p>
+      <svg class="demo__svg" viewBox="0 0 375 37">
+        <path class="demo__svg__line" stroke-width="3" fill="none" d="M0,1 187,1 a18,18 0 0,1 0,36 a18,18 0 0,1 -12.6,-30.6"></path>
+        <path class="demo__svg__smile" stroke-width="3" fill="none" d="M176.61,25 Q187,14 197.39,25"></path>
+      </svg>
+    </div>
+    <div class="demo__body">
+      <svg class="demo__svg-bg" viewBox="0 0 375 667" preserveAspectRatio="xMaxYMin slice">
+        <path class="demo__svg-bg__path" d="M0,0 C125,0 250,0 375,0 S375,0 375,0 L375,667 0,667z"></path>
+      </svg>
+      <div class="demo__content">
+        <div class="demo__el"></div>
+        <div class="demo__el"></div>
+        <div class="demo__el"></div>
+      </div>
+    </div>
+  </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+$(document).ready(function () {
+
+  var animating = false;
+
+  var $body = $(".demo__body");
+  var $content = $(".demo__content");
+  var $line = $(".demo__svg__line");
+  var $smile = $(".demo__svg__smile");
+  var $bgPath = $(".demo__svg-bg__path");
+
+  var resetD = "M0,0 C125,0 250,0 375,0 S375,0 375,0 L375,667 0,667z";
+  var smileInit = "M176.61,25 Q187,19 197.39,25";
+  var smileMid = "M176.61,25 Q187,25 197.39,25";
+  var smileEnd = "M176.61,25 Q187,34 197.39,25";
+
+  var totalLen = $line[0].getTotalLength();
+  var upperLen = 187;
+  var circleLen = totalLen - upperLen;
+  var minLineLen = 60;
+  var lineDragBoundries = upperLen - minLineLen;
+
+  var pullDeltaY = 0;
+  var pullSlowCoef = 1.2;
+  var maxPullY = 150;
+  var minReleaseY = 120;
+  var contentYCoef = 0.4;
+  var maxContentY = maxPullY * contentYCoef;
+  var bodyOffsetX = 0;
+  var bodyW = $body.outerWidth();
+
+  var resetAT = 500;
+  var releaseStep1AT = 800;
+  var releaseWaitTime = 3000;
+
+  var easings = {
+    elastic: function (t, b, c, d) {
+      var ts = (t /= d) * t;
+      var tc = ts * t;
+      return b + c * (33 * tc * ts + -106 * ts * ts + 126 * tc + -67 * ts + 15 * t);
+    },
+    inCubic: function (t, b, c, d) {
+      var tc = (t /= d) * t * t;
+      return b + c * tc;
+    } };
+
+
+  function SvgAddClass(el, cl) {
+    var regEx = new RegExp('(?:^|\\s)' + cl + '(?!\\S)', "gi");
+    if (regEx.test(el.attr("class"))) return;
+    el.attr("class", el.attr("class") + " " + cl);
+  };
+
+  function SvgRemoveClass(el, cl) {
+    var regEx = new RegExp('(?:^|\\s)' + cl + '(?!\\S)', "gi");
+    el.attr("class", el.attr("class").replace(regEx, ""));
+  };
+
+  function SvgPathTween(from, to, time, easing) {
+    var regex = /\d+(\.\d{1,2})?/g;
+    var fromD = from.attr("d");
+    var fm = fromD.match(regex);
+    var tm = to.match(regex);
+    var diff = [];
+    for (var i = 0; i < fm.length; i++) {
+      diff.push(+fm[i] - +tm[i]);
+    }
+    var time = time || 1600;
+    var curFrame = 0;
+    var frames = time / 1000 * 60;
+    var easing = easing || "elastic";
+
+    function animate() {
+      if (curFrame > frames) return;
+      var i = 0;
+      var newD = fromD.replace(regex, function (m) {
+        if (+m === 0 || // if nothing changed - skip
+        i % 2 === 0) {// in this demo I want to animate only y values
+          i++;
+          return m;
+        }
+        return +easings[easing](curFrame, +fm[i], 0 - diff[i++], frames).toFixed(2);
+      });
+      from.attr("d", newD);
+      curFrame++;
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+  };
+
+  function pullChange(y, x) {
+    var pullY = y <= maxPullY ? y : maxPullY;
+    if (pullY < 0) pullY = 0;
+    var pullCoef = pullY / maxPullY;
+    var sdo = circleLen + pullCoef * lineDragBoundries;
+    var pullYCont = +(pullY * contentYCoef).toFixed(2);
+    var bodyX = parseInt(x - bodyOffsetX, 10);
+    if (bodyX < 0) bodyX = 0;
+    if (bodyX > bodyW) bodyX = bodyW;
+    var leftX = bodyX - 50;
+    if (leftX < 0) leftX = 0;
+    var rightX = bodyX + 50;
+    if (rightX > bodyW) rightX = bodyW;
+
+    $body.css("transform", "translate3d(0," + pullY + "px,0)");
+    $content.css("transform", "translate3d(0," + pullYCont + "px,0)");
+    $line.css("stroke-dashoffset", sdo);
+
+    $bgPath.attr("d", "M0,0 C" + (leftX - 25) + ",0 " + leftX + "," + pullYCont + " " + bodyX + "," + pullYCont + " S" + (rightX + 25) + ",0 375,0 L375,667 0,667z");
+  };
+
+  function reset() {
+    $body.addClass("reset");
+    $content.addClass("reset");
+    SvgAddClass($line, "reset");
+    SvgPathTween($bgPath, resetD);
+
+    setTimeout(function () {
+      $body.removeClass("reset").attr("style", "");
+      $content.removeClass("reset").attr("style", "");
+      SvgRemoveClass($line, "reset");
+      $line.attr("style", "");
+      animating = false;
+    }, resetAT);
+  };
+
+  function performMagic() {
+    $body.addClass("waiting");
+    SvgAddClass($line, "show-circle");
+    SvgPathTween($bgPath, resetD);
+    $content.addClass("reset");
+
+    setTimeout(function () {
+      SvgAddClass($line, "rotating");
+    }, releaseStep1AT * 0.32);
+
+    setTimeout(function () {
+      $content.removeClass("reset").attr("style", "");
+
+      SvgAddClass($smile, "active");
+
+      setTimeout(function () {
+        SvgPathTween($smile, smileMid, 300, "inCubic");
+
+        setTimeout(function () {
+          SvgPathTween($smile, smileEnd, 300, "inCubic");
+
+          SvgAddClass($smile, "minified");
+        }, 500);
+      }, 700);
+
+    }, resetAT);
+
+    setTimeout(function () {
+      SvgRemoveClass($line, "rotating");
+      SvgRemoveClass($line, "show-circle");
+      SvgAddClass($line, "reset");
+      $body.removeClass("waiting").addClass("reset");
+
+      setTimeout(function () {
+        $body.removeClass("reset").attr("style", "");
+        SvgRemoveClass($line, "reset");
+        $line.attr("style", "");
+        SvgRemoveClass($smile, "minified");
+        SvgRemoveClass($smile, "active");
+        SvgPathTween($smile, smileInit, 50, "inCubic");
+        animating = false;
+      }, resetAT);
+
+    }, releaseWaitTime);
+
+  };
+
+  function release() {
+    animating = true;
+    if (pullDeltaY < minReleaseY) {
+      reset();
+    } else {
+      performMagic();
+    }
+  };
+
+  $(document).on("mousedown touchstart", ".demo__body", function (e) {
+    if (animating) return;
+    var startY = e.pageY || e.originalEvent.touches[0].pageY;
+    bodyOffsetX = $body.offset().left;
+
+    $(document).on("mousemove touchmove", function (e) {
+      var y = e.pageY || e.originalEvent.touches[0].pageY;
+      var x = e.pageX || e.originalEvent.touches[0].pageX;
+      pullDeltaY = (y - startY) / pullSlowCoef;
+      if (!pullDeltaY) return;
+      pullChange(pullDeltaY, x);
+    });
+
+    $(document).on("mouseup touchend", function () {
+      $(document).off("mousemove touchmove mouseup touchend");
+      if (!pullDeltaY) return;
+      release();
+    });
+  });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

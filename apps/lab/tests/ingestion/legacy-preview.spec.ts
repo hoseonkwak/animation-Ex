@@ -283,6 +283,11 @@ it('모바일 폭 수선은 작은 viewport에만 적용하고 콘텐츠를 감�
   expect(pan).toContain('overflow-x:auto')
   expect(pan).not.toMatch(/hidden|\bclip\b|display\s*:\s*none/)
   expect(pan.split('<body>')[1]).toBe(fullDocument.split('<body>')[1])
+  const desktopPan = containMobileLayout(fullDocument, 'all-width-horizontal-pan-v1')
+  expect(desktopPan).not.toContain('@media')
+  expect(desktopPan).toContain('overflow-x:auto')
+  expect(desktopPan).not.toMatch(/hidden|\bclip\b|display\s*:\s*none/)
+  expect(desktopPan.split('<body>')[1]).toBe(fullDocument.split('<body>')[1])
   expect(() => containMobileLayout(fullDocument, 'unknown')).toThrow(
     'UNSUPPORTED_RESPONSIVE_REPAIR',
   )

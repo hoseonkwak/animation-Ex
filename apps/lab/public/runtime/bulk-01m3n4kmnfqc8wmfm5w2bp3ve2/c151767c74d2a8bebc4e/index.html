@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n4kmnfqc8wmfm5w2bp3ve2/c151767c74d2a8bebc4e/"><!-- Source and license: /runtime/bulk-01m3n4kmnfqc8wmfm5w2bp3ve2/c151767c74d2a8bebc4e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Confetti button 🎉</title>
+
+    <link rel="canonical" href="https://codepen.io/natszafraniec/pen/oNBMWJg">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css">
+  
+<style>
+.flex {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.scene {
+  background-color: #d1d8e0;
+  height: 100vh;
+}
+
+.button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.button:focus {
+  outline: none;
+}
+.button__text {
+  background: #3867d6;
+  color: #fff;
+  padding: 1em 3em;
+  border-radius: 3em;
+  font: 600 1rem/1 "Lato", sans-serif;
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.075em;
+  border: 3px solid transparent;
+  text-transform: uppercase;
+}
+.confetti {
+  position: relative;
+}
+.confetti__image {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style></head>
+
+<body translate="no">
+  <section class="flex scene">
+	<div class="confetti">
+		<figure class="confetti__image">
+			<svg viewBox="-225 -225 450 450" role="presentational"></svg>
+		</figure>
+		<button class="button confetti__button" type="button">
+			<span class="button__text">
+				click me
+			</span>
+		</button>
+	</div>
+</section>
+  <script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
+    <script id="rendered-js">
+(function () {
+  const svg = document.querySelector(".confetti__image svg");
+  const button = document.querySelector(".confetti__button");
+  const isAnimationOk = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  const colors = [
+  "#4b7bec", // blue
+  "#fc5c65", // red
+  "#fed330", // yellow
+  "#26de81", // green
+  "#2bcbba", // sea
+  "#fd9644", // orange
+  "#a55eea" // violet
+  ];
+  const positions = [-200, -175, -150, -125, -100, -75, -50, 50, 75, 100, 125, 150, 175, 200];
+  const shapes = [
+  "M -20 0 a 20 20 0 1 0 40 0 a 20 20 0 1 0 -40 0", // circle
+  "M -20 0 a 20 20 0 1 0 40 0 Z", // semicircle
+  "M -10 -10 H 20 V 20 H -10 Z", // square
+  "M 0 -15 L 20 20 L -20 20 Z" // triangle
+  ];
+  const shapeCount = 16;
+  const buttonTl = gsap.timeline();
+  gsap.set(button, {
+    transformOrigin: "50% 50%" });
+
+
+  buttonTl.to(button, {
+    scale: 0.975,
+    repeat: 1,
+    yoyo: true,
+    duration: 0.15,
+    ease: "Back.easeIn.config(1.5)" });
+
+  buttonTl.pause();
+
+  button.addEventListener("click", function (e) {
+    buttonTl.play(0);
+
+    var elements = [];
+
+    for (let i = 0; i < shapeCount; i++) {if (window.CP.shouldStopExecution(0)) break;
+      var newElement = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      newElement.setAttribute("d", gsap.utils.random(shapes));
+      newElement.style.fill = gsap.utils.random(colors);
+      svg.appendChild(newElement);
+      elements.push(newElement);
+    }window.CP.exitedLoop(0);
+
+    function removeElements() {
+      elements.forEach(shape => {
+        svg.removeChild(shape);
+      });
+    }
+
+    gsap.set(elements, {
+      transformOrigin: "50% 50%",
+      scale: "random(0.4, 1)" });
+
+    gsap.to(elements, {
+      onComplete: removeElements,
+      keyframes: [{
+        rotation: "random(-360, 360)",
+        x: `random([${positions.join(",")}])`,
+        y: `random([${positions.join(",")}])`,
+        ease: "expo.out",
+        duration: 3,
+        stagger: {
+          amount: 0.15 } },
+
+      {
+        opacity: 0,
+        delay: -2.35,
+        ease: "expo.out",
+        duration: .5 }] });
+
+
+  });
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

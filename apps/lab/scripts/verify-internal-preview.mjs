@@ -64,6 +64,10 @@ try {
     return (
       !prior ||
       prior.entryComplete === false ||
+      (['mobile-horizontal-pan-v1', 'all-width-horizontal-pan-v1'].includes(
+        item.provenance.responsiveRepair?.strategy,
+      ) &&
+        prior.panValidator !== 'native-pan-settled-end-frame-v2') ||
       (item.referenceFrame && prior.validator !== report.validator)
     )
   })
@@ -84,6 +88,11 @@ try {
         artifactSha256: createHash('sha256').update(JSON.stringify(item.hashes)).digest('hex'),
         files: item.hashes,
         referenceUrl,
+        ...(['mobile-horizontal-pan-v1', 'all-width-horizontal-pan-v1'].includes(
+          item.provenance.responsiveRepair?.strategy,
+        )
+          ? { panValidator: 'native-pan-settled-end-frame-v2' }
+          : {}),
         runtime: 'failed',
         visual: 'not-tested',
         views: [],
@@ -293,7 +302,9 @@ try {
             let pannedBytes = null
             if (
               viewport.width === 390 &&
-              item.provenance.responsiveRepair?.strategy === 'mobile-horizontal-pan-v1'
+              ['mobile-horizontal-pan-v1', 'all-width-horizontal-pan-v1'].includes(
+                item.provenance.responsiveRepair?.strategy,
+              )
             ) {
               horizontalPan = await scope.locator('body').evaluate((body, original) => {
                 const scroller = original ? document.scrollingElement : body
@@ -305,6 +316,10 @@ try {
               if (horizontalPan.maximum > 2) {
                 if (horizontalPan.after <= horizontalPan.before)
                   errors.push('HORIZONTAL_PAN_NOT_WORKING')
+                if (fullCatalog) await page.clock.fastForward(32)
+                else await page.waitForTimeout(32)
+                await synchronizeCss(3000)
+                await settle(3000)
                 pannedBytes = original
                   ? await originalSurface.screenshot()
                   : await page.locator('iframe').screenshot()

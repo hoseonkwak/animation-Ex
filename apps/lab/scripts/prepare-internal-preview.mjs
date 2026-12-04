@@ -81,7 +81,11 @@ for (const item of manifest.items.filter(
   )
   if (
     responsiveRepair &&
-    !['media-width-containment-v2', 'mobile-horizontal-pan-v1'].includes(responsiveRepair.strategy)
+    ![
+      'media-width-containment-v2',
+      'mobile-horizontal-pan-v1',
+      'all-width-horizontal-pan-v1',
+    ].includes(responsiveRepair.strategy)
   )
     throw new Error('UNSUPPORTED_RESPONSIVE_REPAIR')
   let verifiedTransportUrls = []

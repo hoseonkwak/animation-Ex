@@ -4,6 +4,8 @@ export function containMobileLayout(html, strategy = 'media-width-containment-v2
   const rules = {
     'media-width-containment-v2':
       'html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}',
+    'all-width-horizontal-pan-v1':
+      'html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}',
     'mobile-horizontal-pan-v1':
       'html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}',
   }
@@ -11,9 +13,11 @@ export function containMobileLayout(html, strategy = 'media-width-containment-v2
   const style =
     '<style data-motion-repair="' +
     strategy +
-    '">@media(max-width:640px){' +
-    rules[strategy] +
-    '}</style>'
+    '">' +
+    (strategy === 'all-width-horizontal-pan-v1'
+      ? rules[strategy]
+      : '@media(max-width:640px){' + rules[strategy] + '}') +
+    '</style>'
   // Keep body child order and :last-child selectors intact.
   return /<\/head\s*>/i.test(html)
     ? html.replace(/<\/head\s*>/i, style + '$&')
