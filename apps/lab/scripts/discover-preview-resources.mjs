@@ -1,6 +1,6 @@
 // Observe successful requests made by the original public result frame. Never
 // grant a guessed host or disable CSP to make a broken preview appear healthy.
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { chromium } from '@playwright/test'
@@ -37,7 +37,10 @@ const assetUrl = (value) => {
   try {
     const url = new URL(value)
     url.hash = ''
-    return url.protocol === 'https:' && ['assets.codepen.io', 's.cdpn.io'].includes(url.hostname)
+    return url.protocol === 'https:' &&
+      (['assets.codepen.io', 's.cdpn.io'].includes(url.hostname) ||
+        (url.hostname === 'codepen.io' &&
+          /^\/[\w-]+\/pen\/[\w-]+(?:\/[\w-]+)?\.(js|css)$/.test(url.pathname)))
       ? url.href
       : null
   } catch {
@@ -56,7 +59,9 @@ for (const item of manifest.items.filter(
   const missingAssets = new Set()
   for (const view of proof.views)
     for (const error of view.localErrors) {
-      const match = error.match(/^Loading the (?:image|script|stylesheet|font) '([^']+)' violates/)
+      const match = error.match(
+        /^(?:Loading the (?:image|script|stylesheet|font)|Connecting to) '([^']+)' violates/,
+      )
       const origin = match && publicOrigin(match[1])
       if (origin && !staged.origins.includes(origin)) missing.add(origin)
       const asset = match && assetUrl(match[1])
@@ -82,7 +87,7 @@ async function worker() {
       if (
         previous.sourceSignature === sourceSignature &&
         previous.complete &&
-        previous.policyVersion === 'original-successful-resources-v3'
+        previous.policyVersion === 'original-successful-resources-v4'
       )
         continue
     } catch (error) {
@@ -94,31 +99,81 @@ async function worker() {
       referenceUrl: item.referenceUrl,
       sourceDocumentSha256: item.sourceDocument.sha256,
       complete: false,
-      policyVersion: 'original-successful-resources-v3',
+      policyVersion: 'original-successful-resources-v4',
       resources: [],
       origins: [],
     }
     const context = await browser.newContext()
+    const captures = []
     try {
       const page = await context.newPage()
       await page.clock.install({ time: new Date('2026-12-03T00:00:00.000Z') })
       await page.clock.pauseAt(new Date('2026-12-03T00:00:01.000Z'))
       page.on('response', (response) => {
         try {
+          if (
+            [403, 429].includes(response.status()) &&
+            (assetUrl(response.url()) ||
+              new URL(response.url()).origin === new URL(item.referenceUrl).origin)
+          ) {
+            stopped = true
+            evidence.accessStop = { url: response.url(), status: response.status() }
+          }
           if (response.status() < 200 || response.status() >= 300) return
           const frame = response.frame()
           if (frame.url() !== 'about:srcdoc' || frame.parentFrame() !== page.mainFrame()) return
           const origin = publicOrigin(response.url())
-          const asset = assetUrl(response.url())
+          let requested = response.request()
+          while (requested.redirectedFrom()) requested = requested.redirectedFrom()
+          const asset = assetUrl(requested.url())
           if (!(origin && missing.includes(origin)) && !(asset && missingAssets.includes(asset)))
             return
           const request = response.request()
-          evidence.resources.push({
+          const resource = {
             url: response.url(),
+            ...(asset ? { sourceUrl: asset } : {}),
             status: response.status(),
             resourceType: request.resourceType(),
             frame: 'original-result-srcdoc',
-          })
+          }
+          evidence.resources.push(resource)
+          if (
+            asset &&
+            missingAssets.includes(asset) &&
+            /\.(js|css|json)$/.test(new URL(asset).pathname)
+          ) {
+            captures.push(
+              (async () => {
+                try {
+                  const bytes = await response.body()
+                  const type = response.headers()['content-type'] ?? ''
+                  const extension = path.posix.extname(new URL(asset).pathname)
+                  if (
+                    bytes.length > 5_000_000 ||
+                    !(extension === '.css'
+                      ? type.includes('text/css')
+                      : extension === '.json'
+                        ? type.includes('json')
+                        : /javascript|ecmascript/.test(type))
+                  )
+                    throw new Error('OBSERVED_RESOURCE_TYPE_OR_SIZE')
+                  const sha256 = createHash('sha256').update(bytes).digest('hex')
+                  const filePath = '/__observed_assets__/' + sha256 + extension
+                  const output = path.join(rawDirectory, item.slug, 'files', filePath)
+                  await mkdir(path.dirname(output), { recursive: true })
+                  await writeFile(output, bytes)
+                  resource.capture = {
+                    path: filePath,
+                    sha256,
+                    bytes: bytes.length,
+                    contentType: type,
+                  }
+                } catch (error) {
+                  resource.captureFailure = error.message
+                }
+              })(),
+            )
+          }
           if (origin && !evidence.origins.includes(origin)) evidence.origins.push(origin)
         } catch {
           /* Detached frames cannot create permissions. */
@@ -138,6 +193,12 @@ async function worker() {
         throw new Error('REFERENCE_ACCESS_STOP_' + response.status())
       }
       if (!response.ok()) throw new Error('REFERENCE_HTTP_' + response.status())
+      const referenceBytes = await response.body()
+      evidence.referenceResponse = {
+        url: response.url(),
+        sha256: createHash('sha256').update(referenceBytes).digest('hex'),
+        bytes: referenceBytes.length,
+      }
       await page
         .frameLocator('iframe.result-iframe')
         .locator('body')
@@ -159,10 +220,12 @@ async function worker() {
         }, milliseconds)
         await page.waitForLoadState('networkidle', { timeout: 10000 })
       }
-      evidence.complete = true
+      await Promise.all(captures)
+      evidence.complete = !evidence.accessStop
     } catch (error) {
       evidence.failureCode = error.message
     } finally {
+      await Promise.all(captures)
       await context.close()
     }
     await atomicJson(output, evidence)

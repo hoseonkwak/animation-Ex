@@ -1,3 +1,36 @@
+import { createHash } from 'node:crypto'
+
+// Keep the same embedded font bytes while serving them through the snapshot's
+// existing file allowlist. No data: font permission or new host is required.
+export function extractEmbeddedFonts(text) {
+  const files = new Map()
+  const replacements = new Map()
+  const pattern =
+    /data:(?:application\/(?:font-woff2?|x-font-woff|x-font-ttf|x-font-opentype)|font\/(?:woff2?|ttf|truetype|otf|opentype))(?:;charset=[^;,"'\s]*)?;base64,\s*([A-Za-z0-9+/=\s]+)/gi
+  for (const match of text.matchAll(pattern)) {
+    const encoded = match[1].replace(/\s/g, '')
+    const bytes = Buffer.from(encoded, 'base64')
+    if (
+      bytes.length > 5_000_000 ||
+      bytes.toString('base64').replace(/=+$/, '') !== encoded.replace(/=+$/, '')
+    )
+      continue
+    const magic = bytes.subarray(0, 4).toString('latin1')
+    const extension = {
+      wOFF: 'woff',
+      wOF2: 'woff2',
+      OTTO: 'otf',
+      '\u0000\u0001\u0000\u0000': 'ttf',
+    }[magic]
+    if (!extension) continue
+    const sha256 = createHash('sha256').update(bytes).digest('hex')
+    const path = '/__embedded_fonts__/' + sha256 + '.' + extension
+    files.set(path, { path, bytes, sha256 })
+    replacements.set(match[0], path)
+  }
+  return { files: [...files.values()], replacements }
+}
+
 export function dynamicAssetPath(value) {
   try {
     const url = new URL(value)

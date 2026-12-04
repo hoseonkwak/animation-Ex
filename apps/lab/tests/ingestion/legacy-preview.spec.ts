@@ -1,4 +1,4 @@
-import { upgradeResourceTransport } from '../../scripts/snapshot-assets.mjs'
+import { upgradeResourceTransport, extractEmbeddedFonts } from '../../scripts/snapshot-assets.mjs'
 import { describe, expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import {
@@ -233,4 +233,19 @@ it('이미 허용된 이미지 CDN의 프로토콜 상대 주소만 HTTPS로 고
     'url(https://images.example.com/photo.png) url(//other.example.com/a.png) http://images.example.com/old.png',
   )
   expect(result.origins).toEqual(['https://images.example.com'])
+})
+
+it('내장 폰트는 MIME 명칭보다 실제 형식을 확인하고 같은 바이트를 중복 없이 추출한다', () => {
+  const bytes = Buffer.from('wOF2font-bytes')
+  const uri = 'data:font/ttf;charset=utf-8;base64,' + bytes.toString('base64')
+  const result = extractEmbeddedFonts(`a{src:url('${uri}')}b{src:url('${uri}')}`)
+  expect(result.files).toHaveLength(1)
+  expect(result.files[0]!.path).toMatch(/\/[a-f0-9]{64}\.woff2$/)
+  expect(result.files[0]!.bytes).toEqual(bytes)
+  expect(result.replacements.get(uri)).toBe(result.files[0]!.path)
+  expect(extractEmbeddedFonts('data:font/woff;base64,SGVsbG8=')).toEqual({
+    files: [],
+    replacements: new Map(),
+  })
+  expect(extractEmbeddedFonts('data:text/javascript;base64,d09GMg==').files).toHaveLength(0)
 })

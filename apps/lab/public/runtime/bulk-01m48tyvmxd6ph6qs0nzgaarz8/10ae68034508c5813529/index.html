@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48tyvmxd6ph6qs0nzgaarz8/10ae68034508c5813529/"><!-- Source and license: /runtime/bulk-01m48tyvmxd6ph6qs0nzgaarz8/10ae68034508c5813529/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Responsive navbar</title>
+
+    <link rel="canonical" href="https://codepen.io/sonjastrieder/pen/JbvbEr">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+.Navbar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+html {
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+html {
+  font-size: 62.5%;
+}
+
+body {
+  font-size: 1.4rem;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.u-pullRight {
+  float: right;
+}
+
+.Toggle {
+  position: relative;
+  display: inline-block;
+  width: 6rem;
+  height: 6rem;
+  padding-top: 3rem;
+  border-radius: 100%;
+  background-color: transparent;
+}
+button.Toggle {
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.Toggle span {
+  margin: -0.1rem auto 0;
+  vertical-align: top;
+  transition-duration: 0s;
+  transition-delay: 0.2s;
+  text-indent: 100%;
+  line-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.Toggle span, .Toggle span:before, .Toggle span:after {
+  display: block;
+  width: 2.1rem;
+  height: 0.2rem;
+  background-color: #fff;
+}
+.Toggle span:before, .Toggle span:after {
+  content: "";
+  position: absolute;
+  transition-property: margin, transform;
+  transition-duration: 0.2s;
+  transition-delay: 0.2s, 0s;
+}
+.Toggle span:before {
+  margin-top: -0.7rem;
+}
+.Toggle span:after {
+  margin-top: 0.7rem;
+}
+.Toggle:hover span:before {
+  transform: translateY(-1px);
+}
+.Toggle:hover span:after {
+  transform: translateY(1px);
+}
+.Toggle.is-active span {
+  background-color: rgba(255, 255, 255, 0);
+  transition-delay: 0.2s;
+}
+.Toggle.is-active span:before, .Toggle.is-active span:after {
+  margin-top: 0;
+  transition-delay: 0s, 0.2s;
+}
+.Toggle.is-active span:before {
+  transform: rotate(45deg);
+}
+.Toggle.is-active span:after {
+  transform: rotate(-45deg);
+}
+
+.SocialLink {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  letter-spacing: 0.28rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  display: block;
+  vertical-align: top;
+  margin-left: -1px;
+  padding: 1.2rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #000;
+}
+
+.SocialLink-icon {
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
+  vertical-align: middle;
+  fill: currentColor;
+}
+
+.SocialLink-text {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  white-space: nowrap;
+}
+
+body {
+  min-height: 100vh;
+  padding-top: 6rem;
+  background-image: url(https://www.gstatic.com/prettyearth/assets/full/2442.jpg);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.Navbar {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: bold;
+  line-height: 2.8rem;
+  letter-spacing: 0.28rem;
+  text-transform: uppercase;
+  position: fixed;
+  backface-visibility: hidden;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #000;
+}
+.Navbar a:not(.Navbar-toggle) {
+  color: inherit;
+  text-decoration: none;
+}
+.Navbar-brand,
+.Navbar-menu a,
+.Navbar-quickLinks a {
+  display: block;
+}
+
+.Navbar-brand,
+.Navbar-quickLinks a {
+  padding: 1.6rem 1.4rem;
+}
+
+.Navbar-quickLinks {
+  display: none;
+}
+
+.Navbar-menu {
+  line-height: 1.6rem;
+  position: fixed;
+  top: 6rem;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 0%;
+  overflow-y: auto;
+  visibility: hidden;
+  padding: 2.4rem 0;
+  background-color: rgba(0, 0, 0, 0.92);
+  opacity: 0;
+  transition-property: opacity, visibility, width;
+  transition-duration: 0.35s, 0.25s, 0.25s;
+  transition-delay: 0.1s;
+}
+.Navbar-menu .Navbar-menu-major {
+  flex-grow: 1;
+}
+.Navbar-menu.is-active {
+  opacity: 1;
+  visibility: visible;
+  width: 100%;
+  transition-duration: 0.15s, 0.25s, 0.25s;
+}
+
+.Navbar-menu-major a,
+.Navbar-menu-minor a,
+.Navbar-menu-minor .Navbar-menu-social {
+  padding: 1.6rem 14%;
+}
+
+.Navbar-menu-major {
+  font-size: 1.4rem;
+}
+.Navbar-menu-major a:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.Navbar-menu-minor {
+  color: #666666;
+  margin-top: 1.4rem;
+}
+.Navbar-menu-minor a {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+.Navbar-menu-minor a:hover {
+  color: #fff;
+}
+
+.Navbar-menu-social {
+  overflow: hidden;
+}
+.Navbar-menu-social li {
+  float: left;
+}
+
+@media (min-width: 544px) {
+  .u-Navbar-hidden\@sm-up {
+    display: none;
+  }
+
+  body {
+    padding-top: 0;
+    padding-left: 6rem;
+  }
+
+  .Navbar {
+    bottom: 0;
+    width: 6rem;
+  }
+
+  .Navbar-toggle {
+    position: absolute;
+    top: 0;
+  }
+
+  .Navbar-menu {
+    top: 0;
+    left: 6rem;
+    padding-top: 5.2rem;
+  }
+  .Navbar-menu.is-active {
+    width: 26rem;
+  }
+
+  .Navbar-brand {
+    position: absolute;
+    top: 6rem;
+    right: 0;
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+    transform: rotate(-90deg) translateY(-6rem);
+    transform-origin: right top;
+  }
+
+  .Navbar-quickLinks {
+    white-space: nowrap;
+    position: absolute;
+    bottom: 0;
+    display: block;
+    padding-left: 1.6rem !important;
+    transform: rotate(-90deg) translateX(-6rem);
+    transform-origin: 0 0;
+  }
+  .Navbar-quickLinks li {
+    display: inline-block;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- Include SVG sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+
+  <symbol id="facebook" viewBox="-794 -794 2100 2100"><path d="M93.198-660.547C173.13-736.66 286.83-762.367 394.08-765.57c113.433-1.022 226.82-.404 340.252-.36.446 119.663.486 239.37-.044 359.026-73.307-.13-146.665.18-219.97-.13-46.48-2.895-94.22 32.34-102.67 78.42-1.11 80.07-.397 160.184-.357 240.254 107.52.442 215.037-.133 322.55.27-7.87 115.83-22.242 231.135-39.097 345.988-94.97.89-189.99-.09-284.96.492-.844 341.63.447 683.26-.664 1024.892-141.06.578-282.205-.267-423.262.4-2.672-341.677.22-683.525-1.466-1025.246-68.82-.717-137.677.493-206.49-.58.26-114.853.088-229.704.128-344.518 68.768-.843 137.586.177 206.362-.488 2.088-111.656-2.095-223.443 2.18-335.004 6.894-88.354 40.567-177.365 106.626-238.393z"></path></symbol>
+
+  <symbol id="twitter" viewBox="0 0 300.00006 244.18703"><path d="M94.72 243.18c112.46 0 173.96-93.168 173.96-173.96 0-2.646-.054-5.28-.173-7.903 11.938-8.63 22.314-19.4 30.498-31.66-10.955 4.87-22.744 8.147-35.11 9.625 12.622-7.57 22.313-19.543 26.885-33.817-11.813 7.004-24.895 12.093-38.824 14.84C240.8 8.423 224.916.99 207.326.99c-33.763 0-61.143 27.38-61.143 61.13 0 4.8.537 9.466 1.586 13.942-50.816-2.556-95.875-26.886-126.03-63.88-5.252 9.036-8.28 19.53-8.28 30.73 0 21.212 10.794 39.938 27.208 50.893-10.03-.31-19.454-3.063-27.69-7.646-.01.255-.01.505-.01.78 0 29.61 21.076 54.33 49.052 59.933-5.137 1.4-10.543 2.152-16.122 2.152-3.933 0-7.766-.387-11.49-1.103 7.783 24.293 30.354 41.97 57.114 42.465-20.926 16.402-47.287 26.17-75.937 26.17-4.93 0-9.798-.28-14.584-.845 27.06 17.344 59.19 27.464 93.723 27.464"></path></symbol>
+
+  <symbol id="pinterest" viewBox="0 0 32 32"><path d="M15.996.007C7.162.007 0 7.167 0 16.004c0 6.55 3.938 12.177 9.575 14.65-.045-1.118-.008-2.46.278-3.672.308-1.3 2.058-8.72 2.058-8.72s-.51-1.02-.51-2.528c0-2.37 1.375-4.14 3.086-4.14 1.454 0 2.157 1.09 2.157 2.4 0 1.462-.934 3.65-1.412 5.676-.4 1.696.853 3.08 2.523 3.08 3.03 0 5.072-3.89 5.072-8.504 0-3.505-2.36-6.128-6.655-6.128-4.852 0-7.874 3.617-7.874 7.66 0 1.393.41 2.376 1.054 3.137.297.35.338.49.23.89-.075.297-.25 1.004-.325 1.284-.107.406-.434.55-.8.4-2.236-.91-3.276-3.36-3.276-6.11 0-4.544 3.83-9.994 11.432-9.994 6.106 0 10.128 4.42 10.128 9.164 0 6.275-3.49 10.963-8.633 10.963-1.728 0-3.353-.934-3.907-1.992 0 0-.93 3.687-1.125 4.397-.34 1.23-1.004 2.466-1.61 3.427 1.436.425 2.956.656 4.53.656 8.835 0 15.996-7.16 15.996-15.996S24.83.007 15.997.007z"></path></symbol>
+
+  <symbol id="instagram" viewBox="0 0 512 512"><path d="M256 49.47c67.266 0 75.233.258 101.8 1.47 24.562 1.12 37.9 5.224 46.778 8.674a78.052 78.052 0 0 1 28.966 18.845 78.052 78.052 0 0 1 18.845 28.965c3.45 8.877 7.553 22.216 8.673 46.778 1.212 26.565 1.47 34.532 1.47 101.8s-.258 75.233-1.47 101.8c-1.12 24.562-5.225 37.9-8.674 46.778a83.427 83.427 0 0 1-47.812 47.812c-8.877 3.45-22.216 7.554-46.778 8.674-26.56 1.212-34.527 1.47-101.8 1.47s-75.237-.258-101.8-1.47c-24.562-1.12-37.9-5.225-46.778-8.674a78.05 78.05 0 0 1-28.966-18.845A78.053 78.053 0 0 1 59.61 404.58c-3.45-8.876-7.553-22.215-8.673-46.777-1.212-26.564-1.47-34.532-1.47-101.8s.258-75.233 1.47-101.8c1.12-24.562 5.224-37.9 8.674-46.778A78.052 78.052 0 0 1 78.46 78.458a78.053 78.053 0 0 1 28.966-18.845c8.877-3.45 22.216-7.554 46.778-8.674 26.565-1.213 34.532-1.47 101.8-1.47m0-45.39c-68.418 0-77 .29-103.866 1.515-26.815 1.224-45.127 5.482-61.15 11.71a123.488 123.488 0 0 0-44.62 29.057A123.488 123.488 0 0 0 17.3 90.982c-6.223 16.025-10.48 34.337-11.7 61.152C4.37 179 4.08 187.582 4.08 256s.29 77 1.52 103.866c1.224 26.815 5.482 45.127 11.71 61.15a123.49 123.49 0 0 0 29.057 44.62 123.486 123.486 0 0 0 44.62 29.058c16.025 6.228 34.337 10.486 61.15 11.71 26.87 1.226 35.45 1.516 103.867 1.516s77-.29 103.866-1.516c26.815-1.224 45.127-5.482 61.15-11.71a128.817 128.817 0 0 0 73.678-73.677c6.228-16.025 10.486-34.337 11.71-61.15 1.226-26.87 1.516-35.45 1.516-103.867s-.29-77-1.516-103.866c-1.224-26.815-5.482-45.127-11.71-61.15a123.486 123.486 0 0 0-29.057-44.62A123.487 123.487 0 0 0 421.02 17.3c-16.025-6.223-34.337-10.48-61.152-11.7C333 4.37 324.418 4.08 256 4.08z"></path><path d="M256 126.635A129.365 129.365 0 1 0 385.365 256 129.365 129.365 0 0 0 256 126.635zm0 213.338A83.973 83.973 0 1 1 339.974 256 83.974 83.974 0 0 1 256 339.973z"></path><circle cx="390.476" cy="121.524" r="30.23"></circle></symbol> 
+
+</svg>
+
+<nav class="Navbar">
+  <a href="#" id="toggle" class="Toggle Navbar-toggle" data-toggle="collapse" data-target="#navbarCollapse"><span></span></a>
+  
+  <a class="Navbar-brand u-pullRight" href="#link">Ultralinx</a>
+  
+  <div id="navbarCollapse" class="Navbar-menu">
+    <ul class="Navbar-menu-major">
+      <li><a href="#link">Gear</a></li>
+      <li><a href="#link">Music</a></li>
+      <li><a href="#link">Travel</a></li>
+      <li><a href="#link">Photography</a></li>
+    </ul>
+    <div class="Navbar-menu-minor">
+      <ul>
+        <li><a href="#link">Store</a></li>
+        <li><a href="#link">Deals</a></li>
+        <li><a href="#link">Themes</a></li>
+      </ul>
+      <ul>
+        <li><a href="#link">About</a></li>
+        <li><a href="#link">Advertising</a></li>
+        <li><a href="#link">Privacy Policy</a></li>
+        <li><a href="#link">Contact</a></li>
+      </ul>
+      <ul class="Navbar-menu-social u-Navbar-hidden@sm-up">  
+        <li>
+          <a class="SocialLink" href="#link">
+            <svg class="SocialLink-icon"><use xlink:href="#facebook"></use></svg>
+            <span class="SocialLink-text">Facebook</span>
+          </a>
+        </li>
+        <li>
+          <a class="SocialLink" href="#link">
+            <svg class="SocialLink-icon"><use xlink:href="#twitter"></use></svg>
+            <span class="SocialLink-text">Twitter</span>
+          </a>
+        </li>
+        <li>
+          <a class="SocialLink" href="#link">
+            <svg class="SocialLink-icon"><use xlink:href="#instagram"></use></svg>
+            <span class="SocialLink-text">Instagram</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+    
+  <ul class="Navbar-quickLinks">  
+    <li><a href="#link">Facebook</a></li>
+    <li><a href="#link">Twitter</a></li>
+    <li><a href="#link">Instagram</a></li>
+  </ul>
+</nav>
+
+<main>
+  
+</main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+<script src="/runtime/bulk-01m48tyvmxd6ph6qs0nzgaarz8/10ae68034508c5813529/__observed_assets__/705610d67cc3879f2d9590fda654cf982542c17e8c5164df3765f8d065136dfb.js"></script>
+    <script id="rendered-js">
+$('#toggle').click(function () {
+  $(this).toggleClass('is-active');
+  $('#navbarCollapse').toggleClass('is-active');
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -21,6 +21,7 @@ while (true) {
     const file = path.join(rawDirectory, item.slug, 'dependencies.json')
     const sourceSignature = signature(item)
     let observedAssetUrls = []
+    let capturedAssets = []
     try {
       const observed = JSON.parse(
         await readFile(path.join(rawDirectory, item.slug, 'observed-resources.json'), 'utf8'),
@@ -31,6 +32,42 @@ while (true) {
         observed.sourceDocumentSha256 === item.sourceDocument.sha256 &&
         observed.referenceUrl === item.referenceUrl
       ) {
+        for (const resource of observed.resources.filter(
+          (resource) =>
+            resource.capture &&
+            resource.status >= 200 &&
+            resource.status < 300 &&
+            resource.frame === 'original-result-srcdoc',
+        )) {
+          const capture = resource.capture
+          if (!/^\/__observed_assets__\/[a-f0-9]{64}\.(js|css|json)$/.test(capture.path))
+            throw new Error('INVALID_OBSERVED_CAPTURE_PATH')
+          const bytes = await readFile(path.join(rawDirectory, item.slug, 'files', capture.path))
+          if (
+            createHash('sha256').update(bytes).digest('hex') !== capture.sha256 ||
+            bytes.length !== capture.bytes
+          )
+            throw new Error('OBSERVED_CAPTURE_HASH_MISMATCH')
+          const url = new URL(resource.sourceUrl)
+          const pen =
+            url.hostname === 'codepen.io' &&
+            url.pathname.match(/^\/([\w-]+)\/pen\/([\w-]+)(?:\/[\w-]+)?\.(js|css)$/)
+          if (
+            url.protocol !== 'https:' ||
+            (!pen && !['assets.codepen.io', 's.cdpn.io'].includes(url.hostname))
+          )
+            throw new Error('INVALID_OBSERVED_CAPTURE_URL')
+          capturedAssets.push({
+            sourceUrl: url.href,
+            path: capture.path,
+            sha256: capture.sha256,
+            bytes: capture.bytes,
+            retrievalMethod: 'original-preview-successful-response',
+            retrievalUrl: resource.url,
+            sourceDocument: observed.referenceResponse,
+            ...(pen ? { sourceCanonicalUrl: `https://codepen.io/${pen[1]}/pen/${pen[2]}` } : {}),
+          })
+        }
         observedAssetUrls = [
           ...new Set(
             observed.resources
@@ -49,7 +86,13 @@ while (true) {
       if (error.code !== 'ENOENT') throw error
     }
     const observedSignature = createHash('sha256')
-      .update(JSON.stringify(observedAssetUrls))
+      .update(
+        JSON.stringify(
+          capturedAssets.length
+            ? { urls: observedAssetUrls, captures: capturedAssets }
+            : observedAssetUrls,
+        ),
+      )
       .digest('hex')
     item.observedAssetUrls = observedAssetUrls
     item.dynamicAssetOrigins = [...new Set(observedAssetUrls.map((url) => new URL(url).origin))]
@@ -75,6 +118,7 @@ while (true) {
         Object.assign(item, {
           codepenAssets: previous.codepenAssets.filter(
             (asset) =>
+              !capturedAssets.some((capture) => capture.sourceUrl === asset.sourceUrl) &&
               asset.failureCode !== 'COMPILED_PEN_IDENTITY_MISMATCH' &&
               !(
                 observedAssetUrls.includes(asset.sourceUrl) &&
@@ -93,6 +137,8 @@ while (true) {
       /* First dependency pass for this exact source version. */
     }
     pending++
+    if (capturedAssets.length)
+      item.codepenAssets = [...(item.codepenAssets ?? []), ...capturedAssets]
     const [prepared] = await prepareSnapshotDependencies([item])
     const result = {
       sourceSignature,

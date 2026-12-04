@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
-import { buildEditorFiles } from '../../scripts/public-editor-build.mjs'
+import { buildEditorFiles, bareModuleSpecifiers } from '../../scripts/public-editor-build.mjs'
 const file = (name: string, content: string) => ({
   name,
   path: '/',
@@ -8,6 +8,16 @@ const file = (name: string, content: string) => ({
   sha256: createHash('sha256').update(content).digest('hex'),
 })
 describe('공개 편집기 빌드', () => {
+  it('주석의 from 문구를 import로 오인하지 않고 실제 정적·동적 bare import를 찾는다', () => {
+    expect(
+      bareModuleSpecifiers('// schedules come from "retime" jobs\nconst text = `from "worker"`'),
+    ).toEqual([])
+    expect(
+      bareModuleSpecifiers(
+        'import { x } from "gsap"; import("tweakpane"); export { y } from "./local.js"',
+      ),
+    ).toEqual(['gsap', 'tweakpane'])
+  })
   it('classic 설정의 실제 파일만 연결하고 원본 조각을 HTML 문서로 구성한다', () => {
     const files = [
       file('index.pen.html', '<div class="clock"></div>'),

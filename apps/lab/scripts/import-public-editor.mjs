@@ -1,4 +1,4 @@
-import { buildEditorFiles } from './public-editor-build.mjs'
+import { buildEditorFiles, bareModuleSpecifiers } from './public-editor-build.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -57,8 +57,7 @@ for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')
       (entry.contentHash && entry.contentHash !== entry.sha256)
     )
       throw new Error('PUBLIC_FILE_HASH_MISMATCH')
-    if (/\.m?js$/.test(entry.name) && /\bfrom\s*['"](?!(?:https?:|\.|\/|#))/.test(entry.content))
-      unsupported = true
+    if (/\.m?js$/.test(entry.name) && bareModuleSpecifiers(entry.content).length) unsupported = true
   }
   if (unsupported || !hasIndex) {
     item.failureCode = 'PUBLIC_EDITOR_BUILD_REQUIRED'

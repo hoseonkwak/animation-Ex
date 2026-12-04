@@ -9,6 +9,7 @@ import {
   rewriteSnapshotAssets,
   resolveStylesheetUrls,
   upgradeResourceTransport,
+  extractEmbeddedFonts,
 } from './snapshot-assets.mjs'
 import {
   manifestPath,
@@ -111,6 +112,8 @@ for (const item of manifest.items.filter(
   }
   const files = [...item.files, ...(item.codepenAssets ?? []).filter((record) => record.path)]
   const sourceBytes = new Map()
+  const embeddedFonts = new Map()
+  const fontReplacements = new Map()
   const transportOrigins = new Set()
   for (const file of files) {
     const bytes = await readFile(path.join(cache, item.slug, 'files', file.path))
@@ -118,10 +121,19 @@ for (const item of manifest.items.filter(
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
     sourceBytes.set(file.path, bytes)
     if (/\.(html|css|m?js|svg)$/.test(file.path)) {
+      const embedded = extractEmbeddedFonts(bytes.toString('utf8'))
+      fontReplacements.set(file.path, embedded.replacements)
+      for (const font of embedded.files) {
+        embeddedFonts.set(font.path, { ...font, derivedFrom: file.path, sourceUrl: file.sourceUrl })
+      }
       for (const origin of upgradeResourceTransport(bytes.toString('utf8'), item.externalOrigins)
         .origins)
         transportOrigins.add(origin)
     }
+  }
+  for (const { bytes, ...font } of embeddedFonts.values()) {
+    files.push({ ...font, bytes: bytes.length, kind: 'embedded-font' })
+    sourceBytes.set(font.path, bytes)
   }
   const transportUpgrades = [...transportOrigins].sort()
   if (transportUpgrades.length)
@@ -147,6 +159,9 @@ for (const item of manifest.items.filter(
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
     if (/\.(html|css|m?js|svg)$/.test(file.path)) {
       let text = upgradeResourceTransport(bytes.toString('utf8'), item.externalOrigins).text
+      for (const [original, fontPath] of fontReplacements.get(file.path) ?? []) {
+        text = text.replaceAll(original, prefix + fontPath)
+      }
       if (
         file.path.endsWith('.css') &&
         (item.codepenAssets ?? []).some((asset) => asset.path === file.path)
@@ -236,6 +251,7 @@ for (const item of manifest.items.filter(
         ...(file.clientSha256
           ? { clientSha256: file.clientSha256, clientFileId: file.clientFileId }
           : {}),
+        ...(file.derivedFrom ? { derivedFrom: file.derivedFrom, kind: file.kind } : {}),
         ...(file.sourceDocument ? { sourceDocument: file.sourceDocument } : {}),
         ...(file.sourceCanonicalUrl ? { sourceCanonicalUrl: file.sourceCanonicalUrl } : {}),
         licenseCode:

@@ -1,5 +1,30 @@
 import { compileString } from 'sass'
 import { createHash } from 'node:crypto'
+import ts from 'typescript'
+
+export function bareModuleSpecifiers(content) {
+  const source = ts.createSourceFile(
+    'capture.js',
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.JS,
+  )
+  const found = new Set()
+  const inspect = (node) => {
+    const value =
+      ts.isImportDeclaration(node) || ts.isExportDeclaration(node)
+        ? node.moduleSpecifier
+        : ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
+          ? node.arguments[0]
+          : null
+    if (value && ts.isStringLiteral(value) && !/^(https?:|\.|\/|#)/.test(value.text))
+      found.add(value.text)
+    ts.forEachChild(node, inspect)
+  }
+  inspect(source)
+  return [...found]
+}
 const hash = (value) => createHash('sha256').update(value).digest('hex')
 const attribute = (value) =>
   String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')

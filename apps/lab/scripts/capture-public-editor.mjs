@@ -102,15 +102,21 @@ const server = createServer(async (request, response) => {
       unique.add(target)
       file.sha256 = digest(file.content)
     }
+    const compiled = data.files.every((file) => file.__typename === 'PenVersionDistFile')
+    if (!compiled && data.files.some((file) => file.__typename === 'PenVersionDistFile'))
+      throw new Error('MIXED_SOURCE_AND_BUILD_CAPTURE')
     const record = {
-      method: 'public-editor-webmcp-read-files',
+      method: compiled ? 'public-editor-webmcp-read-build' : 'public-editor-webmcp-read-files',
       checkedAt: new Date().toISOString(),
       sourceUrl: data.sourceUrl,
       slug: item.slug,
       penInfo: data.penInfo,
       files: data.files,
     }
-    await writeFile(path.join(folder, 'capture.json'), JSON.stringify(record, null, 2) + '\n')
+    await writeFile(
+      path.join(folder, compiled ? 'compiled.json' : 'capture.json'),
+      JSON.stringify(record, null, 2) + '\n',
+    )
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
     response.end(
       '<h1>공개 원본 저장 완료</h1><p>' + item.slug + ' · ' + data.files.length + ' files</p>',
