@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
-import { buildEditorFiles, bareModuleSpecifiers } from '../../scripts/public-editor-build.mjs'
+import {
+  buildEditorFiles,
+  bareModuleSpecifiers,
+  unresolvedEditorImports,
+} from '../../scripts/public-editor-build.mjs'
 const file = (name: string, content: string) => ({
   name,
   path: '/',
@@ -8,6 +12,19 @@ const file = (name: string, content: string) => ({
   sha256: createHash('sha256').update(content).digest('hex'),
 })
 describe('공개 편집기 빌드', () => {
+  it('실제 HTML importmap으로 해석되는 bare import를 빌드 누락으로 오인하지 않는다', () => {
+    const js = file('scripts.js', 'import gsap from "gsap"; import("missing")')
+    const html = file(
+      'index.html',
+      '<script type="importmap">{"imports":{"gsap":"https://esm.sh/gsap@3.15.0"}}</script>',
+    )
+    expect(unresolvedEditorImports([html, js])).toEqual(['missing'])
+    const unsafe = file(
+      'index.html',
+      '<script type="importmap">{"imports":{"gsap":"https://127.0.0.1/lib.js"}}</script>',
+    )
+    expect(unresolvedEditorImports([unsafe, js])).toEqual(['gsap', 'missing'])
+  })
   it('주석의 from 문구를 import로 오인하지 않고 실제 정적·동적 bare import를 찾는다', () => {
     expect(
       bareModuleSpecifiers('// schedules come from "retime" jobs\nconst text = `from "worker"`'),

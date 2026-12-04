@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { extractLegacyDependency, legacyRedirectUrl } from './legacy-preview.mjs'
+import { extractEmbeddedFonts } from './snapshot-assets.mjs'
 import {
   fullCatalog,
   manifestPath,
@@ -442,6 +443,7 @@ async function enrichStyles(manifest, persist = true) {
         }
         item.stylesheets.push({ url, sha256: cached.sha256 })
         if (
+          extractEmbeddedFonts(cached.text).files.length ||
           cached.dependencies.some((value) =>
             ['assets.codepen.io', 's.cdpn.io'].includes(new URL(value).hostname),
           )

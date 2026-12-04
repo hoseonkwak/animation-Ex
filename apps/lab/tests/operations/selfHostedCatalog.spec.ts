@@ -41,6 +41,26 @@ describe('전체 자체 실행 전환의 누락·오집계 방지', () => {
     expect(slugs(runtime.results)).toEqual(slugs(acquired))
     expect(runtime.acquired).toBe(acquired.length)
     expect(runtime.sourceCandidates).toBe(inventory.total)
+    const triage = proof('SELF_HOSTED_CATALOG_REPAIR_TRIAGE.json')
+    const ready = runtime.results.filter(
+      (item: { runtimeStatus: string; comparisonStatus: string }) =>
+        item.runtimeStatus === 'passed' && item.comparisonStatus === 'passed',
+    )
+    const readySlugs = new Set(slugs(ready))
+    const remaining = inventory.items.filter((item: { slug: string }) => !readySlugs.has(item.slug))
+    expect(slugs(triage.items)).toEqual(slugs(remaining))
+    expect(new Set(slugs(triage.items)).size).toBe(triage.remaining)
+    expect(triage.releaseReady + triage.remaining).toBe(inventory.total)
+    expect(triage.expansionComplete).toBe(remaining.length === 0)
+    for (const item of triage.items) {
+      expect(item.causes.length, item.slug).toBeGreaterThan(0)
+      if (item.acquisitionStatus === 'acquired') {
+        expect(item.artifactSha256).toBe(
+          runtime.results.find((result: { slug: string }) => result.slug === item.slug)
+            .artifactSha256,
+        )
+      }
+    }
     if (acquired.length < inventory.total) expect(runtime.readyForExpansion).toBe(false)
     for (const state of ['failed', 'blocked', 'pending']) {
       const key = { failed: 'acquisitionFailures', blocked: 'sourceBlocked', pending: 'pending' }[

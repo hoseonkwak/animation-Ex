@@ -11,6 +11,18 @@ const signature = (item) =>
     .update(JSON.stringify(item.files.map((file) => ({ path: file.path, sha256: file.sha256 }))))
     .digest('hex')
 const sourcePath = path.join(evidenceRoot, 'SELF_HOSTED_CATALOG_ACQUISITION.json')
+const release = JSON.parse(
+  await readFile(path.join(evidenceRoot, 'SELF_HOSTED_CATALOG_RELEASE.json'), 'utf8'),
+)
+const embeddedFontSlugs = new Set(
+  release.items
+    .filter((item) =>
+      item.views.some((view) =>
+        view.localErrors.some((error) => error.startsWith("Loading the font 'data:")),
+      ),
+    )
+    .map((item) => item.slug),
+)
 let processed = 0
 while (true) {
   const manifest = JSON.parse(await readFile(sourcePath, 'utf8'))
@@ -106,13 +118,16 @@ while (true) {
       const previous = JSON.parse(await readFile(file, 'utf8'))
       if (previous.sourceSignature === sourceSignature) {
         const needsStyleMirror =
+          (embeddedFontSlugs.has(item.slug) && !previous.embeddedFontsInspected) ||
           previous.externalOrigins.some((origin) =>
             ['https://assets.codepen.io', 'https://s.cdpn.io'].includes(origin),
-          ) || previous.stylesheets.some((style) => style.failureCode === 'STYLESHEET_TOO_LARGE')
+          ) ||
+          previous.stylesheets.some((style) => style.failureCode === 'STYLESHEET_TOO_LARGE')
         if (
           (previous.policyVersion === 'public-compiled-dependencies-v7' ||
             (previous.policyVersion === 'public-compiled-dependencies-v6' && !needsStyleMirror)) &&
-          previous.observedSignature === observedSignature
+          previous.observedSignature === observedSignature &&
+          (!embeddedFontSlugs.has(item.slug) || previous.embeddedFontsInspected)
         )
           continue
         Object.assign(item, {
@@ -143,6 +158,7 @@ while (true) {
     const result = {
       sourceSignature,
       policyVersion: 'public-compiled-dependencies-v7',
+      embeddedFontsInspected: true,
       observedSignature,
       dynamicAssetOrigins: item.dynamicAssetOrigins,
       checkedAt: new Date().toISOString(),

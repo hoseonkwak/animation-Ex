@@ -101,13 +101,34 @@ const secureCdnHosts = new Set([
   'use.fontawesome.com',
   'cdn.materialdesignicons.com',
 ])
-export function upgradeResourceTransport(text, allowedOrigins = []) {
+export function upgradeResourceTransport(text, allowedOrigins = [], verifiedUrls = []) {
   const declaredHosts = new Set(
     allowedOrigins
       .filter((origin) => /^https:\/\/[a-z0-9.-]+$/i.test(origin))
       .map((origin) => new URL(origin).hostname),
   )
   const upgrades = new Set()
+  for (const value of verifiedUrls) {
+    let url
+    try {
+      url = new URL(value)
+    } catch {
+      continue
+    }
+    if (
+      url.protocol !== 'https:' ||
+      url.username ||
+      url.password ||
+      !declaredHosts.has(url.hostname)
+    )
+      continue
+    const insecure = url.href.replace(/^https:/, 'http:')
+    const escaped = insecure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    text = text.replace(new RegExp(escaped + '(?=$|[\\s\u0022\u0027<>\\)\\]#])', 'g'), () => {
+      upgrades.add(url.origin)
+      return url.href
+    })
+  }
   const result = text.replace(/(?<![:\w])(?:http:)?\/\/([a-z0-9.-]+)(?=\/)/gi, (whole, host) => {
     const knownCdn = secureCdnHosts.has(host.toLowerCase())
     if (!knownCdn && (whole.startsWith('http:') || !declaredHosts.has(host.toLowerCase())))

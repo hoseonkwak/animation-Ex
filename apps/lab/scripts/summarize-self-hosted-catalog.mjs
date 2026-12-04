@@ -104,6 +104,81 @@ await atomicJson(path.join(evidenceRoot, 'SELF_HOSTED_CATALOG_STATUS.json'), {
       ],
     })),
 })
+const repairItems = acquisition.items
+  .filter((item) => !ready.some((result) => result.slug === item.slug))
+  .map((item) => {
+    const result = results.find((result) => result.slug === item.slug)
+    const localErrors = [...new Set(result?.viewports.flatMap((view) => view.localErrors) ?? [])]
+    const referenceErrors = [
+      ...new Set(result?.viewports.flatMap((view) => view.referenceErrors) ?? []),
+    ]
+    const causes = []
+    if (item.status !== 'acquired')
+      causes.push(
+        item.failureCode === 'PUBLIC_EDITOR_BUILD_REQUIRED'
+          ? 'SOURCE_BUILD_REQUIRED'
+          : 'SOURCE_UNAVAILABLE',
+      )
+    if (item.referenceUnavailable) causes.push('LIVE_REFERENCE_REQUIRED')
+    else if (referenceErrors.length) causes.push('REFERENCE_RUNTIME_OR_RESOURCE_ERROR')
+    if (
+      localErrors.some((error) =>
+        /unsafe-eval|Permissions policy|cross-origin subframe|frame-src|X-Frame-Options|cross-origin frame/.test(
+          error,
+        ),
+      )
+    )
+      causes.push('SANDBOX_OR_CAPABILITY_CONFLICT')
+    if (
+      localErrors.some((error) =>
+        /Content Security Policy|HTTP_\d+|IMAGE_DECODE_FAILED|net::ERR_|CORS policy/.test(error),
+      )
+    )
+      causes.push('LOCAL_RESOURCE_FAILURE')
+    if (
+      result?.viewports.some(
+        (view) => view.localContent?.overflow && !view.localContent.clippedBySource,
+      )
+    )
+      causes.push('VIEWPORT_OVERFLOW')
+    if (
+      localErrors.length &&
+      !causes.includes('LOCAL_RESOURCE_FAILURE') &&
+      !causes.includes('SANDBOX_OR_CAPABILITY_CONFLICT')
+    )
+      causes.push('LOCAL_EXECUTION_ERROR')
+    if (result?.viewports.some((view) => view.differingPixelRatio > 0.05))
+      causes.push('VISUAL_DIFFERENCE')
+    if (result?.failureCode) causes.push('VALIDATOR_FAILURE')
+    if (!causes.length) causes.push('RENDERING_OR_INTERACTION_CHECK_REQUIRED')
+    return {
+      slug: item.slug,
+      title: item.title,
+      canonicalUrl: item.source?.canonicalUrl ?? item.legacyAttempt?.url,
+      acquisitionStatus: item.status,
+      version: result?.version,
+      artifactSha256: result?.artifactSha256,
+      causes,
+      ...(item.failureCode ? { acquisitionFailure: item.failureCode } : {}),
+      ...(result?.failureCode ? { validationFailure: result.failureCode } : {}),
+      localErrors,
+      referenceErrors,
+    }
+  })
+const repairCounts = {}
+for (const item of repairItems)
+  for (const cause of item.causes) repairCounts[cause] = (repairCounts[cause] ?? 0) + 1
+await atomicJson(path.join(evidenceRoot, 'SELF_HOSTED_CATALOG_REPAIR_TRIAGE.json'), {
+  checkedAt: new Date().toISOString(),
+  basis: 'deterministic-failed-gates-not-a-repair-success-verdict',
+  total: acquisition.items.length,
+  releaseReady: ready.length,
+  remaining: repairItems.length,
+  expansionComplete: repairItems.length === 0,
+  note: 'Causes overlap; do not add category counts as unique examples. HTTP 404 does not prove deletion. Validator failure and missing live reference are not source execution success.',
+  countsByCause: repairCounts,
+  items: repairItems,
+})
 console.log(
   JSON.stringify({
     total: acquisition.items.length,

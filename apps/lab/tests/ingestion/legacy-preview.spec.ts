@@ -249,3 +249,19 @@ it('내장 폰트는 MIME 명칭보다 실제 형식을 확인하고 같은 바�
   })
   expect(extractEmbeddedFonts('data:text/javascript;base64,d09GMg==').files).toHaveLength(0)
 })
+
+it('일반 HTTP 에셋은 원본에서 실제 성공한 정확한 HTTPS 주소에 한해서만 바꾼다', () => {
+  const input =
+    'url(http://media.example.com/old.svg) url(http://media.example.com/old.svg-extra) url(http://media.example.com/other.svg)'
+  const result = upgradeResourceTransport(
+    input,
+    ['https://media.example.com'],
+    ['https://media.example.com/old.svg'],
+  )
+  expect(result.text).toBe(
+    'url(https://media.example.com/old.svg) url(http://media.example.com/old.svg-extra) url(http://media.example.com/other.svg)',
+  )
+  expect(upgradeResourceTransport(input, [], ['https://media.example.com/old.svg']).text).toBe(
+    input,
+  )
+})

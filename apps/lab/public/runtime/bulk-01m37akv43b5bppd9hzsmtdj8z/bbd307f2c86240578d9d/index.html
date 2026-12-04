@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37akv43b5bppd9hzsmtdj8z/bbd307f2c86240578d9d/"><!-- Source and license: /runtime/bulk-01m37akv43b5bppd9hzsmtdj8z/bbd307f2c86240578d9d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Hexagon Grid w/ Hover</title>
+
+    <link rel="canonical" href="https://codepen.io/johnheiner/pen/EKpQeP">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+.hex-container {
+  position: relative;
+  margin-top: 55px;
+  margin-bottom: 55px;
+}
+
+.hex-grid {
+  text-align: center;
+  font-size: 0px;
+  word-spacing: 0;
+}
+.hex-grid a.-hex,
+.hex-grid div.-hex {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  z-index: 10;
+  perspective: 800px;
+  width: 190px;
+  margin: 27px 0 27px 0;
+}
+.hex-grid a.-hex.-gutter,
+.hex-grid div.-hex.-gutter {
+  margin: 33px 6px 33px;
+}
+.hex-grid a.-hex .-hex-wrap,
+.hex-grid div.-hex .-hex-wrap {
+  height: 110px;
+}
+.hex-grid a.-hex .-card,
+.hex-grid div.-hex .-card {
+  background-size: auto 220px;
+  height: 110px;
+  width: 190px;
+}
+.hex-grid a.-hex .-clip:before,
+.hex-grid div.-hex .-clip:before {
+  height: 220px;
+  width: 220px;
+}
+.hex-grid a.-hex .-clip.-left:before,
+.hex-grid div.-hex .-clip.-left:before {
+  transform: rotate(-60deg) translate(-110px, 0);
+}
+.hex-grid a.-hex .-clip.-right:before,
+.hex-grid div.-hex .-clip.-right:before {
+  transform: rotate(60deg) translate(40px,40px);
+}
+@media (min-width: 900px) {
+  .hex-grid a.-hex,
+.hex-grid div.-hex {
+    width: 260px;
+    margin: 37px 0 38px 0;
+  }
+  .hex-grid a.-hex.-gutter,
+.hex-grid div.-hex.-gutter {
+    margin: 47px 10px 47px;
+  }
+  .hex-grid a.-hex .-hex-wrap,
+.hex-grid div.-hex .-hex-wrap {
+    height: 150px;
+  }
+  .hex-grid a.-hex .-card,
+.hex-grid div.-hex .-card {
+    background-size: auto 300px;
+    height: 150px;
+    width: 260px;
+  }
+  .hex-grid a.-hex .-clip:before,
+.hex-grid div.-hex .-clip:before {
+    height: 300px;
+    width: 300px;
+  }
+  .hex-grid a.-hex .-clip.-left:before,
+.hex-grid div.-hex .-clip.-left:before {
+    transform: rotate(-60deg) translate(-150px, 0);
+  }
+  .hex-grid a.-hex .-clip.-right:before,
+.hex-grid div.-hex .-clip.-right:before {
+    transform: rotate(60deg) translate(55px,55px);
+  }
+}
+@media (min-width: 1080px) {
+  .hex-grid a.-hex,
+.hex-grid div.-hex {
+    width: 330px;
+    margin: 48px 0 48px 0;
+  }
+  .hex-grid a.-hex.-gutter,
+.hex-grid div.-hex.-gutter {
+    margin: 57px 10px 57px;
+  }
+  .hex-grid a.-hex .-hex-wrap,
+.hex-grid div.-hex .-hex-wrap {
+    height: 190px;
+  }
+  .hex-grid a.-hex .-card,
+.hex-grid div.-hex .-card {
+    background-size: auto 380px;
+    height: 190px;
+    width: 330px;
+  }
+  .hex-grid a.-hex .-clip:before,
+.hex-grid div.-hex .-clip:before {
+    height: 380px;
+    width: 380px;
+  }
+  .hex-grid a.-hex .-clip.-left:before,
+.hex-grid div.-hex .-clip.-left:before {
+    transform: rotate(-60deg) translate(-190px, 0);
+  }
+  .hex-grid a.-hex .-clip.-right:before,
+.hex-grid div.-hex .-clip.-right:before {
+    transform: rotate(60deg) translate(70px,69px);
+  }
+}
+.hex-grid a.-hex .-hex-wrap,
+.hex-grid div.-hex .-hex-wrap {
+  position: relative;
+  width: 100%;
+  transition: all 400ms ease-out;
+  transform-style: preserve-3d;
+}
+.hex-grid a.-hex .-card,
+.hex-grid div.-hex .-card {
+  transition: none 1s;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  text-align: center;
+  display: block;
+  position: absolute;
+  top: 0;
+  text-align: center;
+  backface-visibility: hidden;
+}
+.hex-grid a.-hex .-card.-front,
+.hex-grid div.-hex .-card.-front {
+  z-index: 10;
+}
+.hex-grid a.-hex .-card.-back,
+.hex-grid div.-hex .-card.-back {
+  background-image: url(https://33.media.tumblr.com/95c5f652c652f154cf5578482012474a/tumblr_nj5wbzJQ5A1tcuj64o1_400.gif);
+  transform: rotateY(-180deg);
+  z-index: 9;
+}
+.hex-grid a.-hex .-inner,
+.hex-grid div.-hex .-inner {
+  width: 100%;
+  padding: 0 1rem;
+  margin: 0 auto;
+  position: absolute;
+  bottom: 0;
+  z-index: 5;
+}
+.hex-grid a.-hex .-inner h3,
+.hex-grid a.-hex .-inner p,
+.hex-grid div.-hex .-inner h3,
+.hex-grid div.-hex .-inner p {
+  display: block;
+  color: #fff;
+}
+.hex-grid a.-hex .-inner p,
+.hex-grid div.-hex .-inner p {
+  margin: 0;
+  font-weight: 300;
+}
+.hex-grid a.-hex .-clip,
+.hex-grid div.-hex .-clip {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  background: inherit;
+  backface-visibility: hidden;
+}
+.hex-grid a.-hex .-clip:before,
+.hex-grid div.-hex .-clip:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  background: inherit;
+}
+.hex-grid a.-hex .-clip.-left,
+.hex-grid div.-hex .-clip.-left {
+  z-index: -1;
+  transform: rotate(60deg);
+}
+.hex-grid a.-hex .-clip.-left:before,
+.hex-grid div.-hex .-clip.-left:before {
+  transform-origin: 0 0;
+}
+.hex-grid a.-hex .-clip.-right,
+.hex-grid div.-hex .-clip.-right {
+  z-index: -2;
+  transform: rotate(-60deg);
+}
+.hex-grid a.-hex .-clip.-right:before,
+.hex-grid div.-hex .-clip.-right:before {
+  bottom: 0;
+  transform-origin: 50% 50%;
+}
+.hex-grid a.-hex:hover .-hex-wrap {
+  transform: rotateY(180deg);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="hex-container">
+	<div class="hex-grid">
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/eddie.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media2.giphy.com/media/11i7RuOORxP7iM/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/ralph.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media3.giphy.com/media/3KWHzadf2Iq64/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/paul.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media3.giphy.com/media/PG7Xa4B58XhqE/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+	</div>
+	<div class="hex-grid">
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/mike.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media0.giphy.com/media/PC3PhzppXcK5y/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/brandi.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media0.giphy.com/media/j9bRkg7HJiDMA/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+	</div>
+	<div class="hex-grid">
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/caitlyn.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media2.giphy.com/media/AXJxMvKjJsKMo/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/chris.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media.giphy.com/media/Y1LlFX97M150k/giphy-tumblr.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/dylan.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media4.giphy.com/media/ziauh5HAPzVhC/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+	</div>
+	<div class="hex-grid">
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/francis.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media2.giphy.com/media/QupZ48l99NAKA/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/gavin.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media2.giphy.com/media/X50rBGldq5YB2/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+	</div>
+	<div class="hex-grid">
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/jereme.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media0.giphy.com/media/qJrFbfOeLuRNe/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/john.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media4.giphy.com/media/NDw25ETINa1ck/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/jordan-m.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media.giphy.com/media/zAYZOtH5OMhuU/giphy-tumblr.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+	</div>
+	<div class="hex-grid">
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/jordan.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media0.giphy.com/media/1237EvS8dYtWIU/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		<a href="#" class="-hex">
+			<div class="-hex-wrap">
+				<div class="-card -front" style="background-image: url(https://www.teamcolab.com/static/img/headshot/josh.jpg);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+				<div class="-card -back" style="background-image: url(https://media0.giphy.com/media/Y8hzdgPnZ6Hwk/giphy.gif);">
+					<div class="-inner">
+						<h3>Title</h3>
+						<p>description</p>
+					</div>
+					<div class="-clip -left"></div>
+					<div class="-clip -right"></div>
+				</div>
+			</div>
+		</a>
+		
+	</div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

@@ -57,18 +57,29 @@ for (const item of manifest.items.filter(
   if (!proof) continue
   const missing = new Set()
   const missingAssets = new Set()
+  const missingTransportUrls = new Set()
   for (const view of proof.views)
     for (const error of view.localErrors) {
       const match = error.match(
         /^(?:Loading the (?:image|script|stylesheet|font)|Connecting to) '([^']+)' violates/,
       )
+      if (match?.[1].startsWith('http://')) {
+        const secure = new URL(match[1])
+        secure.protocol = 'https:'
+        if (publicOrigin(secure.href)) missingTransportUrls.add(secure.href)
+      }
       const origin = match && publicOrigin(match[1])
       if (origin && !staged.origins.includes(origin)) missing.add(origin)
       const asset = match && assetUrl(match[1])
       if (asset) missingAssets.add(asset)
     }
-  if (missing.size || missingAssets.size)
-    targets.push({ item, missing: [...missing], missingAssets: [...missingAssets] })
+  if (missing.size || missingAssets.size || missingTransportUrls.size)
+    targets.push({
+      item,
+      missing: [...missing],
+      missingAssets: [...missingAssets],
+      missingTransportUrls: [...missingTransportUrls],
+    })
 }
 console.log('Original resource discovery targets:', targets.length)
 if (process.argv.includes('--list-only')) process.exit(0)
@@ -79,29 +90,37 @@ let cursor = 0,
   completed = 0
 async function worker() {
   while (cursor < targets.length && !stopped) {
-    const { item, missing, missingAssets } = targets[cursor++]
+    const { item, missing, missingAssets, missingTransportUrls } = targets[cursor++]
     const output = path.join(rawDirectory, item.slug, 'observed-resources.json')
     const sourceSignature = signature(item)
+    let previous = null
     try {
-      const previous = await load(output)
+      previous = await load(output)
       if (
         previous.sourceSignature === sourceSignature &&
         previous.complete &&
-        previous.policyVersion === 'original-successful-resources-v4'
+        (previous.policyVersion === 'original-successful-resources-v5' ||
+          (previous.policyVersion === 'original-successful-resources-v4' &&
+            !missingTransportUrls.length))
       )
         continue
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
     }
+    const reusable =
+      previous?.complete &&
+      previous.sourceSignature === sourceSignature &&
+      previous.referenceUrl === item.referenceUrl &&
+      previous.sourceDocumentSha256 === item.sourceDocument.sha256
     const evidence = {
       checkedAt: new Date().toISOString(),
       sourceSignature,
       referenceUrl: item.referenceUrl,
       sourceDocumentSha256: item.sourceDocument.sha256,
       complete: false,
-      policyVersion: 'original-successful-resources-v4',
-      resources: [],
-      origins: [],
+      policyVersion: 'original-successful-resources-v5',
+      resources: reusable ? [...previous.resources] : [],
+      origins: reusable ? [...previous.origins] : [],
     }
     const context = await browser.newContext()
     const captures = []
@@ -126,16 +145,28 @@ async function worker() {
           let requested = response.request()
           while (requested.redirectedFrom()) requested = requested.redirectedFrom()
           const asset = assetUrl(requested.url())
-          if (!(origin && missing.includes(origin)) && !(asset && missingAssets.includes(asset)))
+          const transport = missingTransportUrls.includes(response.url())
+          if (
+            !(origin && missing.includes(origin)) &&
+            !(asset && missingAssets.includes(asset)) &&
+            !transport
+          )
             return
           const request = response.request()
           const resource = {
             url: response.url(),
             ...(asset ? { sourceUrl: asset } : {}),
+            ...(transport
+              ? { transportUpgradeFrom: response.url().replace(/^https:/, 'http:') }
+              : {}),
             status: response.status(),
             resourceType: request.resourceType(),
             frame: 'original-result-srcdoc',
           }
+          evidence.resources = evidence.resources.filter(
+            (previous) =>
+              previous.url !== resource.url || previous.sourceUrl !== resource.sourceUrl,
+          )
           evidence.resources.push(resource)
           if (
             asset &&

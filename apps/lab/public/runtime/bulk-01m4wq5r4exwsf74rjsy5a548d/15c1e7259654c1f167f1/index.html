@@ -1,0 +1,455 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq5r4exwsf74rjsy5a548d/15c1e7259654c1f167f1/"><!-- Source and license: /runtime/bulk-01m4wq5r4exwsf74rjsy5a548d/15c1e7259654c1f167f1/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>🌀Revealing Rotations | 3D Card Spin Transition | @keyframers 1.25.0</title>
+
+    <link rel="canonical" href="https://codepen.io/team/keyframers/pen/GYaRWx">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+*,
+*:before,
+*:after {
+  position: relative;
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  background: #DBDDE5;
+}
+
+#app {
+  margin: auto;
+  width: 100vw;
+  min-height: 100vh;
+  background: #EBEBEC;
+  overflow: hidden;
+  box-shadow: 0 1rem 1rem rgba(0, 0, 0, 0.05);
+  border-radius: 1.5rem;
+  border: 0.5rem solid white;
+}
+
+#app[data-state] {
+  width: 50vh;
+  height: 85vh;
+  min-height: auto;
+}
+
+.app-wrapper {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#app[data-state] .app-wrapper {
+  grid-template: 1fr/1fr;
+}
+#app[data-state] .app-wrapper .layer {
+  grid-area: 1/1;
+}
+
+/* ---------------------------------- */
+.layer {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  padding: 1rem;
+  display: grid;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  align-content: center;
+}
+.layer.-swipe {
+  display: grid;
+  grid-template: 1fr/1fr;
+  perspective-origin: center;
+  padding: 0;
+}
+
+/* ---------------------------------- */
+.ui-card {
+  background: #FFF;
+  box-shadow: 0 1rem 1rem rgba(0, 0, 0, 0.05);
+  border-radius: 0.5em;
+  display: flex;
+  margin: 0.5rem 1rem;
+  max-width: 100%;
+  will-change: transform;
+}
+.ui-card.-swipe {
+  margin: 0;
+  height: 45vmin;
+  width: 45vmin;
+  grid-area: 1/1;
+  justify-self: center;
+  align-self: center;
+  display: grid;
+  grid-template-rows: 1fr 2rem 2rem;
+  grid-template-columns: 1fr 5rem;
+  padding: 1rem;
+  font-size: 1rem;
+  background-image: linear-gradient(160deg, #0073D8, transparent 60%);
+}
+.ui-card.-swipe > .ui-text {
+  grid-column: 1/2;
+  grid-row: 2/3;
+  align-self: self-end;
+}
+.ui-card.-swipe > .ui-subtext {
+  grid-column: 1/2;
+  grid-row: 3/4;
+  font-size: 80%;
+  opacity: 0.5;
+}
+.ui-card.-swipe > .ui-price {
+  grid-column: 2/3;
+  grid-row: 2/4;
+  align-self: center;
+  justify-self: self-end;
+  font-size: 150%;
+}
+.ui-card.-swipe:nth-child(1) {
+  z-index: 2;
+  margin-top: 3rem;
+  transform: translateZ(-4rem) !important;
+}
+.ui-card.-swipe:nth-child(2) {
+  z-index: 1;
+  margin-top: 6rem;
+  transform: translateZ(-8rem) !important;
+}
+.ui-card.-swipe:nth-child(3) {
+  z-index: 0;
+  margin-top: 9rem;
+  transform: translateZ(-12rem) !important;
+}
+.layer:not([data-active]) .ui-card.-swipe:nth-child(1) {
+  transform: translateY(-20%) translateZ(-4rem) !important;
+}
+.layer:not([data-active]) .ui-card.-swipe:nth-child(2) {
+  transform: translateY(-40%) translateZ(-8rem) !important;
+}
+.layer:not([data-active]) .ui-card.-swipe:nth-child(3) {
+  transform: translateY(-60%) translateZ(-12rem) !important;
+}
+.ui-card.-large {
+  justify-self: stretch;
+  align-self: center;
+  display: grid;
+  grid-template-columns: 25% 75%;
+  grid-rows: 1fr 1fr 1fr;
+  grid-column-gap: 1rem;
+  grid-row-gap: 1rem;
+  flex-direction: column;
+  justify-content: space-around;
+  overflow: visible;
+  padding: 1rem;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+.ui-card.-large > .ui-header {
+  grid-column: 2/3;
+  grid-row: 1/2;
+  padding: 1rem 0;
+}
+.ui-card.-large > .ui-card {
+  grid-column: 2/3;
+  min-width: calc(100% + 1rem);
+  margin: 0;
+  transform: translateZ(1rem) !important;
+}
+.ui-card.-large > .alexa {
+  grid-column: 1/2;
+  grid-row: 1/-1;
+  width: 2.5rem;
+  height: 6rem;
+  justify-self: center;
+  align-self: self-end;
+  background: white;
+  background-image: linear-gradient(to right, #EBECEE, white, #DEE0E2, white);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.1);
+  border-radius: 0.2rem;
+  border-top: 2px dotted #C2DDEE;
+  border-bottom: 2px solid #777;
+}
+.ui-card.-large > .alexa:before {
+  content: "";
+  position: absolute;
+  top: 40%;
+  height: 50%;
+  width: 100%;
+  left: 0;
+  opacity: 0.5;
+  background: linear-gradient(90deg, white 0.5px, transparent 1%) center, linear-gradient(white 0.5px, transparent 1%) center, gray;
+  background-size: 2.5px 2.5px;
+}
+.ui-card.-notification {
+  align-items: center;
+  font-size: 0.8em;
+  padding: 1em;
+}
+.ui-card.-notification .ui-content {
+  margin-left: 1em;
+}
+.ui-card.-notification img {
+  border-radius: 50%;
+  max-width: 5em;
+  height: auto;
+}
+.ui-card.-notification .ui-title {
+  font-weight: bold;
+  margin-bottom: 0.25em;
+}
+.ui-card.-notification .ui-message {
+  font-size: 0.8em;
+}
+
+/* ---------------------------------- */
+.layer {
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.5, 1);
+  transition-property: transform, opacity;
+  transition-delay: 0.2s;
+  opacity: 0;
+  transform-origin: center center -500px;
+}
+.layer .ui-card {
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.5, 1);
+  transform-origin: center center -200px;
+}
+[data-state="1"] .layer.layer:last-child, .layer:not([data-active]) {
+  transform: rotateX(35deg);
+}
+[data-state="1"] .layer.layer:last-child .ui-card, .layer:not([data-active]) .ui-card {
+  transform: rotateX(35deg);
+  transform: rotateX(calc(60deg + (var(--i) * -10deg)));
+}
+[data-state="4"] .layer:first-child, .layer[data-active] ~ .layer {
+  transform: rotateX(-35deg);
+}
+[data-state="4"] .layer:first-child .ui-card, .layer[data-active] ~ .layer .ui-card {
+  transform: rotateX(-35deg);
+  transform: rotateX(calc(-45deg - (var(--i) * 10deg)));
+}
+.layer[data-active] {
+  opacity: 1;
+  z-index: 10;
+  transition-delay: 0.48s;
+}
+.layer[data-active] .ui-card {
+  transform: none;
+  transition-delay: 0.8s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <a href="https://youtu.be/AA1GkDYit0U" target="_blank" data-keyframers-credit="" style="color: #000"></a>
+<script src="/runtime/bulk-01m4wq5r4exwsf74rjsy5a548d/15c1e7259654c1f167f1/__codepen_assets__/6b50862608218b22d7a8ba0a.js"></script>
+
+<div id="app">
+  <div class="app-wrapper">
+    <section class="layer" data-show="1">
+      <div class="ui-card -notification" style="--i: 0">
+        <img src="https://i.pravatar.cc/100?img=39" alt="">
+        <div class="ui-content">
+          <div class="ui-title">@lacoste</div>
+          <div class="ui-message">The first rule of CodePen Club is: You do not talk about CodePen</div>
+        </div>
+      </div>
+      <div class="ui-card -notification" style="--i: 1">
+        <img src="https://i.pravatar.cc/100?u=2">
+        <div class="ui-content">
+          <div class="ui-title">@thundernerds</div>
+          <div class="ui-message">The first rule of CodePen Club is: You do not talk about CodePen</div>
+        </div>
+      </div>
+      <div class="ui-card -notification" style="--i: 3">
+        <img src="https://i.pravatar.cc/100?u=64">
+        <div class="ui-content">
+          <div class="ui-title">@nfranciosi</div>
+          <div class="ui-message">wrap it in #mega-app</div>
+        </div>
+      </div>
+      <div class="ui-card -notification" style="--i: 4">
+        <img src="https://i.pravatar.cc/100?u=5">
+        <div class="ui-content">
+          <div class="ui-title">@davidkpiano</div>
+          <div class="ui-message">xstate.js.org</div>
+        </div>
+      </div>
+    </section>
+    <section class="layer" data-show="2">
+
+      <div class="ui-card -notification" style="--i: 0">
+        <img src="https://i.pravatar.cc/100?u=2">
+        <div class="ui-content">
+          <div class="ui-title">@thundernerds</div>
+          <div class="ui-message">The first rule of CodePen Club is: You do not talk about CodePen</div>
+        </div>
+      </div>
+      <div class="ui-card -notification" style="--i: 1">
+        <img src="https://i.pravatar.cc/100?u=5">
+        <div class="ui-content">
+          <div class="ui-title">@davidkpiano</div>
+          <div class="ui-message">xstate.js.org</div>
+        </div>
+      </div>
+      <div class="ui-card -notification" style="--i: 2">
+        <img src="https://i.pravatar.cc/100?img=39">
+        <div class="ui-content">
+          <div class="ui-title">@lacoste</div>
+          <div class="ui-message">The first rule of CodePen Club is: You do not talk about CodePen</div>
+        </div>
+      </div>
+      <div class="ui-card -notification" style="--i: 3">
+        <img src="https://i.pravatar.cc/100?u=60">
+        <div class="ui-content">
+          <div class="ui-title">@santiago_mcrib</div>
+          <div class="ui-message">I use KeePass to generate unique, 32-character variable names. Is there a better system?</div>
+        </div>
+      </div>
+    </section> 
+    <section class="layer -swipe" data-show="3">
+      <div class="ui-card -swipe">
+        <div class="ui-text">Weekend animating</div>
+        <div class="ui-subtext">Early morning coffee</div>
+        <div class="ui-price">$435</div>
+      </div>
+      <div class="ui-card -swipe">
+        <div class="ui-text">Weekend animating</div>
+        <div class="ui-subtext">Early morning coffee</div>
+        <div class="ui-price">$435</div>
+      </div>
+      <div class="ui-card -swipe">
+        <div class="ui-text">Weekend animating</div>
+        <div class="ui-subtext">Early morning coffee</div>
+        <div class="ui-price">$435</div>
+      </div>
+    </section>
+    <section class="layer" data-show="4">
+      <div class="ui-card -large">
+        <header class="ui-header">
+          <div class="ui-text">Amazon Echo</div>
+          <div class="ui-subtext">Hands-free speaker</div>
+        </header>
+        <div class="alexa"></div>
+        <div class="ui-card -notification">
+          <span>VISA</span>
+          <span>$125</span>
+        </div>
+        <div class="ui-card -notification">
+          <span>Shipping address</span>
+          <span>12345 Elm Street</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+const machine = {
+  initial: 1,
+  states: {
+    1: {
+      on: {
+        NEXT: 2 } },
+
+
+    2: {
+      on: {
+        NEXT: 3 } },
+
+
+    3: {
+      on: {
+        NEXT: 4 } },
+
+
+    4: {
+      on: {
+        NEXT: 1 } } } };
+
+
+
+
+
+const elApp = document.querySelector('#app');
+elApp.addEventListener('click', () => {
+  send('NEXT');
+});
+
+let current = elApp.dataset.state = machine.initial;
+
+function transition(state, event) {
+  return machine.
+  states[state].
+  on[event] || state;
+}
+
+function activate(state) {
+
+  elApp.dataset.state = state;
+
+  [...document.querySelectorAll("[data-active]")].
+  forEach(el => {
+    el.removeAttribute("data-active");
+  });
+
+  [...document.querySelectorAll(`[data-show~="${state}"]`)].
+  forEach(el => {
+    el.setAttribute("data-active", true);
+  });
+}
+
+function send(event) {
+  current = transition(current, event);
+
+  console.log(current);
+
+  activate(current);
+}
+
+activate(current);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

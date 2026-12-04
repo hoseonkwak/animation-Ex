@@ -1,6 +1,56 @@
 import { compileString } from 'sass'
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
+import { parse } from 'parse5'
+
+export function unresolvedEditorImports(files) {
+  const imports = {}
+  const html = files.find((file) => file.path === '/' && file.name === 'index.html')
+  const visit = (node) => {
+    if (
+      node.tagName === 'script' &&
+      node.attrs?.some((attr) => attr.name === 'type' && attr.value === 'importmap')
+    ) {
+      const map = JSON.parse((node.childNodes ?? []).map((child) => child.value ?? '').join(''))
+      Object.assign(imports, map.imports ?? {})
+    }
+    for (const child of node.childNodes ?? []) visit(child)
+  }
+  if (html) visit(parse(html.content))
+  const usable = (value) => {
+    try {
+      const url = new URL(value)
+      return (
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password &&
+        url.hostname.includes('.') &&
+        !/^[\d.[\]:]+$/.test(url.hostname) &&
+        !/(^|\.)(localhost|local|internal)$/.test(url.hostname)
+      )
+    } catch {
+      return false
+    }
+  }
+  return [
+    ...new Set(
+      files
+        .filter((file) => /\.m?js$/.test(file.name))
+        .flatMap((file) => bareModuleSpecifiers(file.content)),
+    ),
+  ].filter(
+    (name) =>
+      !usable(imports[name]) &&
+      !Object.entries(imports).some(
+        ([key, value]) =>
+          key.endsWith('/') &&
+          name.startsWith(key) &&
+          typeof value === 'string' &&
+          value.endsWith('/') &&
+          usable(value),
+      ),
+  )
+}
 
 export function bareModuleSpecifiers(content) {
   const source = ts.createSourceFile(

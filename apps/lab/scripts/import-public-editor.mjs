@@ -1,4 +1,4 @@
-import { buildEditorFiles, bareModuleSpecifiers } from './public-editor-build.mjs'
+import { buildEditorFiles, unresolvedEditorImports } from './public-editor-build.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -11,17 +11,37 @@ const digest = (value) => createHash('sha256').update(value).digest('hex')
 const file = path.join(evidenceRoot, 'SELF_HOSTED_CATALOG_ACQUISITION.json')
 const manifest = JSON.parse(await readFile(file, 'utf8'))
 let imported = 0
-for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')) {
+for (const item of manifest.items) {
   const directory = path.join(rawDirectory, item.slug)
   let captureBytes
+  let compiled = false
   try {
-    captureBytes = await readFile(path.join(directory, 'public-editor/capture.json'))
+    captureBytes = await readFile(path.join(directory, 'public-editor/compiled.json'))
+    compiled = true
   } catch (error) {
-    if (error.code === 'ENOENT') continue
-    throw error
+    if (error.code !== 'ENOENT') throw error
+    if (item.status === 'acquired') continue
+    try {
+      captureBytes = await readFile(path.join(directory, 'public-editor/capture.json'))
+    } catch (error) {
+      if (error.code === 'ENOENT') continue
+      throw error
+    }
   }
+  if (
+    compiled &&
+    item.status === 'acquired' &&
+    item.publicEditorImport?.status === 'acquired' &&
+    item.publicEditorImport.captureSha256 === digest(captureBytes)
+  )
+    continue
   const capture = JSON.parse(captureBytes)
-  if (capture.slug !== item.slug || capture.method !== 'public-editor-webmcp-read-files')
+  if (
+    capture.slug !== item.slug ||
+    capture.method !==
+      (compiled ? 'public-editor-webmcp-read-build' : 'public-editor-webmcp-read-files') ||
+    (compiled && !capture.files.every((entry) => entry.__typename === 'PenVersionDistFile'))
+  )
     throw new Error('INVALID_PUBLIC_CAPTURE')
   if (!item.source) {
     const response = await fetch(
@@ -36,8 +56,10 @@ for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')
   if (![capture.penInfo.cpid, capture.penInfo.id].includes(expected))
     throw new Error('PUBLIC_CAPTURE_IDENTITY_MISMATCH')
   let builtFiles
+  let unresolvedImports
   try {
     builtFiles = buildEditorFiles(capture.files)
+    unresolvedImports = unresolvedEditorImports(builtFiles)
   } catch (error) {
     item.failureCode = 'PUBLIC_EDITOR_BUILD_REQUIRED'
     item.publicEditorImport = {
@@ -57,13 +79,14 @@ for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')
       (entry.contentHash && entry.contentHash !== entry.sha256)
     )
       throw new Error('PUBLIC_FILE_HASH_MISMATCH')
-    if (/\.m?js$/.test(entry.name) && bareModuleSpecifiers(entry.content).length) unsupported = true
   }
+  if (unresolvedImports.length) unsupported = true
   if (unsupported || !hasIndex) {
     item.failureCode = 'PUBLIC_EDITOR_BUILD_REQUIRED'
     item.publicEditorImport = {
       checkedAt: new Date().toISOString(),
       status: 'build-required',
+      unresolvedImports,
       captureSha256: digest(captureBytes),
     }
     continue
@@ -102,6 +125,9 @@ for (const item of manifest.items.filter((entry) => entry.status !== 'acquired')
     sourceDocument: item.sourceDocument,
     sourceAudit: item.sourceAudit,
     legacyAttempt: item.legacyAttempt,
+    ...(compiled && item.publicEditorImport
+      ? { publicEditorImport: item.publicEditorImport, files: item.files }
+      : {}),
   }
   Object.assign(item, {
     status: 'acquired',

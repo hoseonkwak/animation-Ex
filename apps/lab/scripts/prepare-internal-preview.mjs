@@ -59,6 +59,7 @@ const license = (item) =>
 for (const item of manifest.items.filter(
   (record) => record.status === 'acquired' && record.source.licenseCode === 'MIT',
 )) {
+  let verifiedTransportUrls = []
   if (item.legacyCompiled) {
     let dependencies
     try {
@@ -105,6 +106,19 @@ for (const item of manifest.items.filter(
             ...observed.origins.filter((origin) => successful.has(origin)),
           ]),
         ].sort()
+        verifiedTransportUrls = [
+          ...new Set(
+            observed.resources
+              .filter(
+                (resource) =>
+                  resource.transportUpgradeFrom &&
+                  resource.status >= 200 &&
+                  resource.status < 300 &&
+                  resource.frame === 'original-result-srcdoc',
+              )
+              .map((resource) => resource.url),
+          ),
+        ].sort()
       }
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
@@ -126,8 +140,11 @@ for (const item of manifest.items.filter(
       for (const font of embedded.files) {
         embeddedFonts.set(font.path, { ...font, derivedFrom: file.path, sourceUrl: file.sourceUrl })
       }
-      for (const origin of upgradeResourceTransport(bytes.toString('utf8'), item.externalOrigins)
-        .origins)
+      for (const origin of upgradeResourceTransport(
+        bytes.toString('utf8'),
+        item.externalOrigins,
+        verifiedTransportUrls,
+      ).origins)
         transportOrigins.add(origin)
     }
   }
@@ -142,6 +159,7 @@ for (const item of manifest.items.filter(
     JSON.stringify({
       policyVersion,
       ...(transportUpgrades.length ? { transportUpgrades } : {}),
+      ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
       files: files.map(({ path, sha256 }) => ({ path, sha256 })),
       origins: item.externalOrigins,
       source: item.source,
@@ -158,7 +176,11 @@ for (const item of manifest.items.filter(
     if (hash(bytes) !== file.sha256)
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
     if (/\.(html|css|m?js|svg)$/.test(file.path)) {
-      let text = upgradeResourceTransport(bytes.toString('utf8'), item.externalOrigins).text
+      let text = upgradeResourceTransport(
+        bytes.toString('utf8'),
+        item.externalOrigins,
+        verifiedTransportUrls,
+      ).text
       for (const [original, fontPath] of fontReplacements.get(file.path) ?? []) {
         text = text.replaceAll(original, prefix + fontPath)
       }
@@ -240,6 +262,7 @@ for (const item of manifest.items.filter(
       publicEditorImport: item.publicEditorImport ?? null,
       normalizationVersion: item.normalizationVersion ?? null,
       transportUpgrades,
+      ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
       inputs: files.map((file) => ({
         path: file.path,
         retrievalUrl: file.retrievalUrl ?? file.sourceUrl,
