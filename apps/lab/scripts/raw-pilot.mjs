@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import process from 'node:process'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -7,6 +8,7 @@ import { parse } from 'parse5'
 import { chromium } from '@playwright/test'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
+import { extractLegacyDependency, legacyRedirectUrl } from './legacy-preview.mjs'
 import {
   fullCatalog,
   manifestPath,
@@ -20,6 +22,53 @@ const codepenHost = (host) =>
   /(^|\.)(codepen\.io|cdpn\.io|codepen\.dev|codepenusercontent\.com|pens\.io)$/.test(host)
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const blockedOrigins = new Map()
+const sharedAssetCache = new Map()
+const stylesheetCache = new Map()
+let nextCompiledRequest = 0
+async function publicCompiledDependency(url) {
+  const source = new URL(url)
+  const match = source.pathname.match(/^\/([\w-]+)\/pen\/([\w-]+)(?:\/[\w-]+)?\.(js|css)$/)
+  if (source.origin !== 'https://codepen.io' || !match)
+    throw new Error('UNSUPPORTED_PEN_DEPENDENCY')
+  let target = `https://cdpn.io/${match[1]}/fullpage/${match[2]}?anon=true&view=`
+  for (let hop = 0; hop < 6; hop++) {
+    const slot = Math.max(Date.now(), nextCompiledRequest)
+    nextCompiledRequest = slot + 550
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, slot - Date.now())))
+    if (blockedOrigins.has('https://cdpn.io'))
+      throw new Error(blockedOrigins.get('https://cdpn.io'))
+    const response = await fetch(target, { redirect: 'manual', signal: AbortSignal.timeout(20000) })
+    if ([403, 429].includes(response.status)) {
+      blockedOrigins.set('https://cdpn.io', 'ACQUISITION_STOP_' + response.status)
+      throw new Error('ACQUISITION_STOP_' + response.status)
+    }
+    if ([301, 302, 303, 307, 308].includes(response.status) && response.headers.get('location')) {
+      target = legacyRedirectUrl(target, response.headers.get('location'))
+      continue
+    }
+    if (!response.ok) throw new Error('DEPENDENCY_COMPILED_HTTP_' + response.status)
+    const wrapper = await response.text()
+    if (wrapper.length > 5000000) throw new Error('DEPENDENCY_TOO_LARGE')
+    const compiled = extractLegacyDependency(
+      wrapper,
+      new URL(target).pathname.split('/').at(-1),
+      '.' + match[3],
+      target,
+    )
+    return {
+      bytes: Buffer.from(compiled.code),
+      sourceDocument: {
+        url: target,
+        sha256: digest(wrapper),
+        bytes: Buffer.byteLength(wrapper),
+        ...(compiled.aliasEvidence ? { aliasEvidence: compiled.aliasEvidence } : {}),
+      },
+      sourceCanonicalUrl: compiled.canonicalUrl,
+      licenseCode: 'MIT',
+    }
+  }
+  throw new Error('DEPENDENCY_REDIRECT_LIMIT')
+}
 
 function preserveAccessBlocks(items) {
   for (const item of items) {
@@ -333,7 +382,7 @@ const mime = {
   '.woff': 'font/woff',
 }
 
-async function enrichStyles(manifest) {
+async function enrichStyles(manifest, persist = true) {
   const blockedHosts = new Set()
   for (const item of manifest.items.filter((record) => record.status === 'acquired')) {
     const origins = new Set(item.externalOrigins)
@@ -376,11 +425,44 @@ async function enrichStyles(manifest) {
       stylesheets.add(url)
       origins.add(parsed.origin)
       try {
-        const response = await request(url)
-        const text = await response.text()
-        if (text.length > 500000) throw new Error('STYLESHEET_TOO_LARGE')
-        item.stylesheets.push({ url, sha256: digest(text) })
-        for (const dependency of links(text, url, 'text/css')) {
+        let cached = stylesheetCache.get(url)
+        if (!cached) {
+          const response = await request(url)
+          const text = await response.text()
+          if (!response.headers.get('content-type')?.includes('text/css'))
+            throw new Error('STYLESHEET_MIME_MISMATCH')
+          if (Buffer.byteLength(text) > 5000000) throw new Error('STYLESHEET_TOO_LARGE')
+          cached = {
+            sha256: digest(text),
+            dependencies: links(text, response.url, 'text/css'),
+            text,
+            resolutionUrl: response.url,
+          }
+          stylesheetCache.set(url, cached)
+        }
+        item.stylesheets.push({ url, sha256: cached.sha256 })
+        if (
+          cached.dependencies.some((value) =>
+            ['assets.codepen.io', 's.cdpn.io'].includes(new URL(value).hostname),
+          )
+        ) {
+          item.codepenAssets ??= []
+          if (!item.codepenAssets.some((asset) => asset.sourceUrl === url && asset.path)) {
+            const servedPath = '/__external_styles__/' + digest(url).slice(0, 24) + '.css'
+            const target = localFile(path.join(directory, item.slug, 'files'), servedPath)
+            await mkdir(path.dirname(target), { recursive: true })
+            await writeFile(target, cached.text)
+            item.codepenAssets.push({
+              sourceUrl: url,
+              path: servedPath,
+              sha256: cached.sha256,
+              bytes: Buffer.byteLength(cached.text),
+              kind: 'external-stylesheet',
+              resolutionUrl: cached.resolutionUrl,
+            })
+          }
+        }
+        for (const dependency of cached.dependencies) {
           origins.add(new URL(dependency).origin)
           pending.push(dependency)
         }
@@ -391,15 +473,18 @@ async function enrichStyles(manifest) {
     }
     item.externalOrigins = [...origins].sort()
   }
-  await json(manifestPath, manifest)
+  if (persist) await json(manifestPath, manifest)
 }
 
-async function cacheCodepenAssets(manifest) {
-  const shared = new Map()
+async function cacheCodepenAssets(manifest, persist = true) {
+  const shared = sharedAssetCache
   for (const item of manifest.items.filter((record) => record.status === 'acquired')) {
     item.codepenAssets ??= []
     const queue = []
-    for (const file of item.files.filter((record) => /\.(html|css|m?js)$/.test(record.path))) {
+    queue.push(...(item.observedAssetUrls ?? []))
+    for (const file of [...item.files, ...item.codepenAssets].filter(
+      (record) => record.path && /\.(html|css|m?js)$/.test(record.path),
+    )) {
       const text = await readFile(
         localFile(path.join(directory, item.slug, 'files'), file.path),
         'utf8',
@@ -409,24 +494,29 @@ async function cacheCodepenAssets(manifest) {
       )
     }
     const visited = new Set(item.codepenAssets.map((asset) => asset.sourceUrl))
-    while (queue.length && visited.size < 30) {
+    while (queue.length && visited.size < 512) {
       const url = queue.shift()
       const parsed = new URL(url)
       if (
-        parsed.hostname !== 'assets.codepen.io' ||
+        !['assets.codepen.io', 's.cdpn.io', 'codepen.io'].includes(parsed.hostname) ||
         visited.has(url) ||
-        !/\.(js|css|png|jpe?g|gif|webp|svg|woff2?)$/i.test(parsed.pathname)
+        !/\.(js|css|png|jpe?g|gif|webp|avif|svg|woff2?|ttf|otf|mp3|mp4|webm)$/i.test(
+          parsed.pathname,
+        )
       )
         continue
       visited.add(url)
       try {
-        let bytes = shared.get(url)
-        if (!bytes) {
-          const response = await request(url)
-          bytes = Buffer.from(await response.arrayBuffer())
+        let cached = shared.get(url)
+        if (!cached) {
+          if (parsed.hostname === 'codepen.io') cached = await publicCompiledDependency(url)
+          else cached = { bytes: Buffer.from(await (await request(url)).arrayBuffer()) }
+          const bytes = cached.bytes
           if (bytes.length > 5000000) throw new Error('ASSET_TOO_LARGE')
-          shared.set(url, bytes)
+          shared.set(url, cached)
+          if (shared.size > 128) shared.delete(shared.keys().next().value)
         }
+        const { bytes, ...provenance } = cached
         const servedPath =
           '/__codepen_assets__/' + digest(url).slice(0, 24) + path.extname(parsed.pathname)
         const target = localFile(path.join(directory, item.slug, 'files'), servedPath)
@@ -437,6 +527,7 @@ async function cacheCodepenAssets(manifest) {
           path: servedPath,
           sha256: digest(bytes),
           bytes: bytes.length,
+          ...provenance,
         })
         if (/\.(js|css|svg)$/i.test(parsed.pathname))
           queue.push(...links(bytes.toString('utf8'), url, 'text/javascript'))
@@ -446,7 +537,53 @@ async function cacheCodepenAssets(manifest) {
       }
     }
   }
-  await json(manifestPath, manifest)
+  if (persist) await json(manifestPath, manifest)
+}
+
+export async function prepareSnapshotDependencies(items) {
+  for (const item of items) {
+    const origins = new Set(item.externalOrigins)
+    for (const file of item.files.filter((entry) => /\.(html|css|m?js)$/.test(entry.path))) {
+      const text = await readFile(
+        localFile(path.join(directory, item.slug, 'files'), file.path),
+        'utf8',
+      )
+      for (const resource of links(
+        text,
+        file.sourceUrl,
+        file.path.endsWith('.html') ? 'html' : 'javascript',
+      )) {
+        const url = new URL(resource)
+        if (url.protocol === 'https:' && !codepenHost(url.hostname)) origins.add(url.origin)
+      }
+    }
+    item.externalOrigins = [...origins].sort()
+  }
+  const manifest = { items }
+  await cacheCodepenAssets(manifest, false)
+  for (const item of items) {
+    const origins = new Set(item.externalOrigins)
+    for (const asset of (item.codepenAssets ?? []).filter(
+      (file) => file.path && /\.(css|m?js|svg)$/.test(file.path),
+    )) {
+      const text = await readFile(
+        localFile(path.join(directory, item.slug, 'files'), asset.path),
+        'utf8',
+      )
+      for (const resource of links(
+        text,
+        asset.sourceUrl,
+        asset.path.endsWith('.css') ? 'text/css' : 'javascript',
+      )) {
+        const url = new URL(resource)
+        if (url.protocol === 'https:' && !codepenHost(url.hostname)) origins.add(url.origin)
+      }
+    }
+    item.externalOrigins = [...origins].sort()
+  }
+  await enrichStyles(manifest, false)
+  await cacheCodepenAssets(manifest, false)
+  return manifest.items
 }
 
 async function verify() {
@@ -625,7 +762,8 @@ async function verify() {
             })
             if (reference) {
               await page.goto(
-                item.rawOrigin.replace('.codepenusercontent.com', '.codepen.dev') + '/',
+                item.referenceUrl ??
+                  item.rawOrigin.replace('.codepenusercontent.com', '.codepen.dev') + '/',
                 { waitUntil: 'domcontentloaded' },
               )
             } else {
@@ -636,7 +774,11 @@ async function verify() {
               await page.frameLocator('iframe').locator('body').waitFor({ state: 'attached' })
             }
             await page.waitForTimeout(2500)
-            const frame = reference ? page : page.frameLocator('iframe')
+            const frame = reference
+              ? item.referenceFrame
+                ? page.frameLocator(item.referenceFrame)
+                : page
+              : page.frameLocator('iframe')
             const content = await frame.locator('body').evaluate(() => ({
               children: document.body.children.length,
               text: document.body.innerText.slice(0, 200),
@@ -726,6 +868,8 @@ async function verify() {
   console.log(JSON.stringify({ ...report, results: undefined }, null, 2))
 }
 
-if (process.argv[2] === 'acquire') await acquire()
-else if (process.argv[2] === 'verify') await verify()
-else throw new Error('사용법: node scripts/raw-pilot.mjs acquire | verify')
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  if (process.argv[2] === 'acquire') await acquire()
+  else if (process.argv[2] === 'verify') await verify()
+  else throw new Error('사용법: node scripts/raw-pilot.mjs acquire | verify')
+}

@@ -1,0 +1,615 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6sfnb01y6jz474rp3h1ng/7bd33683602d6c1f06d8/"><!-- Source and license: /runtime/bulk-01m7a6sfnb01y6jz474rp3h1ng/7bd33683602d6c1f06d8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>CSS3 animation spinners and preloaders</title>
+
+    <link rel="canonical" href="https://codepen.io/foxeisen/pen/qjVpaB">
+  <link href="https://fonts.googleapis.com/css?family=Fira+Sans:400,700" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Josefin+Sans" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  
+<style>
+/* COMMON STYLES: YOU DON'T NEED THEM */
+body {
+  background-color: #fff;
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 400;
+  color: #1f1f1f;
+}
+body .container {
+  width: 580pxpx;
+  margin: 70px auto 0px;
+  text-align: center;
+}
+body .container > a {
+  text-decoration: none;
+  color: #1f1f1f;
+  font-size: 20px;
+}
+body .container > a:nth-child(2):after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border: 2px solid #FD5200;
+  border-radius: 20px;
+  margin: 0px 10px 0px 15px;
+  position: relative;
+  top: -2px;
+}
+body h1 {
+  font-weight: 400;
+  font-size: 35px;
+}
+body h1 span {
+  font-family: "Josefin Sans", sans-serif;
+  text-transform: uppercase;
+  color: #FD5200;
+  position: relative;
+}
+body h1 span:before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  border: 2px solid #FD5200;
+  border-radius: 20px;
+  margin: auto;
+}
+
+.spinners-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 70px;
+}
+.spinners-container .spinner-block {
+  width: 50px;
+  text-align: center;
+  margin-right: 83px;
+}
+.spinners-container .spinner-block:nth-child(5n) {
+  margin-right: 0px;
+}
+.spinners-container .spinner-block h2 {
+  margin: 0px 0px 20px 0px;
+}
+
+/* YOU NEED THESE STYLES */
+/* spinner style */
+.spinner-eff {
+  position: relative;
+  width: 50px;
+  height: 50px;
+}
+.spinner-eff:before, .spinner-eff:after {
+  content: "";
+  display: block;
+}
+.spinner-eff .spinner-bar:before, .spinner-eff .spinner-bar:after {
+  content: "";
+  display: block;
+}
+
+/* spinner-1 styles */
+@keyframes rotation-top {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  20% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  80% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.5;
+  }
+}
+@keyframes rotation-right {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  20% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  40% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  80% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.5;
+  }
+}
+@keyframes rotation-bottom {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  40% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  60% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  80% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.5;
+  }
+}
+@keyframes rotation-left {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  60% {
+    transform: rotate(0deg);
+    opacity: 0.5;
+  }
+  80% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.5;
+  }
+}
+.spinner-eff.spinner-eff-1 .bar {
+  width: 0;
+  height: 0;
+  border: 25px solid transparent;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(0deg);
+  opacity: 0.5;
+}
+.spinner-eff.spinner-eff-1 .bar-top {
+  border-top: 25px solid #47A8BD;
+  animation: rotation-top 3.6s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-1 .bar-right {
+  border-right: 25px solid #47A8BD;
+  animation: rotation-right 3.6s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-1 .bar-bottom {
+  border-bottom: 25px solid #47A8BD;
+  animation: rotation-bottom 3.6s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-1 .bar-left {
+  border-left: 25px solid #47A8BD;
+  animation: rotation-left 3.6s linear 0s infinite;
+}
+
+/* spinner-2 styles */
+@keyframes scale-rotate {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  12.5% {
+    transform: scale(0.5) rotate(45deg);
+  }
+  25% {
+    transform: scale(1) rotate(90deg);
+  }
+  37.5% {
+    transform: scale(0.5) rotate(135deg);
+  }
+  50% {
+    transform: scale(1) rotate(180deg);
+  }
+  62.5% {
+    transform: scale(0.5) rotate(225deg);
+  }
+  75% {
+    transform: scale(1) rotate(270deg);
+  }
+  87.5% {
+    transform: scale(0.5) rotate(315deg);
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+  }
+}
+.spinner-eff.spinner-eff-2 .square {
+  width: 100%;
+  height: 100%;
+  background-color: #F51AA4;
+  transform: scale(1) rotate(0deg);
+  transform-origin: center center;
+  animation: scale-rotate 3s linear 0s infinite;
+}
+
+/* spinner-3 styles */
+@keyframes pulse {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+@keyframes pulse-2 {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+.spinner-eff.spinner-eff-3 .circle {
+  border-radius: 100px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: auto;
+  transform: scale(1);
+  transform-origin: center center;
+}
+.spinner-eff.spinner-eff-3 .circle-1 {
+  width: 100%;
+  height: 100%;
+  background-color: #60f691;
+  top: 0;
+  animation: pulse 1.6s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-3 .circle-2 {
+  width: 66.6%;
+  height: 66.6%;
+  background-color: #0CCA4A;
+  top: 16.5%;
+  animation: pulse-2 1.6s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-3 .circle-3 {
+  width: 33.3%;
+  height: 33.3%;
+  background-color: #0CCA4A;
+  top: 33.3%;
+}
+
+/* spinner-4 styles */
+.spinner-eff.spinner-eff-4 {
+  animation: rotation 12.8s steps(1) 0s infinite;
+}
+@keyframes rotation {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(90deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  75% {
+    transform: rotate(270deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bar-top {
+  0% {
+    transform: scale(0, 1);
+  }
+  12.5% {
+    transform: scale(1, 1);
+  }
+  87.5% {
+    transform: scale(1, 1);
+  }
+  100% {
+    transform: scale(0, 1);
+  }
+}
+@keyframes bar-right {
+  0% {
+    transform: scale(1, 0);
+  }
+  12.5% {
+    transform: scale(1, 0);
+  }
+  25% {
+    transform: scale(1, 1);
+  }
+  75% {
+    transform: scale(1, 1);
+  }
+  87.5% {
+    transform: scale(1, 0);
+  }
+  100% {
+    transform: scale(1, 0);
+  }
+}
+@keyframes bar-bottom {
+  0% {
+    transform: scale(0, 1);
+  }
+  25% {
+    transform: scale(0, 1);
+  }
+  37.5% {
+    transform: scale(1, 1);
+  }
+  62.5% {
+    transform: scale(1, 1);
+  }
+  75% {
+    transform: scale(0, 1);
+  }
+  100% {
+    transform: scale(0, 1);
+  }
+}
+@keyframes bar-left {
+  0% {
+    transform: scale(1, 0);
+  }
+  37.5% {
+    transform: scale(1, 0);
+  }
+  50% {
+    transform: scale(1, 1);
+  }
+  62.5% {
+    transform: scale(1, 0);
+  }
+  100% {
+    transform: scale(1, 0);
+  }
+}
+.spinner-eff.spinner-eff-4 .bar {
+  background-color: #FE4E00;
+}
+.spinner-eff.spinner-eff-4 .bar-top {
+  width: 100%;
+  height: 7px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: left top;
+  transform: scale(0, 1);
+  animation: bar-top 3.2s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-4 .bar-right {
+  width: 7px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform-origin: left top;
+  transform: scale(1, 0);
+  animation: bar-right 3.2s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-4 .bar-bottom {
+  width: 100%;
+  height: 7px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  transform-origin: right top;
+  transform: scale(0, 1);
+  animation: bar-bottom 3.2s linear 0s infinite;
+}
+.spinner-eff.spinner-eff-4 .bar-left {
+  width: 7px;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: left bottom;
+  transform: scale(1, 0);
+  animation: bar-left 3.2s linear 0s infinite;
+}
+
+/* spinner-5 styles */
+@keyframes ellipse-animation {
+  0% {
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+  }
+  12.5% {
+    border-top-left-radius: 0;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+    transform: rotate(45deg);
+  }
+  25% {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+    transform: rotate(90deg);
+  }
+  37.5% {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 50%;
+    transform: rotate(135deg);
+  }
+  50% {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    transform: rotate(180deg);
+  }
+  62.5% {
+    border-top-left-radius: 50%;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    transform: rotate(225deg);
+  }
+  75% {
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    transform: rotate(270deg);
+  }
+  87.5% {
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 0;
+    transform: rotate(315deg);
+  }
+  100% {
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+    transform: rotate(360deg);
+  }
+}
+.spinner-eff.spinner-eff-5 .ellipse {
+  width: 100%;
+  height: 100%;
+  background-color: #FFE314;
+  border-radius: 50%;
+  animation: ellipse-animation 2.4s cubic-bezier(0, -0.26, 0.32, 1.22) 0s infinite;
+  transform: rotate(0deg);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+  <h1>CSS3 animated <span>spinners</span> vol.2</h1>
+  <a href="https://github.com/eisenfox/css-spinners-2" target="_blank" title="Check on github"><i class="fa fa-hand-o-right" aria-hidden="true"></i> Check on github</a>
+  <a href="https://codepen.io/fox_hover/pen/YZxGed" target="_blank" title="&gt;&gt; Check vol.1"><i class="fa fa-hand-o-right" aria-hidden="true"></i> Check vol.1</a>
+  
+  <!-- spinners container-->
+  <div class="spinners-container">
+    
+    <!-- spinner #1 -->
+    <div class="spinner-block">
+      <h2>#1</h2>
+      
+       <!-- spinner #1 effect -->
+      <div class="spinner-eff spinner-eff-1">
+        <div class="bar bar-top"></div>
+        <div class="bar bar-right"></div>
+        <div class="bar bar-bottom"></div>
+        <div class="bar bar-left"></div>
+      </div>
+      
+    </div>
+    
+    <!-- spinner #2 -->
+    <div class="spinner-block">
+      <h2>#2</h2>
+      
+       <!-- spinner #2 effect -->
+      <div class="spinner-eff spinner-eff-2">
+        <div class="square"></div>
+      </div>
+      
+    </div>
+    
+    <!-- spinner #3 -->
+    <div class="spinner-block">
+      <h2>#3</h2>
+      
+       <!-- spinner #3 effect -->
+      <div class="spinner-eff spinner-eff-3">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+      </div>
+      
+    </div>
+    
+    <!-- spinner #4 -->
+    <div class="spinner-block">
+      <h2>#4</h2>
+      
+      <!-- spinner #4 effect -->
+      <div class="spinner-eff spinner-eff-4">
+        <div class="bar bar-top"></div>
+        <div class="bar bar-right"></div>
+        <div class="bar bar-bottom"></div>
+        <div class="bar bar-left"></div>
+      </div>
+      
+    </div>
+    
+    <!-- spinner #5 -->
+    <div class="spinner-block">
+      <h2>#5</h2>
+      
+       <!-- spinner #4 effect -->
+      <div class="spinner-eff spinner-eff-5">
+        <div class="ellipse"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6zqaxbfaza6dk810nrpm6/5dd15c6cc3e358075a2a/"><!-- Source and license: /runtime/bulk-01m7a6zqaxbfaza6dk810nrpm6/5dd15c6cc3e358075a2a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Decryption Effect with Pseudo Elements</title>
+
+    <link rel="canonical" href="https://codepen.io/georgehastings/pen/PbLKYO">
+  <link href="https://fonts.googleapis.com/css?family=Anonymous+Pro" rel="stylesheet">
+  
+  
+  
+<style>
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-flow: column;
+  height: 100vh;
+  font-family: "Anonymous Pro", monospace;
+  text-align: center;
+  background-color: #140d09;
+}
+
+h1 {
+  font-size: 6vw;
+  color: #c1bba0;
+}
+h1:before {
+  content: attr(data-before);
+  word-break: break-all;
+  opacity: 0.5;
+}
+h1:after {
+  content: attr(data-after);
+  word-break: break-all;
+  opacity: 0.5;
+}
+
+.button {
+  padding: 20px 40px;
+  font: inherit;
+  color: #140d09;
+  background-color: #c1bba0;
+  opacity: 0;
+  transform: translate3d(0, 50px, 0);
+  transition: all 0.3s cubic-bezier(0, 1, 0, 1);
+  cursor: pointer;
+}
+.button.show {
+  opacity: 1;
+  transform: translate3d(0, 30px, 0);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  <script src="https://public.codepenassets.com/js/prefixfree-1.0.7.min.js"></script>
+
+  
+</head>
+
+<body translate="no">
+  <h1></h1>
+<div class="button" onclick="init('Decrypted 👍')">Again</div>
+  
+    <script id="rendered-js">
+var dictionary = "0123456789qwertyuiopasdfghjklzxcvbnm!?></\a`~+*=@#$%".split('');
+
+var el = document.querySelector('h1');
+var btn = document.querySelector('.button');
+
+var ran = function () {
+  return Math.floor(Math.random() * dictionary.length);
+};
+
+var ranString = function (amt) {
+  var string = '';
+  for (var i = 0; i < amt; i++) {
+    string += dictionary[ran()];
+  }
+  return string;
+};
+
+var init = function (str) {
+  var count = str.length;
+  var delay = 50;
+
+  btn.classList.remove('show');
+  el.innerHTML = '';
+
+  var gen = setInterval(function () {
+    el.setAttribute('data-before', ranString(count));
+    el.setAttribute('data-after', ranString(count));
+    if (delay > 0) {
+      delay--;
+    } else
+    {
+      if (count < str.length) {
+        el.innerHTML += str[str.length - count - 1];
+      }
+      count--;
+      if (count === -1) {
+        clearInterval(gen);
+        showButton();
+      }
+    }
+  }, 32);
+};
+
+var showButton = function () {
+  btn.classList.add('show');
+};
+
+init('Decrypted 👍');
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

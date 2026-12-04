@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6sg6kmz7bthebmw0pw8ey/09de06183278299b13ae/"><!-- Source and license: /runtime/bulk-01m7a6sg6kmz7bthebmw0pw8ey/09de06183278299b13ae/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Tags Input</title>
+
+    <link rel="canonical" href="https://codepen.io/juliendargelos/pen/MJjJZm">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800">
+  
+<style>
+html, body, main {
+  height: 100%;
+}
+
+main {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0 30px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  font-family: "Open Sans", Helvetica, Arial, sans-serif;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 300;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  color: #bbb;
+}
+h1 span {
+  border: 2px solid #dfdfdf;
+  padding: 3px 2px 3px 7px;
+  border-radius: 6px;
+  font-weight: 400;
+}
+
+p {
+  margin-top: 10px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #71ccd5;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tags-input {
+  border: 2px solid #dfdfdf;
+  border-radius: 40px;
+  height: 40px;
+  padding: 0 11px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: #888;
+}
+.tags-input span {
+  background: #bbb;
+  margin-right: 7px;
+  color: #fff;
+  padding: 4px 7px;
+  border-radius: 20px;
+}
+.tags-input span[data-selected] {
+  background: #71ccd5;
+}
+.tags-input::after {
+  content: "";
+  background: #888;
+  width: 1px;
+  height: 19px;
+  margin: -1px 0 0 -1px;
+  display: none;
+  animation: blink 0.5s infinite alternate;
+}
+.tags-input:focus {
+  border-color: #71ccd5;
+  outline: none;
+}
+.tags-input:focus[data-cursor]::after {
+  display: block;
+}
+@media screen and (max-width: 736px) {
+  .tags-input:focus[data-cursor]::after {
+    display: none;
+  }
+}
+.tags-input:focus + h1 {
+  color: #71ccd5;
+}
+.tags-input:focus + h1 span {
+  border-color: #71ccd5;
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  49% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main>
+  <p>Separate your tags with a comma</p>
+  <div class="tags-input"></div>
+  <h1><span>Tags</span> Input</h1>
+</main>
+  
+    <script id="rendered-js">
+var TagsInput = function (element) {
+  var self = this;
+  var initChar = "\u200B";
+  var initCharPattern = new RegExp(initChar, 'g');
+
+  var insert = function (element) {
+    if (self.textNode) self.element.insertBefore(element, self.textNode);else
+    self.element.appendChild(element);
+  };
+
+  var updateCursor = function () {
+    self.cursor = self.blank;
+  };
+
+  var keydown = function (event) {
+    if (event.keyCode == 188) {
+      event.preventDefault();
+      setTimeout(function () {
+        var text = self.text;
+        if (text) {
+          self.text = initChar;
+          self.add(text);
+        }
+      }, 1);
+    } else
+    if (event.keyCode == 8) {
+      if (self.text.replace(initCharPattern, '') == '') {
+        self.text = initChar + initChar;
+        if (self.selected) {
+          self.element.removeChild(self.selected);
+        } else
+        {
+          var tags = self.tags;
+          var keys = Object.keys(tags);
+          if (keys.length > 0) {
+            var tag = tags[keys[keys.length - 1]];
+            tag.setAttribute('data-selected', '');
+          }
+        }
+      }
+    }
+
+    if (event.keyCode !== 8) {
+      if (self.selected) self.selected.removeAttribute('data-selected');
+    }
+    setTimeout(function () {
+      updateCursor();
+    }, 1);
+  };
+
+  var focus = function () {
+    updateCursor();
+  };
+
+  Object.defineProperties(this, {
+    element: {
+      get: function () {
+        return element;
+      },
+      set: function (v) {
+        if (typeof v == 'string') v = document.querySelector(v);
+        element = v instanceof Node ? v : document.createElement('div');
+        if (!element.className.match(/\btags-input\b/)) element.className += ' tags-input';
+        if (element.getAttribute('contenteditable') != 'true') element.setAttribute('contenteditable', 'true');
+
+        element.removeEventListener('keydown', keydown);
+        element.addEventListener('keydown', keydown);
+
+        element.removeEventListener('focus', focus);
+        element.addEventListener('focus', focus);
+        this.text = initChar;
+      } },
+
+    tags: {
+      get: function () {
+        var element;
+        var elements = this.element.querySelectorAll('span');
+        var tags = {};
+        for (var i = 0; i < elements.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+          element = elements[i];
+          tags[element.innerText] = element;
+        }window.CP.exitedLoop(0);
+
+        return tags;
+      } },
+
+    lastChild: {
+      get: function () {
+        return this.element.lastChild;
+      } },
+
+    textNode: {
+      get: function () {
+        return this.element.lastChild instanceof Text ? this.element.lastChild : null;
+      } },
+
+    text: {
+      get: function () {
+        return this.textNode ? this.textNode.data : null;
+      },
+      set: function (v) {
+        if (!this.textNode) this.element.appendChild(document.createTextNode(','));
+        this.textNode.data = v;
+      } },
+
+    cursor: {
+      get: function () {
+        return this.element.getAttribute('data-cursor') !== null;
+      },
+      set: function (v) {
+        if (v) this.element.setAttribute('data-cursor', '');else
+        this.element.removeAttribute('data-cursor');
+      } },
+
+    focused: {
+      get: function () {
+        return document.activeElement == this.element;
+      } },
+
+    blank: {
+      get: function () {
+        return this.text.replace(initCharPattern, '') == '';
+      } },
+
+    selected: {
+      get: function () {
+        return this.element.querySelector('span[data-selected]');
+      } } });
+
+
+
+  this.add = function (tag) {
+    tag = tag.replace(initCharPattern, '');
+    tag = tag.replace(/^\s+/, '').replace(/\s+$/, '');
+    tag = tag[0].toUpperCase() + tag.toLowerCase().slice(1);
+    if (tag != '' && this.tags[tag] === undefined) {
+      var element = document.createElement('span');
+      element.appendChild(document.createTextNode(tag));
+      element.setAttribute('contenteditable', 'false');
+
+      insert(element);
+    }
+  };
+
+  this.remove = function (tag) {
+    var element = this.tags[tag];
+    if (element) this.element.removeChild(element);
+  };
+
+  this.element = element;
+};
+
+var input = new TagsInput('.tags-input');
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36keg65h7cbbm9xd0dbpygj/f02ef65bca7e5c097ca4/"><!-- Source and license: /runtime/bulk-01m36keg65h7cbbm9xd0dbpygj/f02ef65bca7e5c097ca4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Custom cursor (w/ Linear interpolation)</title>
+
+    <link rel="canonical" href="https://codepen.io/webstoryboy/pen/qBxWqVR">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+}
+
+.circle {
+  border-radius: 100px;
+  will-change: transform;
+  position: absolute;
+}
+.circle--1 {
+  height: 40px;
+  width: 40px;
+  border: solid rgba(0, 0, 0, 0.5) 1px;
+}
+.circle--2 {
+  background: black;
+  height: 5px;
+  width: 5px;
+  z-index: 2;
+  background: red;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="site">
+    <div class="circle circle--1"></div>
+    <div class="circle circle--2"></div>
+</div>
+  
+    <script id="rendered-js">
+const mainBall = document.querySelector(".circle--1");
+const followBall = document.querySelector(".circle--2");
+
+const lerp = (from, to, ease) => (1 - ease) * from + ease * to;
+
+let currentX = window.innerWidth / 2;
+let currentY = window.innerHeight / 2;
+
+let mainCircle = {
+  lastX: currentX,
+  lastY: currentY,
+  size: mainBall.getBoundingClientRect() };
+
+
+let followCircle = {
+  lastX: currentX,
+  lastY: currentY,
+  size: followBall.getBoundingClientRect() };
+
+
+window.addEventListener("mousemove", e => {
+  currentX = e.pageX;
+  currentY = e.pageY;
+});
+
+const circleMovement = (circle, ease, direction) => {
+  if (direction === 'x') {
+    return lerp(circle.lastX, currentX, ease);
+  }
+  return lerp(circle.lastY, currentY, ease);
+};
+
+
+const render = () => {
+  mainCircle.lastX = circleMovement(mainCircle, 0.2, 'x');
+  mainCircle.lastY = circleMovement(mainCircle, 0.2, 'y');
+  mainBall.style.transform = `translate(${mainCircle.lastX - mainCircle.size.width / 2}px, ${mainCircle.lastY - mainCircle.size.height / 2}px)`;
+
+
+  followCircle.lastX = circleMovement(followCircle, 0.1, 'x');
+  followCircle.lastY = circleMovement(followCircle, 0.1, 'y');
+  followBall.style.transform = `translate(${followCircle.lastX - followCircle.size.width / 2}px, ${followCircle.lastY - followCircle.size.height / 2}px)`;
+  requestAnimationFrame(render);
+};
+
+//setInterval(() => render(), 500);
+render();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

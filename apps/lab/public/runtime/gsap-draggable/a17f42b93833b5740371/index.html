@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-draggable/a17f42b93833b5740371/"><!-- Source and license: /runtime/gsap-draggable/a17f42b93833b5740371/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Draggable</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/yyNxwZz">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+.draggable-demo {
+  margin: 80px auto 0 auto;
+  text-align: center;
+}
+.drag-box {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, #ff6f61 0%, #ffeb3b 100%);
+  color: #333;
+  font-size: 1.5rem;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  margin: 20px;
+  cursor: grab;
+  user-select: none;
+  position: relative;
+  z-index: 10;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="draggable-demo">
+    <h2>Draggable 데모</h2>
+    <div class="drag-box" id="drag1">Box 1</div>
+    <div class="drag-box" id="drag2">Box 2</div>
+    <div class="drag-box" id="drag3">Box 3</div>
+  </div>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollSmoother.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/Draggable.min.js"></script>
+    <script id="rendered-js">
+// Draggable 플러그인 예제
+// 이 코드는 .drag-box 클래스를 가진 모든 박스를 마우스로 드래그할 수 있게 만듭니다.
+// Draggable.create의 각 옵션에 대해 자세히 주석을 추가했습니다.
+
+if (window.Draggable) {
+  // Draggable 플러그인을 GSAP에 등록
+  gsap.registerPlugin(Draggable);
+
+  Draggable.create(".drag-box", {
+    type: "x,y", // x, y 방향으로 자유롭게 이동 가능
+    edgeResistance: 0.7, // 박스를 드래그해서 경계에 가까워질 때 저항감(0~1, 1에 가까울수록 저항이 큼)
+    bounds: ".draggable-demo", // 드래그 가능한 영역을 .draggable-demo 컨테이너로 제한
+    inertia: true, // 드래그를 놓았을 때 관성 효과를 적용 (마치 실제 물체처럼 미끄러지듯 멈춤)
+    // inertia: false로 하면 드래그를 놓는 즉시 멈춤
+    onPress: function () {
+      // 박스를 클릭(드래그 시작)할 때 실행
+      // z-index를 높여서 다른 박스 위에 보이게 함
+      this.target.style.zIndex = 100;
+    },
+    onRelease: function () {
+      // 드래그를 놓았을 때 실행
+      // z-index를 원래대로 돌림
+      this.target.style.zIndex = 10;
+    } });
+
+}
+
+// inertia 옵션 설명:
+// inertia: true로 설정하면 박스를 드래그하다가 놓았을 때
+// 마치 실제 물체처럼 속도가 남아있으면 그 방향으로 조금 더 움직였다가 멈춥니다.
+// (관성 효과, 물리적 느낌)
+// inertia: false로 하면 드래그를 놓는 즉시 그 자리에서 멈춥니다.
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

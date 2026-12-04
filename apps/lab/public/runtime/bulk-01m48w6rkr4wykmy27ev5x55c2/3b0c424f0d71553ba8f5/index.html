@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w6rkr4wykmy27ev5x55c2/3b0c424f0d71553ba8f5/"><!-- Source and license: /runtime/bulk-01m48w6rkr4wykmy27ev5x55c2/3b0c424f0d71553ba8f5/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Glasses: Radical Mathematical (Positive Z Axis)</title>
+
+    <link rel="canonical" href="https://codepen.io/danwilson/pen/gygMPe">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="stylesheet" href="/runtime/bulk-01m48w6rkr4wykmy27ev5x55c2/3b0c424f0d71553ba8f5/__codepen_assets__/b8c4d0efe5d00aeefb6cee30.css">
+  
+<style>
+:root {
+  --enable-3d: 1;
+  --animate: running;
+  --perspective: 50vmin;
+}
+
+@media screen and (prefers-reduced-motion: reduced) {
+  :root {
+    --enable-3d: 0;
+    --animate: paused;
+    --perspective: 50vmin;
+  }
+}
+
+.scene {
+  --diff: 6px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  perspective: var(--perspective);
+  perspective-origin: calc(50% + var(--diff)) 50%;
+  background: black;
+  background-image: 
+    radial-gradient(circle, hsla(0,0%,100%,.5) .3vmin, transparent .3vmin),
+    radial-gradient(circle, hsla(0,0%,100%,.5) .5vmin, transparent .5vmin);
+  background-size: 6.667vmin 6.667vmin;
+  background-position: 1vmin 0vmin, 4vmin 3.333vmin;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.scene.left {
+  background-position: 0vmin 0vmin, 3.333vmin 3.333vmin;
+  perspective-origin: calc(50% - var(--diff)) 50%;
+}
+
+p {
+  display: flex;
+  font-size: 15vmin;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-family: monospace;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transform: var(--start);
+  --start: rotateY(0deg);
+  --end: rotateY(360deg);
+  line-height: 1;
+  animation: spin 10000ms 2000ms infinite normal ease-in-out;
+  animation-play-state: var(--animate);
+}
+p:nth-child(2) {
+  display: none;
+}
+p:nth-child(3) {
+  font-size: 10vmin;
+  --start: rotateY(360deg);
+  --end: rotateY(0deg);
+  animation-direction: reverse;
+}
+@media screen and (orientation: portrait) {
+  p:nth-child(3) {
+    --start: translateX(0vmin) rotateY(-20deg);
+    font-size: 15vmin;
+  }
+}
+span {
+  color: hsl(var(--hue, 0), var(--sat, 90%), 89.5%);
+  transform-style: preserve-3d;
+  transform: translateZ(0vmin);
+  //animation: whoa var(--duration) var(--delay) infinite alternate ease-in-out;
+  animation-play-state: var(--animate);
+}
+
+@keyframes whoa {
+  100% {
+    transform: translateZ(-8vmin);
+  }
+}
+
+@keyframes spin {
+  0%, 10% {
+    transform: var(--start);
+  }
+  50% {
+    transform: var(--end);
+  }
+  90%, 100% {
+    transform: var(--start);
+  }
+}
+
+.scene.left {
+  opacity: calc(var(--enable-3d) * 1);
+}
+.scene.left::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  background: cyan;
+  mix-blend-mode: screen;
+}
+.scene.right {
+  mix-blend-mode: multiply;
+}
+.scene.right::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  background: red;
+  mix-blend-mode: screen;
+  opacity: calc(var(--enable-3d) * 1);
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+form {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: hsla(0,40%,0%,.5);
+  border-bottom: 2px groove hsla(180,50%,80%,.65);
+  padding: .6rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-family: system-ui, sans-serif;
+  color: white;
+  
+  --form-color: hsl(180,50%,80%);
+  --form-color-alpha: hsla(180,50%,20%,.3);
+}
+form > div {
+  margin: 0 .5rem;
+  transform: translateX(1.5rem);
+}
+form label {
+  border-width: .1em;
+  padding-left: 2.4rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main class="scene left">
+  <p>
+    <span>R</span>
+    <span>a</span>
+    <span>d</span>
+    <span>i</span>
+    <span>c</span>
+    <span>a</span>
+    <span>l</span>
+  </p>
+  <p>
+    <span>&amp;</span>
+  </p>
+  <p>
+    <span>M</span>
+    <span>a</span>
+    <span>t</span>
+    <span>h</span>
+    <span>e</span>
+    <span>m</span>
+    <span>a</span>
+    <span>t</span>
+    <span>i</span>
+    <span>c</span>
+    <span>a</span>
+    <span>l</span>
+  </p>
+</main>
+<aside class="scene right">
+  <p>
+    <span>R</span>
+    <span>a</span>
+    <span>d</span>
+    <span>i</span>
+    <span>c</span>
+    <span>a</span>
+    <span>l</span>
+  </p>
+  <p>
+    <span>&amp;</span>
+  </p>
+  <p>
+    <span>M</span>
+    <span>a</span>
+    <span>t</span>
+    <span>h</span>
+    <span>e</span>
+    <span>m</span>
+    <span>a</span>
+    <span>t</span>
+    <span>i</span>
+    <span>c</span>
+    <span>a</span>
+    <span>l</span>
+  </p>
+</aside>
+
+<form>
+  <div>
+    <input type="checkbox" id="enable-3d" data-off="0" value="1">
+    <label for="enable-3d">3D Glasses</label>
+  </div>
+  <div>
+    <input type="checkbox" id="animate" data-off="paused" value="running">
+    <label for="animate">Animate</label>
+  </div>
+</form>
+  
+    <script id="rendered-js">
+const lefts = document.querySelectorAll('.scene.left span');
+const rights = document.querySelectorAll('.scene.right span');
+
+lefts.forEach((left, i) => {
+  const right = rights[i];
+
+  const duration = Math.random() * 2000 + 4000;
+  const delay = Math.random() * -2000;
+
+  left.style.setProperty('--hue', `${i * 40}`);
+  right.style.setProperty('--hue', `${i * 40}`);
+  left.style.setProperty('--duration', `${duration}ms`);
+  right.style.setProperty('--duration', `${duration}ms`);
+  left.style.setProperty('--delay', `${delay}ms`);
+  right.style.setProperty('--delay', `${delay}ms`);
+});
+
+const toggles = document.querySelectorAll('input');
+const initialValues = {
+  'enable-3d': parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--enable-3d')),
+  'animate': getComputedStyle(document.documentElement).getPropertyValue('--animate').trim() };
+
+
+toggles.forEach(toggle => {
+  toggle.checked = initialValues[toggle.id] != toggle.getAttribute('data-off');
+  toggle.addEventListener('click', e => {
+    const target = e.target;
+    if (target.checked) {
+      document.documentElement.style.setProperty(`--${target.id}`, target.value);
+    } else {
+      document.documentElement.style.setProperty(`--${target.id}`, target.getAttribute('data-off'));
+    }
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

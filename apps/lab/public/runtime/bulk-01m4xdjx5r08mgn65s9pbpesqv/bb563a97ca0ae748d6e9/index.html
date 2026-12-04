@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdjx5r08mgn65s9pbpesqv/bb563a97ca0ae748d6e9/"><!-- Source and license: /runtime/bulk-01m4xdjx5r08mgn65s9pbpesqv/bb563a97ca0ae748d6e9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Canvas #2 — Interactivity</title>
+
+    <link rel="canonical" href="https://codepen.io/rauldronca/pen/xyYXYR">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+html, body { height: 100%; }
+
+body { margin: 0; }
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas></canvas>
+  
+    <script id="rendered-js">
+const canvas = document.querySelector('canvas');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Context
+const c = canvas.getContext('2d');
+
+let mouse = {
+  x: undefined,
+  y: undefined };
+
+
+let maxRadius = 40;
+
+const colorArray = [
+'#1abc9c',
+'#3498db',
+'#9b59b6',
+'#e74c3c',
+'#e67e22',
+'#f1c40f'];
+
+
+window.addEventListener('mousemove', e => {
+  mouse.x = e.x;
+  mouse.y = e.y;
+});
+
+window.addEventListener('resize', e => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+class Circle {
+  constructor(x, y, dx, dy, radius) {
+    this.x = x;
+    this.y = y;
+    this.dx = dx;
+    this.dy = dy;
+    this.radius = radius;
+    this.minRadius = radius;
+    this.color = colorArray[Math.floor(Math.random() * colorArray.length)];
+  }
+
+  draw() {
+    c.beginPath();
+    c.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+    c.fillStyle = this.color;
+    c.fill();
+    c.strokeStyle = 'transparent';
+    c.stroke();
+  }
+
+  update() {
+    if (this.x + this.radius > innerWidth || this.x - this.radius < 0) {
+      this.dx = -this.dx;
+    }
+
+    if (this.y + this.radius > innerHeight || this.y - this.radius < 0) {
+      this.dy = -this.dy;
+    }
+
+    this.x += this.dx;
+    this.y += this.dy;
+
+    if (mouse.x - this.x < 50 &&
+    mouse.x - this.x > -50 &&
+    mouse.y - this.y < 50 &&
+    mouse.y - this.y > -50) {
+      if (this.radius < maxRadius) {
+        this.radius += 1;
+      }
+    } else if (this.radius > this.minRadius) {
+      this.radius -= 1;
+    }
+
+    this.draw();
+  }}
+
+
+let circleArray = [];
+
+for (let i = 0; i <= 600; i++) {
+  let radius = Math.floor(Math.random() * 3 + 1);
+  let x = Math.random() * (innerWidth - radius * 2) + radius;
+  let y = Math.random() * (innerHeight - radius * 2) + radius;
+  let dx = (Math.random() - 0.5) * 4;
+  let dy = (Math.random() - 0.5) * 4;
+
+  circleArray.push(new Circle(x, y, dx, dy, radius));
+}
+
+const animate = () => {
+  requestAnimationFrame(animate);
+  c.clearRect(0, 0, innerWidth, innerHeight);
+
+  for (let i = 0; i < circleArray.length; i++) {
+    circleArray[i].update();
+  }
+};
+
+animate();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

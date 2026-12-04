@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdjxwjvxz16s276z0fvvns/998cd86453932cc9188e/"><!-- Source and license: /runtime/bulk-01m4xdjxwjvxz16s276z0fvvns/998cd86453932cc9188e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Turbulence</title>
+
+    <link rel="canonical" href="https://codepen.io/tmrDevelops/pen/zGNKOy">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Poiret+One);
+
+body{
+  width:100%; 
+  overflow:hidden;
+  background:hsla(202, 95%, 15%, 1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canv"></canvas>
+<!---
+Dots in turbulence
+Motion varies throughout animation
+!-->
+  
+    <script id="rendered-js">
+var _w = 25;
+var _h = 25;
+
+
+
+var set = function () {
+  c = document.getElementsByTagName('canvas')[0],
+  $ = c.getContext('2d');
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+
+};
+
+var _rnd = function (i) {
+  i += 12345678;
+  i ^= i << 2;
+  i ^= i >> 1;
+  return (i & 255) / 256;
+};
+
+var _flow = function (x) {
+  var t = x % 1,
+  u = 1 - t,
+  funs,_m,_a,_b,_c;
+  if (arguments.length > 1) {
+    _m = Math.pow(10, arguments.length);
+    funs = Array.prototype.slice.call(arguments, 1);
+    funs[0] += (x | 0) * _m;
+    _a = _flow.apply(null, funs);
+    funs[0] += _m;
+    _b = _flow.apply(null, funs);
+    funs[0] += _m;
+    _c = _flow.apply(null, funs);
+  } else {
+    _a = _rnd(x);
+    _b = _rnd(x + 1);
+    _c = _rnd(x + 2);
+  }
+  _a = (_a + _b) * 0.5;
+  _c = (_b + _c) * 0.5;
+  return (_a * u + _b * t) * u + (_b * u + _c * t) * t;
+};
+var txt = function () {
+  var t = "Turbulance".split("").join(String.fromCharCode(0x2004));
+  $.font = "4.5em Poiret One";
+  $.fillStyle = 'hsla(202, 95%, 25%, 1)';
+  $.fillText(t, (c.width - $.measureText(t).width) * 0.5, c.height * 0.5);
+};
+var run = function () {
+  window.requestAnimationFrame(run);
+  set();
+  txt();
+  var _sc,x,y,z,
+  t = Number(new Date()) / 1000;
+  _sc = Math.max(c.width / _w, c.height / _h);
+  $.translate(0.5 * c.width, 0.5 * c.height);
+  $.scale(_sc, _sc);
+  $.translate(-0.5 * _w, -0.5 * _h);
+  for (y = 0; y <= _h; y += 1) {
+    for (x = 0; x <= _w; x += 1) {
+
+      z = _flow(x * 0.02 + t * 0.2, y * 0.5) * 520;
+      z += _rnd(x * 10 + y * 100) * 10;
+      $.save();
+      $.globalCompositeOperaton = 'source-over';
+      $.translate(x, y);
+      $.rotate(z * 0.15);
+      $.fillStyle = 'hsla(' + z + 6 + ', 90%,70%, 1)';
+      $.beginPath();
+      $.arc(-0.4, -0.4, 0.1, 0, Math.PI * 2);
+      $.fill();
+      $.restore();
+    }
+  }
+};
+run();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

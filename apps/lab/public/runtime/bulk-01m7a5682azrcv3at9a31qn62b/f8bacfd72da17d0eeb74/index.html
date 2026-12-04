@@ -1,0 +1,969 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a5682azrcv3at9a31qn62b/f8bacfd72da17d0eeb74/"><!-- Source and license: /runtime/bulk-01m7a5682azrcv3at9a31qn62b/f8bacfd72da17d0eeb74/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Twist Away</title>
+
+    <link rel="canonical" href="https://codepen.io/cobra_winfrey/pen/QVrZzp">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  perspective: 2400px;
+  background: radial-gradient(#0a032e, #050116);
+  overflow: hidden;
+}
+body * {
+  transform-style: preserve-3d;
+}
+body .btn {
+  box-shadow: 0 0 0 1px #ef937e;
+  transition: 0.2s ease-in-out;
+  z-index: 2;
+}
+body .btn:before {
+  color: #ef937e;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-50%) translateY(-50%);
+}
+body .btn:first-of-type:before {
+  content: "1";
+}
+body .btn:nth-of-type(2):before {
+  content: "2";
+}
+body .btn:nth-of-type(3):before {
+  content: "3";
+}
+body .btn:nth-of-type(4):before {
+  content: "4";
+}
+body input {
+  z-index: 9;
+  opacity: 0;
+}
+body input, body .btn {
+  display: block;
+  width: 20%;
+  height: 30px;
+  position: absolute;
+  bottom: 10px;
+}
+body input:nth-of-type(1), body .btn:nth-of-type(1) {
+  left: 0%;
+  margin-left: 2.5%;
+}
+body input:nth-of-type(2), body .btn:nth-of-type(2) {
+  left: 25%;
+  margin-left: 2.5%;
+}
+body input:nth-of-type(3), body .btn:nth-of-type(3) {
+  left: 50%;
+  margin-left: 2.5%;
+}
+body input:nth-of-type(4), body .btn:nth-of-type(4) {
+  left: 75%;
+  margin-left: 2.5%;
+}
+body input#rad1:hover ~ .btn:first-of-type, body input#rad1:checked ~ .btn:first-of-type, body .btn#rad1:hover ~ .btn:first-of-type, body .btn#rad1:checked ~ .btn:first-of-type {
+  background: #ef937e;
+}
+body input#rad1:hover ~ .btn:first-of-type:before, body input#rad1:checked ~ .btn:first-of-type:before, body .btn#rad1:hover ~ .btn:first-of-type:before, body .btn#rad1:checked ~ .btn:first-of-type:before {
+  color: #050116;
+}
+body input#rad1:checked ~ #wrap .ring .inner, body .btn#rad1:checked ~ #wrap .ring .inner {
+  animation-timing-function: linear;
+}
+body input#rad2:hover ~ .btn:nth-of-type(2), body input#rad2:checked ~ .btn:nth-of-type(2), body .btn#rad2:hover ~ .btn:nth-of-type(2), body .btn#rad2:checked ~ .btn:nth-of-type(2) {
+  background: #ef937e;
+}
+body input#rad2:hover ~ .btn:nth-of-type(2):before, body input#rad2:checked ~ .btn:nth-of-type(2):before, body .btn#rad2:hover ~ .btn:nth-of-type(2):before, body .btn#rad2:checked ~ .btn:nth-of-type(2):before {
+  color: #050116;
+}
+body input#rad2:checked ~ #wrap .ring .inner, body .btn#rad2:checked ~ #wrap .ring .inner {
+  animation-timing-function: cubic-bezier(1, 0, 0, 1);
+}
+body input#rad3:hover ~ .btn:nth-of-type(3), body input#rad3:checked ~ .btn:nth-of-type(3), body .btn#rad3:hover ~ .btn:nth-of-type(3), body .btn#rad3:checked ~ .btn:nth-of-type(3) {
+  background: #ef937e;
+}
+body input#rad3:hover ~ .btn:nth-of-type(3):before, body input#rad3:checked ~ .btn:nth-of-type(3):before, body .btn#rad3:hover ~ .btn:nth-of-type(3):before, body .btn#rad3:checked ~ .btn:nth-of-type(3):before {
+  color: #050116;
+}
+body input#rad3:checked ~ #wrap .ring .inner, body .btn#rad3:checked ~ #wrap .ring .inner {
+  animation-timing-function: ease-in-out;
+}
+body input#rad4:hover ~ .btn:nth-of-type(4), body input#rad4:checked ~ .btn:nth-of-type(4), body .btn#rad4:hover ~ .btn:nth-of-type(4), body .btn#rad4:checked ~ .btn:nth-of-type(4) {
+  background: #ef937e;
+}
+body input#rad4:hover ~ .btn:nth-of-type(4):before, body input#rad4:checked ~ .btn:nth-of-type(4):before, body .btn#rad4:hover ~ .btn:nth-of-type(4):before, body .btn#rad4:checked ~ .btn:nth-of-type(4):before {
+  color: #050116;
+}
+body input#rad4:checked ~ #wrap .ring .inner, body .btn#rad4:checked ~ #wrap .ring .inner {
+  animation-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+body #check, body .btn.two {
+  position: absolute;
+  bottom: auto;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+body #check:checked ~ .two, body .btn.two:checked ~ .two {
+  background: #ef937e;
+}
+body #check:checked ~ .two:before, body .btn.two:checked ~ .two:before {
+  color: #050116;
+}
+body #check:checked ~ #wrap, body .btn.two:checked ~ #wrap {
+  transform: scale(0.75) rotateY(-180deg);
+}
+body .btn.two:before {
+  content: "FLIP";
+}
+body #wrap {
+  width: 500px;
+  height: 500px;
+  transform: scale(0.75);
+  will-change: transform;
+  transition: 0.75s cubic-bezier(1, 0, 0, 1);
+}
+body #wrap .ring {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50px);
+}
+body #wrap .ring:nth-of-type(1) {
+  transform-origin: 50% 250px;
+  transform: rotate(0deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(1) .inner {
+  animation-delay: -0.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(2) {
+  transform-origin: 50% 250px;
+  transform: rotate(9deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(2) .inner {
+  animation-delay: -0.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(3) {
+  transform-origin: 50% 250px;
+  transform: rotate(18deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(3) .inner {
+  animation-delay: -0.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(4) {
+  transform-origin: 50% 250px;
+  transform: rotate(27deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(4) .inner {
+  animation-delay: -1s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(5) {
+  transform-origin: 50% 250px;
+  transform: rotate(36deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(5) .inner {
+  animation-delay: -1.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(6) {
+  transform-origin: 50% 250px;
+  transform: rotate(45deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(6) .inner {
+  animation-delay: -1.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(7) {
+  transform-origin: 50% 250px;
+  transform: rotate(54deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(7) .inner {
+  animation-delay: -1.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(8) {
+  transform-origin: 50% 250px;
+  transform: rotate(63deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(8) .inner {
+  animation-delay: -2s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(9) {
+  transform-origin: 50% 250px;
+  transform: rotate(72deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(9) .inner {
+  animation-delay: -2.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(10) {
+  transform-origin: 50% 250px;
+  transform: rotate(81deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(10) .inner {
+  animation-delay: -2.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(11) {
+  transform-origin: 50% 250px;
+  transform: rotate(90deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(11) .inner {
+  animation-delay: -2.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(12) {
+  transform-origin: 50% 250px;
+  transform: rotate(99deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(12) .inner {
+  animation-delay: -3s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(13) {
+  transform-origin: 50% 250px;
+  transform: rotate(108deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(13) .inner {
+  animation-delay: -3.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(14) {
+  transform-origin: 50% 250px;
+  transform: rotate(117deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(14) .inner {
+  animation-delay: -3.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(15) {
+  transform-origin: 50% 250px;
+  transform: rotate(126deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(15) .inner {
+  animation-delay: -3.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(16) {
+  transform-origin: 50% 250px;
+  transform: rotate(135deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(16) .inner {
+  animation-delay: -4s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(17) {
+  transform-origin: 50% 250px;
+  transform: rotate(144deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(17) .inner {
+  animation-delay: -4.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(18) {
+  transform-origin: 50% 250px;
+  transform: rotate(153deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(18) .inner {
+  animation-delay: -4.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(19) {
+  transform-origin: 50% 250px;
+  transform: rotate(162deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(19) .inner {
+  animation-delay: -4.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(20) {
+  transform-origin: 50% 250px;
+  transform: rotate(171deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(20) .inner {
+  animation-delay: -5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(21) {
+  transform-origin: 50% 250px;
+  transform: rotate(180deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(21) .inner {
+  animation-delay: -5.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(22) {
+  transform-origin: 50% 250px;
+  transform: rotate(189deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(22) .inner {
+  animation-delay: -5.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(23) {
+  transform-origin: 50% 250px;
+  transform: rotate(198deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(23) .inner {
+  animation-delay: -5.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(24) {
+  transform-origin: 50% 250px;
+  transform: rotate(207deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(24) .inner {
+  animation-delay: -6s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(25) {
+  transform-origin: 50% 250px;
+  transform: rotate(216deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(25) .inner {
+  animation-delay: -6.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(26) {
+  transform-origin: 50% 250px;
+  transform: rotate(225deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(26) .inner {
+  animation-delay: -6.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(27) {
+  transform-origin: 50% 250px;
+  transform: rotate(234deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(27) .inner {
+  animation-delay: -6.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(28) {
+  transform-origin: 50% 250px;
+  transform: rotate(243deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(28) .inner {
+  animation-delay: -7s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(29) {
+  transform-origin: 50% 250px;
+  transform: rotate(252deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(29) .inner {
+  animation-delay: -7.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(30) {
+  transform-origin: 50% 250px;
+  transform: rotate(261deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(30) .inner {
+  animation-delay: -7.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(31) {
+  transform-origin: 50% 250px;
+  transform: rotate(270deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(31) .inner {
+  animation-delay: -7.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(32) {
+  transform-origin: 50% 250px;
+  transform: rotate(279deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(32) .inner {
+  animation-delay: -8s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(33) {
+  transform-origin: 50% 250px;
+  transform: rotate(288deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(33) .inner {
+  animation-delay: -8.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(34) {
+  transform-origin: 50% 250px;
+  transform: rotate(297deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(34) .inner {
+  animation-delay: -8.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(35) {
+  transform-origin: 50% 250px;
+  transform: rotate(306deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(35) .inner {
+  animation-delay: -8.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(36) {
+  transform-origin: 50% 250px;
+  transform: rotate(315deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(36) .inner {
+  animation-delay: -9s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(37) {
+  transform-origin: 50% 250px;
+  transform: rotate(324deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(37) .inner {
+  animation-delay: -9.25s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(38) {
+  transform-origin: 50% 250px;
+  transform: rotate(333deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(38) .inner {
+  animation-delay: -9.5s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(39) {
+  transform-origin: 50% 250px;
+  transform: rotate(342deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(39) .inner {
+  animation-delay: -9.75s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring:nth-of-type(40) {
+  transform-origin: 50% 250px;
+  transform: rotate(351deg) rotateY(90deg);
+}
+body #wrap .ring:nth-of-type(40) .inner {
+  animation-delay: -10s;
+  opacity: 1;
+}
+body #wrap .ring:first-of-type .inner {
+  opacity: 1;
+}
+body #wrap .ring .inner {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: spin 5s cubic-bezier(1, 0, 0, 1) infinite;
+  box-shadow: 0 0 0 1px;
+  transform-origin: 50% 55%;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+body #wrap .ring .inner .side {
+  position: absolute;
+  width: 8px;
+  height: 100%;
+  left: 0;
+  border-radius: 5px;
+  top: 0;
+  transform: translateY(-8px) rotate(29deg);
+  transform-origin: 0% 100%;
+}
+body #wrap .ring .inner .side:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 90%;
+  background: #ef937e;
+  top: 5%;
+  transform: rotateY(-90deg);
+  transform-style: preserve-3d;
+}
+body #wrap .ring .inner .side:nth-of-type(2) {
+  left: auto;
+  right: 0;
+  transform: translateY(-8px) rotate(-29deg);
+  transform-origin: 100% 100%;
+}
+body #wrap .ring .inner .side:nth-of-type(2):before {
+  background: #0d48a4;
+}
+body #wrap .ring .inner .side:nth-of-type(3) {
+  transform: none;
+  width: calc(100% - 4px);
+  height: 8px;
+  bottom: 5px;
+  left: 2px;
+  top: auto;
+}
+body #wrap .ring .inner .side:nth-of-type(3):before {
+  content: "";
+  position: absolute;
+  height: 100%;
+  width: 90%;
+  background: #fff;
+  left: 5%;
+  transform: rotateX(-90deg);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <input checked="checked" id="rad1" name="rad" type="radio">
+<input id="rad2" name="rad" type="radio">
+<input id="rad3" name="rad" type="radio">
+<input id="rad4" name="rad" type="radio">
+<div class="btn"></div>
+<div class="btn"></div>
+<div class="btn"></div>
+<div class="btn"></div>
+<input id="check" type="checkbox">
+<div class="btn two"></div>
+<div id="wrap">
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+  <div class="ring">
+    <div class="inner">
+      <div class="side"></div>
+      <div class="side"></div>
+      <div class="side"></div>
+    </div>
+  </div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

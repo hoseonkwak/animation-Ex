@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3nagtpdqme3nx8z58de2a3q/5d0f9d1553096640e03d/"><!-- Source and license: /runtime/bulk-01m3nagtpdqme3nx8z58de2a3q/5d0f9d1553096640e03d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Parallax 3D Button with JS controlled CSS variables</title>
+
+    <link rel="canonical" href="https://codepen.io/electerious/pen/MjZPVe">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+a {
+  position: relative;
+  display: inline-block;
+  padding: 1.2em 2em;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  color: white;
+}
+a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  border-radius: 4px;
+  transition: box-shadow 0.5s ease, transform 0.2s ease;
+  will-change: transform;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transform: translateY(var(--ty, 0)) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateZ(var(--tz, -12px));
+}
+a:hover::before {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+a::after {
+  position: relative;
+  display: inline-block;
+  content: attr(data-title);
+  transition: transform 0.2s ease;
+  font-weight: bold;
+  letter-spacing: 0.01em;
+  will-change: transform;
+  transform: translateY(var(--ty, 0)) rotateX(var(--rx, 0)) rotateY(var(--ry, 0));
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  transform-style: preserve-3d;
+  transform: perspective(800px);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <a href="#" data-title="Awesome Button"></a>
+  
+    <script id="rendered-js">
+const docStyle = document.documentElement.style;
+const aElem = document.querySelector('a');
+const boundingClientRect = aElem.getBoundingClientRect();
+
+aElem.onmousemove = function (e) {
+
+  const x = e.clientX - boundingClientRect.left;
+  const y = e.clientY - boundingClientRect.top;
+
+  const xc = boundingClientRect.width / 2;
+  const yc = boundingClientRect.height / 2;
+
+  const dx = x - xc;
+  const dy = y - yc;
+
+  docStyle.setProperty('--rx', `${dy / -1}deg`);
+  docStyle.setProperty('--ry', `${dx / 10}deg`);
+
+};
+
+aElem.onmouseleave = function (e) {
+
+  docStyle.setProperty('--ty', '0');
+  docStyle.setProperty('--rx', '0');
+  docStyle.setProperty('--ry', '0');
+
+};
+
+aElem.onmousedown = function (e) {
+
+  docStyle.setProperty('--tz', '-25px');
+
+};
+
+document.body.onmouseup = function (e) {
+
+  docStyle.setProperty('--tz', '-12px');
+
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

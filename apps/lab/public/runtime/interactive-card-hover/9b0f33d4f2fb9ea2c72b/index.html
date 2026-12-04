@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/interactive-card-hover/9b0f33d4f2fb9ea2c72b/"><!-- Source and license: /runtime/interactive-card-hover/9b0f33d4f2fb9ea2c72b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>인터랙티브 카드</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/qEdyyJG">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  min-height: 200vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  height: 200vh;
+  gap: 30px;
+  padding: 50px;
+}
+
+.card {
+  width: 200px;
+  height: 200px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+.card-content {
+  padding: 20px;
+  text-align: center;
+}
+
+.card h3 {
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.card p {
+  margin: 0;
+  color: #666;
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  max-width: 500px;
+}
+
+#close-modal {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+    <div class="card" data-index="0">
+      <div class="card-content">
+        <h3>카드 1</h3>
+        <p>첫 번째 카드입니다</p>
+      </div>
+    </div>
+    <div class="card" data-index="1">
+      <div class="card-content">
+        <h3>카드 2</h3>
+        <p>두 번째 카드입니다</p>
+      </div>
+    </div>
+    <div class="card" data-index="2">
+      <div class="card-content">
+        <h3>카드 3</h3>
+        <p>세 번째 카드입니다</p>
+      </div>
+    </div>
+    <div class="card" data-index="3">
+      <div class="card-content">
+        <h3>카드 4</h3>
+        <p>네 번째 카드입니다</p>
+      </div>
+    </div>
+    <div class="card" data-index="4">
+      <div class="card-content">
+        <h3>카드 5</h3>
+        <p>다섯 번째 카드입니다</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2 id="modal-title">카드 제목</h2>
+      <p id="modal-description">카드 설명</p>
+      <button id="close-modal">닫기</button>
+    </div>
+  </div>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script id="rendered-js">
+gsap.registerPlugin(ScrollTrigger);
+
+// 카드 데이터
+const cardData = [
+{ title: "카드 1", description: "첫 번째 카드의 상세 설명입니다." },
+{ title: "카드 2", description: "두 번째 카드의 상세 설명입니다." },
+{ title: "카드 3", description: "세 번째 카드의 상세 설명입니다." },
+{ title: "카드 4", description: "네 번째 카드의 상세 설명입니다." },
+{ title: "카드 5", description: "다섯 번째 카드의 상세 설명입니다." }];
+
+
+// 카드 호버 애니메이션
+gsap.utils.toArray(".card").forEach((card, index) => {
+  // 호버 시 확대 및 회전
+  card.addEventListener('mouseenter', () => {
+    gsap.to(card, {
+      scale: 1.1,
+      rotation: 5,
+      duration: 0.3,
+      ease: "power2.out" });
+
+  });
+
+  card.addEventListener('mouseleave', () => {
+    gsap.to(card, {
+      scale: 1,
+      rotation: 0,
+      duration: 0.3,
+      ease: "power2.out" });
+
+  });
+
+  // 클릭 시 모달 열기
+  card.addEventListener('click', () => {
+    openModal(index);
+  });
+
+  // 스크롤 트리거 애니메이션
+  gsap.from(card, {
+    y: 100,
+    opacity: 0,
+    duration: 1,
+    scrollTrigger: {
+      trigger: card,
+      start: "top 80%",
+      end: "top 20%",
+      scrub: false,
+      markers: true } });
+
+
+});
+
+// 모달 열기 함수
+function openModal(index) {
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalDescription = document.getElementById('modal-description');
+
+  modalTitle.textContent = cardData[index].title;
+  modalDescription.textContent = cardData[index].description;
+
+  gsap.set(modal, { display: "flex" });
+  gsap.fromTo(modal,
+  { opacity: 0 },
+  { opacity: 1, duration: 0.3 });
+
+  gsap.fromTo(modal.querySelector('.modal-content'),
+  { scale: 0.5, y: 50 },
+  { scale: 1, y: 0, duration: 0.3, delay: 0.1 });
+
+}
+
+// 모달 닫기
+document.getElementById('close-modal').addEventListener('click', () => {
+  const modal = document.getElementById('modal');
+  gsap.to(modal, {
+    opacity: 0,
+    duration: 0.3,
+    onComplete: () => {
+      gsap.set(modal, { display: "none" });
+    } });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

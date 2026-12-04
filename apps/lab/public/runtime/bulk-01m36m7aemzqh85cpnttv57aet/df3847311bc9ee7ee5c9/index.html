@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36m7aemzqh85cpnttv57aet/df3847311bc9ee7ee5c9/"><!-- Source and license: /runtime/bulk-01m36m7aemzqh85cpnttv57aet/df3847311bc9ee7ee5c9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Confetti for a friend 🎉</title>
+
+    <link rel="canonical" href="https://codepen.io/natszafraniec/pen/Rwgrvjw">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&amp;display=swap">
+  
+<style>
+.flex {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.scene {
+  background-color: #a29bfe;
+  color: black;
+  font: 800 100%/1.2 "Nunito", sans-serif;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+.header {
+  font-size: 6rem;
+  margin: 0 auto;
+  max-width: 80em;
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+
+.confetti {
+  position: absolute;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  z-index: 0;
+}
+.confetti__item {
+  display: inline-block;
+  font-size: 1.5rem;
+  position: absolute;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <section class="flex scene">
+	<h1 class="header">
+		<span>Powodzenia, Kasiu!</span>
+	</h1>
+	<div class="confetti"></div>
+</section>
+  <script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
+    <script id="rendered-js">
+(function () {
+  const wrapper = document.querySelector(".confetti");
+  const isAnimationOk = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const icons = [
+  "🎉",
+  "✨",
+  "💜",
+  "🖤",
+  "👸🏻",
+  "💻"];
+
+  const iconCount = 18;
+  var elements = [];
+
+  init();
+
+  function init() {
+    for (let i = 0; i < iconCount; i++) {if (window.CP.shouldStopExecution(0)) break;
+      createIcon();
+    }window.CP.exitedLoop(0);
+
+    gsap.set(elements, {
+      transformOrigin: "50% 50%",
+      scale: 0 });
+
+  }
+
+  function createIcon(icon) {
+    if (icon === null || icon === undefined) {
+      icon = document.createElement("span");
+      icon.classList.add("confetti__item");
+      wrapper.appendChild(icon);
+      elements.push(icon);
+    }
+
+    icon.innerText = gsap.utils.random(icons);
+    if (isAnimationOk) animateIcon(icon);
+  }
+
+  function animateIcon(icon) {
+    let durationFall = gsap.utils.random(1.75, 2.5);
+    let durationFade = .3;
+    let delay = gsap.utils.random(0, .75);
+    let xDirection = gsap.utils.random(0, 1) > .5 ? 1 : -1;
+    let x = (gsap.utils.random(0, window.outerWidth / 4) + 100) * xDirection;
+    let tl = new gsap.timeline();
+
+    tl.to(icon, {
+      repeat: -1,
+      delay: delay,
+      keyframes: [{
+        scale: 1,
+        duration: .1 },
+
+      {
+        y: `random(${-window.outerHeight / 4}, 0)`,
+        ease: Back.easeOut.config(5),
+        duration: durationFall },
+
+      {
+        x: (gsap.utils.random(0, window.outerWidth / 4) + 100) * xDirection,
+        ease: "Power1.easeOut",
+        duration: durationFall,
+        delay: -durationFall },
+
+      {
+        opacity: 0,
+        scale: 4,
+        ease: "Power1.easeOut",
+        duration: durationFade,
+        delay: -durationFade }] },
+
+    "<");
+  }
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

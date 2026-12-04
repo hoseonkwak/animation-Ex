@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n4zywnkhngwa67nhfsv11w/5ee161c667fe0390f20d/"><!-- Source and license: /runtime/bulk-01m3n4zywnkhngwa67nhfsv11w/5ee161c667fe0390f20d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>qpassword</title>
+
+    <link rel="canonical" href="https://codepen.io/poziomq/pen/RKVYbj">
+  
+  
+  
+  
+<style>
+body{margin:0;background:#f2f2f2;text-align:center;font-family:Arial,sans-serif;font-weight:100}
+svg{width:100%;height:100%}
+.center{position:absolute;top:50%;left:50%;-ms-transform:translate(-50%,-50%);-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
+label{position:relative;margin:0 auto 25px auto;display:inline-block}
+.padlock{position:relative;width:60px;height:60px;opacity:1;-webkit-transition:.3s ease-in-out;transition:.3s ease-in-out}
+.padlock.hide{opacity:0}
+.padlock svg circle{stroke:#a2a2a2}
+.padlock svg path{fill:#a2a2a2}
+.padlock.unlock svg circle{stroke:#1fd34a}
+.padlock.unlock svg path{fill:#1fd34a}
+.input-icon{position:relative;-webkit-transition:.3s ease-in-out;transition:.3s ease-in-out}
+.arrow-icon{position:absolute;top:0;right:0;width:50px;height:100%;background:#fff;display:none;z-index:-2}
+.arrow-icon.show{display:block;z-index:2}
+.arrow-icon svg{fill:#d8d8d8}
+.arrow-icon:hover svg{fill:#444}
+.password{position:relative;width:220px;height:45px;letter-spacing:0.05em;line-height:1em;margin:0;padding:2px 70px 2px 15px;outline:none;border:none;border-radius:1px;font-size:14px;-webkit-transition:box-shadow 0.25s ease;transition:box-shadow 0.25s ease}
+.password:focus{-webkit-box-shadow:0 5px 10px rgba(0, 0, 0, 0.2);box-shadow:0 5px 10px rgba(0, 0, 0, 0.2)}
+.input-icon.unlock{opacity:0}
+.error-message{width:275px;text-align:left;font-size:14px;line-height:1em;background-color:#f0523d;color:#fff;position:absolute;padding:15px;opacity:0;z-index:-1}
+.error-message.show{opacity:1}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="center">
+<label><div class="padlock">
+  <svg id="lock" viewBox="0 0 64 64">
+    <circle stroke-width="2" fill="none" cx="32" cy="32" r="31"></circle>
+    <path d="M40.2,29v-4c0-4.5-3.7-8.2-8.2-8.2s-8.2,3.7-8.2,8.2v4H21v15h22V29H40.2z M27.2,25 c0-2.6,2.1-4.8,4.8-4.8s4.8,2.1,4.8,4.8v4h-9.5V25z"></path>
+  </svg>
+  </div></label>
+  <div class="input-icon">
+    <input class="password" placeholder="Password" type="password">
+    <div class="arrow-icon">
+      <svg id="arrow" viewBox="0 0 48 44">
+        <polygon points="27.7,13.3 26.3,14.7 31.6,20 14,20 14,22 31.6,22 26.3,27.3 27.7,28.7 35.4,21 "></polygon>
+      </svg>
+    </div>
+    <div class="error-message">Please try again.</div>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+var password = document.querySelector('.password');
+var error = document.querySelector('.error-message');
+var padlock = document.querySelector('.padlock');
+var arrow = document.querySelector('.arrow-icon');
+var input = document.querySelector('.input-icon');
+var pass = "dupa";
+password.addEventListener('keypress', function (e) {
+  var key = e.which || e.keyCode;
+  if (key === 13) {
+    if (password.value != "") {
+      if (password.value != pass) {
+        error.classList.add('show');
+        padlock.classList.remove('unlock');
+      } else {
+        error.classList.remove('show');
+        unlock();
+      }
+    }
+  }
+});
+password.addEventListener('keyup', function () {
+  if (password.value == "") {
+    error.classList.remove('show');
+    padlock.classList.remove('unlock');
+    arrow.classList.remove('show');
+  } else {
+    arrow.classList.add('show');
+  }
+});
+arrow.addEventListener('click', function () {
+  if (password.value != pass) {
+    error.classList.add('show');
+    padlock.classList.remove('unlock');
+  } else {
+    error.classList.remove('show');
+    unlock();
+  }
+}, false);
+function unlock() {
+  padlock.classList.add('unlock');
+  input.classList.add('unlock');
+  setTimeout(function () {
+    padlock.classList.add('hide');
+    setTimeout(function () {
+      // If the password is correct
+      window.location.href = '';
+    }, 900);
+  }, 600);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

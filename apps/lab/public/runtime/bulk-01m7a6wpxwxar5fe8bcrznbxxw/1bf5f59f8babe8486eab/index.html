@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6wpxwxar5fe8bcrznbxxw/1bf5f59f8babe8486eab/"><!-- Source and license: /runtime/bulk-01m7a6wpxwxar5fe8bcrznbxxw/1bf5f59f8babe8486eab/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Interactive splat like button</title>
+
+    <link rel="canonical" href="https://codepen.io/gowriprasanthvm/pen/dpKPYg">
+  
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  
+<style>
+body{background: #333;}
+.like-container{filter: url('#filter');
+  position: absolute; 
+  left: 50%; 
+  top: 50%; 
+  transform: translate(50%, -50%);
+}
+.like-cnt{  
+  position: absolute; 
+  cursor: pointer;
+  left: 50%; 
+  top: 100%; 
+  transform: translate(50%, -50%);     background: rgba(255,255,255,0.3);     width: 60px; 
+  height: 60px;  
+  border-radius: 50%;
+  text-align: center;
+  line-height: 75px;
+  z-index: 10;
+}
+.like-btn{
+  color: #fff;
+}
+
+.gp-header{font-family: georgia; font-size: 40px; color: #ddca7e; font-style: italic; text-align: center; margin-top: 31px;}
+.gp-footer{position: fixed; color: #fff; bottom: 10px; left: 50%; font-family: georgia; font-style: italic; transform: translateX(-50%);}
+.gp-footer .soc_icons{display: inline-block; color: #ddca7e; margin: 0px 0px;}
+
+
+::-moz-selection { background: transparent;}
+::selection {background: transparent;}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="like-container">
+  <div class="like-cnt unchecked" id="like-cnt">
+  <i class="like-btn material-icons">thumb_up</i>
+</div>
+</div>
+<div class="gp-footer">
+  Follow me on : 
+  <a href="facebook.com/gowriprasanthvm" class="soc_icons">facebook</a> /
+    <a href="https://twitter.com/gowriprasanthvm" class="soc_icons">twitter</a>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/mojs/latest/mo.min.js"></script>
+<script src="/runtime/bulk-01m7a6wpxwxar5fe8bcrznbxxw/1bf5f59f8babe8486eab/__codepen_assets__/1ffbd6cb892dd1e3f0713589.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.0/TweenMax.min.js"></script>
+    <script id="rendered-js">
+var check_status = false;
+var like_cnt = $("#like-cnt");
+var like_parent = $(".like-container");
+
+var burst = new mojs.Burst({
+  parent: like_parent,
+  radius: { 20: 60 },
+  count: 15,
+  angle: { 0: 30 },
+  children: {
+    delay: 250,
+    duration: 700,
+    radius: { 10: 0 },
+    fill: ['#ddca7e'],
+    easing: mojs.easing.bezier(.08, .69, .39, .97) } });
+
+
+
+$("#like-cnt").click(function () {
+  var t1 = new TimelineLite();
+  var t2 = new TimelineLite();
+  if (!check_status) {
+    t1.set(like_cnt, { scale: 0 });
+    t1.set('.like-btn', { scale: 0 });
+    t1.to(like_cnt, 0.6, { scale: 1, background: '#ddca7e', ease: Expo.easeOut });
+    t2.to('.like-btn', 0.65, { scale: 1, ease: Elastic.easeOut.config(1, 0.3) }, '+=0.2');
+    //    t1.timeScale(5);
+    check_status = true;
+    //circleShape.replay();
+    burst.replay();
+  } else
+  {
+    t1.to(like_cnt, 1, { scale: 1 }).
+    to(like_cnt, 1, { scale: 1, background: 'rgba(255,255,255,0.3)', ease: Power4.easeOut });
+    t1.timeScale(7);
+    check_status = false;
+  }
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

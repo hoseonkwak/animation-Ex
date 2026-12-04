@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdjxng405w17d6xb1qkzvf/6f831383abe050a28f0a/"><!-- Source and license: /runtime/bulk-01m4xdjxng405w17d6xb1qkzvf/6f831383abe050a28f0a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Star Pentagon</title>
+
+    <link rel="canonical" href="https://codepen.io/tmrDevelops/pen/QbxWWe">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  width: 100%;
+  background: hsla(0, 0%, 0%, 1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canv"></canvas>
+  
+    <script id="rendered-js">
+window.requestAnimFrame = function () {
+  return window.requestAnimationFrame ||
+  window.webkitRequestAnimationFrame ||
+  window.mozRequestAnimationFrame ||
+  window.oRequestAnimationFrame ||
+  window.msRequestAnimationFrame ||
+  function (callback) {
+    window.setTimeout(callback, 1000 / 60);
+  };
+}();
+
+var c = document.getElementById('canv');
+c.width = window.innerWidth;
+c.height = window.innerHeight;
+
+var $ = c.getContext('2d');
+var i = 0;
+
+var tri = {
+  obj: {
+    num: 30,
+    step: Math.PI / 250,
+    rad: 100 },
+
+
+
+  draw_: function ($) {
+
+    var rot = Math.sin(12) * 2 * Math.PI;
+    $.globalCompositeOperation = 'lighter';
+    for (var n = 0; n < 15; ++n) {
+      $.scale(1.5, 1.5);
+      $.beginPath();
+      $.fillStyle = 'hsla(' + i * 6 + ', 80%, 50%,1)';
+      $.fillRect(8.5, 8.5, .45, .45);
+      $.fill();
+
+
+      $.beginPath();
+      $.fillStyle = 'hsla(' + i * 3 + ', 80%, 50%,1)';
+      $.arc(50, 50, .75, 0, Math.PI * 2, false);
+      $.fill();
+
+    }
+    $.rotate(rot);
+    $.beginPath();
+    $.filStyle = 'hsla(' + i * 8 + ',80%, 40%,1)';
+    $.arc(8.5, 8.5, .55, 0, 2 * Math.PI, false);
+    $.fill();
+  } };
+
+
+function Obj(mid, off_, step, rt) {
+  this.mid = mid;
+  this.off_ = off_;
+  this.step = step;
+
+}
+
+Obj.prototype.draw = function ($) {
+  this.step += tri.obj.step;
+  $.save();
+  $.translate(this.mid.x, this.mid.y);
+  $.rotate(this.step + this.off_);
+  tri.draw_($);
+
+  $.restore();
+
+};
+
+var arr = [];
+for (var i = 0; i < tri.obj.num; i++) {
+
+  var t = i * Math.PI * 2 / tri.obj.num;
+  arr.push(new Obj({
+    x: c.width / 2 + tri.obj.rad * Math.cos(t * 6),
+    y: c.height / 2 + tri.obj.rad * Math.sin(t * 6) },
+  t, Math.PI * i * 5));
+}
+
+var go = function () {
+  $.save();
+  $.fillStyle = 'hsla(0,0%,0%,.9)';
+  $.fillRect(0, 0, c.width, c.height);
+
+  for (var i in arr) {
+    arr[i].draw($);
+  }
+  $.restore();
+};
+
+var run = function () {
+  window.requestAnimFrame(run);
+  go();
+  i -= .5;
+
+};
+
+window.addEventListener('resize', function () {
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+}, false);
+
+run();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

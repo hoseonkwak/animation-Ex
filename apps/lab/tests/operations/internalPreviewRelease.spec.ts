@@ -51,5 +51,5 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
         proof.views.find((view: { width: number }) => view.width === 1280).captureSha256.local,
       )
     }
-  })
+  }, 120_000)
 })

@@ -1,0 +1,632 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v01tbh9qwxfnf23ppnee1/0f2708c2415805ec3675/"><!-- Source and license: /runtime/bulk-01m48v01tbh9qwxfnf23ppnee1/0f2708c2415805ec3675/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mobile Menu Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/melnik909/pen/JpJPYp">
+  
+  
+  
+  
+<style>
+/*
+=====
+RESET
+=====
+*/
+:where(.ra-link) {
+  display: var(--ra-link-display, inline-flex);
+}
+
+:where(.ra-link[href]) {
+  color: var(--ra-link-color);
+  text-decoration: var(--ra-link-text-decoration, none);
+}
+
+:where(.ra-list) {
+  padding-inline-start: var(--ra-list-padidng-inline-start, 0);
+  margin-block: var(--ra-list-margin-block-start, 0) var(--ra-list-margin-block-end, 0);
+  list-style: var(--ra-list-list-style, none);
+}
+
+:where(.ra-button) {
+  background-color: var(--ra-button-background-color, transparent);
+  padding: var(--ra-button-padding, var(--ra-button-padding-top, 0) var(--ra-button-padding-right, 0) var(--ra-button-padding-bottom, 0) var(--ra-button-padding-left, 0));
+  border: var(--ra-button-border, var(--ra-button-border-width, 0) var(--ra-button-border-style, solid) var(--ra-button-border-color, currentcolor));
+
+  font-family: var(--ra-button-font-family, inherit);
+  font-size: var(--ra-button-font-size, 1em);
+  font-weight: var(--ra-button-font-weight, inherit);
+
+  color: var(--ra-button-color, currentcolor);
+  text-align: var(--ra-button-text-align, center);
+  text-transform: var(--ra-button-text-transform, inherit);
+  letter-spacing: var(--ra-button-letter-spacing, inherit);
+  word-spacing: var(--ra-button-word-spacing, inherit);
+
+  text-shadow: var(--ra-button-text-shadow, none);
+  display: var(--ra-button-display, inline-flex);
+}
+
+.ra-button::-moz-focus-inner,
+.ra-button[type="button"]::-moz-focus-inner,
+.ra-button[type="reset"]::-moz-focus-inner,
+.ra-button[type="submit"]::-moz-focus-inner {
+
+  /* Remove the inner border and padding in Firefox. */
+
+  border-style: none;
+  padding: 0;
+}
+
+/*
+=====
+UIA-HAMBURGER
+=====
+*/
+
+.uia-hamburger {  
+  --uia-control-icon-main-size: var(--uia-hamburger-width, 28px);
+  --uia-control-icon-extra-size: var(--uia-hamburger-height, 20px);
+  --_uia-hamburger-thickness: var(--uia-hamburger-thickness, 4px);
+
+  display: var(--uia-hamburger-display, inline-flex);
+  position: var(--uia-hamburger-position, relative);
+}
+
+.uia-hamburger__group::before, 
+.uia-hamburger__group::after, 
+.uia-hamburger__label {
+  inline-size: 100%;
+  border-block-start: var(--_uia-hamburger-thickness) solid var(--uia-hamburger-background-color, currentColor);
+  border-radius: var(--uia-hamburger-border-radius, 5px);
+
+  position: absolute;
+}
+
+.uia-hamburger__group::before, 
+.uia-hamburger__group::after {
+  content:"";
+}
+
+.uia-hamburger__group::before {
+  inset-block-start: var(--uia-hamburger-top-line-position, 0);
+}
+
+.uia-hamburger__group::after {
+  inset-block-start: var(--uia-hamburger-last-line-position, calc(100% - var(--_uia-hamburger-thickness)));
+}
+
+.uia-hamburger__label {
+  /* The calculation of middle hamburger button line position */
+
+  inset-block-start: calc(50% - calc(var(--_uia-hamburger-thickness) / 2));
+}
+
+[data-uia-hamburger-skin="2"] .uia-hamburger__group::before {
+  transform: var(--uia-hamburger-top-line-transform);
+}
+
+[data-uia-hamburger-skin="2"] .uia-hamburger__label {
+  transform: var(--uia-hamburger-middle-line-transform);
+  opacity: var(--uia-hamburger-middle-line-opacity);
+}
+
+[data-uia-hamburger-skin="2"] .uia-hamburger__group::after {
+  transform: var(--uia-hamburger-last-line-transform);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  [data-uia-hamburger-skin="2"] .uia-hamburger__group::before, 
+  [data-uia-hamburger-skin="2"] .uia-hamburger__group::after, 
+  [data-uia-hamburger-skin="2"] .uia-hamburger__label {
+    transition-timing-function: ease;
+    transition-duration: .15s;  
+  }
+
+  [data-uia-hamburger-skin="2"] .uia-hamburger__group::before, 
+  [data-uia-hamburger-skin="2"] .uia-hamburger__group::after {
+    transition-property: transform;
+  }
+
+  [data-uia-hamburger-skin="2"] .uia-hamburger__label {
+    transition-property: transform, opacity;
+  }
+}
+/*
+=====
+UIA-CONTROL
+=====
+*/
+.uia-control__group {
+  cursor: var(--uia-control-cursor, var(--_uia-control-cursor, pointer));	
+  line-height: var(--uia-control-line-height, 1);
+}
+
+.uia-control {
+  --_uia-control-padding_default: 0;
+  
+  --_uia-control-border-width: var(--uia-control-border-width);
+  --_uia-control-border-style: var(--uia-control-border-style, solid);
+  --_uia-control-border-color: var(--uia-control-border-color, currentColor);
+  --_uia-control-padding: var(--uia-control-padding,
+                            var(--uia-control-padding-block-start, var(--_uia-control-padding_default))
+                            var(--uia-control-padding-inline-end, var(--_uia-control-padding_default))
+                            var(--uia-control-padding-block-end, var(--_uia-control-padding_default))
+                            var(--uia-control-padding-inline-start, var(--_uia-control-padding_default))
+                          );
+  --_uia-control-border: var(--_uia-control-border-width) var(--_uia-control-border-style) var(--_uia-control-border-color);
+  --_uia-control-border-radius: var(--uia-control-border-radius, .25rem);
+}
+
+.uia-control__group {
+  display: var(--uia-control-display, inline-flex);
+  padding: var(--_uia-control-padding);
+
+  border: var(--_uia-control-border);
+  border-radius: var(--_uia-control-border-radius);
+  background-image: linear-gradient(
+                      var(--uia-control-background-degree, 135deg),
+                      var(--uia-control-background-start-color, var(--uia-control-background-color))
+                      var(--uia-control-background-start-position, 0),
+                      var(--uia-control-background-end-color, var(--uia-control-background-color))
+                      var(--uia-control-background-end-position, 100%)
+                    );
+}
+
+.uia-control__group:has(> :nth-child(2)) {
+  gap: var(--uia-control-gap, .5rem);
+}
+
+.uia-control__group:has(> .uia-control__icon) {
+  --_uia-control-icon-size: var(--uia-control-icon-size, 1.25rem);
+}
+
+.uia-control__icon {
+  inline-size: var(--uia-control-icon-main-size, var(--_uia-control-icon-size));
+  block-size: var(--uia-control-icon-extra-size, var(--_uia-control-icon-size));
+}
+/*
+=====
+HELPERS
+=====
+*/
+
+.ha-screen-reader {
+  width: var(--ha-screen-reader-width, 1px);
+  height: var(--ha-screen-reader-height, 1px);
+  padding: var(--ha-screen-reader-padding, 0);
+  border: var(--ha-screen-reader-border, none);
+
+  position: var(--ha-screen-reader-position, absolute);
+  clip: var(--ha-screen-reader-clip, rect(1px, 1px, 1px, 1px));
+  overflow: var(--ha-screen-reader-overflow, hidden);
+}
+
+/*
+=====
+MENU STYLES
+=====
+*/
+
+.cdpn-mobile-menu {
+  --_cdpn-mobile-menu-text-color: #ebecef;
+  --_cdpn-mobile-menu-circle-size: var(--cdpn-mobile-menu-circle-size, 6.25rem);
+  --_cdpn-mobile-menu-circle-height: calc(var(--_cdpn-mobile-menu-circle-size) / 2);  
+  --_cdpn-mobile-menu-circle-background-color: var(--cdpn-mobile-menu-circle-background-color, #222);
+
+  --_cdpn-mobile-menu-hamburger-width: var(--cdpn-mobile-menu-hamburger-width, 1.75rem);
+  --_cdpn-mobile-menu-hamburger-height: var(--cdpn-mobile-menu-hamburger-height, 1.25rem);
+
+  --uia-hamburger-width: var(--_cdpn-mobile-menu-hamburger-width);
+  --uia-hamburger-height: var(--_cdpn-mobile-menu-hamburger-height);
+  --uia-hamburger-background-color: var(--cdpn-mobile-menu-hamburger-background-color, var(--_cdpn-mobile-menu-text-color));
+  --uia-hamburger-position: absolute;
+    
+  inline-size: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;  
+
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  z-index: var(--cdpn-mobile-menu-z-index, 9998);
+}
+
+.cdpn-mobile-menu__container {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 0;
+
+  transition: opacity .2s ease-out;
+  opacity: 0;
+
+  display: flex;
+  align-items: flex-end;
+  z-index: 2;
+}
+
+.cdpn-mobile-menu__list {
+  --uia-control-padding: 1rem .5rem; 
+    
+  box-sizing: border-box;
+  display: var(--cdpn-mobile-menu-list-display, none);
+  inline-size: 100%;
+  max-block-size: 100%;
+  padding: 1rem 2rem;
+
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;  
+  color: var(--cdpn-mobile-menu-link-color, var(--_cdpn-mobile-menu-text-color));
+}
+
+.cdpn-mobile-menu__toggle {
+  --_cdpn-mobile-menu-dot-size: var(--cdpn-mobile-menu-dot-size, 1em);
+  
+  box-sizing: border-box;
+  inline-size: var(--_cdpn-mobile-menu-circle-size);
+  block-size: var(--_cdpn-mobile-menu-circle-height);
+  flex: none;
+
+  position: relative;
+  isolation: isolate;
+}
+
+.cdpn-mobile-menu__toggle::before {
+  content: "";
+  box-sizing: border-box;
+  font-size: var(--_cdpn-mobile-menu-circle-size);
+  inline-size: var(--_cdpn-mobile-menu-dot-size);
+  block-size: var(--_cdpn-mobile-menu-dot-size);
+  /* border is used for Windows High Contrast mode */
+  border: 1px solid var(--_cdpn-mobile-menu-circle-background-color);
+
+  background-color: var(--_cdpn-mobile-menu-circle-background-color);
+  border-radius: 50%;
+
+  position: absolute;
+  inset-block-end: -.5em;
+  inset-inline-start: calc(50% - .5em);
+  z-index: -1;
+}
+
+.cdpn-mobile-menu__hamburger {
+  inset-inline-start: 50%;
+  inset-block-end: .75rem;
+  transform: translateX(-50%);
+}
+
+/*
+=====
+MENU STATES
+=====
+*/
+
+.js-cdpn-mobile-menu_activated {
+  --cdpn-mobile-menu-dot-size: 100vmax;
+  --cdpn-mobile-menu-list-display: block;
+
+  --uia-hamburger-top-line-position: 50%;
+  --uia-hamburger-last-line-position: 50%;
+  --uia-hamburger-top-line-transform: translate3d(0, -50%, 0) rotate(45deg);
+  --uia-hamburger-last-line-transform: translate3d(0, -50%, 0) rotate(135deg);
+  --uia-hamburger-middle-line-transform: rotate(-45deg) translate3d(-.285em, -.3em, 0);
+  --uia-hamburger-middle-line-opacity: 0;
+  
+  block-size: 100%;
+}
+
+.js-cdpn-mobile-menu_activated .cdpn-mobile-menu__container {
+  flex-grow: 1;
+  opacity: 1;
+
+  will-change: opacity;
+  transition-duration: .2s;
+  transition-delay: .3s;
+}
+
+.js-cdpn-mobile-menu_activated .cdpn-mobile-menu__toggle::before {
+  transform: translate3d(-50vh, -50vh, 0) scale(5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cdpn-mobile-menu__toggle::before {
+    will-change: width, height;
+    transition: transform .25s cubic-bezier(0.04, -0.1, 0.29, 0.98),
+      width .25s cubic-bezier(0.04, -0.1, 0.29, 0.98),
+      height .25s cubic-bezier(0.04, -0.1, 0.29, 0.98);
+  }  
+
+  .js-cdpn-mobile-menu_activated .cdpn-mobile-menu__toggle::before {
+    transition-duration: 1s;
+  }
+}
+
+
+/*
+=====
+DEMO
+=====
+*/
+
+:root {
+  --cdpn-mobile-menu-circle-background-color: #4557bb;
+  --cdpn-mobile-menu-hamburger-background-color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+
+	:root {
+    --cdpn-mobile-menu-circle-background-color: #45526b;
+    --cdpn-mobile-menu-hamburger-background-color: #ebecef;
+    
+		--accent-mode-color: #ebecef;
+		--main-mode-color: #1e2229;
+	}	
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  margin: 0;  
+  font-family: system-ui;
+  background-color: var(--main-mode-color);
+  color: var(--accent-mode-color);
+}
+
+.page {
+  max-inline-size: 380px;
+  padding: 1rem;
+  margin: auto;  
+  text-align: center;
+}
+
+.page__name {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.page__hint {
+  display: block;
+  line-height: 1.45;
+  margin-block-size: 1rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="page">
+  <span class="page__name">Mobile Menu Animation</span>
+  <span class="page__hint">
+    Push the button below to see the animation
+  </span>
+</div>
+<nav class="cdpn-mobile-menu js-cdpn-mobile-menu">
+  <div id="cdpn-mobile-menu" class="cdpn-mobile-menu__container">
+    <ul class="cdpn-mobile-menu__list ra-list">
+      <li>
+        <a href="#0" class="js-cdpn-mobile-menu__link uia-control ra-link">
+          <span class="uia-control__group">Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="#0" class="js-cdpn-mobile-menu__link uia-control ra-link">
+          <span class="uia-control__group">About me</span>
+        </a>
+      </li>
+      <li>
+        <a href="#0" class="cdpn-mobile-menu__link uia-control ra-link">
+          <span class="uia-control__group">Services</span>
+        </a>
+      </li>
+      <li>
+        <a href="#0" class="js-cdpn-mobile-menu__link uia-control ra-link">
+          <span class="uia-control__group">Portfolio</span>
+        </a>
+      </li>
+      <li>
+        <a href="#0" class="js-cdpn-mobile-menu__link uia-control ra-link">
+          <span class="uia-control__group">Blog</span>    
+        </a>
+      </li>
+      <li>
+        <a href="#0" class="js-cdpn-mobile-menu__link uia-control ra-link">
+          <span class="uia-control__group">Contacts</span></a>
+      </li>
+    </ul>
+  </div>
+  <button class="cdpn-mobile-menu__toggle js-cdpn-mobile-menu__toggle uia-control ra-button" type="button" aria-controls="cdpn-mobile-menu" data-uia-hamburger-skin="2">
+    <span class="uia-control__group">
+      <span class="cdpn-mobile-menu__hamburger uia-control__icon uia-hamburger">
+        <span class="uia-hamburger__group">
+          <span class="uia-hamburger__label">
+            <span class="js-cdpn-mobile-menu__toggle-hint ha-screen-reader">Open menu</span>
+          </span>
+        </span>
+      </span>
+    </span>
+  </button>
+</nav>
+  
+    <script id="rendered-js">
+/*
+!!!!!
+This code is created to display element's behavior. I'm not a JS expert. So use it at your own risk
+!!!!!
+*/
+
+
+(function () {
+  'use strict';
+
+  class Menu {
+    constructor(settings) {
+      this.menuRootNode = settings.menuRootNode;
+      this.isInitialized = false;
+      this.isOpened = false;
+    }
+
+    changeMenuState(menuState) {
+      return this.isOpened = !menuState;
+    }}
+
+
+  class MenuBurger extends Menu {
+
+    constructor(settings) {
+      super(settings);
+      this.openText = settings.openText;
+      this.closeText = settings.closeText;
+      this.menuClassesNames = settings.menuClassesNames;
+      this.menuLinks = this.menuRootNode.querySelectorAll(`.${this.menuClassesNames.menuItemClass}`);
+      this.hiddenElementsQuery = settings.hiddenElementsQuery;
+      this.pageNodes = document.querySelectorAll(this.hiddenElementsQuery);
+      this.toggleNode = this.menuRootNode.querySelector(`.${this.menuClassesNames.toggleClass}`);
+      this.a11yAttributes = ['aria-hidden', 'inert'];
+      this.a11yAttributeValues = {
+        'aria-hidden': true,
+        'inert': '' };
+
+    }
+
+    init() {
+      let currentMenuState = this.changeMenuState(this.isOpened);
+
+      this.changeToggleHint(
+      this.getCurrentToggleHint(currentMenuState, this.openText, this.closeText),
+      this.menuRootNode.querySelector(`.${this.menuClassesNames.toggleHintClass}`));
+
+      this.menuRootNode.classList.toggle(`${this.menuClassesNames.activeClass}`);
+      this.setCurrentA11yAttribute(currentMenuState, this.toggleNode, "aria-expanded");
+      this.getFocusCurrentNode(currentMenuState, this.toggleNode, this.menuLinks[0]);
+      this.pageNodes.
+      forEach(
+      node => this.setCurrentPageA11yAttributes(
+      currentMenuState,
+      node,
+      this.a11yAttributes,
+      this.a11yAttributeValues));
+
+    }
+
+    changeToggleHint(toggleHint, toggleNode) {
+      toggleNode.textContent = toggleHint;
+      return toggleHint;
+    }
+
+    getCurrentToggleHint(currentMenuState, openText, closeText) {
+      return currentMenuState !== true ? openText : closeText;
+    }
+
+    setCurrentA11yAttribute(currentMenuState, toggleNode, attribute) {
+      return currentMenuState !== true ?
+      toggleNode.removeAttribute(attribute) :
+      toggleNode.setAttribute(attribute, currentMenuState);
+    }
+
+    getFocusCurrentNode(currentMenuState, importantFocusNode, toggleNode) {
+      return currentMenuState !== true ?
+      importantFocusNode.focus() :
+      toggleNode.focus();
+    }
+
+    setCurrentPageA11yAttributes(currentMenuState, node, a11yAttributes, a11yAttributeValues) {
+      return currentMenuState !== true ?
+      a11yAttributes.forEach(attribute => node.removeAttribute(attribute)) :
+      a11yAttributes.forEach(attribute => node.setAttribute(attribute, a11yAttributeValues[attribute]));
+    }}
+
+
+  const menuClassesNames = {
+    rootClass: 'js-cdpn-mobile-menu',
+    activeClass: 'js-cdpn-mobile-menu_activated',
+    toggleClass: 'js-cdpn-mobile-menu__toggle',
+    toggleHintClass: 'js-cdpn-mobile-menu__toggle-hint',
+    menuItemClass: 'js-cdpn-mobile-menu__link' };
+
+
+  const jsMenuNode = document.querySelector(`.${menuClassesNames.rootClass}`);
+  const demoMenu = new MenuBurger({
+    menuRootNode: jsMenuNode,
+    menuClassesNames: menuClassesNames,
+    openText: 'Open the menu',
+    closeText: 'Close the menu',
+    hiddenElementsQuery: `body > *:not(.${menuClassesNames.rootClass}):not(script)` });
+
+
+  let menuIsDisplayed = false;
+
+  function toggleMenu(event) {
+
+    if (menuIsDisplayed === false) {
+      document.addEventListener('keyup', handleEscape);
+    }
+
+    function handleEscape(event) {
+
+      let key = event.which || event.keyCode;
+
+      // remove the listener after click the button if he doesn't push the ESC key
+      if (menuIsDisplayed === false) {
+        document.removeEventListener('keyup', handleEscape);
+      }
+
+      if (key === 27 && menuIsDisplayed === true) {
+        event.stopPropagation();
+        menuIsDisplayed = !menuIsDisplayed;
+        document.removeEventListener('keyup', handleEscape);
+        demoMenu.init();
+      }
+    };
+
+    menuIsDisplayed = !menuIsDisplayed;
+    return demoMenu.init();
+  }
+
+  jsMenuNode.querySelector(`.${menuClassesNames.toggleClass}`).addEventListener('click', toggleMenu);
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

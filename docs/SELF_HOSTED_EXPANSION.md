@@ -42,7 +42,7 @@ node apps/lab/scripts/self-hosted-catalog.mjs publish
 
 전체 전환 완료 조건은 조사 대상 전부가 자체 실행에 연결되고 운영에서 확인되는 것이다. 미해결·미확보·보류가 남으면 전체 완료로 보고하지 않는다.
 
-## 이번 검증 결과
+## 첫 확대 결과 이력
 
 - 전체 3,009개 중 원본 확보 30개, 실제 확보 실패 25개, 구형 주소 경로 미해결 2,954개다. 미해결 2,954개에 원본 요청을 시도했다고 집계하지 않는다.
 - 원본 실행 검사는 확보 30개 전부에 대응한다. 29개 통과, 1개는 모바일 리소스 전송 오류다.
@@ -56,3 +56,40 @@ node apps/lab/scripts/self-hosted-catalog.mjs publish
 - [운영 증거](evidence/SELF_HOSTED_CATALOG_PRODUCTION_2026-12-03.json): API의 자체 실행 연결 27개, 배포 파일 176개의 SHA-256·sandbox CSP, 썸네일 27개의 검증 캡처 해시를 대조했다. 공개 총수는 3,009개다.
 - 신규 Game Boy 예제에서 desktop 1280×800과 mobile 390×844의 실제 상세·모달 실행 및 닫기 후 iframe 제거를 확인했다. CodePen 도메인을 차단한 상태에서 내부 실행의 CodePen 요청은 0건이었다.
 - 전체 3,009개 자체 실행 전환은 **미완료**다. 미연결 2,982개는 구형 주소 경로 미해결 2,954개, 원본 확보 실패 25개, 배포 검사 보류 3개로 구성된다.
+
+## 재확보와 전체 일괄 검증
+
+이 절 이후의 최신 수량은 `SELF_HOSTED_CATALOG_ACQUISITION.json`, `SELF_HOSTED_CATALOG_RELEASE.json`과 `SELF_HOSTED_CATALOG_STATUS.json`을 기준으로 한다. 위 27개 운영 반영 기록은 첫 배포 당시의 이력이다.
+
+D-079에 따라 정상 공개 편집기에서 확인한 `cdpn.io` 컴파일 문서를 수집한다. 전체 응답과 `srcdoc` 코드의 해시를 보존하고 같은 제작자의 구형 ID→UUID 별칭만 응답 근거로 인정한다. 빈 HTML, 로그인 안내와 실제 코드 없는 응답은 확보 성공에서 제외한다. 새 403·429에 대한 중지 규칙은 유지한다.
+
+```powershell
+# 기존 목록과 확보 체크포인트에서 이어간다.
+node apps/lab/scripts/self-hosted-catalog.mjs acquire-legacy
+node apps/lab/scripts/self-hosted-catalog.mjs audit
+node apps/lab/scripts/self-hosted-catalog.mjs dependencies
+node apps/lab/scripts/self-hosted-catalog.mjs stage
+# 별도 터미널의 serve를 유지한 채 실행한다.
+node apps/lab/scripts/self-hosted-catalog.mjs verify
+node apps/lab/scripts/self-hosted-catalog.mjs summarize
+node apps/lab/scripts/self-hosted-catalog.mjs publish
+```
+
+`dependencies`는 원본 파일 해시가 같은 체크포인트를 재사용하며 CodePen 정적 에셋과 다른 Pen의 스크립트·스타일도 내부 파일로 보존한다. 실패한 리소스를 이유 없이 재시도하거나 삭제하지 않는다. 프로토콜 상대 주소와 외부 스타일의 폰트·이미지 출처를 검사하고 해당 스냅샷에만 CSP를 적용한다.
+
+실행 중 조합된 이미지 경로나 CDN 리디렉션이 정적 분석에서 누락되면 `discover-resources`로 실제 원본 결과 프레임의 성공 응답을 관측한다. 소스·응답 해시가 같은 관측만 `dependencies`와 `stage`에 반영하고 다시 `verify`한다. CodePen 이미지의 동적 경로는 확인한 파일만 가진 내부 별칭으로 바꾼다. 쿼리 변형이나 특수 경로에는 추측한 별칭을 만들지 않으며 실행 결과가 다르거나 파일이 빠졌으면 보류한다. 과거 제작자 URL이 이름 변경으로 달라진 경우 현재 canonical과 제작자도 라이선스 파일에 보존한다.
+
+새 편집기에서만 제공하는 파일은 `capture-public-editor.mjs`의 임시 loopback 화면으로 공개 WebMCP 읽기 응답을 저장한 뒤 `import-editor`로 검사한다. 수신기는 `127.0.0.1`에만 바인딩하고 일회성 경로·동일 출처 POST·크기·Pen ID·경로·파일 해시를 검사한다. 자격 증명을 읽거나 다른 제작자의 Pen을 수정하지 않으며 공개된 소스만 로컬에 저장한다. 실제 원본 비교가 확보되지 않으면 `PUBLIC_EDITOR_ONLY`로 보류한다.
+
+원본 실행 화면은 이미지로 대체하지 않는다. 검증 캡처는 비교 증거와 목록 썸네일에만 사용한다. 빈 화면끼리 일치해도 성공하지 않도록 렌더링된 내용·픽셀 변화·오류·모바일 오버플로를 함께 검사한다. 저장소 접근 실패에는 프레임 내부의 제한된 임시 메모리만 제공하며 sandbox 권한은 유지한다.
+
+`summarize`는 확보된 각 slug와 실제 배포 패키지의 버전·아티팩트 해시가 정확히 대응하는지 확인한다. 모든 항목의 실행 검사가 끝나지 않았으면 보고서 생성을 거절한다. 보고서의 `basis`는 `exact-packaged-sandbox-release`이며 별도의 Raw 실행 검사를 했다는 뜻은 아니다. 미확보·실행 실패·화면 차이·실제 배포를 합산하지 않는다.
+
+## 재확보 후 일괄 검증 결과
+
+- 조사 대상 3,009개 중 원본 확보 2,907개, 미확보 102개다. 새 공개 편집기 파일도 23개를 보관했으며 일반 HTML/CSS/JS로 가져온 17개와 빌드가 필요한 6개를 구분한다.
+- 실제 자체 패키지의 실행 및 PC·모바일 원본 화면 비교를 모두 통과한 항목은 1,557개다. 확보했지만 검증을 통과하지 못한 1,350개는 보류한다. 전체 3,009개 전환 완료는 아니다.
+- 배포 대상 실행 파일은 3,747개, 약 64.8 MiB다. 최대 파일은 약 3.2 MiB이며 무료 정적 에셋 수량·단일 파일 제한 안이다. 썸네일은 선택 용도이고 실제 미리보기·상세는 코드로 실행한다.
+- 검증기는 리소스와 이미지 디코딩이 끝난 뒤 2.5초·3초 두 프레임을 비교한다. 두 프레임 중 큰 차이를 판정에 사용하고, 모바일은 PC에서 실제 수신한 동일 공개 문서를 재사용해 소스 변경과 불필요한 재요청을 줄인다.
+- 새 편집기에서만 확보한 코드는 실행 성공과 별개로 원본 화면 비교가 없으면 보류한다. 빌드가 필요한 파일은 전체 작업을 중단하지 않고 개별 상태로 남긴다.
+- 최신 개별 원인과 소스 해시는 [상태](evidence/SELF_HOSTED_CATALOG_STATUS.json), [출처 증거](evidence/SELF_HOSTED_CATALOG_PROVENANCE.json), [배포 검증](evidence/SELF_HOSTED_CATALOG_RELEASE.json)에 기록한다. 운영 배포 성공은 별도 운영 증거로 확인한다.

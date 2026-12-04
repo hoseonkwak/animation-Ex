@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36km5z2rfjmsp04pctc3232/2e18b9de7c37de03acdc/"><!-- Source and license: /runtime/bulk-01m36km5z2rfjmsp04pctc3232/2e18b9de7c37de03acdc/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Pointer cursors pointing to your cursor / interactive SVG using mouse movement</title>
+
+    <link rel="canonical" href="https://codepen.io/natszafraniec/pen/rNWJJyZ">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+:root {
+  --arrows: #f7f1e3;
+  --background: #2c2c54;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.flex {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.scene {
+  background: var(--background);
+  height: 100vh;
+}
+.scene__animation {
+  width: 70vw;
+  min-width: 300px;
+  max-width: 800px;
+  height: auto;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="scene flex">
+	<svg class="scene__animation" id="animation" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+</div>
+  <script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
+    <script id="rendered-js">
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;}class Animation {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  constructor(selector) {_defineProperty(this, "cols", 6);_defineProperty(this, "rows", 4);_defineProperty(this, "lineWidth", 40);_defineProperty(this, "markerName", "marker");_defineProperty(this, "spacingHorizontal", 100);_defineProperty(this, "spacingVertical", 100);_defineProperty(this, "strokeColor", getComputedStyle(document.documentElement).getPropertyValue('--arrows'));_defineProperty(this, "strokeWidth", 10);_defineProperty(this, "svgMargin", 40);_defineProperty(this, "svgHeight", 0);_defineProperty(this, "svgWidth", 0);_defineProperty(this, "lines", []);_defineProperty(this, "screen", { width: window.innerWidth, height: window.innerHeight });_defineProperty(this, "mouse", { x: window.innerWidth / 2, y: window.innerHeight / 2 });_defineProperty(this, "mouseStored", Object.assign({}, this.mouse));
+    this.svg = document.querySelector(selector);
+
+    this.svgWidth = this.cols * this.lineWidth + 2 * this.svgMargin + (this.cols - 1) * this.spacingHorizontal;
+    this.svgHeight = this.rows + 2 * this.svgMargin + (this.rows - 1) * this.spacingVertical;
+
+    this.svg.setAttribute("viewBox", `0 0 ${this.svgWidth} ${this.svgHeight}`);
+    this.svg.setAttribute("stroke-linecap", "round");
+
+    this.addEventListeners();
+    // Create a marker for the lines
+    this.createMarker();
+    // Draw all the lines
+    this.draw();
+    // And animate them if the user is fine with it
+    window.matchMedia('(prefers-reduced-motion: no-preference)').matches ? this.animate() : null;
+  }
+
+  addEventListeners() {
+    let self = this;
+    // Don't redraw everything, only recalculate the centers of all arrows
+    window.addEventListener("resize", function () {
+      self.screen.width = window.innerWidth;
+      self.screen.height = window.innerHeight;
+      self.setLineCenters();
+    });
+  }
+
+  draw() {
+    for (var i = 0; i < this.rows; i++) {if (window.CP.shouldStopExecution(0)) break;
+      for (var j = 0; j < this.cols; j++) {if (window.CP.shouldStopExecution(1)) break;
+        // We're drawing the initial lines horizontally
+        let c = new Line(
+        this.svgMargin + j * this.lineWidth + j * this.spacingHorizontal,
+        this.svgMargin + (j + 1) * this.lineWidth + j * this.spacingHorizontal,
+        this.svgMargin + i * this.spacingVertical,
+        this.svgMargin + i * this.spacingVertical,
+        this.strokeColor,
+        this.strokeWidth,
+        this.markerName);
+
+
+        // Set a transform origin and add the HTML element to the SVG
+        const cElement = c.getElement();
+        gsap.set(cElement, { transformOrigin: "50% 50%" });
+        this.svg.appendChild(cElement);
+
+        this.lines.push(c);
+      }window.CP.exitedLoop(1);
+    }window.CP.exitedLoop(0);
+
+    this.setLineCenters();
+  }
+
+  createMarker() {
+    let defs = document.createElementNS("http://www.w3.org/2000/svg", 'defs');
+    let marker = document.createElementNS("http://www.w3.org/2000/svg", 'marker');
+
+    marker.setAttribute("id", this.markerName);
+    marker.setAttribute("viewBox", `0 0 ${this.strokeWidth} ${this.strokeWidth}`);
+    marker.setAttribute("refX", this.strokeWidth / 2);
+    marker.setAttribute("refY", this.strokeWidth / 2);
+    marker.setAttribute("markerUnits", "strokeWidth");
+    marker.setAttribute("markerWidth", this.strokeWidth / 4);
+    marker.setAttribute("markerHeight", this.strokeWidth / 4);
+    marker.setAttribute("fill", this.strokeColor);
+    marker.setAttribute("orient", "auto");
+
+    let path = document.createElementNS("http://www.w3.org/2000/svg", 'path');
+    path.setAttribute("d", `M 0 0 L ${this.strokeWidth} ${this.strokeWidth / 2} L 0 ${this.strokeWidth} z`);
+
+    marker.appendChild(path);
+    defs.appendChild(marker);
+    this.svg.appendChild(defs);
+  }
+
+  setMouseCoords(event) {
+    this.mouse.x = event.clientX;
+    this.mouse.y = event.clientY;
+  }
+
+  setLineCenters() {
+    this.lines.forEach(line => {
+      // Get the center of the line
+      // Instead of mapping svg coords to the screen position, get the position on the actual screen using boundingRect
+      const boundingRect = line.getElement().getBoundingClientRect();
+      line.center = {
+        x: boundingRect.x + boundingRect.width / 2,
+        y: boundingRect.y + boundingRect.height / 2 };
+
+    });
+  }
+
+  animate() {
+    // Listen for the mouse movements
+    window.addEventListener("mousemove", this.setMouseCoords.bind(this));
+    // And use the ticker to update the rotation accordingly
+    gsap.ticker.add(this.setLineRotation.bind(this));
+  }
+
+  setLineRotation() {
+    // Don't do anything if the cursor's position is the same as in the previous tick
+    if (this.mouseStored.x === this.mouse.x && this.mouseStored.y === this.mouse.y) return;
+
+    this.lines.forEach(line => {
+      // Calculate the rotation, convert it to deg, and offset it to account for the lines' initial direction
+      let angle = Math.atan2(this.mouse.x - line.center.x, -(this.mouse.y - line.center.y)) * (180 / Math.PI) - 90;
+
+      gsap.to(
+      line.getElement(),
+      {
+        // Use the shortest way to get to the destination angle
+        rotation: angle + "_short" });
+
+
+    });
+
+    // Store the mouse position for the next tick
+    this.mouseStored.x = this.mouse.x;
+    this.mouseStored.y = this.mouse.y;
+  }}
+
+
+class Line {
+
+
+
+
+
+
+
+
+
+  constructor(x1, x2, y1, y2, strokeColor, strokeWidth, marker) {_defineProperty(this, "x1", 0);_defineProperty(this, "x2", 0);_defineProperty(this, "y1", 0);_defineProperty(this, "y2", 0);_defineProperty(this, "strokeColor", "white");_defineProperty(this, "strokeWidth", 1);_defineProperty(this, "marker", null);_defineProperty(this, "element", null);
+    this.x1 = x1;
+    this.x2 = x2;
+    this.y1 = y1;
+    this.y2 = y2;
+    this.strokeColor = strokeColor;
+    this.strokeWidth = strokeWidth;
+    this.marker = marker;
+    this.element = document.createElementNS("http://www.w3.org/2000/svg", 'line');
+
+    this.setElement();
+  }
+
+  getElement() {
+    return this.element;
+  }
+
+  setElement(x1, x2, y1, y2, strokeColor, strokeWidth, marker) {
+    this.element.setAttribute("x1", x1 ? x1 : this.x1);
+    this.element.setAttribute("x2", x2 ? x2 : this.x2);
+    this.element.setAttribute("y1", y1 ? y1 : this.y1);
+    this.element.setAttribute("y2", y2 ? y2 : this.y2);
+    this.element.style.stroke = strokeColor ? strokeColor : this.strokeColor;
+    this.element.style.strokeWidth = strokeWidth ? strokeWidth : this.strokeWidth;
+    this.element.setAttribute("marker-end", marker ? `url(#${marker})` : `url(#${this.marker})`);
+  }}
+
+
+const animation = new Animation("#animation");
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

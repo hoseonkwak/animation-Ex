@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmcvwpnqwwhk7a7zdj3br/564cae267dd9d6299888/"><!-- Source and license: /runtime/bulk-01m36kmcvwpnqwwhk7a7zdj3br/564cae267dd9d6299888/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Follow mouse rotation</title>
+
+    <link rel="canonical" href="https://codepen.io/frost084/pen/MOEpog">
+  
+  
+  
+  
+<style>
+body {
+  position: relative;
+}
+
+.o-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: #dc243b;
+}
+.o-loader__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shape {
+  position: absolute;
+  top: 10px;
+  width: 25px;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  transition-ease: ease-in-out;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+.shape__row {
+  position: relative;
+  height: 90px;
+  margin-top: 30px;
+  opacity: 0;
+  animation: fadeIn 0.15s ease-in-out 2s both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="o-loader">
+	<div class="o-loader__inner" id="container"></div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+    <script id="rendered-js">
+class ShapeFollower {
+  constructor() {
+    this.shapeW = 25;
+    this.shapeH = 70;
+    this.shapeCenterCollection = [];
+
+    // selectors
+    this.$container = $('#container');
+    this.$window = $(window);
+    this.$document = $(document);
+  }
+
+  init() {
+    this.makeGrid();
+    this.bindEvents();
+  }
+
+  makeGrid() {
+    this.$container.empty();
+
+    let windowW = this.$window.innerWidth();
+    let windowH = this.$window.innerHeight();
+
+    let numContainers = Math.floor(windowH / (this.shapeH + 50));
+    let numShapes = Math.floor(windowW / this.shapeW / 8);
+    let gutter = (windowW - this.shapeW * numShapes) / numShapes;
+    let totalWidthShape = this.shapeW + gutter;
+
+    for (let j = 0; j < numContainers; j++) {if (window.CP.shouldStopExecution(0)) break;
+      let template = `<div class="shape__row">`;
+      for (let i = 0; i < numShapes; i++) {if (window.CP.shouldStopExecution(1)) break;
+        template += `<div class="shape" style="left: ${totalWidthShape * i + gutter / 2}px;"></div>`;
+      }window.CP.exitedLoop(1);
+      template += `</div>`;
+
+      this.$container.append(template);
+    }window.CP.exitedLoop(0);
+
+    this.makeAnimation();
+  }
+
+  makeAnimation() {
+    let $shapes = $(".shape");
+
+    this.getShapesCenterPosition($shapes);
+    this.bindMouseMoveEvent($shapes);
+  }
+
+  getShapesCenterPosition(shapes) {
+    this.shapeCenterCollection = [];
+    shapes.each((index, shape) => {
+      let $shape = $(shape);
+      this.shapeCenterCollection.push([
+      $shape.offset().left + $shape.width() / 2, $shape.offset().top + $shape.height() / 2]);
+
+    });
+  }
+
+  bindMouseMoveEvent(shapes) {
+    this.$document.off('mousemove');
+
+    this.$document.mousemove(e => {
+      this.followMouseRotation(e, shapes);
+    });
+  }
+
+  bindEvents() {
+    let resizeDebounce = _.debounce(this.makeGrid.bind(this), 500);
+    this.$window.on('resize', () => {
+      $('.shape').fadeOut('fast');
+      resizeDebounce();
+    });
+  }
+
+  followMouseRotation(e, shapes) {
+    shapes.each((index, shape) => {
+      let $shape = $(shape);
+      let angle = Math.atan2(e.pageX - this.shapeCenterCollection[index][0], -(e.pageY - this.shapeCenterCollection[index][1])) * (180 / Math.PI);
+
+      $shape.css({ '-webkit-transform': 'rotate(' + angle + 'deg)' });
+      $shape.css({ '-moz-transform': 'rotate(' + angle + 'deg)' });
+      $shape.css({ 'transform': 'rotate(' + angle + 'deg)' });
+    });
+  }}
+
+
+var shapeFollower = new ShapeFollower();
+shapeFollower.init();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

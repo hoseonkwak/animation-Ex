@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a55xvjtvmrq652y7hs1hza/24695ef08607e33de912/"><!-- Source and license: /runtime/bulk-01m7a55xvjtvmrq652y7hs1hza/24695ef08607e33de912/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>swirl</title>
+
+    <link rel="canonical" href="https://codepen.io/ycw/pen/VwvEBBJ">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  display: grid;
+  place-content: start;
+  height: 100vh;
+}
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.info {
+  color: #eee;
+  position: relative;
+  z-index: 1;
+  padding: 5vmin;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas></canvas><a class="info" href="//twitter.com/ycwhk" target="_blank">swirl</a>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babylonjs/4.2.0-alpha.16/babylon.js"></script>
+    <script id="rendered-js">
+"use strict";
+const { Engine, Scene, ArcRotateCamera, Vector3, MeshBuilder, PBRMaterial, PointLight, SolidParticleSystem, SolidParticle, DefaultRenderingPipeline, Mesh } = BABYLON;
+const canvas = document.querySelector('canvas');
+const engine = new Engine(canvas);
+const scene = new Scene(engine);
+const camera = new ArcRotateCamera('', -Math.PI / 2, Math.PI / 2, 1e2, new Vector3(), scene);
+camera.attachControl(canvas);
+const light = new PointLight('', new Vector3(), scene);
+light.intensity = 1e4;
+const pp = new DefaultRenderingPipeline('');
+pp.bloomEnabled = true;
+pp.bloomWeight = 0.5;
+pp.depthOfFieldEnabled = true;
+pp.depthOfField.focusDistance = 2.5e3;
+const mat = new PBRMaterial('', scene);
+mat.roughness = 1;
+const urnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const rnd = (a = 0, b = 1) => urnd(a, b) * (Math.random() - 0.5) * 2;
+const box = MeshBuilder.CreatePolyhedron('', { type: 4, size: 10 });
+box.flipFaces(true); // magic
+const sps = new SolidParticleSystem('', scene);
+const w = new WeakMap();
+sps.addShape(box, 2e2);
+sps.initParticles = () => {
+    var _a;
+    let x = 0, a = 0;
+    for (const p of sps.particles) {
+        a = rnd(0, Math.PI);
+        p.position.set(x = Math.sin(a) * 10, x, 0);
+        p.rotation.set(rnd(0, Math.PI), 0, 0);
+        p.scaling.setAll(Math.abs(x));
+        (_a = p.color) === null || _a === void 0 ? void 0 : _a.set(0.1, urnd(0.2, 0.4), 1, 1);
+        w.set(p, urnd(0.01, 0.02));
+    }
+};
+sps.updateParticle = (p) => (p.rotation.y += w.get(p), p);
+sps.initParticles();
+sps.buildMesh();
+box.dispose();
+sps.mesh.material = mat;
+scene.onBeforeRenderObservable.add(() => {
+    sps.setParticles();
+    sps.mesh.rotation.y += 1e-4;
+});
+window.onresize = () => engine.resize();
+engine.runRenderLoop(() => scene.render());
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

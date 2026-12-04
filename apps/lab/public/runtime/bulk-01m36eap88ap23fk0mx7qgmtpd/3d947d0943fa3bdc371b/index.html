@@ -1,0 +1,1269 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36eap88ap23fk0mx7qgmtpd/3d947d0943fa3bdc371b/"><!-- Source and license: /runtime/bulk-01m36eap88ap23fk0mx7qgmtpd/3d947d0943fa3bdc371b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Slide Image Effects -&gt; GSAP &amp; JS</title>
+
+    <link rel="canonical" href="https://codepen.io/DivineBlow/pen/abJbbVx">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Zen+Dots&display=swap');
+
+*,
+*::after,
+*::before {
+	box-sizing: border-box;
+}
+
+body {
+	--color-text: #4800d4;
+  --color-bg: #fff2db;
+  --color-link: #b045f8;
+  --color-link-hover: #b045f8;
+  --color-info: #272625;
+  --grid-item-bg: #ffffff;
+	font-family: 'Zen Dots', cursive;
+	min-height: 100vh;
+	color: var(--color-text, #272625);
+	background-color: var(--color-bg, #fff);
+  -webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+body::-webkit-scrollbar {
+	width: 0.25em;
+}
+
+body::-webkit-scrollbar-track {
+	background: #263040;
+}
+
+body::-webkit-scrollbar-thumb {
+	border-radius: 20px;
+	background: #fff2db;
+}
+
+body::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+/* Main stuff */
+.text {
+  fill: url("#p-stars");
+  stroke: #551f7a;
+  stroke-width: 3; }
+
+/* Colorize & animate pattern */
+.g-stars polygon {
+  stroke-width: 0;
+  -webkit-animation: stroke 2s infinite;
+  animation: stroke 2s infinite; }
+  .g-stars polygon:nth-child(5n + 1) {
+    fill: #551F7A;
+    stroke: #551F7A;
+    -webkit-animation-delay: -0.4s;
+    animation-delay: -0.4s; }
+  .g-stars polygon:nth-child(5n + 2) {
+    fill: #27b5ba;
+    stroke: #27b5ba;
+    -webkit-animation-delay: -0.8s;
+    animation-delay: -0.8s; }
+  .g-stars polygon:nth-child(5n + 3) {
+    fill: #D9587A;
+    stroke: #D9587A;
+    -webkit-animation-delay: -1.2s;
+    animation-delay: -1.2s; }
+  .g-stars polygon:nth-child(5n + 4) {
+    fill: #ff8800;
+    stroke: #ff8800;
+    -webkit-animation-delay: -1.6s;
+    animation-delay: -1.6s; }
+  .g-stars polygon:nth-child(5n + 5) {
+    fill: #ffa1ff;
+    stroke: #ffa1ff;
+    -webkit-animation-delay: -2s;
+    animation-delay: -2s; }
+
+/* Change stroke-width within animation */
+@-webkit-keyframes stroke {
+  50% {
+    stroke-width: 8; } }
+@keyframes stroke {
+  50% {
+    stroke-width: 8; } }
+
+svg {
+		width: 30%;
+		margin: 0 auto;
+		display: block;
+		text-transform: uppercase; }
+
+a {
+	text-decoration: none;
+	color: var(--color-link);
+	outline: none;
+}
+
+a:hover,
+a:focus {
+	color: var(--color-link-hover);
+	outline: none;
+}
+
+/* Scroll-to-Top */
+
+.scrollToTopBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: fixed;
+  bottom: 20px;
+  right: 0px;
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(200px) rotate(180deg);
+  transition: all 0.5s ease;
+}
+
+#Capa_1 {
+  width: 25%;
+  margin-right: 10px;
+  fill: #b045f8;
+}
+
+.showBtn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+main {
+	position: relative;
+}
+
+.title {
+	text-align: center;
+	font-size: 7rem;
+}
+
+/* Top Navigation Style */
+.grid-wrap {
+	position: relative;
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 6rem 1rem 0;
+}
+
+.grid-wrap--hidden {
+	height: 0;
+}
+
+.grid {
+	margin: 0 auto;
+	position: relative;
+	display: none;
+}
+
+.js .grid {
+	display: block;
+}
+
+.grid__item {
+	width: 260px;
+	position: relative;
+	padding: 2.75rem;
+	margin-bottom: 5rem;
+}
+
+.grid__item-wrap {
+	position: relative;
+}
+
+.grid__item-bg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: var(--grid-item-bg);
+}
+
+.grid__item-img {
+	pointer-events: none;
+	position: relative;
+	max-width: 100%;
+	margin: 0 auto;
+	display: block;
+	outline: 1px solid transparent;
+}
+
+.grid__item:nth-child(even) .grid__item-img {
+	transform: rotate3d(0,0,1,4deg);
+}
+
+.grid__item:nth-child(odd) .grid__item-img {
+	transform: rotate3d(0,0,1,-4deg);
+}
+
+.grid__item-title {
+	font-size: 1.3rem;
+	font-weight: normal;
+	position: absolute;
+	left: 0;
+	top: 0;
+	margin: 0 0 0 1rem;
+	-webkit-writing-mode: vertical-rl;
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	transform-origin: 0 50%;
+}
+
+.grid__item-number {
+	font-family: 'Great Vibes', cursive;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	font-size: 2.7rem;
+	margin: 0 0 0.15rem;
+}
+
+.grid__item-number > span {
+	display: inline-block;
+}
+
+.content {
+	margin: 0 auto;
+	grid-template-columns: 100%;
+	grid-template-rows: 100%;
+	align-items: center;
+	pointer-events: none;
+  overflow: hidden;
+}
+
+.js .content {
+	position: fixed;
+	top: 0;
+	width: 100%;
+	z-index: 1000;
+}
+
+.content__item {
+	padding: 10rem 5vw 10rem;
+	grid-area: 1 / 1 / 1 / 1;
+}
+
+.js .content__item {
+	height: 0;
+	opacity: 0;
+	overflow: hidden;
+	padding: 0;
+	pointer-events: none;
+}
+
+.js .content__item--current {
+	height: auto;
+	opacity: 1;
+	padding: 3rem 5vw 10rem;
+	pointer-events: auto;
+}
+
+.content__item-intro {
+	position: relative;
+	display: grid;
+	grid-template-columns: 100%;
+	grid-template-rows: 100%;
+	align-items: center;
+}
+
+.content__item-img {
+	position: relative;
+	height: 80vh;
+	max-width: 100%;
+	display: block;
+	margin: 0 auto;
+	grid-area: 1 / 1 / 1 / 1;
+}
+
+.js .content__item-img {
+	visibility: hidden;
+}
+
+.content__item-title {
+	position: relative;
+	font-size: 7vw;
+	line-height: 1;
+	text-align: center;
+	margin: 0;
+	padding: 0 5vw;
+	white-space: nowrap;
+	grid-area: 1 / 1 / 1 / 1;
+}
+
+.content__item-title > span {
+	white-space: pre;
+	display: inline-block;
+}
+
+.content__close {
+	position: absolute;
+	top: 0.75rem;
+	left: 50%;
+	z-index: 10000;
+	transform: translateX(-50%);
+	background: none;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+	color: var(--color-text);
+}
+
+.content__close:focus {
+	outline: none;
+}
+
+.content__item--current ~ .content__close {
+	pointer-events: auto;
+}
+
+.content__indicator {
+	position: absolute;
+	top: calc(100vh - 6rem);
+	left: calc(50% - 0.75rem);
+	display: none;
+}
+
+.js .content__item-title > span,
+.content__close,
+.content__indicator {
+	opacity: 0;
+}
+
+button.content__close {
+	border: 2px solid var(--color-text);
+	padding: 5px;
+	margin-bottom: 5px;
+	border-radius: 5px;
+	cursor: pointer;
+  font-family: 'Zen Dots', cursive;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+button.content__close:hover {
+	background-color: #4800d4;
+	color: #fff;
+	transition: .3s;
+}
+
+@media screen and (min-width: 55em) {
+	.title {
+		display: flex;
+		text-align: center;
+	}
+
+	.grid__item-number {
+		right: -2.45rem;
+	}
+	.grid__item-title {
+		margin-left: -0.25rem;
+	}
+	.content__item-img {
+		max-width: none;
+		height: calc(100vh - 6rem);
+	}
+	.content__indicator {
+		display: block;
+	}
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main>
+			<div class="title">
+				<svg viewBox="0 0 600 300">
+					<!-- Pattern -->
+					<pattern id="p-stars" width="70" height="70" viewBox="0 0 120 120" patternUnits="userSpaceOnUse">
+						<g class="g-stars">
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549 " transform="
+								 scale(.9,.9)"></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(30,30)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(90,30)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(0,60)
+								 scale(.9,.9)"></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549 " transform="
+								 translate(60,0)
+								 scale(.9,.9)  
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(60,60)
+								 scale(.9,.9)  
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(90,90)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(30,90)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(120,60)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(60,120)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(0,120)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(-30,90)
+								 scale(.9,.9)
+								 "></polygon>
+
+							<!-- Hack to make shapes full  -->
+							<polygon></polygon>
+							<polygon></polygon>
+							<polygon></polygon>
+
+							<polygon points="15 22.5 6.18322122 27.1352549 7.86707613 17.3176275 0.734152256 10.3647451 10.5916106 8.93237254 15 0 19.4083894 8.93237254 29.2658477 10.3647451 22.1329239 17.3176275 23.8167788 27.1352549" transform="
+								 translate(120,0)
+								 scale(.9,.9)
+								 "></polygon>
+						</g>
+					</pattern>
+
+					<!-- Text -->
+					<text text-anchor="middle" x="50%" y="50%" dy=".35em" class="text">
+						#birds
+					</text>
+				</svg>
+			</div>
+
+			<div class="grid-wrap">
+				<div class="grid">
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/154510/pexels-photo-154510.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Dove">
+						</div>
+						<h3 class="grid__item-title">Mourning Dove</h3>
+						<h4 class="grid__item-number">Dove</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/6694643/pexels-photo-6694643.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Eagle">
+						</div>
+						<h3 class="grid__item-title">Bald Eagle</h3>
+						<h4 class="grid__item-number">Eagle</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/5883285/pexels-photo-5883285.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Owl">
+						</div>
+						<h3 class="grid__item-title">Great Horned Owl</h3>
+						<h4 class="grid__item-number">Owl</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/1387045/pexels-photo-1387045.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Falcon">
+						</div>
+						<h3 class="grid__item-title">Prairie Falcon</h3>
+						<h4 class="grid__item-number">Falcon</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/4344890/pexels-photo-4344890.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Puffin">
+						</div>
+						<h3 class="grid__item-title">Atlantic Puffin</h3>
+						<h4 class="grid__item-number">Puffin</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/788655/pexels-photo-788655.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Flamingo">
+						</div>
+						<h3 class="grid__item-title">Chilean Flamingo</h3>
+						<h4 class="grid__item-number">Flamingo</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/6194634/pexels-photo-6194634.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Peacock">
+						</div>
+						<h3 class="grid__item-title">Indian Peafowl</h3>
+						<h4 class="grid__item-number">Peacock</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/6923087/pexels-photo-6923087.png?auto=compress&amp;cs=tinysrgb&amp;dpr=1&amp;w=500" alt="Macaw">
+						</div>
+						<h3 class="grid__item-title">Scarlet Macaw</h3>
+						<h4 class="grid__item-number">Macaw</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/7722486/pexels-photo-7722486.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Cockatoo">
+						</div>
+						<h3 class="grid__item-title">Palm Cockatoo</h3>
+						<h4 class="grid__item-number">Cockatoo</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/5826772/pexels-photo-5826772.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=1&amp;w=500" alt="Swan">
+						</div>
+						<h3 class="grid__item-title">Black Swan</h3>
+						<h4 class="grid__item-number">Swan</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/17811/pexels-photo.jpg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Some image">
+						</div>
+						<h3 class="grid__item-title">Keel-Billed Toucan</h3>
+						<h4 class="grid__item-number">Toucan</h4>
+					</a>
+					<a href="#" class="grid__item">
+						<div class="grid__item-bg"></div>
+						<div class="grid__item-wrap">
+							<img class="grid__item-img" src="https://images.pexels.com/photos/2078472/pexels-photo-2078472.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Ostrich">
+						</div>
+						<h3 class="grid__item-title">Common Ostrich</h3>
+						<h4 class="grid__item-number">Ostrich</h4>
+					</a>
+				</div>
+			</div>
+
+			<div class="content">
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/154510/pexels-photo-154510.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Dove">
+						<h2 class="content__item-title">Mourning Dove</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/6694643/pexels-photo-6694643.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Eagle">
+						<h2 class="content__item-title">Bald Eagle</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/5883285/pexels-photo-5883285.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Owl">
+						<h2 class="content__item-title">Great Horned Owl</h2>
+					</div>
+					</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/1387045/pexels-photo-1387045.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Falcon">
+						<h2 class="content__item-title">Prairie Falcon</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/4344890/pexels-photo-4344890.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Puffin">
+						<h2 class="content__item-title">Atlantic Puffin</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/788655/pexels-photo-788655.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Flamingo">
+						<h2 class="content__item-title">Chilean Flamingo</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/6194634/pexels-photo-6194634.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Peacock">
+						<h2 class="content__item-title">Indian Peafowl</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/6923087/pexels-photo-6923087.png?auto=compress&amp;cs=tinysrgb&amp;dpr=1&amp;w=500" alt="Macaw">
+						<h2 class="content__item-title">Scarlet Macaw</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/7722486/pexels-photo-7722486.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Cockatoo">
+						<h2 class="content__item-title">Palm Cockatoo</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/5826772/pexels-photo-5826772.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=1&amp;w=500" alt="Swan">
+						<h2 class="content__item-title">Black Swan</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/17811/pexels-photo.jpg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Some image">
+						<h2 class="content__item-title">Keel-Billed Toucan</h2>
+					</div>
+				</div>
+				<div class="content__item">
+					<div class="content__item-intro">
+						<img class="content__item-img" src="https://images.pexels.com/photos/2078472/pexels-photo-2078472.jpeg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Ostrich">
+						<h2 class="content__item-title">Common Ostrich</h2>
+					</div>
+				</div>
+				<button class="content__close">Close</button>
+        <svg class="content__indicator icon icon--caret"><use xlink:href="#icon-caret"></use></svg>
+			</div>
+  
+    <button class="scrollToTopBtn">
+      <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 449.179 449.179" style="enable-background:new 0 0 449.179 449.179;" xml:space="preserve">
+      <g>
+        <path d="M375.958,415.456v-80.442c0-7.185-5.529-13.131-12.694-13.67
+          c-77.293-5.82-140.109-64.335-152.546-139.623c-0.488-2.956,0.349-5.976,2.286-8.262s4.783-3.614,7.778-3.614h15.999l0.001,0
+          h34.756L163.176,22.199c-1.388,0.895-2.625,2.038-3.628,3.405l-101.6,138.431c-0.814,1.109-0.935,2.581-0.314,3.809
+          s1.88,2.001,3.256,2.001h46.829c5.289,0,9.682,4.031,10.149,9.3c5.694,64.144,33.408,123.698,79.493,169.783
+          c46,46,105.42,73.695,169.429,79.461c1.801-0.636,3.471-1.64,4.885-2.982C374.403,422.816,375.958,419.218,375.958,415.456z"></path>
+        <path style="fill:#000000;" d="M170.611,20c4.37,0,8.478,2.081,11.064,5.604l101.6,138.431c0.814,1.109,0.935,2.581,0.314,3.809
+          s-1.88,2.001-3.256,2.001h-43.55c-2.996,0-5.842,1.329-7.778,3.614s-2.774,5.306-2.286,8.262
+          c12.437,75.288,75.252,133.804,152.546,139.623c7.165,0.539,12.694,6.485,12.694,13.67v80.443c0,3.762-1.555,7.36-4.283,9.95
+          c-2.558,2.428-5.943,3.774-9.452,3.774c-0.234,0-0.469-0.006-0.704-0.018c-68.084-3.495-131.598-31.674-180.159-80.235
+          c-46.085-46.085-73.798-105.638-79.493-169.783c-0.468-5.268-4.86-9.3-10.149-9.3H60.89c-1.376,0-2.634-0.773-3.256-2.001
+          s-0.5-2.7,0.314-3.809l101.6-138.431C162.133,22.081,166.241,20,170.611,20 M170.611,0c-10.696,0-20.859,5.148-27.187,13.77
+          l-101.6,138.431c-5.304,7.227-6.082,16.683-2.032,24.68c4.049,7.995,12.133,12.963,21.097,12.963h37.984
+          c3.707,31.121,12.261,61.164,25.475,89.433c14.517,31.054,34.323,59.246,58.869,83.792c25.884,25.884,55.75,46.457,88.77,61.148
+          c32.966,14.667,68.127,23.051,104.505,24.919c0.571,0.029,1.154,0.044,1.729,0.044c8.677,0,16.924-3.291,23.22-9.268
+          c6.682-6.343,10.515-15.257,10.515-24.456v-80.443c0-8.541-3.199-16.687-9.007-22.94c-5.799-6.243-13.678-10.034-22.185-10.674
+          c-64.079-4.825-116.837-50.033-131.978-111.556h31.545c8.963,0,17.048-4.967,21.098-12.964c4.05-7.995,3.272-17.452-2.031-24.678
+          L197.798,13.77C191.47,5.148,181.306,0,170.611,0L170.611,0z"></path>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      <g>
+      </g>
+      </svg>
+    </button>
+		</main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.6.1/gsap.min.js"></script>
+<script src="https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js"></script>
+    <script id="rendered-js" type="module">
+import charming from "https://esm.sh/charming@3.0.2";
+
+// Scroll-to-Top
+
+let scrollToTopBtn = document.querySelector(".scrollToTopBtn");
+let rootElement = document.documentElement;
+
+function handleScroll() {
+  // Do something on scroll
+  let scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+  if (rootElement.scrollTop / scrollTotal > 0.8) {
+    // Show button
+    scrollToTopBtn.classList.add("showBtn");
+  } else {
+    // Hide button
+    scrollToTopBtn.classList.remove("showBtn");
+  }
+}
+
+function scrollToTop() {
+  // Scroll to top logic
+  rootElement.scrollTo({
+    top: 0,
+    behavior: "smooth" });
+
+}
+scrollToTopBtn.addEventListener("click", scrollToTop);
+document.addEventListener("scroll", handleScroll);
+
+// GSAP functions
+document.documentElement.className = "js";
+var supportsCssVars = function () {
+  var e,t = document.createElement("style");
+  return t.innerHTML = "root: { --tmp-var: bold; }",
+  document.head.appendChild(t),
+  e = !!(window.CSS && window.CSS.supports && window.CSS.supports("font-weight", "var(--tmp-var)")),
+  t.parentNode.removeChild(t), e;};
+supportsCssVars() || alert("Please view this demo in a modern browser that supports CSS Variables.");
+
+{
+
+  const getOffset = (elem, axis) => {
+    let offset = 0;
+    const type = axis === 'top' ? 'offsetTop' : 'offsetLeft';
+    do {
+      if (!isNaN(elem[type]))
+      {
+        offset += elem[type];
+      }
+    } while (elem = elem.offsetParent);
+    return offset;
+  };
+  // Calculates the distance between two points.
+  const distance = (p1, p2) => Math.hypot(p2.x - p1.x, p2.y - p1.y);
+
+  const randNumber = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  const getMousePos = e => {
+    let posx = 0;
+    let posy = 0;
+    if (!e) e = window.event;
+    if (e.pageX || e.pageY) {
+      posx = e.pageX;
+      posy = e.pageY;
+    } else
+    if (e.clientX || e.clientY) {
+      posx = e.clientX + document.body.scrollLeft + document.documentElement.scrollLeft;
+      posy = e.clientY + document.body.scrollTop + document.documentElement.scrollTop;
+    }
+    return { x: posx, y: posy };
+  };
+
+  const getAngle = el => {
+    const st = window.getComputedStyle(el, null);
+    const tr = st.getPropertyValue('transform');
+    let values = tr.split('(')[1];
+    values = values.split(')')[0];
+    values = values.split(',');
+    return Math.round(Math.asin(values[1]) * (180 / Math.PI));
+  };
+
+  const keys = { 37: 1, 38: 1, 39: 1, 40: 1 };
+  const preventDefault = e => {
+    e = e || window.event;
+    e.returnValue = false;
+  };
+  const preventDefaultForScrollKeys = e => {
+    if (keys[e.keyCode]) {
+      preventDefault(e);
+      return false;
+    }
+  };
+  const disableScroll = () => {
+    if (window.addEventListener) // older FF
+      window.addEventListener('DOMMouseScroll', preventDefault, false);
+    window.onwheel = preventDefault; // modern standard
+    window.onmousewheel = document.onmousewheel = preventDefault; // older browsers, IE
+    window.ontouchmove = preventDefault; // mobile
+    document.onkeydown = preventDefaultForScrollKeys;
+  };
+  const enableScroll = () => {
+    if (window.removeEventListener)
+    window.removeEventListener('DOMMouseScroll', preventDefault, false);
+    window.onmousewheel = document.onmousewheel = null;
+    window.onwheel = null;
+    window.ontouchmove = null;
+    document.onkeydown = null;
+  };
+
+  class GridItem {
+    constructor(el) {
+      this.DOM = { el: el };
+
+      this.DOM.bg = this.DOM.el.querySelector('.grid__item-bg');
+
+      this.DOM.tilt = {};
+
+      this.DOM.imgWrap = this.DOM.el.querySelector('.grid__item-wrap');
+      this.DOM.tilt.img = this.DOM.imgWrap.querySelector('img');
+
+      this.DOM.tilt.title = this.DOM.el.querySelector('.grid__item-title');
+
+      this.DOM.tilt.number = this.DOM.el.querySelector('.grid__item-number');
+
+      charming(this.DOM.tilt.number);
+
+      this.DOM.numberLetters = this.DOM.tilt.number.querySelectorAll('span');
+
+      this.tiltconfig = {
+        title: { translation: { x: [-8, 8], y: [4, -4] } },
+        number: { translation: { x: [-5, 5], y: [-10, 10] } },
+        img: { translation: { x: [-15, 15], y: [-10, 10] } } };
+
+
+      this.angle = getAngle(this.DOM.tilt.img);
+
+      this.initEvents();
+    }
+    initEvents() {
+
+      this.toggleAnimationOnHover = type => {
+
+        TweenMax.to(this.DOM.bg, 1, {
+          ease: Expo.easeOut,
+          scale: type === 'mouseenter' ? 1.15 : 1 });
+
+
+        this.DOM.numberLetters.forEach((letter, pos) => {
+          TweenMax.to(letter, .2, {
+            ease: Quad.easeIn,
+            delay: pos * .1,
+            y: type === 'mouseenter' ? '-50%' : '50%',
+            opacity: 0,
+            onComplete: () => {
+              TweenMax.to(letter, type === 'mouseenter' ? 0.6 : 1, {
+                ease: type === 'mouseenter' ? Expo.easeOut : Elastic.easeOut.config(1, 0.4),
+                startAt: { y: type === 'mouseenter' ? '70%' : '-70%', opacity: 0 },
+                y: '0%',
+                opacity: 1 });
+
+            } });
+
+        });
+      };
+      this.mouseenterFn = ev => {
+        if (!allowTilt) return;
+        this.toggleAnimationOnHover(ev.type);
+      };
+      this.mousemoveFn = ev => requestAnimationFrame(() => {
+        if (!allowTilt) return;
+        this.tilt(ev);
+      });
+      this.mouseleaveFn = ev => {
+        if (!allowTilt) return;
+        this.resetTilt();
+        this.toggleAnimationOnHover(ev.type);
+      };
+      this.DOM.el.addEventListener('mouseenter', this.mouseenterFn);
+      this.DOM.el.addEventListener('mousemove', this.mousemoveFn);
+      this.DOM.el.addEventListener('mouseleave', this.mouseleaveFn);
+    }
+    tilt(ev) {
+
+      const mousepos = getMousePos(ev);
+
+      const docScrolls = { left: body.scrollLeft + docEl.scrollLeft, top: body.scrollTop + docEl.scrollTop };
+      const bounds = this.DOM.el.getBoundingClientRect();
+
+      const relmousepos = {
+        x: mousepos.x - bounds.left - docScrolls.left,
+        y: mousepos.y - bounds.top - docScrolls.top };
+
+      // Movement settings for the tilt elements.
+      for (let key in this.DOM.tilt) {
+        let t = this.tiltconfig[key].translation;
+        // Animate each of the elements..
+        TweenMax.to(this.DOM.tilt[key], 2, {
+          ease: Expo.easeOut,
+          x: (t.x[1] - t.x[0]) / bounds.width * relmousepos.x + t.x[0],
+          y: (t.y[1] - t.y[0]) / bounds.height * relmousepos.y + t.y[0] });
+
+      }
+    }
+    resetTilt() {
+      for (let key in this.DOM.tilt) {
+        TweenMax.to(this.DOM.tilt[key], 2, {
+          ease: Elastic.easeOut.config(1, 0.4),
+          x: 0,
+          y: 0 });
+
+      }
+    }
+
+    hide(withAnimation = true) {this.toggle(withAnimation, false);}
+
+    show(withAnimation = true) {this.toggle(withAnimation);}
+    toggle(withAnimation, show = true) {
+      TweenMax.to(this.DOM.tilt.img, withAnimation ? 0.8 : 0, {
+        ease: Expo.easeInOut,
+        delay: !withAnimation ? 0 : show ? 0.15 : 0,
+        scale: show ? 1 : 0,
+        opacity: show ? 1 : 0 });
+
+      TweenMax.to(this.DOM.bg, withAnimation ? 0.8 : 0, {
+        ease: Expo.easeInOut,
+        delay: !withAnimation ? 0 : show ? 0 : 0.15,
+        scale: show ? 1 : 0,
+        opacity: show ? 1 : 0 });
+
+      this.toggleTexts(show ? 0.45 : 0, withAnimation, show);
+    }
+    // hides the texts (translate down and fade out).
+    hideTexts(delay = 0, withAnimation = true) {this.toggleTexts(delay, withAnimation, false);}
+    // shows the texts (reset transforms and fade in).
+    showTexts(delay = 0, withAnimation = true) {this.toggleTexts(delay, withAnimation);}
+    toggleTexts(delay, withAnimation, show = true) {
+      TweenMax.to([this.DOM.tilt.title, this.DOM.tilt.number], !withAnimation ? 0 : show ? 1 : 0.5, {
+        ease: show ? Expo.easeOut : Quart.easeIn,
+        delay: !withAnimation ? 0 : delay,
+        y: show ? 0 : 20,
+        opacity: show ? 1 : 0 });
+
+    }}
+
+
+
+  class Content {
+    constructor(el) {
+      this.DOM = { el: el };
+      this.DOM.img = this.DOM.el.querySelector('.content__item-img');
+      this.DOM.title = this.DOM.el.querySelector('.content__item-title');
+
+
+      charming(this.DOM.title);
+
+      this.DOM.titleLetters = this.DOM.title.querySelectorAll('span');
+      this.titleLettersTotal = this.DOM.titleLetters.length;
+    }
+
+    show(delay = 0, withAnimation = true) {this.toggle(delay, withAnimation);}
+    hide(delay = 0, withAnimation = true) {this.toggle(delay, withAnimation, false);}
+    toggle(delay, withAnimation, show = true) {
+      setTimeout(() => {
+
+        this.DOM.titleLetters.forEach((letter, pos) => {
+          TweenMax.to(letter, !withAnimation ? 0 : show ? .6 : .3, {
+            ease: show ? Back.easeOut : Quart.easeIn,
+            delay: !withAnimation ? 0 : show ? pos * .05 : (this.titleLettersTotal - pos - 1) * .04,
+            startAt: show ? { y: '50%', opacity: 0 } : null,
+            y: show ? '0%' : '50%',
+            opacity: show ? 1 : 0 });
+
+        });
+
+      }, withAnimation ? delay * 1000 : 0);
+    }}
+
+
+  // The Grid class.
+  class Grid {
+    constructor(el) {
+      this.DOM = { el: el };
+      // The grid wrap.
+      this.DOM.gridWrap = this.DOM.el.parentNode;
+      // The grid items.
+      this.items = [];
+      Array.from(this.DOM.el.querySelectorAll('.grid__item')).forEach(itemEl => this.items.push(new GridItem(itemEl)));
+
+      this.itemsTotal = this.items.length;
+
+      this.contents = [];
+      Array.from(document.querySelectorAll('.content > .content__item')).forEach(contentEl => this.contents.push(new Content(contentEl)));
+
+      this.DOM.closeCtrl = document.querySelector('.content__close');
+      this.DOM.scrollIndicator = document.querySelector('.content__indicator');
+
+      this.current = -1;
+
+      this.initEvents();
+    }
+    initEvents() {
+
+      for (let item of this.items) {
+        item.DOM.el.addEventListener('click', ev => {
+          ev.preventDefault();
+          this.openItem(item);
+        });
+      }
+
+      this.DOM.closeCtrl.addEventListener('click', () => this.closeItem());
+
+      this.resizeFn = () => {
+        if (this.current === -1 || winsize.width === window.innerWidth) return;
+        this.closeItem(false);
+      };
+      window.addEventListener('resize', this.resizeFn);
+    }
+    getSizePosition(el, scrolls = true) {
+      const scrollTop = window.pageYOffset || docEl.scrollTop || body.scrollTop;
+      const scrollLeft = window.pageXOffset || docEl.scrollLeft || body.scrollLeft;
+      return {
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+        left: scrolls ? getOffset(el, 'left') - scrollLeft : getOffset(el, 'left'),
+        top: scrolls ? getOffset(el, 'top') - scrollTop : getOffset(el, 'top') };
+
+    }
+    openItem(item) {
+      if (this.isAnimating) return;
+      this.isAnimating = true;
+
+      this.scrollPos = window.scrollY;
+
+      disableScroll();
+
+      allowTilt = false;
+
+      this.current = this.items.indexOf(item);
+
+      this.hideAllItems(item);
+
+      item.hideTexts();
+
+      item.DOM.el.style.zIndex = 1000;
+
+      const itemDim = this.getSizePosition(item.DOM.el);
+      item.DOM.bg.style.width = `${itemDim.width}px`;
+      item.DOM.bg.style.height = `${itemDim.height}px`;
+      item.DOM.bg.style.left = `${itemDim.left}px`;
+      item.DOM.bg.style.top = `${itemDim.top}px`;
+
+      item.DOM.bg.style.position = 'fixed';
+
+      const d = Math.hypot(winsize.width, winsize.height);
+
+      TweenMax.to(item.DOM.bg, 1.2, {
+        ease: Expo.easeInOut,
+        delay: 0.4,
+        x: winsize.width / 2 - (itemDim.left + itemDim.width / 2),
+        y: winsize.height / 2 - (itemDim.top + itemDim.height / 2),
+        scaleX: d / itemDim.width,
+        scaleY: d / itemDim.height,
+        rotation: -1 * item.angle * 2 });
+
+
+      const contentEl = this.contents[this.current];
+
+      contentEl.DOM.el.classList.add('content__item--current');
+
+      const imgDim = this.getSizePosition(item.DOM.imgWrap);
+      const contentImgDim = this.getSizePosition(contentEl.DOM.img, false);
+
+      this.showContentElems(contentEl, 1);
+
+      TweenMax.to(item.DOM.tilt.img, 1.2, {
+        ease: Expo.easeInOut,
+        delay: 0.55,
+        scaleX: contentImgDim.width / imgDim.width,
+        scaleY: contentImgDim.height / imgDim.height,
+        x: contentImgDim.left + contentImgDim.width / 2 - (imgDim.left + imgDim.width / 2),
+        y: contentImgDim.top + contentImgDim.height / 2 - (imgDim.top + imgDim.height / 2),
+        rotation: 0,
+        onComplete: () => {
+
+          item.DOM.tilt.img.style.opacity = 0;
+          contentEl.DOM.img.style.visibility = 'visible';
+
+
+          this.DOM.gridWrap.classList.add('grid-wrap--hidden');
+
+          window.scrollTo(0, 0);
+
+          enableScroll();
+          this.isAnimating = false;
+        } });
+
+    }
+    closeItem(withAnimation = true) {
+      if (this.isAnimating) return;
+      this.isAnimating = true;
+
+      const contentEl = this.contents[this.current];
+
+      window.scrollTo(0, this.scrollPos);
+      contentEl.DOM.el.parentNode.style.position = 'fixed';
+
+      disableScroll();
+
+      this.DOM.gridWrap.classList.remove('grid-wrap--hidden');
+
+      const item = this.items[this.current];
+
+      this.hideContentElems(contentEl, 0, withAnimation);
+
+      item.DOM.tilt.img.style.opacity = 1;
+      contentEl.DOM.img.style.visibility = 'hidden';
+
+      TweenMax.to(item.DOM.tilt.img, withAnimation ? 1.2 : 0, {
+        ease: Expo.easeInOut,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+        rotation: item.angle * 2 });
+
+
+      TweenMax.to(item.DOM.bg, withAnimation ? 1.2 : 0, {
+        ease: Expo.easeInOut,
+        delay: 0.15,
+        x: 0,
+        y: 0,
+        scaleX: 1,
+        scaleY: 1,
+        rotation: 0,
+        onComplete: () => {
+          contentEl.DOM.el.classList.remove('content__item--current');
+          item.DOM.bg.style.position = 'absolute';
+          item.DOM.bg.style.left = '0px';
+          item.DOM.bg.style.top = '0px';
+          this.current = -1;
+          allowTilt = true;
+          item.DOM.el.style.zIndex = 0;
+          enableScroll();
+          this.isAnimating = false;
+        } });
+
+
+      this.showAllItems(item, withAnimation);
+
+      item.showTexts(1, withAnimation);
+    }
+
+    showContentElems(contentEl, delay = 0, withAnimation = true) {this.toggleContentElems(contentEl, delay, withAnimation);}
+    hideContentElems(contentEl, delay = 0, withAnimation = true) {this.toggleContentElems(contentEl, delay, withAnimation, false);}
+    toggleContentElems(contentEl, delay, withAnimation, show = true) {
+
+      TweenMax.to([this.DOM.closeCtrl, this.DOM.scrollIndicator], withAnimation ? 1 : 0, {
+        ease: show ? Expo.easeOut : Expo.easeIn,
+        delay: withAnimation ? delay : 0,
+        startAt: show ? { y: 60 } : null,
+        y: show ? 0 : 60,
+        opacity: show ? 1 : 0 });
+
+      if (show) {
+        contentEl.show(delay, withAnimation);
+      } else
+      {
+        contentEl.hide(delay, withAnimation);
+      }
+    }
+
+    sortByDist(refPoint, itemsArray) {
+      let distancePairs = [];
+      let output = [];
+
+      for (let i in itemsArray) {
+        const rect = itemsArray[i].DOM.el.getBoundingClientRect();
+        distancePairs.push([distance(refPoint, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }), i]);
+      }
+
+      distancePairs.sort((a, b) => a[0] - b[0]);
+
+      for (let p in distancePairs) {
+        const pair = distancePairs[p];
+        output.push(itemsArray[pair[1]]);
+      }
+
+      return output;
+    }
+
+    showAllItems(exclude, withAnimation = true) {this.toggleAllItems(exclude, withAnimation);}
+    hideAllItems(exclude, withAnimation = true) {this.toggleAllItems(exclude, withAnimation, false);}
+    toggleAllItems(exclude, withAnimation, show = true) {
+      if (!withAnimation) {
+        this.items.filter(item => item != exclude).forEach((item, pos) => item[show ? 'show' : 'hide'](withAnimation));
+      } else
+      {
+        const refrect = exclude.DOM.el.getBoundingClientRect();
+        const refPoint = {
+          x: refrect.left + refrect.width / 2,
+          y: refrect.top + refrect.height / 2 };
+
+        this.sortByDist(refPoint, this.items.filter(item => item != exclude)).
+        forEach((item, pos) => setTimeout(() => item[show ? 'show' : 'hide'](), show ? 300 + pos * 70 : pos * 70));
+      }
+    }}
+
+
+
+  let allowTilt = true;
+
+
+  const body = document.body;
+  const docEl = document.documentElement;
+
+
+  let winsize;
+  const calcWinsize = () => winsize = { width: window.innerWidth, height: window.innerHeight };
+  calcWinsize();
+  window.addEventListener('resize', calcWinsize);
+
+
+  const grid = new Grid(document.querySelector('.grid'));
+
+
+  imagesLoaded(document.querySelectorAll('.grid__item-img'), () => {
+    body.classList.remove('loading');
+    var msnry = new Masonry(grid.DOM.el, {
+      // options
+      itemSelector: '.grid__item',
+      columnWidth: 260,
+      gutter: 100,
+      fitWidth: true });
+
+  });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

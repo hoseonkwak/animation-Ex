@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6n455753hggcffemw8gz0/fc30b8d24f8e9fdb2a90/"><!-- Source and license: /runtime/bulk-01m7a6n455753hggcffemw8gz0/fc30b8d24f8e9fdb2a90/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Range slider with dynamic icons</title>
+
+    <link rel="canonical" href="https://codepen.io/lefourbefromage/pen/LYYPvPO">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
+  
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="input-range">
+  <div id="range-slider" data-value=""></div>
+  <div id="labels-list" class="labels" data-value=""></div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/less.js/3.10.3/less.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <script id="rendered-js">
+var max = 6, // Set max value
+initvalue = 4, // Set the initial value
+icon = "fa-fire", // Set the icon (https://fontawesome.com/icons)
+target = document.querySelectorAll('[data-value]'),
+listIcon = document.getElementById("labels-list");
+
+// Function to update du value
+
+function updateValue(target, value) {
+  target.forEach(function (currentIndex) {
+    currentIndex.dataset.value = value;
+  });
+}
+
+// Init the number of item with the initial value settings
+
+for (i = 0; i < max; i++) {if (window.CP.shouldStopExecution(0)) break;
+  var picto = "<i class='fas " + icon + "'></i>";
+  $(".labels").append(picto);
+}window.CP.exitedLoop(0);
+
+updateValue(target, initvalue);
+
+// Update the slider on click
+
+$('.fas').on("click", function () {
+  var index = $(this).index() + 1;
+  $("#range-slider").slider("value", index);
+  updateValue(target, index);
+});
+
+
+// Init the slider
+
+$("#range-slider").slider({
+  range: "min",
+  value: initvalue,
+  min: 1,
+  max: max,
+
+  slide: function (event, ui) {
+    updateValue(target, ui.value);
+  } });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

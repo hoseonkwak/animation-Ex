@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6twyd1mnx2j9g6azyc1gm/bc61466ecdb25f7c1875/"><!-- Source and license: /runtime/bulk-01m7a6twyd1mnx2j9g6azyc1gm/bc61466ecdb25f7c1875/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Image comparison</title>
+
+    <link rel="canonical" href="https://codepen.io/electerious/pen/LOPxNm">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #111;
+}
+
+.image {
+  --width: 794px;
+  --height: 446px;
+  position: relative;
+  width: var(--width);
+  height: var(--height);
+  overflow: hidden;
+}
+.image__img {
+  position: absolute;
+  height: 100%;
+  background: url("https://images.unsplash.com/photo-1498248193836-88f8c8d70a3f?w=2382&ixid=dW5zcGxhc2guY29tOzs7Ozs%3D");
+  background-size: var(--width) var(--height);
+}
+.image__img:first-child {
+  left: 0;
+  width: 100%;
+  background-position: center left;
+}
+.image__img:last-child {
+  right: 0;
+  width: calc(100% - var(--x, 50%));
+  background-position: center right;
+  filter: grayscale(100%);
+  box-shadow: inset 2px 0 0 #111, -2px 0 0 #111;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="image">
+	<div class="image__img"></div>
+	<div class="image__img"></div>
+</div>
+  
+    <script id="rendered-js">
+document.querySelectorAll('.image').forEach(elem => {
+
+  let x, width;
+
+  elem.onmouseenter = () => {
+
+    const size = elem.getBoundingClientRect();
+
+    x = size.x;
+    width = size.width;
+
+  };
+
+  elem.onmousemove = e => {
+
+    const horizontal = (e.clientX - x) / width * 100;
+
+    elem.style.setProperty('--x', horizontal + '%');
+
+  };
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

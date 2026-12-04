@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq9tedvxnmkq8p4yc5mj3m/2eaf2639c3979b425e67/"><!-- Source and license: /runtime/bulk-01m4wq9tedvxnmkq8p4yc5mj3m/2eaf2639c3979b425e67/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>window.play</title>
+
+    <link rel="canonical" href="https://codepen.io/syndicatefx/pen/XWjwaEo">
+  
+  
+  
+  
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300&display=swap');
+
+
+
+:root {
+  --h: 0;
+  --s: 0%;
+  --l: 0%;
+  
+  /* element fixed lightness variations */
+  
+  --text: 36%;
+  --muted-text: 60%;
+  
+  --body-bg: 90%;  
+  --window-bg: 96%;
+    
+  --light-border: 100%;
+  --dark-border: 88%;
+  
+  --minimize-btn: 35%;
+  --maximize-btn: 55%;
+  --close-btn: 75%;
+  --btn-hover: 16%;
+    
+  --range-slider: 75%;
+}
+
+
+
+*,*:before,*:after {
+	box-sizing: border-box;
+	margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: 'DM Mono', monospace;
+	font-size:100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  
+  font-size: 1rem;
+  font-weight: 300;
+  min-block-size: 100%;
+  min-inline-size: 100%;
+  
+  background: hsl(var(--h), var(--s), var(--body-bg));
+}
+
+h1 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+
+.window {
+  /*absolute is important for draggable JS to work*/
+  position: absolute; 
+  top: 25vh;
+  left: 25vw;
+  
+  width: 50vw;
+  height: 50vh;
+  display: flex;
+  flex-direction: column;
+  
+  color: hsl(var(--h), var(--s), var(--text));
+  background: hsl(var(--h), var(--s), var(--window-bg));
+  border-radius: .5rem;
+  border: 1px solid hsl(var(--h), var(--s), var(--light-border));
+  box-shadow:
+  0 2.8px 2.2px hsla(var(--h), var(--s), var(--l), 0.02),
+  0 6.7px 5.3px hsla(var(--h), var(--s), var(--l), 0.028),
+  0 12.5px 10px hsla(var(--h), var(--s), var(--l), 0.035),
+  0 22.3px 17.9px hsla(var(--h), var(--s), var(--l), 0.042),
+  0 41.8px 33.4px hsla(var(--h), var(--s), var(--l), 0.05),
+  0 100px 80px hsla(var(--h), var(--s), var(--l), 0.07);
+  
+  overflow: hidden;
+  resize: both;
+}
+
+header,footer, li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+}
+header {
+  border-bottom: 1px solid hsl(var(--h), var(--s), var(--dark-border));
+}
+footer {
+  font-size: .75rem;
+  color: hsl(var(--h), var(--s), var(--muted-text));
+  border-top: 1px solid hsl(var(--h), var(--s), var(--light-border));
+}
+
+main {
+  flex: 2;
+  display: grid;
+  place-content: center;
+  padding: 1rem;
+  
+  border-top: 1px solid hsl(var(--h), var(--s), var(--light-border));
+  border-bottom: 1px solid hsl(var(--h), var(--s), var(--dark-border));
+}
+
+
+button {
+  position: relative;
+  width: .8rem;
+  height: .8rem;
+  
+  border: none;
+  border-radius: 100%;
+  transition: background-color .2s;
+}
+
+button:hover {
+  background-color: hsl(var(--h), var(--s), var(--btn-hover))
+}
+
+[aria-label="minimize"] {
+  background-color: hsl(var(--h), var(--s), var(--minimize-btn))
+}
+
+[aria-label="maximize"] {
+  background-color: hsl(var(--h), var(--s), var(--maximize-btn))
+}
+
+[aria-label="close"] {
+  background-color: hsl(var(--h), var(--s), var(--close-btn))
+}
+
+ul {
+  max-width: 20rem;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+}
+
+li span:first-child {
+  width: 10ch;
+  text-align: right;
+}
+li span:last-child {
+  width: 3ch;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background: transparent;
+  margin: 0 1rem;
+}
+
+
+input[type=range]:focus {
+  outline: none
+}
+input[type=range]::-webkit-slider-runnable-track {
+  background-color: hsl(var(--h), var(--s), var(--range-slider));
+  border: 0;
+  width: 100%;
+  height: 1px;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  margin-top: -.5rem;
+  width: 1rem;
+  height: 1rem;
+  background-color: hsl(var(--h), var(--s), var(--range-slider));
+  border: 0;
+  border-radius: 1rem;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+
+input[type=range]:focus::-webkit-slider-runnable-track, input[type=range]:focus::-moz-range-track {
+  background-color: hsl(var(--h), var(--s), var(--range-slider));
+}
+
+input[type=range]::-moz-range-track {
+  background-color: hsl(var(--h), var(--s), var(--range-slider));
+  border: 0;
+  width: 100%;
+  height: 1px;
+  cursor: pointer;
+}
+
+input[type=range]::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  background-color: hsl(var(--h), var(--s), var(--range-slider));
+  border: 0;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  <script src="https://public.codepenassets.com/js/prefixfree-1.0.7.min.js"></script>
+
+  
+</head>
+
+<body translate="no">
+  <div class="window">
+  <header class="windowheader">
+    <h1>Window Title</h1>
+    <nav>
+      <button aria-label="minimize"></button>
+      <button aria-label="maximize"></button>
+      <button aria-label="close"></button>
+    </nav>
+  </header>
+  <main>
+    <ul id="hsl">
+      <li><span>hue</span>
+        <input id="h" type="range" min="0" max="360" value="0"><span></span>
+      </li>
+      <li><span>saturation</span>
+        <input id="s" type="range" min="0" max="100" value="0"><span></span>
+      </li>
+      <li><span>lightness</span>
+        <input id="l" type="range" min="0" max="100" value="0"><span></span>
+      </li>
+    </ul>
+  </main>
+  <footer>
+    <p>
+       Syndicatefx</p>
+  </footer>
+</div>
+  
+    <script id="rendered-js">
+// color control
+h = document.getElementById("h");
+s = document.getElementById("s");
+l = document.getElementById("l");
+
+h.nextElementSibling.innerText = h.value;
+s.nextElementSibling.innerText = s.value;
+l.nextElementSibling.innerText = l.value;
+
+h.addEventListener("input", function () {
+  document.documentElement.style.setProperty("--h", this.value);
+  this.nextElementSibling.innerText = this.value;
+});
+s.addEventListener("input", function () {
+  document.documentElement.style.setProperty("--s", this.value + "%");
+  this.nextElementSibling.innerText = this.value;
+});
+l.addEventListener("input", function () {
+  document.documentElement.style.setProperty("--l", this.value + "%");
+  this.nextElementSibling.innerText = this.value;
+});
+
+
+// Make the window element draggable:
+dragElement(document.querySelector(".window"));
+
+function dragElement(elmnt) {
+  var pos1 = 0,pos2 = 0,pos3 = 0,pos4 = 0;
+  if (document.querySelector(".windowheader")) {
+    document.querySelector(".windowheader").onmousedown = dragMouseDown;
+    document.querySelector(".windowheader").style.cursor = "grab";
+  } else {
+
+    elmnt.onmousedown = dragMouseDown;
+  }
+
+  function dragMouseDown(e) {
+    e = e || window.event;
+    e.preventDefault();
+    pos3 = e.clientX;
+    pos4 = e.clientY;
+    document.onmouseup = closeDragElement;
+    document.onmousemove = elementDrag;
+  }
+
+  function elementDrag(e) {
+    e = e || window.event;
+    e.preventDefault();
+    pos1 = pos3 - e.clientX;
+    pos2 = pos4 - e.clientY;
+    pos3 = e.clientX;
+    pos4 = e.clientY;
+    elmnt.style.top = elmnt.offsetTop - pos2 + "px";
+    elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+  }
+
+  function closeDragElement() {
+    document.onmouseup = null;
+    document.onmousemove = null;
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

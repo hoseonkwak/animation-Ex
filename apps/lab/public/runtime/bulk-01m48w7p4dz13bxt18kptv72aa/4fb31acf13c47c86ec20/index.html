@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7p4dz13bxt18kptv72aa/4fb31acf13c47c86ec20/"><!-- Source and license: /runtime/bulk-01m48w7p4dz13bxt18kptv72aa/4fb31acf13c47c86ec20/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Cuboid Text Effect ✨</title>
+
+    <link rel="canonical" href="https://codepen.io/jouanmarcel/pen/wxdqNq">
+  
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Mono:400,500,700">
+  
+<style>
+* {
+  margin: 0px;
+  padding: 0px;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Roboto Mono";
+  font-size: 50px;
+  padding: 50px 0 0 100px;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  font-weight: 700;
+  color: #fff;
+  background-image: radial-gradient(#e85e3c, #7c1717);
+  background-repeat: no-repeat;
+  height: 100vh;
+}
+
+.t3xts {
+  line-height: 1;
+  position: relative;
+  perspective: 1000px;
+  text-transform: uppercase;
+}
+
+.t3xt {
+  transform-style: preserve-3d;
+  position: absolute;
+  top: 0;
+  text-transform: uppercase;
+}
+
+.t3xt-out {
+  animation: text-out 0.5s ease;
+}
+
+.t3xt-in {
+  animation: text-in 0.5s ease;
+}
+
+@keyframes text-out {
+  to {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+}
+@keyframes text-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+.ref {
+  background-color: #000;
+  border-radius: 3px;
+  padding: 5px 8px;
+  position: absolute;
+  font-size: 16px;
+  bottom: 10px;
+  right: 10px;
+  color: #fff;
+  font-weight: 300;
+  font-family: sans-serif;
+  text-decoration: none;
+}
+.ref::first-letter {
+  font-size: 12px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- Author: Jouan Marcel-->
+<!-- Author URI: https://jouanmarcel.com-->
+<div class="t3xts t3xt-1">NO!</div>
+<div class="t3xts t3xt-2">THIS IS</div>
+<div class="t3xts t3xt-3">PATRICK!</div><a class="ref" href="https://jouanmarcel.com" target="_blank">🔗 Jouan Marcel</a>
+  
+    <script id="rendered-js">
+function n3xt(text, element) {
+  let sample = document.querySelector(element);
+  if (sample.dataset.animating === 'true') return;
+  let sampleH = 50; // will keep it fixed, otherwise sample.offsetHeight
+  let sampleT = sample.textContent; // old text
+  let sampleNT = text; // new text
+  sample.dataset.animating = 'true';
+  sample.style.height = sampleH + 'px';
+
+  // original text element
+  let samO = document.createElement('div');
+  samO.style.transformOrigin = '0 ' + sampleH / 2 + 'px -' + sampleH / 2 + 'px';
+  samO.classList.add('t3xt');
+  samO.textContent = sampleT;
+
+  // new text element
+  let samN = samO.cloneNode();
+  samN.textContent = sampleNT;
+  sample.textContent = '';
+  sample.appendChild(samO);
+  sample.appendChild(samN);
+
+  samO.classList.add('t3xt-out');
+  samN.classList.add('t3xt-in');
+
+  samN.addEventListener('animationend', function (event) {
+    sample.removeChild(samO);
+    sample.removeChild(samN);
+    sample.textContent = sampleNT;
+    sample.dataset.animating = 'false';
+  });
+}
+
+
+let phraseIndex = 1;
+let wordIndex = 0;
+let t3xts = [
+["No!", "This is", "Patrick!"],
+["I can't", "see my", "forehead"],
+["Is mayonnaise", "an instrument?"],
+["F stands", "for Fun", "🎶"],
+["I wumbo", "you wumbo", "he/she/me wumbo"],
+["It may be", "stupid, but", "it's also dumb"],
+["Moss always", "points to", "civilization"]];
+
+
+// start it off
+setTimeout(changetext, 200);
+
+function changetext() {
+  if (wordIndex > 2) {
+    wordIndex = 0;
+    phraseIndex++;
+  }
+  if (phraseIndex >= t3xts.length) {
+    phraseIndex = 0;
+  }
+  let term = t3xts[phraseIndex][wordIndex];
+  n3xt(term, '.t3xt-' + ++wordIndex);
+
+  if (wordIndex == 3) {
+    setTimeout(changetext, 2000);
+  } else {
+    setTimeout(changetext, 150);
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

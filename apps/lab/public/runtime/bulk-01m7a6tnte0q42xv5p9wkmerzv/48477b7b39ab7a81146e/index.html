@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6tnte0q42xv5p9wkmerzv/48477b7b39ab7a81146e/"><!-- Source and license: /runtime/bulk-01m7a6tnte0q42xv5p9wkmerzv/48477b7b39ab7a81146e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Infinite Pagination</title>
+
+    <link rel="canonical" href="https://codepen.io/MarioD/pen/OmWaqz">
+  
+  
+  
+  
+<style>
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #393994;
+}
+
+.pagination-wrapper {
+  font-size: 0;
+  position: absolute;
+  top:50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+@keyframes pagination-container--animation-prev {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(18px); }
+}
+
+@keyframes pagination-container--animation-next {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-18px); }
+}
+
+.transition-prev .pagination-container {
+  animation: pagination-container--animation-prev 0.3s forwards;
+}
+
+.transition-next .pagination-container {
+  animation: pagination-container--animation-next 0.3s forwards;
+}
+
+.little-dot {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 100%;
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 6px;
+  position: relative;
+  z-index: 10;
+}
+
+.little-dot--first,
+.little-dot--last {
+  z-index: 5;
+}
+
+@keyframes slideLeft {
+  0% {
+    transform: translateX(0px);
+  }
+
+  100% {
+    transform: translateX(-18px);
+  }
+}
+
+.transition-prev .little-dot--first {
+  animation: slideLeft 0.4s 0.3s forwards cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+@keyframes little-dot--first--animation {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.transition-next .little-dot--first {
+  animation: little-dot--last--animation 0.3s forwards;
+}
+
+
+@keyframes little-dot--last--animation {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.transition-prev .little-dot--last {
+  animation: little-dot--last--animation 0.3s forwards;
+}
+
+@keyframes slideRight {
+  0% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(18px);
+    opacity: 1;
+  }
+}
+
+.transition-next .little-dot--last {
+  animation: slideRight 0.4s 0.3s forwards cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.big-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  background: #f6af54;
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  transform: translateY(-50%);
+}
+
+.transition-next .big-dot {
+  right: auto;
+  left: -6px;
+}
+
+.big-dot-container {
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  z-index: 10;
+}
+
+.transition-next .big-dot-container {
+  right: auto;
+  left: 3px;
+}
+
+@keyframes big-dot-container--animation-prev {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(-50%) rotate(-179deg); }
+}
+
+@keyframes big-dot-container--animation-next {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(-50%) rotate(-181deg); }
+}
+
+.transition-prev .big-dot-container {
+  animation: big-dot-container--animation-prev 0.3s forwards;
+}
+
+.transition-next .big-dot-container {
+  animation: big-dot-container--animation-next 0.3s forwards;
+}
+
+.btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  fill: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn:hover {
+  opacity: 0.6;
+}
+
+.btn--next {
+  left: calc(100% + 20px);  
+}
+
+.btn--prev {
+  right: calc(100% + 20px);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="pagination-wrapper">
+  <svg class="btn btn--prev" height="96" viewBox="0 0 24 24" width="96" xmlns="http://www.w3.org/2000/svg">
+    <path d="M15.41 16.09l-4.58-4.59 4.58-4.59L14 5.5l-6 6 6 6z"></path>
+    <path d="M0-.5h24v24H0z" fill="none"></path>
+  </svg>
+  
+  <div class="pagination-container">
+    <div class="little-dot  little-dot--first"></div>
+    <div class="little-dot">
+      <div class="big-dot-container">
+        <div class="big-dot"></div>
+      </div>
+    </div>
+    <div class="little-dot  little-dot--last"></div>
+  </div>
+  
+  <svg class="btn btn--next" height="96" viewBox="0 0 24 24" width="96" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8.59 16.34l4.58-4.59-4.58-4.59L10 5.75l6 6-6 6z"></path>
+    <path d="M0-.25h24v24H0z" fill="none"></path>
+  </svg>
+</div>
+  
+    <script id="rendered-js">
+var btns = document.querySelectorAll('.btn');
+var paginationWrapper = document.querySelector('.pagination-wrapper');
+var bigDotContainer = document.querySelector('.big-dot-container');
+var littleDot = document.querySelector('.little-dot');
+
+for (var i = 0; i < btns.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+  btns[i].addEventListener('click', btnClick);
+}window.CP.exitedLoop(0);
+
+function btnClick() {
+  if (this.classList.contains('btn--prev')) {
+    paginationWrapper.classList.add('transition-prev');
+  } else {
+    paginationWrapper.classList.add('transition-next');
+  }
+
+  var timeout = setTimeout(cleanClasses, 500);
+}
+
+function cleanClasses() {
+  if (paginationWrapper.classList.contains('transition-next')) {
+    paginationWrapper.classList.remove('transition-next');
+  } else if (paginationWrapper.classList.contains('transition-prev')) {
+    paginationWrapper.classList.remove('transition-prev');
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

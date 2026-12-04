@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+import { runInNewContext } from 'node:vm'
+import {
+  dynamicAssetPath,
+  rewriteSnapshotAssets,
+  resolveStylesheetUrls,
+} from '../../scripts/snapshot-assets.mjs'
+import {
+  extractLegacyPreview,
+  extractLegacyDependency,
+  legacyPreviewUrl,
+  legacyRedirectUrl,
+  loopGuard,
+  storageGuard,
+} from '../../scripts/legacy-preview.mjs'
+
+const source = `<!doctype html><html><head>
+<link rel="canonical" href="https://codepen.io/creator/pen/abc123">
+<link rel="icon" href="https://cpwebassets.codepen.io/favicon.ico">
+<script src="https://cpwebassets.codepen.io/assets/common/stopExecutionOnTimeout-fixture.js"></script>
+<style>.box{animation:spin 1s linear infinite}</style>
+</head><body><div class="box">Example</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script id="rendered-js">for(let i=0;i<4;i++){if(window.CP.shouldStopExecution(0))break;}window.CP.exitedLoop(0);</script>
+</body></html>`
+const wrap = (html: string) =>
+  `<iframe class="result-iframe" srcdoc="${html.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></iframe>`
+
+describe('공개 구형 실행 문서 확보', () => {
+  it('알려진 Embed만 공식 익명 실행 주소로 변환한다', () => {
+    expect(legacyPreviewUrl('https://codepen.io/creator/embed/abc123?default-tab=result')).toBe(
+      'https://cdpn.io/creator/fullpage/abc123?anon=true&view=',
+    )
+    expect(() => legacyPreviewUrl('https://other.example/creator/embed/abc123')).toThrow(
+      'INVALID_PEN_REFERENCE',
+    )
+    expect(() => legacyPreviewUrl('https://codepen.io/creator/embed/a/b')).toThrow(
+      'INVALID_PEN_REFERENCE',
+    )
+    expect(
+      legacyRedirectUrl(
+        'https://cdpn.io/creator/fullpage/old?anon=true',
+        '/creator/fullpage/new?anon=true',
+      ),
+    ).toBe('https://cdpn.io/creator/fullpage/new?anon=true')
+    expect(() =>
+      legacyRedirectUrl('https://cdpn.io/creator/fullpage/old', 'https://codepen.io/login'),
+    ).toThrow('COMPILED_REDIRECT_OUTSIDE_PUBLIC_PREVIEW')
+  })
+  it('정확한 Pen의 컴파일 코드와 외부 의존성을 보존하고 플랫폼 의존성만 교체한다', () => {
+    const result = extractLegacyPreview(wrap(source), 'abc123')
+    expect(result.canonicalUrl).toBe('https://codepen.io/creator/pen/abc123')
+    expect(result.html).toContain('<div class="box">Example</div>')
+    expect(result.html).toContain('.box{animation:spin 1s linear infinite}')
+    expect(result.html).toContain('window.CP.shouldStopExecution(0)')
+    expect(result.html).toContain('LOOP_TIME_LIMIT_EXCEEDED')
+    expect(result.html).not.toContain('cpwebassets.codepen.io')
+    expect(result.origins).toContain('https://cdn.jsdelivr.net')
+    expect(() => extractLegacyPreview(wrap(source), 'another')).toThrow(
+      'COMPILED_PEN_IDENTITY_MISMATCH',
+    )
+    expect(() => extractLegacyPreview('<h1>Sign in</h1>', 'abc123')).toThrow(
+      'COMPILED_SRCDOC_MISSING',
+    )
+    expect(() =>
+      extractLegacyPreview(
+        wrap(
+          '<html><head><link rel="canonical" href="https://codepen.io/creator/pen/abc123"></head><body></body></html>',
+        ),
+        'abc123',
+      ),
+    ).toThrow('COMPILED_AUTHOR_CODE_EMPTY')
+    expect(
+      extractLegacyPreview(
+        wrap(source.replace('https://cdn.jsdelivr.net', '//cdn.jsdelivr.net')),
+        'abc123',
+      ).origins,
+    ).toContain('https://cdn.jsdelivr.net')
+  })
+  it('고정 시계에서도 무한 반복을 실제로 중지하고 정상 종료한 반복문은 초기화한다', () => {
+    expect(() =>
+      runInNewContext(
+        loopGuard + ';while(true){CP.shouldStopExecution(0)}',
+        { performance: { now: () => 0 } },
+        { timeout: 1500 },
+      ),
+    ).toThrow('LOOP_TIME_LIMIT_EXCEEDED')
+    expect(
+      runInNewContext(
+        loopGuard + ';CP.shouldStopExecution(1);CP.exitedLoop(1);CP.shouldStopExecution(1)',
+        { performance: { now: () => 0 } },
+        { timeout: 1500 },
+      ),
+    ).toBe(false)
+  })
+  it('연결된 Pen의 코드만 추출하고 다른 Pen이나 빈 코드를 의존성으로 채택하지 않는다', () => {
+    const script = extractLegacyDependency(wrap(source), 'abc123', '.js')
+    expect(script.code).toContain('window.CP.exitedLoop(0)')
+    expect(script.code).toContain('LOOP_TIME_LIMIT_EXCEEDED')
+    expect(script.code).not.toContain('<div')
+    expect(extractLegacyDependency(wrap(source), 'abc123', '.css').code).toBe(
+      '.box{animation:spin 1s linear infinite}',
+    )
+    expect(() => extractLegacyDependency(wrap(source), 'other', '.js')).toThrow(
+      'COMPILED_PEN_IDENTITY_MISMATCH',
+    )
+    expect(() =>
+      extractLegacyDependency(
+        wrap(source.replace(/<script id="rendered-js">[\s\S]*?<\/script>/, '')),
+        'abc123',
+        '.js',
+      ),
+    ).toThrow('COMPILED_DEPENDENCY_EMPTY')
+  })
+  it('공개 응답에서 확인한 같은 제작자의 구형 ID→UUID 별칭만 허용하고 증거를 남긴다', () => {
+    const uuid = '015fda7e-34a8-7bb1-ac57-6f2a06ee7584'
+    const aliased = wrap(source.replace('/creator/pen/abc123', '/editor/creator/pen/' + uuid))
+    expect(() => extractLegacyPreview(aliased, 'abc123')).toThrow('COMPILED_PEN_IDENTITY_MISMATCH')
+    const recovered = extractLegacyPreview(
+      aliased,
+      'abc123',
+      'https://cdpn.io/creator/fullpage/abc123?anon=true',
+    )
+    expect(recovered.aliasEvidence).toMatchObject({ fromPenId: 'abc123', toPenId: uuid })
+    expect(() =>
+      extractLegacyPreview(aliased, 'abc123', 'https://cdpn.io/other/fullpage/abc123'),
+    ).toThrow('COMPILED_PEN_IDENTITY_MISMATCH')
+    expect(() =>
+      extractLegacyPreview(aliased, 'wrong', 'https://cdpn.io/creator/fullpage/abc123'),
+    ).toThrow('COMPILED_PEN_IDENTITY_MISMATCH')
+  })
+  it('불투명 iframe의 저장소 오류에만 독립된 임시 저장소를 제공하고 격리와 용량 제한을 유지한다', () => {
+    const context = { DOMException }
+    const result = runInNewContext(
+      `Object.defineProperty(globalThis,'localStorage',{get(){throw new Error('opaque origin')},configurable:true});${storageGuard};localStorage.setItem('theme','dark');[localStorage.getItem('theme'),sessionStorage.getItem('theme'),localStorage.length]`,
+      context,
+    )
+    expect(Array.from(result)).toEqual(['dark', null, 1])
+    expect(() =>
+      runInNewContext(storageGuard + `;localStorage.setItem('large','x'.repeat(1048577))`, {
+        DOMException,
+      }),
+    ).toThrow('Preview storage limit')
+    expect(runInNewContext(storageGuard + `;localStorage.getItem('theme')`, { DOMException })).toBe(
+      null,
+    )
+    const native = { length: 0, marker: 'native' }
+    expect(runInNewContext(storageGuard + `;localStorage.marker`, { localStorage: native })).toBe(
+      'native',
+    )
+  })
+  it('실제로 관측한 동적 에셋은 내부 허용 파일 경로로 바꾸고 쿼리·외부 호스트·위험 경로는 별칭으로 만들지 않는다', () => {
+    const prefix = '/runtime/example/version'
+    const url = 'https://assets.codepen.io/123/door.png'
+    const alias = dynamicAssetPath(url)
+    expect(alias).toBe('/__dynamic_assets__/assets.codepen.io/123/door.png')
+    const script = rewriteSnapshotAssets(
+      'const base="https://assets.codepen.io/123/";base+"door.png"',
+      [],
+      prefix,
+      ['https://assets.codepen.io'],
+    )
+    expect(runInNewContext(script)).toBe(prefix + alias)
+    expect(
+      runInNewContext(
+        rewriteSnapshotAssets(
+          'const host="https://assets.codepen.io";host+"/123/door.png"',
+          [],
+          prefix,
+          ['https://assets.codepen.io'],
+        ),
+      ),
+    ).toBe(prefix + alias)
+    expect(
+      rewriteSnapshotAssets(
+        '<img src="//assets.codepen.io/123/door.png">',
+        [{ sourceUrl: url, path: '/cached.png' }],
+        prefix,
+      ),
+    ).toContain('src="' + prefix + '/cached.png"')
+    for (const invalid of [
+      'https://example.com/a.png',
+      'https://assets.codepen.io/123/a.png?width=100',
+      'https://assets.codepen.io/123/CON.png',
+      'https://assets.codepen.io/123/a%2Fb.png',
+      'http://assets.codepen.io/a.png',
+    ])
+      expect(dynamicAssetPath(invalid)).toBe(null)
+    expect(() => rewriteSnapshotAssets('', [], prefix, ['https://example.com'])).toThrow(
+      'INVALID_DYNAMIC_ASSET_ORIGIN',
+    )
+  })
+  it('복사한 외부 CSS의 상대 폰트·이미지 주소를 원래 CSS 위치로 해석한다', () => {
+    const text =
+      '.a{background:url(../image.png)}@font-face{src:url("./font.woff2")} .b{mask:url(#shape);background:url(data:image/png;base64,AA==)}'
+    const result = resolveStylesheetUrls(text, 'https://assets.codepen.io/123/css/style.css')
+    expect(result).toContain('url("https://assets.codepen.io/123/image.png")')
+    expect(result).toContain('url("https://assets.codepen.io/123/css/font.woff2")')
+    expect(result).toContain('url(#shape)')
+    expect(result).toContain('url(data:image/png;base64,AA==)')
+  })
+})

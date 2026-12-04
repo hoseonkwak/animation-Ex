@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6xh70ab4hz6zdgbfkdtsr/c61a0bd1c71aed7cdcaa/"><!-- Source and license: /runtime/bulk-01m7a6xh70ab4hz6zdgbfkdtsr/c61a0bd1c71aed7cdcaa/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Knockout Text Transition</title>
+
+    <link rel="canonical" href="https://codepen.io/ebrewe/pen/BQaMvy">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css">
+  
+<style>
+#container {
+  width: 100%;
+  height: 101vh;
+}
+
+.instructions {
+  position: fixed;
+  top: 10px;
+  width: 100%;
+  text-align: center;
+  color: white;
+  z-index: 400;
+}
+
+.slide {
+  width: 100%;
+  height: 100vh;
+  background: transparent no-repeat center center fixed;
+  background-size: cover;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transition: all 1s ease-out !important;
+}
+.slide.one {
+  background-image: url("https://b922bde52f23a8481830-83cb7d8d544f653b52d1a1621f05ea9d.ssl.cf3.rackcdn.com/images/_1920x1296_crop_center-center/Mostar-Bridge-dive-Desktop-v2.jpg");
+  z-index: 100;
+}
+.slide.two {
+  background-image: url("https://b922bde52f23a8481830-83cb7d8d544f653b52d1a1621f05ea9d.ssl.cf3.rackcdn.com/images/_1920x1296_crop_center-center/Palouse_Portland-desktop_v2.jpg");
+  z-index: -1;
+}
+.slide.transition {
+  transition: all 1s ease-out;
+  top: -100%;
+}
+
+.mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #2f407c;
+  opacity: 0;
+  z-index: 100;
+  transition: all 1s ease-out;
+}
+.mask.active {
+  opacity: 0.9;
+}
+.mask.transition {
+  top: -100%;
+}
+
+.numbers {
+  display: block;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  margin-left: -60px;
+  font-size: 200px;
+  z-index: 100;
+  line-height: 100vh;
+  text-align: center;
+  font-weight: 900;
+  transition: all 1.2s ease-in-out, opacity 0.5s ease-out;
+  background: transparent url("https://b922bde52f23a8481830-83cb7d8d544f653b52d1a1621f05ea9d.ssl.cf3.rackcdn.com/images/_1920x1296_crop_center-center/Palouse_Portland-desktop_v2.jpg") no-repeat center center fixed;
+  background-size: cover;
+  color: white;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  z-index: 300;
+  Padding-top: 50%;
+  opacity: 0;
+}
+.numbers:nth-of-type(2) {
+  margin-left: 60px !important;
+  transition: all 1.8s ease-in-out, opacity 0.5s ease-out;
+}
+.numbers.down {
+  background-image: url("https://b922bde52f23a8481830-83cb7d8d544f653b52d1a1621f05ea9d.ssl.cf3.rackcdn.com/images/_1920x1296_crop_center-center/Mostar-Bridge-dive-Desktop-v2.jpg");
+}
+.numbers.active {
+  Padding-top: 0;
+  opacity: 1;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="container">
+  <div class="slide one">
+    <div class="numbers">2</div>
+    <div class="numbers">5</div>
+    <div class="mask"></div>
+  </div>
+  <div class="slide two"></div>
+</div>
+<div class="instructions">(scroll to transition)</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script id="rendered-js">
+// Should properly scope this
+// should put proper checking on state. Ah well
+
+window.onload = function () {
+  var mc = new Hammer(document.querySelector('#container'), {});
+
+  var pannedDown = false,
+  pannedUp = false,
+  lastScroll = 0;
+
+  var mask = document.querySelector('.mask'),
+  theNumbers = document.querySelectorAll('.numbers'),
+  numbers = theNumbers[0],
+  numbers2 = theNumbers[1],
+  scene1 = document.querySelector(".one");
+
+  window.onscroll = function () {
+    var newScroll = window.scrollY;
+    if (newScroll > lastScroll) {
+      panDown();
+    }
+    if (newScroll < lastScroll) {
+      panUp();
+    }
+    lastScroll = newScroll;
+  };
+
+  const panDown = () => {
+    if (pannedDown) return false;
+    pannedDown = true;
+    //console.log(pannedDown)
+    numbers.className = "numbers active";
+    numbers2.className = "numbers active";
+    setTimeout(() => {
+      mask.className = "mask active";}, 800);
+    setTimeout(() => {
+      //mask.className = "mask active transition"
+      scene1.className = "slide one transition";
+      //numbers.className = "numbers";
+      pannedUp = false;
+
+    }, 1800);
+  };
+
+  const panUp = () => {
+    if (pannedUp || !pannedDown) return false;
+    pannedUp = true;
+    numbers.className = "numbers active down";
+    numbers2.className = "numbers active down";
+
+    scene1.className = "slide one";
+    setTimeout(() => {
+      mask.className = "mask active";
+      numbers.className = "numbers down";
+      numbers2.className = "numbers down";
+
+    }, 1000);
+    setTimeout(() => {
+      mask.className = "mask";
+      pannedDown = false;
+    }, 1600);
+  };
+
+
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

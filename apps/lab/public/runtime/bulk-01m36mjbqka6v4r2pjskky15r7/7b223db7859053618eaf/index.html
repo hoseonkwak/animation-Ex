@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36mjbqka6v4r2pjskky15r7/7b223db7859053618eaf/"><!-- Source and license: /runtime/bulk-01m36mjbqka6v4r2pjskky15r7/7b223db7859053618eaf/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Sci-Fi Target</title>
+
+    <link rel="canonical" href="https://codepen.io/vinzdef/pen/oJMRxp">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Orbitron:700,900">
+  
+<style>
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+html, body {
+  background: #2b2b2b;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  font-size: 10px;
+}
+@media (min-width: 768px) {
+  html, body {
+    font-size: 16px;
+  }
+}
+
+.container {
+  opacity: 0;
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  max-width: calc(98% - 50px);
+  max-height: calc(98% - 50px);
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 50px;
+  margin: auto;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+svg circle {
+  stroke-width: 5;
+  fill: none;
+  opacity: 0.9;
+  stroke-dashoffset: 10;
+  stroke-dasharray: 50 30;
+  stroke-linecap: bevel;
+}
+
+.sea {
+  stroke: #A2CCB6;
+  stroke-dashoffset: 20;
+}
+
+.sand {
+  stroke: #FCEEB5;
+  stroke-dashoffset: 60;
+}
+
+.peach {
+  stroke: #EE786E;
+  stroke-dashoffset: 100;
+}
+
+.sun {
+  fill: #EBC9B7;
+  stroke: none;
+  opacity: 1;
+}
+
+.dot {
+  fill: #5b5b5b;
+  stroke: #7b7b7b;
+  stroke-width: 0;
+}
+
+.status {
+  position: absolute;
+  bottom: 1rem;
+  padding: 10px 20px 8px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  background: rgba(59, 59, 59, 0.6);
+  width: 100%;
+  max-width: 600px;
+  display: inline-block;
+  font-family: "Orbitron";
+  font-weight: lighter;
+  text-transform: uppercase;
+  color: #6b6b6b;
+  line-height: 1.5em;
+}
+@media (min-width: 768px) {
+  .status {
+    padding: 20px 40px 16px;
+  }
+}
+.status__text {
+  display: inline-block;
+  padding-left: 5px;
+  font-weight: 900;
+  color: #7b7b7b;
+  -webkit-font-smoothing: antialiased;
+}
+.status__right {
+  opacity: 0;
+  display: inline-block;
+  float: right;
+}
+
+svg {
+  overflow: visible;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+	<svg class="target" viewBox="0 0 800 800" style="overflow: visible">
+		<circle class="sea" cy="400" cx="400" r="320"></circle>
+		<circle class="peach" cy="400" cx="400" r="320"></circle>
+		<circle class="sand" cy="400" cx="400" r="320"></circle>
+		<circle class="dot" cy="400" cx="400" r="5"></circle>
+	</svg>
+	
+</div>
+
+<div class="status">
+	Status: <div class="status__text"></div>
+	<div class="status__right">Hold to aim</div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"></script>
+    <script id="rendered-js">
+const sea = document.querySelector('.sea');
+const sand = document.querySelector('.sand');
+const peach = document.querySelector('.peach');
+const dot = document.querySelector('.dot');
+const container = document.querySelector('.container');
+const status = document.querySelector('.status');
+const statusText = document.querySelector('.status__text');
+const statusRight = document.querySelector('.status__right');
+
+const target = document.querySelector('.target');
+let targetSize = { w: null, h: null };
+onResize();
+
+const intro = new TimelineMax({ delay: 0.3 });
+const aim = new TimelineMax({ paused: true });
+
+const REDUCTION_F = 4;
+const MOUSE = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+let STATUS;
+let _dirty = false;
+
+setStatus('booting...');
+
+intro.timeScale(1.5);
+intro.set(container, { opacity: 1 }, 0);
+
+intro.fromTo(sea, 5, { strokeDashoffset: 0 }, { strokeDashoffset: 2000, ease: Power2.easeInOut }, 0);
+intro.fromTo(sand, 5, { strokeDashoffset: 0 }, { strokeDashoffset: 200, ease: Expo.easeInOut }, 0);
+intro.fromTo(peach, 5, { strokeDashoffset: -75 }, { strokeDashoffset: -320, ease: Power3.easeInOut }, 0);
+
+intro.fromTo(sea, 5, { strokeDasharray: '1 30' }, { strokeDasharray: '2 30', ease: Power2.easeInOut }, 0);
+intro.fromTo(sand, 5, { strokeDasharray: '30 35' }, { strokeDasharray: '20 45', ease: Expo.easeInOut }, 0);
+intro.fromTo(peach, 5, { strokeDasharray: '40 60' }, { strokeDasharray: '30 180', ease: Power3.easeInOut }, 0);
+
+intro.fromTo(sea, 5, { strokeWidth: 20 }, { strokeWidth: 5, ease: Power2.easeInOut }, 0);
+intro.fromTo(sand, 5, { strokeWidth: 10 }, { strokeWidth: 70, ease: Expo.easeInOut }, 0);
+intro.fromTo(peach, 5, { strokeWidth: 16 }, { strokeWidth: 110, ease: Power3.easeInOut }, 0);
+
+intro.fromTo(sea, 2, { attr: { r: 0 } }, { attr: { r: 300 }, ease: Power2.easeOut }, 0);
+intro.fromTo(sand, 2, { attr: { r: 0 } }, { attr: { r: 340 }, ease: Expo.easeOut }, 0);
+intro.fromTo(peach, 2, { attr: { r: 0 } }, { attr: { r: 240 }, ease: Power3.easeOut }, 0);
+
+intro.fromTo(sea, 5, { attr: { r: 300 } }, { attr: { r: 340 }, ease: Power2.easeInOut }, 0);
+intro.fromTo(sand, 5, { attr: { r: 340 } }, { attr: { r: 280 }, ease: Expo.easeInOut }, 0);
+intro.fromTo(peach, 5, { attr: { r: 240 } }, { attr: { r: 340 }, ease: Power3.easeInOut }, 0);
+
+intro.fromTo(sea, 5, { rotation: 0 }, { rotation: -1000, transformOrigin: 'center', ease: Expo.easeInOut }, 0);
+intro.fromTo(sand, 5, { rotation: 0 }, { rotation: -180, transformOrigin: 'center', ease: Power3.easeInOut }, 0);
+intro.fromTo(peach, 5, { rotation: 0 }, { rotation: 180, transformOrigin: 'center', ease: Power3.easeInOut }, 0);
+
+intro.fromTo(dot, 4, { attr: { r: 0 } }, { attr: { r: 5 }, ease: Power2.easeInOut }, 0);
+intro.to(dot, 2, { strokeWidth: 3, ease: Expo.easeInOut }, 4);
+// aim.to(dot, 0.3, {strokeWidth: 1, ease: Expo.easeInOut}, 0)
+
+aim.timeScale(0.7);
+aim.to(sea, 1, { strokeWidth: 15, ease: Power2.easeInOut }, 0);
+// aim.to(sea, 0.5, {fill:'#393939', ease: Power0.easeNone}, 0.5)
+// aim.to(sea, 1, {strokeDasharray: '100 80', ease: Power2.easeInOut}, 0)
+aim.to(sea, 1, { attr: { r: 380 }, ease: Power2.easeInOut }, 0);
+aim.to(sea, 0.3, { strokeWidth: 2, ease: Power2.easeInOut }, 0.3);
+
+aim.to(peach, 1, { attr: { r: 320 }, ease: Expo.easeInOut }, 0);
+aim.to(peach, 0.5, { fill: '#3b3b3b', ease: Power0.easeNone }, 0.5);
+aim.to(peach, 1, { strokeDasharray: '10 157', ease: Expo.easeInOut }, 0);
+aim.to(peach, 1, { strokeWidth: 4, ease: Expo.easeInOut }, 0);
+aim.to(peach, 1, { strokeDashoffset: 320, ease: Power3.easeInOut }, 0.1);
+
+aim.to(sand, 1, { attr: { r: 200 }, ease: Expo.easeInOut }, 0);
+aim.to(sand, 0.5, { fill: '#4b4b4b', ease: Power0.easeNone }, 0.5);
+aim.to(sand, 1, { strokeDasharray: '3 417', ease: Expo.easeInOut }, 0);
+aim.to(sand, 1, { strokeWidth: 30, ease: Expo.easeInOut }, 0);
+aim.to(sand, 1, { strokeDashoffset: 143, ease: Power3.easeInOut }, 0);
+aim.to(sand, 1, { rotation: 10, transformOrigin: 'center', ease: Power3.easeInOut }, 0.2);
+
+aim.to(sand, 0.5, { scale: 0.7, transformOrigin: 'center', ease: Expo.easeInOut }, 1);
+aim.to(sand, 0.5, { strokeWidth: 80, ease: Expo.easeInOut }, 1);
+
+aim.to(dot, 0.6, { scale: 0.55, transformOrigin: 'center', ease: Expo.easeOut }, 0.7);
+aim.to(dot, 0.5, { strokeWidth: 10, ease: Expo.easeIn }, 0.6);
+aim.fromTo(sea, 0.2, { strokeDasharray: '2 30' }, { strokeDasharray: '100 20', ease: Expo.easeOut }, 0.6);
+aim.to(sea, 0.3, { strokeWidth: 10, ease: Power2.easeInOut }, 0.6);
+
+intro.eventCallback('onComplete', _ => {
+  document.body.addEventListener('mousedown', _ => {
+    aim.timeScale(0.7);
+    aim.play();
+    setStatus('acquiring target');
+  });
+
+  document.body.addEventListener('mouseup', _ => {
+    aim.timeScale(1.2);
+    aim.reverse();
+    setStatus('unlocking');
+  });
+
+  TweenMax.to(statusRight, 0.5, { opacity: 1, delay: 0.05 });
+  TweenMax.from(statusRight, 0.6, { y: 10, ease: Power2.easeOut });
+  setStatus('ready');
+});
+
+aim.eventCallback('onComplete', _ => {
+  setStatus('target locked');
+  updateTarget();
+});
+
+aim.eventCallback('onReverseComplete', _ => {
+  setStatus('ready');
+});
+
+
+var statusChangeTl;
+function setStatus(s) {
+  STATUS = s;
+
+  if (statusChangeTl) statusChangeTl.kill();
+  statusChangeTl = new TimelineMax();
+
+  statusChangeTl.to(statusText, 0.3, { opacity: 0, onComplete: _ => {
+      statusText.textContent = STATUS;
+    } }, 0);
+  statusChangeTl.to(statusText, 0.3, { y: 10, ease: Power2.easeIn }, 0);
+
+  statusChangeTl.to(statusText, 0.3, { y: 0, ease: Power2.easeOut }, 0.3);
+  statusChangeTl.to(statusText, 0.3, { opacity: 1 }, 0.3);
+
+  let color;
+  if (s.indexOf('acquiring') !== -1) {
+    color = 'orange';
+  } else if (s.indexOf('unlocking') !== -1) {
+    color = 'red';
+  } else if (s.indexOf('ready') !== -1) {
+    color = '#22bb22';
+  } else if (s.indexOf('locked') !== -1) {
+    color = 'cyan';
+  } else if (s.indexOf('booting') !== -1) {
+    return;
+  }
+
+  statusChangeTl.set(statusText, { color }, 0.3);
+}
+
+window.onmousemove = function ({ clientX, clientY }) {
+  MOUSE.x = clientX;
+  MOUSE.y = clientY;
+  _dirty = true;
+};
+
+requestAnimationFrame(update);
+function update() {
+  requestAnimationFrame(update);
+  if (_dirty) {
+    updateTarget();
+    _dirty = false;
+  }
+}
+
+function updateTarget() {
+  if (STATUS.indexOf('booting') !== -1) return;
+
+  const sandLimit = peach.getBoundingClientRect().width / (4 * REDUCTION_F);
+  const sandX = map(MOUSE.x, 0, window.innerWidth, sandLimit, -sandLimit);
+  const sandY = map(MOUSE.y, 0, window.innerHeight, sandLimit, -sandLimit);
+  TweenMax.to(sand, 0.5, { x: sandX, y: sandY, ease: Expo.easeOut });
+
+  const dotLimit = STATUS.indexOf('locked') === -1 ?
+  sand.getBoundingClientRect().width / (2 * REDUCTION_F) :
+  sandLimit;
+
+  const dotX = map(MOUSE.x, 0, window.innerWidth, dotLimit, -dotLimit);
+  const dotY = map(MOUSE.y, 0, window.innerHeight, dotLimit, -dotLimit);
+  TweenMax.to(dot, 0.3, { x: dotX, y: dotY, ease: Elastic.easeOut.config(1, 0.75) });
+
+  const peachLimit = sea.getBoundingClientRect().width / (8 * REDUCTION_F);
+  const peachX = map(MOUSE.x, 0, window.innerWidth, peachLimit, -peachLimit);
+  const peachY = map(MOUSE.y, 0, window.innerHeight, peachLimit, -peachLimit);
+  TweenMax.to(peach, 0.5, { x: peachX, y: peachY, ease: Expo.easeOut });
+
+  const seaLimit = dotLimit / (2 * REDUCTION_F);
+  const seaX = map(MOUSE.x, 0, window.innerWidth, seaLimit, -seaLimit);
+  const seaY = map(MOUSE.y, 0, window.innerHeight, seaLimit, -seaLimit);
+  TweenMax.to(sea, 0.5, { x: seaX, y: seaY, ease: Expo.easeOut });
+
+  // target.style.transform = `translate(${MOUSE.x - targetSize.w}px, ${MOUSE.y - targetSize.h}px)`
+}
+
+function onResize() {
+  const { width, height } = target.getBoundingClientRect();
+  targetSize = {
+    w: width / 2,
+    h: height / 2 };
+
+}
+window.addEventListener('resize', onResize);
+
+// adaptation of https://p5js.org/reference/#/p5/map
+function map(n, start1, stop1, start2, stop2) {
+  var newval = (n - start1) / (stop1 - start1) * (stop2 - start2) + start2;
+
+  if (start2 < stop2) {
+    return constrain(newval, start2, stop2);
+  } else {
+    return constrain(newval, stop2, start2);
+  }
+}
+
+// adaptation of https://p5js.org/reference/#/p5/constrain
+function constrain(n, low, high) {
+  return Math.max(Math.min(n, high), low);
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

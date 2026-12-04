@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xds80ad4k92pj6c8w810q5/6efe6956dfed8dd69281/"><!-- Source and license: /runtime/bulk-01m4xds80ad4k92pj6c8w810q5/6efe6956dfed8dd69281/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>[canvas_particle]SPEEDY</title>
+
+    <link rel="canonical" href="https://codepen.io/ma_suwa/pen/wvGjLyd">
+  
+  
+  
+  
+<style>
+*{
+  margin: 0;
+}
+.canvasTTL p{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateY(-50%) translateX(-50%) scale(1.0,1.2);
+  text-align: center;
+  vertical-align: middle;
+  margin: auto;
+  letter-spacing: 0px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 6vw;
+  color: #fff;
+}
+@media screen and (max-width: 1024px) {
+  .canvasTTL p{
+    font-size: 12vw;
+  }
+}
+#myCanvas canvas{
+  background: #03a9f4;
+  height: 100%;
+  width: 100%;
+  position: absolute;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">  
+<!-- Stats.js -->
+  <script src="https://dl.dropbox.com/s/m1qor6z15o64wkc/stats.min.js?dl=0"></script>
+  <!-- dat.gui.js -->
+  <script src="https://dl.dropbox.com/s/sk7fbhx9burholi/dat.gui.min.js?dl=0"></script>
+  <link href="https://fonts.googleapis.com/css?family=Oswald:400&amp;display=swap" rel="stylesheet">
+<div id="myCanvas">
+  <canvas></canvas>
+</div>
+<div class="canvasTTL">
+  <p>SPEEDY</p>
+</div>
+  
+    <script id="rendered-js">
+(function () {
+
+  window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+
+  var canvas = document.querySelector("canvas");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  var ctx = canvas.getContext("2d");
+  ctx.globalCompositeOperation = "source-over"; //合成方法
+
+  //stats.js
+  var stats = new Stats();
+  document.body.appendChild(stats.dom);
+
+  var particles = [];
+  var pIndex = 0;
+  var x, y, frameId;
+
+  //Particle作成
+  function Particle(height, color, vx, gravity, life) {
+    this.x = getRandom(-canvas.width / 4, canvas.width);
+    this.y = canvas.height * Math.random();
+    this.vx = vx;
+    this.gravity = gravity;
+    particles[pIndex] = this;
+    this.id = pIndex;
+    pIndex++;
+    this.life = 0;
+    this.height = height;
+    this.width = 0;
+    this.color = color;
+    this.maxlife = life;
+  };
+  Particle.prototype.draw = function () {
+    this.vx *= this.gravity;
+    this.width += this.vx;
+    this.x += this.vx;
+    ctx.strokeStyle = this.color;
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.lineTo(this.x + this.width, this.y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.lineWidth = this.height;
+
+    this.life++;
+    if (this.life >= this.maxlife) {
+      delete particles[this.id];
+    }
+  };
+
+
+  //GUI
+  var params;
+  function setGUI() {
+
+    params = {
+      'amount': 2,
+      'bg_color': "#004ea7",
+      'height': 3,
+      'color': "#ffffff",
+      'vx': 3,
+      'gravity': 1.2 };
+
+
+    var gui = new dat.GUI();
+    gui.add(params, 'amount', 1.0, 10).step(1);
+    gui.addColor(params, 'bg_color');
+    gui.add(params, 'height', 1.0, 10).step(1);
+    gui.addColor(params, 'color');
+    gui.add(params, 'vx', 1.0, 10).step(1);
+    gui.add(params, 'gravity', 1.0, 1.5).step(0.01);
+
+  }
+  setGUI();
+
+  function rotate() {
+    ctx.rotate(params.rotate);
+    console.log("2");
+  }
+
+  //アニメーション
+  function loop() {
+    ctx.fillStyle = params.bg_color;
+    ctx.globalAlpha = 0.4;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    canvas.style.background = params.bg_color; //背景色変更
+    for (var i = 0; i < params.amount; i++) {
+      new Particle(getRandom(1, params.height), params.color, getRandom(1, params.vx), params.gravity, 300); //height,color,vx,life
+    }
+    for (var i in particles) {
+      particles[i].draw();
+    }
+    frameId = requestAnimationFrame(loop);
+    if (frameId % 2 == 0) {return;} //60fpsを30fpsにする
+    stats.update();
+  }
+  loop();
+
+  //全画面リサイズ
+  window.addEventListener("resize", function () {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    x = canvas.width / 2;
+    y = canvas.height / 2;
+  });
+
+  function getRandom(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

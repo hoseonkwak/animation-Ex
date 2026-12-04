@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48wg1whbev9cfm5fkemmsk8/68871cfb395983d48455/"><!-- Source and license: /runtime/bulk-01m48wg1whbev9cfm5fkemmsk8/68871cfb395983d48455/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>How do I get a custom colored underline that will span multiple lines?</title>
+
+    <link rel="canonical" href="https://codepen.io/Wking/pen/BdmpVx">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans|Playfair+Display:700" rel="stylesheet">
+  
+  
+  
+<style>
+body {
+  width: 80%;
+  margin: 10vw auto;
+}
+
+.heading {
+  font-family: "Playfair Display", serif;
+  font-size: 10vw;
+}
+
+.subheading {
+  font-family: "Open Sans", sans-serif;
+  font-size: 1em;
+  line-height: 1.5;
+}
+
+@media screen and (min-width: 40em) {
+  body {
+    width: 50%;
+  }
+
+  .heading {
+    font-size: 6vw;
+  }
+
+  .subheading {
+    font-size: 1.75vw;
+  }
+}
+/*================================================
+Start Important Part
+==================================================*/
+.underline--magical {
+  background-image: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 0.2em;
+  background-position: 0 88%;
+  transition: background-size 0.25s ease-in;
+}
+.underline--magical:hover {
+  background-size: 100% 88%;
+}
+
+/*================================================
+End Important Part
+==================================================*/
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <h1 class="heading">Look At This <span class="underline--magical">Pretty</span> Underline</h1>
+<h2 class="subheading">Wow this one  is super incredibly cool, and this <span class="underline--magical">one is on Multiple Lines!</span> I wish I had found this like thirty projects ago when I was representing the lollipop guild.</h2>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.26.0/polyfill.min.js"></script>
+    <script id="rendered-js">
+// VARIABLES
+const magicalUnderlines = Array.from(document.querySelectorAll('.underline--magical'));
+
+const gradientAPI = 'https://gist.githubusercontent.com/wking-io/3e116c0e5675c8bcad8b5a6dc6ca5344/raw/4e783ce3ad0bcd98811c6531e40256b8feeb8fc8/gradient.json';
+
+// HELPER FUNCTIONS
+
+// 1. Get random number in range. Used to get random index from array.
+const randNumInRange = max => Math.floor(Math.random() * (max - 1));
+
+// 2. Merge two separate array values at the same index to 
+// be the same value in new array.
+const mergeArrays = (arrOne, arrTwo) => arrOne.
+map((item, i) => `${item} ${arrTwo[i]}`).
+join(', ');
+
+// 3. Curried function to add a background to array of elms
+const addBackground = elms => color => {
+  elms.forEach(el => {
+    el.style.backgroundImage = color;
+  });
+};
+// 4. Function to get data from API
+const getData = async url => {
+  const response = await fetch(url);
+  const data = await response.json();
+  return data.data;
+};
+
+// 5. Partial Application of addBackground to always apply 
+// background to the magicalUnderlines constant
+const addBackgroundToUnderlines = addBackground(magicalUnderlines);
+
+// GRADIENT FUNCTIONS
+
+// 1. Build CSS formatted linear-gradient from API data
+const buildGradient = obj => `linear-gradient(${obj.direction}, ${mergeArrays(obj.colors, obj.positions)})`;
+
+// 2. Get single gradient from data pulled in array and
+// apply single gradient to a callback function
+const applyGradient = async (url, callback) => {
+  const data = await getData(url);
+  const gradient = buildGradient(data[randNumInRange(data.length)]);
+  callback(gradient);
+};
+
+// RESULT
+applyGradient(gradientAPI, addBackgroundToUnderlines);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

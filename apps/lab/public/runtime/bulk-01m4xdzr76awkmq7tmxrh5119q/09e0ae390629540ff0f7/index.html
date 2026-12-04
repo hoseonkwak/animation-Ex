@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdzr76awkmq7tmxrh5119q/09e0ae390629540ff0f7/"><!-- Source and license: /runtime/bulk-01m4xdzr76awkmq7tmxrh5119q/09e0ae390629540ff0f7/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>[Three.js] paints_shader</title>
+
+    <link rel="canonical" href="https://codepen.io/ma_suwa/pen/dyYypoK">
+  
+  
+  
+  
+<style>
+*{
+          padding: 0;
+          margin: 0;
+      }
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  
+      <div id="container"></div>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/89/three.min.js"></script>
+
+      <script id="vertexShader" type="x-shader/x-vertex">
+          void main() {
+              gl_Position = vec4( position, 1.0 );
+          }
+      </script>
+    
+<!--  参考 http://glslsandbox.com/e#59252.0 -->
+      <script id="fragmentShader" type="x-shader/x-fragment">
+      #ifdef GL_ES
+      precision mediump float;
+      #endif
+
+      uniform float time;
+      uniform vec2 resolution;
+        
+      float noise(vec2 p) {
+        p=(p);
+        return fract(sin(p.x*45.11+p.y*97.23)*878.73+733.17)*2.-1.0;
+      }      
+        
+      float map(vec2 p) {
+        return length(p) - 0.2;
+      }
+        
+
+      void main() {
+          vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) / min(resolution.x, resolution.y);
+          vec3 col;
+          vec3 color = vec3(1.,1.,1.);
+        
+          for(float j = 0.0; j < 4.0; j++){
+              for(float i = 1.; i <8.0; i++){
+                  uv.x += (1.0*(
+                    0.2/(i+j) * sin(i*atan(time)*2.*uv.y + (time*0.1) + i*j) 
+                  ));
+                  uv.y+= (1.0*(
+                   1.0/(i+j) * cos(i*0.6*uv.x + (time*0.05) + i*j) 
+                  ));
+              }
+            uv.x += noise(sin(uv+time))*0.01;
+            uv.y += noise(cos(uv+time))*0.2;
+            col[int(j)] = clamp((abs(uv.x+uv.y)), 0.2, 1.0);
+          }
+        
+          vec3 bg = vec3(0.9,0.9,0.8);
+          color = mix(
+            col,
+            bg,
+            smoothstep(0.0,abs(sin(time*0.05))*3.0,map(uv))
+          );
+        
+          gl_FragColor = vec4(color, 1.);
+      }
+
+      </script>
+  
+  
+    <script id="rendered-js">
+var container;
+var camera, scene, renderer;
+var uniforms;
+
+init();
+animate();
+
+function init() {
+  container = document.getElementById('container');
+
+  camera = new THREE.Camera();
+  camera.position.z = 1;
+
+  scene = new THREE.Scene();
+
+  var geometry = new THREE.PlaneBufferGeometry(2, 2);
+
+  uniforms = {
+    time: { type: "f", value: 1.0 },
+    resolution: { type: "v2", value: new THREE.Vector2() } };
+
+
+  var material = new THREE.ShaderMaterial({
+    uniforms: uniforms,
+    vertexShader: document.getElementById('vertexShader').textContent,
+    fragmentShader: document.getElementById('fragmentShader').textContent });
+
+
+  var mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  renderer = new THREE.WebGLRenderer();
+  renderer.setPixelRatio(window.devicePixelRatio);
+
+  container.appendChild(renderer.domElement);
+
+  onWindowResize();
+  window.addEventListener('resize', onWindowResize, false);
+
+}
+
+function onWindowResize(event) {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  uniforms.resolution.value.x = renderer.domElement.width;
+  uniforms.resolution.value.y = renderer.domElement.height;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  render();
+}
+
+function render() {
+  uniforms.time.value += 0.05;
+  renderer.render(scene, camera);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

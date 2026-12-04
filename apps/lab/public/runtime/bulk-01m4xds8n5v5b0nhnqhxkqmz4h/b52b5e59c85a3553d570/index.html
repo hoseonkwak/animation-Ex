@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xds8n5v5b0nhnqhxkqmz4h/b52b5e59c85a3553d570/"><!-- Source and license: /runtime/bulk-01m4xds8n5v5b0nhnqhxkqmz4h/b52b5e59c85a3553d570/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Canvas Wavy Lines (v2)</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/RwPmEPW">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+*{
+  width:100%;
+  height:100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="c"></canvas>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.2.6/gsap.min.js"></script>
+    <script id="rendered-js">
+// Customize these...
+var n = 800, //points in the line
+speed = 30,
+amp = 400, // base amplitude
+rand = 0, //modifies amp
+cycles = 7,
+pan = window.innerWidth; //adjust panning to make a smoother lateral movement
+
+// ...not these
+var c = document.getElementById("c"),
+ctx = c.getContext("2d"),
+cw = c.width = window.innerWidth,
+ch = c.height = window.innerHeight,
+particles = [],
+Particle = function (index) {
+  this.x = this.y = this.index = this.alpha = index;
+  this.dur = 100 / speed;
+  this.draw = function () {ctx.globalAlpha = this.alpha;ctx.lineTo(this.x, this.y);};
+};
+
+
+
+function setParticle(p) {
+  gsap.timeline({ defaults: { duration: p.dur }, repeat: -1, yoyo: true }).
+  fromTo(p, {
+    x: (pan + cw) / n * (p.index + 1),
+    y: ch / 2 + gsap.utils.random(amp, amp + rand) * Math.cos(p.index / n * cycles),
+    alpha: 0.9 },
+  {
+    y: ch / 2 - gsap.utils.random(amp, amp + rand) * Math.cos(p.index / n * cycles),
+    yoyo: true,
+    repeat: 1,
+    ease: Sine.easeInOut }).
+
+  to(p, {
+    duration: p.dur * 2,
+    x: '-=' + (pan - n),
+    ease: Sine.easeInOut },
+  0);
+}
+
+
+// First run & handle resize
+for (var i = 0; i < n; i++) {if (window.CP.shouldStopExecution(0)) break;particles.push(new Particle(i));}window.CP.exitedLoop(0);
+window.addEventListener('resize', init);
+init();
+
+function init() {
+  cw = c.width = window.innerWidth;
+  ch = c.height = window.innerHeight;
+  for (var i = 0; i < n; i++) {if (window.CP.shouldStopExecution(1)) break;
+    TweenMax.killTweensOf(particles[i]);
+    setParticle(particles[i]);
+  }window.CP.exitedLoop(1);
+}
+colorBase = 240;
+
+gsap.ticker.add(function () {
+  colorBase += 0.2;
+  ctx.globalAlpha = 0.05;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'hsl(' + colorBase + ', 100%,50% )'; //"#a00070";
+  ctx.fillRect(0, 0, cw, ch);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = "#aaa";
+  ctx.beginPath();
+  ctx.moveTo(-n, ch / 2);
+  for (var i = 0; i < n; i++) {if (window.CP.shouldStopExecution(2)) break;particles[i].draw();}window.CP.exitedLoop(2);
+  ctx.stroke();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

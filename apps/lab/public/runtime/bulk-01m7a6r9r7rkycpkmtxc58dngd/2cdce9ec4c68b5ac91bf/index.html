@@ -1,0 +1,688 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6r9r7rkycpkmtxc58dngd/2cdce9ec4c68b5ac91bf/"><!-- Source and license: /runtime/bulk-01m7a6r9r7rkycpkmtxc58dngd/2cdce9ec4c68b5ac91bf/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>CSS-only Calendar Conundrum 📆🤔 | @keyframers 1.11.0</title>
+
+    <link rel="canonical" href="https://codepen.io/shshaw/pen/pKpwWN">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Roboto+Condensed");
+input[type=radio] {
+  position: absolute;
+  opacity: 0;
+}
+
+.ui-calendar {
+  position: relative;
+}
+
+.ui-header {
+  cursor: pointer;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(3vmin);
+  width: 100%;
+  height: 9vmin;
+  line-height: 9vmin;
+  text-transform: uppercase;
+}
+.ui-header > .ui-text {
+  position: absolute;
+  height: 100%;
+  transform: translateX(0);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  letter-spacing: inherit;
+}
+.ui-header > .ui-text.-month-year {
+  opacity: 0;
+}
+
+/* ---------------------------------- */
+.ui-grid {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 9vmin;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.ui-column,
+.ui-row {
+  position: absolute;
+  border: solid 0px;
+  border-color: #797979;
+  transform-origin: top right;
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.55, 1);
+  transition-property: transform, border-color;
+}
+
+.ui-row {
+  left: 0;
+  right: 0;
+  border-top-width: 1px;
+}
+
+.ui-column {
+  top: 0;
+  bottom: 0;
+  border-left-width: 1px;
+}
+
+.ui-row {
+  transform: translate(6.75vmin, calc( -7.3125vmin + (var(--row) - 1) * 6.75vmin / var(--rows) )) scaleX(0.0975);
+  transition-delay: calc(var(--row) * 60ms);
+}
+
+.ui-column {
+  transform: translate(calc( -8.4375vmin + ((var(--columns)) * 9vmin) + (var(--col) - 1) * 6.75vmin / var(--columns) ), -7.3125vmin) scaleY(0.1275);
+  transition-delay: calc( ( (var(--columns) - var(--col)) * 60ms ));
+}
+
+.ui-calendar:focus .ui-column,
+.ui-calendar:focus .ui-row {
+  border-color: #E3E3E3;
+}
+.ui-calendar:focus .ui-row {
+  transform: translate(0em, calc( (var(--row) - 1) * 9vmin )) scaleX(1);
+  transition-delay: calc(var(--row) * 40ms);
+}
+.ui-calendar:focus .ui-column {
+  transform: translate(calc( (var(--col) - 1) * 9vmin ), 0em) scaleY(1);
+  transition-delay: calc( ( (var(--columns) - var(--col)) * 40ms ));
+}
+
+/* ---------------------------------- */
+.ui-text {
+  white-space: nowrap;
+  font-size: 3vmin;
+}
+.ui-text.-month-year:before, .ui-text.-month-year:after {
+  position: absolute;
+  content: "";
+  top: 3vmin;
+  height: 3vmin;
+  width: 3vmin;
+  border: 2px solid gray;
+  border-right: none;
+  border-bottom: none;
+  transition-duration: 0.8s;
+}
+.ui-text.-month-year:before {
+  transform: scale(1, 1) translateX(0) rotate(-45deg);
+  transition-delay: 0.4s;
+  left: -18vmin;
+}
+.ui-text.-month-year:after {
+  transform: scale(1, 1) translateX(0) rotate(135deg);
+  transition-delay: 0.8s;
+  right: -18vmin;
+}
+
+.ui-day {
+  display: flex;
+  position: absolute;
+  height: 9vmin;
+  width: 9vmin;
+  justify-content: center;
+  align-items: center;
+  transform: translate(var(--x, 0), var(--y));
+  font-size: 3vmin;
+  cursor: pointer;
+}
+.ui-day:before {
+  content: attr(data-day);
+  transition-delay: calc(0s + (30 - var(--day)) * 20ms);
+  transition-duration: 0.4s;
+  transform: scale(0);
+  opacity: 0;
+}
+.ui-day:nth-of-type(n + 1):nth-of-type(-n + 7) {
+  --y: 9vmin;
+}
+.ui-day:nth-of-type(n + 8):nth-of-type(-n + 14) {
+  --y: 18vmin;
+}
+.ui-day:nth-of-type(n + 15):nth-of-type(-n + 21) {
+  --y: 27vmin;
+}
+.ui-day:nth-of-type(n + 22):nth-of-type(-n + 28) {
+  --y: 36vmin;
+}
+.ui-day:nth-of-type(n + 29):nth-of-type(-n + 35) {
+  --y: 45vmin;
+}
+.ui-day:nth-of-type(7n + 1) {
+  --x: 9vmin;
+}
+.ui-day:nth-of-type(7n + 2) {
+  --x: 18vmin;
+}
+.ui-day:nth-of-type(7n + 3) {
+  --x: 27vmin;
+}
+.ui-day:nth-of-type(7n + 4) {
+  --x: 36vmin;
+}
+.ui-day:nth-of-type(7n + 5) {
+  --x: 45vmin;
+}
+.ui-day:nth-of-type(7n + 6) {
+  --x: 54vmin;
+}
+.ui-day:nth-of-type(7n + 7) {
+  --x: 63vmin;
+}
+
+#day-1:checked ~ .ui-calendar .ui-day[for=day-1] {
+  transform: translate(0, 1px);
+}
+#day-1:checked ~ .ui-calendar .ui-day[for=day-1]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-2:checked ~ .ui-calendar .ui-day[for=day-2] {
+  transform: translate(0, 1px);
+}
+#day-2:checked ~ .ui-calendar .ui-day[for=day-2]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-3:checked ~ .ui-calendar .ui-day[for=day-3] {
+  transform: translate(0, 1px);
+}
+#day-3:checked ~ .ui-calendar .ui-day[for=day-3]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-4:checked ~ .ui-calendar .ui-day[for=day-4] {
+  transform: translate(0, 1px);
+}
+#day-4:checked ~ .ui-calendar .ui-day[for=day-4]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-5:checked ~ .ui-calendar .ui-day[for=day-5] {
+  transform: translate(0, 1px);
+}
+#day-5:checked ~ .ui-calendar .ui-day[for=day-5]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-6:checked ~ .ui-calendar .ui-day[for=day-6] {
+  transform: translate(0, 1px);
+}
+#day-6:checked ~ .ui-calendar .ui-day[for=day-6]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-7:checked ~ .ui-calendar .ui-day[for=day-7] {
+  transform: translate(0, 1px);
+}
+#day-7:checked ~ .ui-calendar .ui-day[for=day-7]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-8:checked ~ .ui-calendar .ui-day[for=day-8] {
+  transform: translate(0, 1px);
+}
+#day-8:checked ~ .ui-calendar .ui-day[for=day-8]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-9:checked ~ .ui-calendar .ui-day[for=day-9] {
+  transform: translate(0, 1px);
+}
+#day-9:checked ~ .ui-calendar .ui-day[for=day-9]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-10:checked ~ .ui-calendar .ui-day[for=day-10] {
+  transform: translate(0, 1px);
+}
+#day-10:checked ~ .ui-calendar .ui-day[for=day-10]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-11:checked ~ .ui-calendar .ui-day[for=day-11] {
+  transform: translate(0, 1px);
+}
+#day-11:checked ~ .ui-calendar .ui-day[for=day-11]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-12:checked ~ .ui-calendar .ui-day[for=day-12] {
+  transform: translate(0, 1px);
+}
+#day-12:checked ~ .ui-calendar .ui-day[for=day-12]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-13:checked ~ .ui-calendar .ui-day[for=day-13] {
+  transform: translate(0, 1px);
+}
+#day-13:checked ~ .ui-calendar .ui-day[for=day-13]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-14:checked ~ .ui-calendar .ui-day[for=day-14] {
+  transform: translate(0, 1px);
+}
+#day-14:checked ~ .ui-calendar .ui-day[for=day-14]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-15:checked ~ .ui-calendar .ui-day[for=day-15] {
+  transform: translate(0, 1px);
+}
+#day-15:checked ~ .ui-calendar .ui-day[for=day-15]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-16:checked ~ .ui-calendar .ui-day[for=day-16] {
+  transform: translate(0, 1px);
+}
+#day-16:checked ~ .ui-calendar .ui-day[for=day-16]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-17:checked ~ .ui-calendar .ui-day[for=day-17] {
+  transform: translate(0, 1px);
+}
+#day-17:checked ~ .ui-calendar .ui-day[for=day-17]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-18:checked ~ .ui-calendar .ui-day[for=day-18] {
+  transform: translate(0, 1px);
+}
+#day-18:checked ~ .ui-calendar .ui-day[for=day-18]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-19:checked ~ .ui-calendar .ui-day[for=day-19] {
+  transform: translate(0, 1px);
+}
+#day-19:checked ~ .ui-calendar .ui-day[for=day-19]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-20:checked ~ .ui-calendar .ui-day[for=day-20] {
+  transform: translate(0, 1px);
+}
+#day-20:checked ~ .ui-calendar .ui-day[for=day-20]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-21:checked ~ .ui-calendar .ui-day[for=day-21] {
+  transform: translate(0, 1px);
+}
+#day-21:checked ~ .ui-calendar .ui-day[for=day-21]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-22:checked ~ .ui-calendar .ui-day[for=day-22] {
+  transform: translate(0, 1px);
+}
+#day-22:checked ~ .ui-calendar .ui-day[for=day-22]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-23:checked ~ .ui-calendar .ui-day[for=day-23] {
+  transform: translate(0, 1px);
+}
+#day-23:checked ~ .ui-calendar .ui-day[for=day-23]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-24:checked ~ .ui-calendar .ui-day[for=day-24] {
+  transform: translate(0, 1px);
+}
+#day-24:checked ~ .ui-calendar .ui-day[for=day-24]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-25:checked ~ .ui-calendar .ui-day[for=day-25] {
+  transform: translate(0, 1px);
+}
+#day-25:checked ~ .ui-calendar .ui-day[for=day-25]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-26:checked ~ .ui-calendar .ui-day[for=day-26] {
+  transform: translate(0, 1px);
+}
+#day-26:checked ~ .ui-calendar .ui-day[for=day-26]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-27:checked ~ .ui-calendar .ui-day[for=day-27] {
+  transform: translate(0, 1px);
+}
+#day-27:checked ~ .ui-calendar .ui-day[for=day-27]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-28:checked ~ .ui-calendar .ui-day[for=day-28] {
+  transform: translate(0, 1px);
+}
+#day-28:checked ~ .ui-calendar .ui-day[for=day-28]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-29:checked ~ .ui-calendar .ui-day[for=day-29] {
+  transform: translate(0, 1px);
+}
+#day-29:checked ~ .ui-calendar .ui-day[for=day-29]:before {
+  transform: none;
+  opacity: 1;
+}
+
+#day-30:checked ~ .ui-calendar .ui-day[for=day-30] {
+  transform: translate(0, 1px);
+}
+#day-30:checked ~ .ui-calendar .ui-day[for=day-30]:before {
+  transform: none;
+  opacity: 1;
+}
+
+.ui-reset {
+  position: absolute;
+  -moz-appearance: none;
+       appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.7em;
+  right: 10.8vmin;
+  top: 0;
+  height: 9vmin;
+  padding: 0.25em 0.5em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+input:checked ~ .ui-reset {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+
+.ui-calendar {
+  height: 63vmin;
+  width: 81vmin;
+  /* Fix for clickable items outside of collapsed height */
+  pointer-events: none;
+}
+.ui-calendar > .ui-bg {
+  transform: scaleY(0.1428571429);
+}
+.ui-calendar .ui-header {
+  pointer-events: auto;
+}
+.ui-calendar:focus {
+  pointer-events: auto;
+}
+.ui-calendar:focus > .ui-header {
+  transform: translateX(50%);
+}
+.ui-calendar:focus > .ui-header > .ui-text {
+  transform: translateX(-50%);
+}
+.ui-calendar:focus > .ui-header > .ui-text.-empty {
+  opacity: 0;
+}
+.ui-calendar:focus > .ui-header > .ui-text.-month-year {
+  opacity: 1;
+}
+.ui-calendar:focus > .ui-bg {
+  transform: none;
+  transition-delay: 0s;
+}
+.ui-calendar:focus .ui-day:before {
+  transform: none;
+  opacity: 1;
+  transition-delay: calc(0.6s + var(--day) * 20ms);
+}
+input:checked ~ .ui-calendar > .ui-header {
+  transform: translateX(7.5vmin);
+}
+input:checked ~ .ui-calendar > .ui-header > .ui-text {
+  transform: none;
+}
+input:checked ~ .ui-calendar > .ui-header > .ui-text.-empty {
+  opacity: 0;
+}
+input:checked ~ .ui-calendar > .ui-header > .ui-text.-month-year {
+  opacity: 1;
+}
+input:checked ~ .ui-calendar .ui-text.-month-year:before, input:checked ~ .ui-calendar .ui-text.-month-year:after {
+  opacity: 0;
+  transition-delay: 0s !important;
+}
+.ui-calendar:not(:focus) .ui-text.-month-year:before {
+  transform: scale(2, 0) translateX(500%) rotate(-45deg);
+}
+.ui-calendar:not(:focus) .ui-text.-month-year:after {
+  transform: scale(2, 0) translateX(-500%) rotate(135deg);
+}
+input:checked ~ .ui-calendar:not(:focus) .ui-day:before {
+  transition-delay: calc((30 - var(--day)) * 10ms);
+}
+
+/* ---------------------------------- */
+.ui-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  transform-origin: top center;
+  box-shadow: 0 1rem 1rem rgba(0, 0, 0, 0.2);
+  transition-duration: 0.6s;
+  transition-delay: 0.48s;
+  overflow: hidden;
+}
+
+body {
+  background-color: #649EAA;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Roboto Condensed", sans-serif;
+  letter-spacing: 1px;
+  overflow: hidden;
+  color: #242424;
+}
+
+*:focus {
+  outline: none;
+}
+
+*, *:before, *:after {
+  transition-property: transform, opacity;
+  transition-duration: 1.2s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  box-sizing: border-box;
+  position: relative;
+}
+
+body, html {
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <a href="https://youtu.be/_8OMGE87e2Q" target="_blank" data-keyframers-credit="" style="color: #FFF"></a>
+<script src="/runtime/bulk-01m7a6r9r7rkycpkmtxc58dngd/2cdce9ec4c68b5ac91bf/__codepen_assets__/6b50862608218b22d7a8ba0a.js"></script>
+
+<form>
+  <input type="radio" name="day" id="day-1">
+  <input type="radio" name="day" id="day-2">
+  <input type="radio" name="day" id="day-3">
+  <input type="radio" name="day" id="day-4">
+  <input type="radio" name="day" id="day-5">
+  <input type="radio" name="day" id="day-6">
+  <input type="radio" name="day" id="day-7">
+  <input type="radio" name="day" id="day-8">
+  <input type="radio" name="day" id="day-9">
+  <input type="radio" name="day" id="day-10">
+  <input type="radio" name="day" id="day-11">
+  <input type="radio" name="day" id="day-12">
+  <input type="radio" name="day" id="day-13">
+  <input type="radio" name="day" id="day-14">
+  <input type="radio" name="day" id="day-15">
+  <input type="radio" name="day" id="day-16">
+  <input type="radio" name="day" id="day-17">
+  <input type="radio" name="day" id="day-18">
+  <input type="radio" name="day" id="day-19">
+  <input type="radio" name="day" id="day-20">
+  <input type="radio" name="day" id="day-21">
+  <input type="radio" name="day" id="day-22">
+  <input type="radio" name="day" id="day-23">
+  <input type="radio" name="day" id="day-24">
+  <input type="radio" name="day" id="day-25">
+  <input type="radio" name="day" id="day-26">
+  <input type="radio" name="day" id="day-27">
+  <input type="radio" name="day" id="day-28">
+  <input type="radio" name="day" id="day-29">
+  <input type="radio" name="day" id="day-30">
+  <input type="radio" name="day" id="day-31">
+  <input type="radio" name="day" id="day-32">
+  <input type="radio" name="day" id="day-33">
+  <input type="radio" name="day" id="day-34">
+  <input type="radio" name="day" id="day-35">
+
+  <div class="ui-calendar" tabindex="0">
+    <div class="ui-bg"></div>
+    <header class="ui-header">
+      <span class="ui-text -empty">Pick your date</span>
+      <span class="ui-text -month-year">
+        November, 2018
+      </span>
+    </header>
+
+    <div class="ui-grid" style="--columns: 8; --rows: 6">
+      <div class="ui-row" style="--row: 1"></div>
+      <div class="ui-row" style="--row: 2"></div>
+      <div class="ui-row" style="--row: 3"></div>
+      <div class="ui-row" style="--row: 4"></div>
+      <div class="ui-row" style="--row: 5"></div>
+      <div class="ui-row" style="--row: 6"></div>
+      <div class="ui-column" style="--col: 1"></div>
+      <div class="ui-column" style="--col: 2"></div>
+      <div class="ui-column" style="--col: 3"></div>
+      <div class="ui-column" style="--col: 4"></div>
+      <div class="ui-column" style="--col: 5"></div>
+      <div class="ui-column" style="--col: 6"></div>
+      <div class="ui-column" style="--col: 7"></div>
+      <div class="ui-column" style="--col: 8"></div>
+    </div>
+
+    <!--  Dates go here  -->
+
+    <label class="ui-day" for="day-1" data-day="1" style="--day: 1"></label>
+    <label class="ui-day" for="day-2" data-day="2" style="--day: 2"></label>
+    <label class="ui-day" for="day-3" data-day="3" style="--day: 3"></label>
+    <label class="ui-day" for="day-4" data-day="4" style="--day: 4"></label>
+    <label class="ui-day" for="day-5" data-day="5" style="--day: 5"></label>
+    <label class="ui-day" for="day-6" data-day="6" style="--day: 6"></label>
+    <label class="ui-day" for="day-7" data-day="7" style="--day: 7"></label>
+    <label class="ui-day" for="day-8" data-day="8" style="--day: 8"></label>
+    <label class="ui-day" for="day-9" data-day="9" style="--day: 9"></label>
+    <label class="ui-day" for="day-10" data-day="10" style="--day: 10"></label>
+    <label class="ui-day" for="day-11" data-day="11" style="--day: 11"></label>
+    <label class="ui-day" for="day-12" data-day="12" style="--day: 12"></label>
+    <label class="ui-day" for="day-13" data-day="13" style="--day: 13"></label>
+    <label class="ui-day" for="day-14" data-day="14" style="--day: 14"></label>
+    <label class="ui-day" for="day-15" data-day="15" style="--day: 15"></label>
+    <label class="ui-day" for="day-16" data-day="16" style="--day: 16"></label>
+    <label class="ui-day" for="day-17" data-day="17" style="--day: 17"></label>
+    <label class="ui-day" for="day-18" data-day="18" style="--day: 18"></label>
+    <label class="ui-day -current" for="day-19" data-day="19" style="--day: 19"></label>
+    <label class="ui-day" for="day-20" data-day="20" style="--day: 20"></label>
+    <label class="ui-day" for="day-21" data-day="21" style="--day: 21"></label>
+    <label class="ui-day" for="day-22" data-day="22" style="--day: 22"></label>
+    <label class="ui-day" for="day-23" data-day="23" style="--day: 23"></label>
+    <label class="ui-day" for="day-24" data-day="24" style="--day: 24"></label>
+    <label class="ui-day" for="day-25" data-day="25" style="--day: 25"></label>
+    <label class="ui-day" for="day-26" data-day="26" style="--day: 26"></label>
+    <label class="ui-day" for="day-27" data-day="27" style="--day: 27"></label>
+    <label class="ui-day" for="day-28" data-day="28" style="--day: 28"></label>
+    <label class="ui-day" for="day-29" data-day="29" style="--day: 29"></label>
+    <label class="ui-day" for="day-30" data-day="30" style="--day: 30"></label>
+  </div>
+  <button type="reset" class="ui-reset">reset</button>
+</form>
+  
+  
+  
+
+
+
+</body></html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a72ezta7efaxk4kmptht4r/d65e1b73261ba5352e6b/"><!-- Source and license: /runtime/bulk-01m7a72ezta7efaxk4kmptht4r/d65e1b73261ba5352e6b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>React DailyUI - 015 - On/Off Toggle Switch</title>
+
+    <link rel="canonical" href="https://codepen.io/studiojvla/pen/BLyZvX">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+.Switch {
+  position: absolute;
+  overflow: hidden;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #121212;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.Switch::before {
+  height: 1000vh;
+  width: 100vw;
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 0;
+  background: linear-gradient(to bottom, #111c2b 0%, #353782 12%, #ff6687 28%, #ffb959 45%, #87e0fd 72%, #53cbf1 87%, #05abe0 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr="#111c2b", endColorstr="#05abe0",GradientType=0 );
+  /* IE6-9 */
+  transition: top 2.5s ease;
+}
+.Switch[data-time=day]::before {
+  top: -900vh;
+}
+.Switch .Toggle {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  width: 200px;
+  height: 100px;
+  border: 5px solid rgba(252, 250, 250, 0.125);
+  background: rgba(252, 250, 250, 0.05);
+  padding: 20px;
+  position: relative;
+  border-radius: 200px;
+}
+.Switch .Toggle[data-time=day] .Button {
+  left: 120px;
+  box-shadow: 0 0 10px 10px #FB5607;
+  border: 1px solid #fb5607 !important;
+  top: 25px;
+}
+.Switch .Toggle[data-time=day] .Button::before {
+  opacity: 1;
+}
+.Switch .Toggle .Button {
+  height: 90px;
+  width: 90px;
+  background: yellow;
+  border-radius: 200px;
+  position: absolute;
+  pointer-events: none;
+  top: 20px;
+  left: 20px;
+  transition: left 2.5s ease, box-shadow 2.5s ease, border 2.5s ease, top 2.5s ease;
+  background: #EDDDD4;
+  /* Old browsers */
+  background: linear-gradient(135deg, #edddd4 0%, #fcfafa 50%, #edddd4 51%, #fcfafa 100%);
+  /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr="#e2e2e2", endColorstr="#fefefe",GradientType=1 );
+  /* IE6-9 fallback on horizontal gradient */
+  box-shadow: 0 0 25px 5px #EDDDD4;
+  border: 5px solid rgba(237, 221, 212, 0.5);
+}
+.Switch .Toggle .Button::before {
+  content: "";
+  height: 99px;
+  width: 99px;
+  background: red;
+  top: -5px;
+  left: -5px;
+  position: absolute;
+  border-radius: 200px;
+  /* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#fefcea+0,f1da36+100;Gold+3D */
+  background: #FFFFFF;
+  /* Old browsers */
+  background: radial-gradient(ellipse at center, white 0%, #ffbe0b 50%, #fb5607 100%);
+  /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr="#fefcea", endColorstr="#f1da36",GradientType=1 );
+  /* IE6-9 fallback on horizontal gradient */
+  transition: opacity 2.5s ease;
+  opacity: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="switch"></div>
+  <script src="https://npmcdn.com/react@15.3.0/dist/react.min.js"></script>
+<script src="https://npmcdn.com/react-dom@15.3.0/dist/react-dom.min.js"></script>
+    <script id="rendered-js">
+var Switch = React.createClass({ displayName: "Switch",
+  getInitialState: function () {
+    return {
+      time: 'night' };
+
+  },
+  handleClick: function () {
+    if (this.state.time === 'night') {
+      this.setState({ time: 'day' });
+    } else {
+      this.setState({ time: 'night' });
+    }
+  },
+  render: function () {
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "Switch", "data-time": this.state.time }, /*#__PURE__*/
+      React.createElement(Toggle, { onClick: this.handleClick, time: this.state.time })));
+
+
+  } });
+
+
+var Toggle = React.createClass({ displayName: "Toggle",
+  render: function () {
+    return /*#__PURE__*/(
+      React.createElement("div", { onClick: this.props.onClick, "data-time": this.props.time, className: "Toggle" }, /*#__PURE__*/
+      React.createElement(Button, null)));
+
+
+  } });
+
+
+var Button = React.createClass({ displayName: "Button",
+  render: function () {
+    return /*#__PURE__*/React.createElement("div", { className: "Button" });
+  } });
+
+
+ReactDOM.render( /*#__PURE__*/
+React.createElement(Switch, null),
+document.getElementById('switch'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

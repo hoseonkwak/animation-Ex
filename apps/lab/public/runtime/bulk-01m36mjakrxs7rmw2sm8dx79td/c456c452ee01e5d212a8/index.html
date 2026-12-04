@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36mjakrxs7rmw2sm8dx79td/c456c452ee01e5d212a8/"><!-- Source and license: /runtime/bulk-01m36mjakrxs7rmw2sm8dx79td/c456c452ee01e5d212a8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>SVG pull the tongue</title>
+
+    <link rel="canonical" href="https://codepen.io/enxaneta/pen/ypYKoJ">
+  
+  
+  
+  
+<style>
+body {
+  background:#c9db36;
+  font-family: Arial;
+  color:linen;
+}
+#lips{stroke:#9dad29; fill:none;stroke-width:23;}
+#throat{fill:#7a160e;stroke:none;}
+#tongue{fill:#ee4f60}
+#_shadow,#__shadow{stroke:rgba(100,17,7,.1);stroke-width:23;fill:none;}
+#__shadow{stroke-width:30;stroke:rgba(0,0,0,.2);}
+#shadow1{
+  stroke:#c83650;
+  stroke-width:20;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  fill:none;  
+}
+#shadow2{
+  stroke:#c83650;
+  stroke-width:10;
+  stroke-linecap:round;}
+#light{stroke:#fffbde;stroke-width:10;stroke-linecap:round;
+  fill:none; stroke-dasharray:60, 20}
+circle{fill:#fffbde;}
+svg {
+  width: 100vmin;
+  position: absolute;
+  margin: auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;  
+}
+
+#track{fill:none;}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <svg id="svg" viewBox="0 0 500 350">
+
+<defs>
+<path id="_mouth" d="
+M0,-75 
+C65,-75 100,-100 125,-63 
+C151,-23 125,55 0 55 
+C-125,55 -150,-23 -125,-63 
+C-100,-100 -75,-75 0,-75z"></path>
+  
+<path id="_tongue" d="
+M0,-51 
+Q0,-58 17,-58 
+C38,-58 63,9 50,34
+Q35,59 0,59
+Q-35,59 -50,34
+C-63,9 -38,-58 -17,-58                     
+Q0,-58 0,-51z"></path>   
+<clipPath id="clipT">
+<use xlink:href="#_tongue"></use>    
+</clipPath>
+</defs>
+<g transform="translate(250,175)">
+<title>The mouth</title>
+<use xlink:href="#_mouth" id="throat"></use>
+<use xlink:href="#_mouth" id="__shadow" y="10" transform="scale(.85,.9)"></use>
+<g id="u_teeth">
+<circle cx="-98" cy="-70" r="20"></circle>  
+<circle cx="-58" cy="-61" r="22"></circle>  
+<circle cx="-19" cy="-53" r="22"></circle>  
+<circle cx="19" cy="-53" r="22"></circle>
+<circle cx="58" cy="-61" r="22"></circle> 
+<circle cx="98" cy="-70" r="20"></circle> 
+</g> 
+<g id="d_teeth">
+<circle cx="-57" cy="35" r="20"></circle>
+<circle cx="-18" cy="36" r="22"></circle>
+<circle cx="18" cy="36" r="22"></circle> 
+<circle cx="57" cy="35" r="20"></circle>  
+</g>  
+<use xlink:href="#_mouth" id="_shadow" y="4" transform="scale(1,.9)"></use>
+<use xlink:href="#_mouth" id="lips"></use>
+  
+<path id="track" d="
+M0,-75 
+C65,-75 100,-100 125,-63 
+C151,-23 125,55 0 55 
+C-125,55 -150,-23 -125,-63 
+C-100,-100 -75,-75 0,-75z"></path>
+
+<g id="tongueSlider" transform="translate(0,66)">
+  <use xlink:href="#_tongue" id="tongue"></use>   
+  <path id="shadow1" d="
+                      M-50,-38 
+                      Q-38,-58 -17,-58 
+                      Q0,-58 0,-51 
+                      Q0,-58 17,-58 
+                      Q38,-58 50,-38" clip-path="url(#clipT)"></path>  
+  <line id="shadow2" y1="-43" ,="" y2="9"></line>
+  <path id="light" d="
+                    M-39 -10 
+                    C-50,24 -40,49 5,48"></path>
+</g><!-- id="slider"-->  
+</g>
+</svg>
+  
+    <script id="rendered-js">
+let rid = null;
+let trackLength = track.getTotalLength();
+let m = {};
+let draggable = false;
+let deltaX = 0;
+let spring = 0.3;
+let friction = 0.85;
+let vel = 0;
+let pos = trackLength / 2;
+let angle = 0;
+
+let base = track.getPointAtLength(pos);
+
+tongueSlider.setAttributeNS(
+null,
+"transform",
+"translate(" + base.x + "," + base.y + ")");
+
+
+function oMousePosSVG(e) {
+  let p = svg.createSVGPoint();
+  p.x = e.clientX;
+  p.y = e.clientY;
+  let ctm = svg.getScreenCTM().inverse();
+  p = p.matrixTransform(ctm);
+  return p;
+}
+
+tongueSlider.addEventListener("mousedown", function (e) {
+  draggable = true;
+  m = oMousePosSVG(e);
+  let trans = parseFloat(
+  tongueSlider.
+  getAttribute("transform").
+  split("(")[1].
+  split(",")[0]);
+
+
+  deltaX = base.x + trans + 250 - m.x; //250 = 500/2
+});
+svg.addEventListener("mouseup", function () {
+  draggable = false;
+  if (rid) {window.cancelAnimationFrame(rid);
+    rid = null;
+    angle = 0;}
+  Frame();
+});
+svg.addEventListener("mousemove", function (e) {
+  if (pos > 466 || pos < 220) {
+    draggable = false;
+    if (rid) {window.cancelAnimationFrame(rid);
+      rid = null;
+      angle = 0;}
+    Frame();
+  }
+
+  if (draggable) {
+    m = oMousePosSVG(e);
+    pos = map(m.x + deltaX, 0, 500, 466, 220);
+    angle = map(m.x + deltaX, 0, 500, 45, -45);
+    let oPos = track.getPointAtLength(pos);
+    tongueSlider.setAttributeNS(
+    null,
+    "transform",
+    "translate(" + oPos.x + "," + oPos.y + ")" + "rotate(" + angle + ")");
+
+  }
+});
+svg.addEventListener("mouseleave", function (e) {
+  draggable = false;
+  if (rid) {window.cancelAnimationFrame(rid);
+    rid = null;
+    angle = 0;}
+  Frame();
+});
+
+function map(n, a, b, _a, _b) {
+  let d = b - a;
+  let _d = _b - _a;
+  let u = _d / d;
+  return _a + n * u;
+}
+
+function updatePos(target) {
+  let dist = target - pos;
+  let acc = dist * spring;
+  vel += acc;
+  vel *= friction;
+  pos += vel;
+}
+
+function updateAngle(target) {
+  let dist = target - angle;
+  let acc = dist * spring;
+  vel += acc;
+  vel *= friction;
+  angle += vel;
+}
+
+function Frame() {
+  rid = window.requestAnimationFrame(Frame);
+
+  if (draggable == false) {
+    let A = ~~pos;
+    updatePos(trackLength / 2);
+    let B = ~~pos;
+    //console.log(A - B);
+    updateAngle(0);
+
+    if (A - B == 0) {angle = 0;pos = trackLength / 2;}
+
+    let oPos = track.getPointAtLength(pos);
+    tongueSlider.setAttributeNS(
+    null,
+    "transform",
+    "translate(" + oPos.x + "," + oPos.y + ")" + "rotate(" + angle + ")");
+
+
+
+    if (A - B == 0) {
+      window.cancelAnimationFrame(rid);
+      rid = null;}
+  }
+}
+//Frame();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

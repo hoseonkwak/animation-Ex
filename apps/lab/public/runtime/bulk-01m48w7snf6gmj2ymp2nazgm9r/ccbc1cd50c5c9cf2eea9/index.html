@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7snf6gmj2ymp2nazgm9r/ccbc1cd50c5c9cf2eea9/"><!-- Source and license: /runtime/bulk-01m48w7snf6gmj2ymp2nazgm9r/ccbc1cd50c5c9cf2eea9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Word by Word Unmasking Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/jscottsmith/pen/GMYdKg">
+  <script src="https://use.typekit.net/esj2lad.js"></script>
+<script>try{Typekit.load({ async: true });}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+html, body {
+  min-height: 100%;
+  overflow: hidden;
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+}
+
+main {
+  padding: 0 2rem;
+  position: relative;
+  background-color: #eeeeee;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 0% 100%, rgba(236, 56, 188, 0.6), rgba(236, 56, 188, 0.1) 75%), radial-gradient(ellipse at 100% 0%, rgba(28, 216, 210, 0.7), rgba(115, 3, 192, 0.1) 75%), linear-gradient(#0b8793, #0099F7);
+}
+
+.input {
+  position: absolute;
+  z-index: 1;
+  padding: 0.8rem 1rem;
+  top: 2rem;
+  left: 50%;
+  margin-left: -15%;
+  width: 30%;
+  font-size: 18px;
+  font-weight: 100;
+  color: #333;
+  border: none;
+  outline: none;
+  border-radius: 3px;
+  transition: color 0.3s, background 0.3s;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
+}
+.input::-moz-placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+.input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+.input:focus {
+  color: white;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.2));
+}
+.input:focus::-moz-placeholder {
+  color: rgba(0, 0, 0, 0.6);
+}
+.input:focus::placeholder {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.title {
+  font-family: "futura-pt", serif;
+  font-weight: 400;
+  font-size: 14vmin;
+  text-rendering: optimizeLegibility;
+  color: white;
+  line-height: 1.15;
+  transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+  opacity: 0;
+}
+.title > span {
+  position: relative;
+  padding: 0 0.05em;
+  display: inline-block;
+  margin-right: 0.15em;
+  margin-top: -0.2em;
+  margin-bottom: -0.2em;
+  overflow: hidden;
+}
+.title > span span {
+  display: block;
+  transition: transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+  transform: translateY(100%);
+}
+
+.animate {
+  opacity: 1;
+}
+.animate > span span {
+  transform: translateY(0%);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/16.0.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/16.0.0/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/prop-types@15.5.10/prop-types.js"></script>
+    <script id="rendered-js">
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;} /**
+ * -------------------------------------------------------
+ * Word by Word Unmasking Animation
+ * -------------------------------------------------------
+ *
+ * Text animation effect to slide up and unmask each word.
+ * Type in the input to see new copy and animation.
+ *
+ */
+
+function spanifyWithDelay(string) {
+  // so this just adds a bunch of spans with a
+  // delay necessary for the animation effect.
+
+  const delay = 0.04;
+
+  return string.
+  trim().
+  split(' ').
+  map((word, idx) =>
+  `<span>
+                <span style="transition-delay: ${idx * delay}s">
+                    ${word}
+                </span>
+            </span>`).
+
+  reduce((acc, val) => acc + val, '');
+}
+
+class Title extends React.Component {constructor(...args) {super(...args);_defineProperty(this, "state",
+    {
+      animate: false });}
+
+
+  componentDidMount() {
+    // this just add the class to trigger the animation
+    // ideally this would be in a transition group
+    // or use some other way to trigger the class.
+
+    setTimeout(() => {
+      this.setState(() => ({
+        animate: true }));
+
+    }, 500);
+  }
+
+  render() {
+    const { title } = this.props;
+    const { animate } = this.state;
+
+    // NOTE: Class "animate" triggers the animation
+    // when the "animate" state it true.
+    return /*#__PURE__*/(
+      React.createElement("h1", {
+        className: classNames('title', { animate }),
+        dangerouslySetInnerHTML: { __html: spanifyWithDelay(title) } }));
+
+
+  }}
+
+
+class Input extends React.Component {
+  render() {
+    return /*#__PURE__*/(
+      React.createElement("input", {
+        className: "input",
+        type: "text",
+        onChange: this.props.onChange,
+        placeholder: "Type Here" }));
+
+
+  }}
+
+
+class App extends React.Component {constructor(...args) {super(...args);_defineProperty(this, "state",
+    {
+      value: 'Effect For Word By Word Unmasking Animation' });_defineProperty(this, "handleChange",
+
+
+    ({ currentTarget }) => {
+      this.setState({
+        value: currentTarget.value });
+
+    });}
+
+  render() {
+    return /*#__PURE__*/(
+      React.createElement("main", null, /*#__PURE__*/
+      React.createElement(Input, { onChange: this.handleChange }), /*#__PURE__*/
+      React.createElement(Title, { key: this.state.value, title: this.state.value })));
+
+
+  }}
+
+
+const run = () => {
+  const root = document.getElementById('root');
+
+  ReactDOM.render( /*#__PURE__*/
+  React.createElement(App, null),
+  root);
+
+};
+
+run();
+
+/*!
+  Copyright (c) 2017 Jed Watson.
+  Licensed under the MIT License (MIT), see
+  http://jedwatson.github.io/classnames
+*/
+
+function classNames() {
+  var classes = [];
+
+  for (var i = 0; i < arguments.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+    var arg = arguments[i];
+    if (!arg) continue;
+
+    var argType = typeof arg;
+
+    if (argType === 'string' || argType === 'number') {
+      classes.push(arg);
+    } else if (Array.isArray(arg) && arg.length) {
+      var inner = classNames.apply(null, arg);
+      if (inner) {
+        classes.push(inner);
+      }
+    } else if (argType === 'object') {
+      for (var key in arg) {
+        if (hasOwnProperty.call(arg, key) && arg[key]) {
+          classes.push(key);
+        }
+      }
+    }
+  }window.CP.exitedLoop(0);
+
+  return classes.join(' ');
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

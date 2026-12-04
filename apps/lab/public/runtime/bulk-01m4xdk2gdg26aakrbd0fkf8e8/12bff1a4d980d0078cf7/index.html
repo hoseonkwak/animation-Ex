@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdk2gdg26aakrbd0fkf8e8/12bff1a4d980d0078cf7/"><!-- Source and license: /runtime/bulk-01m4xdk2gdg26aakrbd0fkf8e8/12bff1a4d980d0078cf7/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Blooming Flower</title>
+
+    <link rel="canonical" href="https://codepen.io/jackrugile/pen/qPrGbo">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  background: #000;
+  overflow: hidden;
+}
+
+canvas {
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas></canvas>
+  
+    <script id="rendered-js">
+class Scene {
+
+  constructor() {
+    this.PI = Math.PI;
+    this.TAU = this.PI * 2;
+    this.GOLDEN = (Math.sqrt(5) + 1) / 2;
+    this.canvas = document.querySelector('canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.dpr = window.devicePixelRatio;
+    this.reset();
+    window.addEventListener('resize', () => this.reset());
+    this.loop();
+  }
+
+  reset() {
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.hwidth = this.width * 0.5;
+    this.hheight = this.height * 0.5;
+    this.canvas.width = this.width * this.dpr;
+    this.canvas.height = this.height * this.dpr;
+    this.ctx.scale(this.dpr, this.dpr);
+    this.ctx.translate(~~this.hwidth, ~~this.hheight);
+    this.ctx.globalCompositeOperation = 'lighter';
+    this.tick = 320;
+  }
+
+  loop() {
+    requestAnimationFrame(() => this.loop());
+    this.tick++;
+    this.ctx.clearRect(-this.hwidth, -this.hheight, this.width, this.height);
+    let count = 150;
+    let angle = this.tick * -0.001;
+    let amp = 0;
+    for (let i = 0; i < count; i++) {
+      angle += this.GOLDEN * this.TAU + Math.sin(this.tick * 0.03) * 0.001;
+      amp += (i - count / 2) * 0.01 + Math.cos(this.tick * 0.015) * 1;
+      let x = Math.cos(angle) * amp + Math.cos(this.tick * 0.0075) * (count - i) * 0.3;
+      let y = Math.sin(angle) * amp + Math.sin(this.tick * 0.0075) * (count - i) * 0.3;
+      let radius = 0.1 + i * 0.02;
+      let scale = 0.1 + amp * 0.1;
+      let hue = this.tick + angle / this.TAU * 0.4 + 60;
+      let saturation = 90;
+      let lightness = 60;
+      let alpha = 0.7 + Math.cos(this.tick * 0.03 + i) * 0.3;
+
+      this.ctx.save();
+      this.ctx.translate(x, y);
+      this.ctx.rotate(angle);
+      this.ctx.scale(scale, 1);
+      this.ctx.rotate(this.PI * 0.25);
+      this.ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
+      this.ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      this.ctx.restore();
+
+      this.ctx.beginPath();
+      this.ctx.arc(x, y, radius * 12, 0, this.TAU);
+      this.ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha * 0.05})`;
+      this.ctx.fill();
+    }
+  }}
+
+
+
+let scene = new Scene();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

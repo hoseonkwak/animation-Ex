@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36mcvqmgfa7j2d1x0576gb8/58c7f07798644b5ad476/"><!-- Source and license: /runtime/bulk-01m36mcvqmgfa7j2d1x0576gb8/58c7f07798644b5ad476/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>DLive Logo</title>
+
+    <link rel="canonical" href="https://codepen.io/sellooh/pen/pmqKbg">
+  
+  
+  
+  
+<style>
+body {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	background-color: #232323;
+	color: #ffd300;
+	font-family: 'Space Mono', monospace;
+}
+
+canvas {
+  background-color: #ffd300;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas class="illo"></canvas>
+  <script src="https://unpkg.com/zdog@1/dist/zdog.dist.js"></script>
+    <script id="rendered-js">
+const canvas = document.querySelector('.illo');
+const width = 440;
+const height = 240;
+canvas.setAttribute('width', width);
+canvas.setAttribute('height', height);
+
+let illo = new Zdog.Illustration({
+  element: canvas,
+  dragRotate: true,
+  zoom: 8 });
+
+
+let head = new Zdog.RoundedRect({
+  addTo: illo,
+  width: 12,
+  height: 10,
+  cornerRadius: 2,
+  stroke: 8,
+  fill: true,
+  color: '#000' });
+
+
+let maskGroup = new Zdog.Group({
+  addTo: head });
+
+
+let rect = new Zdog.RoundedRect({
+  addTo: maskGroup,
+  translate: { x: 0, y: -1, z: 1 },
+  width: 14,
+  height: 8,
+  stroke: 0.4,
+  cornerRadius: 1.9,
+  fill: true,
+  color: '#ffd300',
+  backface: false });
+
+
+let eye = new Zdog.Ellipse({
+  addTo: maskGroup,
+  diameter: 1.5,
+  translate: { x: -3, y: -1, z: 2.2 },
+  // rotate semi-circle to point up
+  rotate: { z: -Zdog.TAU / 4 },
+  color: 'black',
+  stroke: 1,
+  fill: true,
+  // hide when front-side is facing back
+  backface: false });
+
+
+eye.copy({
+  translate: { x: 3, y: -1, z: 2.2 } });
+
+
+let eyebrow = new Zdog.Shape({
+  addTo: maskGroup,
+  path: [{ x: -1.5 }, { x: 1 }],
+  stroke: 0.9,
+  translate: { x: -3.2, y: -3.1, z: 2.2 },
+  rotate: { z: -Zdog.TAU / 2.09 },
+  color: 'black',
+  backface: false });
+
+
+eyebrow.copy({
+  rotate: { z: Zdog.TAU / 2.09 },
+  translate: { x: 2.7, y: -3.0, z: 2.2 } });
+
+
+let maskRight = new Zdog.Shape({
+  addTo: maskGroup,
+  translate: { x: 0, y: -1, z: 2.2 },
+  path: [
+  { x: 0, y: 2 }, // start
+  { bezier: [
+    { x: 2, y: 2 }, // start control point
+    { x: 2, y: 5 }, // end control point
+    { x: 6, y: 5 } // end point
+    ] },
+  { x: 0, y: 5 } // start
+  ],
+  closed: true,
+  fill: true,
+  stroke: 0.5,
+  color: '#000',
+  backface: false });
+
+
+let maskLeft = new Zdog.Shape({
+  addTo: maskGroup,
+  translate: { x: 0, y: -1, z: 2.2 },
+  path: [
+  { x: 0, y: 2 }, // start
+  { bezier: [
+    { x: -2, y: 2 }, // start control point
+    { x: -2, y: 5 }, // end control point
+    { x: -6, y: 5 } // end point
+    ] },
+  { x: 0, y: 5 }],
+
+  closed: true,
+  fill: true,
+  stroke: 0.5,
+  color: '#000',
+  backface: false });
+
+
+const line = new Zdog.Shape({
+  addTo: head,
+  translate: { x: 0, y: -5, z: 0 },
+  rotate: { z: Zdog.TAU / 1.04 },
+  path: [
+  { x: -13 }, // start at 1st point
+  { x: -8 } // line to 2nd point
+  ],
+  stroke: 1.3,
+  color: '#000' });
+
+
+line.copy({
+  translate: { x: 0, y: -1, z: 0 },
+  rotate: { z: Zdog.TAU / 0.96 } });
+
+
+let ticker = 0;
+let cycleCount = 150;
+
+// ease rotate from zDog docs
+function animate() {
+  let progress = ticker / cycleCount;
+  let tween = Zdog.easeInOut(progress % 1, 3);
+  illo.rotate.y = tween * Zdog.TAU;
+  ticker++;
+
+  illo.updateRenderGraph();
+  requestAnimationFrame(animate);
+}
+function render() {
+  illo.updateRenderGraph();
+  requestAnimationFrame(render);
+}
+// animate();
+render();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7tg7580pmr6k60422x5e/5fe415ba8b0083ae5735/"><!-- Source and license: /runtime/bulk-01m48w7tg7580pmr6k60422x5e/5fe415ba8b0083ae5735/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Word Carousel</title>
+
+    <link rel="canonical" href="https://codepen.io/austin_dudas/pen/babmrd">
+  
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Inconsolata:400,700");
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #8E24AA;
+  color: #fff;
+  font-family: "Inconsolata";
+}
+
+.word-rotate {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  width: 10em;
+  height: 1em;
+  position: relative;
+  display: inline-block;
+}
+.word-rotate li {
+  height: 1em;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transition: all 0.5s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <h1>
+  Today I am feeling 
+<ul class="word-rotate">
+  <li>creative</li>
+  <li>innovative</li>
+  <li>curious</li>
+  <li>experimental</li>
+  <li>creative</li>
+  <li>innovative</li>
+  <li>curious</li>
+  <li>experimental</li>
+</ul>
+</h1>
+  
+    <script id="rendered-js">
+const wr = document.querySelector(".word-rotate");
+
+const words = wr.children;
+
+let x = 0;
+rotate(x);
+
+setInterval(() => {
+  x = ++x % words.length;
+  rotate(x);
+}, 1000);
+
+function rotate(start) {
+  for (let i = 0; i < words.length; ++i) {
+    const j = (start + i) % words.length;
+    let percent = j / words.length;
+    let rad = percent * 2 * Math.PI;
+    let ty = Math.sin(rad) * 200;
+    let tz = 40 * Math.cos(rad) - 40;
+    let op = (Math.cos(rad) + 1) / 2;
+    words[
+    i].
+    style.transform = `perspective(100px) translateZ(${tz}px) translateY(${ty}%)`;
+    words[i].style.opacity = `${op}`;
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

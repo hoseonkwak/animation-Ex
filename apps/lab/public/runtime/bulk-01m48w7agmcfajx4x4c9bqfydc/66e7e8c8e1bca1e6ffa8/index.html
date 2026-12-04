@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7agmcfajx4x4c9bqfydc/66e7e8c8e1bca1e6ffa8/"><!-- Source and license: /runtime/bulk-01m48w7agmcfajx4x4c9bqfydc/66e7e8c8e1bca1e6ffa8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Zfont Advanced Demo</title>
+
+    <link rel="canonical" href="https://codepen.io/jaames/pen/wLMBaJ">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body {
+  color: #fff;
+  font-size: 18px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dashed currentColor;
+}
+
+.zdog-canvas {
+  background: #5222ee;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  position: fixed;
+  padding: 2rem;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  
+  
+    <canvas class="zdog-canvas" width="420" height="420"></canvas>
+    <div class="meta">
+      <span>Zfont - A text plugin for the <a href="https://zzz.dog/" target="_blank">Zdog</a> 3D engine!
+      </span>
+      <span>
+        <a href="https://github.com/jaames/zfont" target="_blank">View on Github</a>
+      </span>
+    </div>
+  
+
+  <script src="https://unpkg.com/zdog@1/dist/zdog.dist.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/zfont@latest/dist/zfont.min.js"></script>
+    <script id="rendered-js">
+// Init Zfont plugin and bind to Zdog
+Zfont.init(Zdog);
+
+// Create Zdog Illustration
+// https://zzz.dog/api#illustration
+var illo = new Zdog.Illustration({
+  element: '.zdog-canvas',
+  dragRotate: true,
+  rotate: { x: -0.32, y: 0.64, z: 0 },
+  resize: 'fullscreen',
+  onResize: function (width, height) {
+    var minSize = Math.min(width, height);
+    this.zoom = minSize / 420;
+  } });
+
+
+// Create a Font object
+// You can use any .ttf or .otf font!
+// https://github.com/jaames/zfont#zdogfont
+var font = new Zdog.Font({
+  src: 'https://cdn.jsdelivr.net/gh/jaames/zfont/demo/fredokaone.ttf' });
+
+
+// Create a TextGroup object for the title
+// https://github.com/jaames/zfont#zdogtextgroup
+var title = new Zdog.TextGroup({
+  addTo: illo,
+  font: font,
+  value: "Zfont",
+  fontSize: 60,
+  translate: { y: -100 },
+  textAlign: 'center',
+  textBaseline: 'middle',
+  color: '#fff',
+  fill: true });
+
+
+// Duplicate the title to create a shadow effect
+var titleShadow = title.copyGraph({
+  translate: { z: -6, y: -100 },
+  color: '#aab' });
+
+
+// Create a TextGroup object for the subtitle
+// https://github.com/jaames/zfont#zdogtextgroup
+var sub = new Zdog.TextGroup({
+  addTo: illo,
+  font: font,
+  // Pass an array as the text value for multiline text:   
+  value: [
+  'A text plugin for',
+  'the Zdog 3D engine'],
+
+  fontSize: 42,
+  textAlign: 'center',
+  textBaseline: 'middle',
+  color: '#fff',
+  fill: true });
+
+
+// Duplicate the subtitle to create a shadow effect
+var subShadow = sub.copyGraph({
+  translate: { z: -6 },
+  color: '#aab' });
+
+
+// Settings for the wave animation
+var t = 0;
+var amplitude = 3;
+var frequency = 2.5;
+var speed = 0.002;
+
+// Wave function
+// This loops through every shape in a TextGroup and modifies its position according to a sine wave
+function wave(group) {
+  group.children.forEach(shape => {var _shape$_origY;
+    var x = shape.translate.x;
+    shape._origY = (_shape$_origY = shape._origY) !== null && _shape$_origY !== void 0 ? _shape$_origY : shape.translate.y;
+    shape.translate.y = shape._origY + Math.sin(frequency * (x + t * speed)) * amplitude;
+  });
+}
+
+let last = 0;
+
+// Animation loop
+function animate(now) {
+  let d = last - now;
+  last = now;
+  wave(title);
+  wave(titleShadow);
+  wave(sub);
+  wave(subShadow);
+  t += d;
+  illo.updateRenderGraph();
+  requestAnimationFrame(animate);
+}
+animate(0);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

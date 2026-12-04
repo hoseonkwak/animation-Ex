@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7byry3fhpthrjxat0esh/34c0a07d298a3b5862dd/"><!-- Source and license: /runtime/bulk-01m48w7byry3fhpthrjxat0esh/34c0a07d298a3b5862dd/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Shuffle Text </title>
+
+    <link rel="canonical" href="https://codepen.io/AlainBarrios/pen/aKPMpL">
+  
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Orbitron">
+  
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #1D1E22;
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  min-height: 100vh;
+  flex-wrap: wrap;
+}
+
+.shuffle-text {
+  flex-basis: 100%;
+  color: #fff;
+  font-family: "Orbitron", sans-serif;
+  text-align: center;
+  font-size: 4rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.shuffle-button {
+  margin-top: 2rem;
+  padding: 10px;
+  background-color: #C88A38;
+  text-transform: uppercase;
+  color: #fff;
+  border-radius: 5px;
+  font-family: Roboto, sans-serif;
+  cursor: pointer;
+  text-align: center;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="shuffle-text">
+  <div class="shuffle-text__item">A</div>
+  <div class="shuffle-text__item">L</div>
+  <div class="shuffle-text__item">A</div>
+  <div class="shuffle-text__item">I</div>
+  <div class="shuffle-text__item">N</div>
+</div>
+<div class="shuffle-button">Press Button</div>
+  
+    <script id="rendered-js">
+const shuffleText = (element, e) => {
+  let letters = Array.from(element.querySelectorAll(".shuffle-text__item")),
+  keyCode = letters.map(letter => {
+    return letter.textContent.charCodeAt(0);
+  }),
+  min = Math.min(...keyCode) - 10,
+  max = Math.max(...keyCode) + 10,
+  cont = 0;
+
+  letters.map((letter, index) => {
+    let interv = setInterval(() => {
+      let randNumber = randomNumber(min, max);
+
+      if (keyCode[index] === randNumber.randNumber) {
+        letter.textContent = String.fromCharCode(keyCode[index]);
+        cont++;
+        if (cont === letters.length) {
+          e.target.dataset.triggered = false;
+        }
+        clearInterval(interv);
+      } else {
+        letter.textContent = randNumber.randNumberShow;
+      }
+    }, 100);
+  });
+};
+
+const randomNumber = (min, max) => {
+  let randNumber = Math.floor(Math.random() * (max - min) + min),
+  randNumberShow = Math.floor(Math.random() * 10);
+  return { randNumber, randNumberShow };
+};
+
+document.querySelector(".shuffle-button").addEventListener("click", e => {
+  if (e.target.dataset.triggered === "true") return;
+  e.target.dataset.triggered = true;
+  shuffleText(document.querySelector(".shuffle-text"), e);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

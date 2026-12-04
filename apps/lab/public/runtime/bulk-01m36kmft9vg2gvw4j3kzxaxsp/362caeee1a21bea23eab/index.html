@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmft9vg2gvw4j3kzxaxsp/362caeee1a21bea23eab/"><!-- Source and license: /runtime/bulk-01m36kmft9vg2gvw4j3kzxaxsp/362caeee1a21bea23eab/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Rocket Through Space</title>
+
+    <link rel="canonical" href="https://codepen.io/hexagoncircle/pen/joqYEj">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+:root {
+  --ship-size: 10vmin;
+  --sky-color: #1C1740;
+  --ship-color: #F9E2FE;
+  --ship-cap-color: crimson;
+  --ship-wing-color: #4C3198;
+  --ship-window-trim-color: #4C3198;
+  --ship-booster-color: #C38382;
+  --star-color: white;
+  --stars-sm-speed: 5s;
+  --stars-md-speed: 2s;
+  --stars-lg-speed: 1s;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--sky-color);
+}
+
+.ship,
+.star-field {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  will-change: transform;
+  transition: transform 0.4s ease;
+  transform: translate(-50%, -50%);
+}
+
+.star-field {
+  width: 200%;
+  height: 200%;
+  transition: transform 1s ease-out;
+}
+
+.hover-area {
+  flex-grow: 1;
+  z-index: 3;
+}
+.hover-area:nth-child(1):hover ~ .ship, .hover-area:nth-child(1):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.hover-area:nth-child(2):hover ~ .ship, .hover-area:nth-child(2):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-80deg);
+}
+.hover-area:nth-child(3):hover ~ .ship, .hover-area:nth-child(3):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-70deg);
+}
+.hover-area:nth-child(4):hover ~ .ship, .hover-area:nth-child(4):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-60deg);
+}
+.hover-area:nth-child(5):hover ~ .ship, .hover-area:nth-child(5):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-50deg);
+}
+.hover-area:nth-child(6):hover ~ .ship, .hover-area:nth-child(6):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-40deg);
+}
+.hover-area:nth-child(7):hover ~ .ship, .hover-area:nth-child(7):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-30deg);
+}
+.hover-area:nth-child(8):hover ~ .ship, .hover-area:nth-child(8):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-20deg);
+}
+.hover-area:nth-child(9):hover ~ .ship, .hover-area:nth-child(9):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(-10deg);
+}
+.hover-area:nth-child(10):hover ~ .ship, .hover-area:nth-child(10):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.hover-area:nth-child(11):hover ~ .ship, .hover-area:nth-child(11):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.hover-area:nth-child(12):hover ~ .ship, .hover-area:nth-child(12):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(10deg);
+}
+.hover-area:nth-child(13):hover ~ .ship, .hover-area:nth-child(13):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(20deg);
+}
+.hover-area:nth-child(14):hover ~ .ship, .hover-area:nth-child(14):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(30deg);
+}
+.hover-area:nth-child(15):hover ~ .ship, .hover-area:nth-child(15):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(40deg);
+}
+.hover-area:nth-child(16):hover ~ .ship, .hover-area:nth-child(16):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(50deg);
+}
+.hover-area:nth-child(17):hover ~ .ship, .hover-area:nth-child(17):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(60deg);
+}
+.hover-area:nth-child(18):hover ~ .ship, .hover-area:nth-child(18):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(70deg);
+}
+.hover-area:nth-child(19):hover ~ .ship, .hover-area:nth-child(19):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(80deg);
+}
+.hover-area:nth-child(20):hover ~ .ship, .hover-area:nth-child(20):hover ~ .star-field {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.hover-area:active ~ .star-field .stars-sm:before, .hover-area:active ~ .star-field .stars-sm:after {
+  animation-duration: calc(var(--stars-sm-speed) / 2);
+}
+.hover-area:active ~ .star-field .stars-sm:after {
+  animation-delay: calc(var(--stars-sm-speed) / -4);
+}
+.hover-area:active ~ .star-field .stars-md:before, .hover-area:active ~ .star-field .stars-md:after {
+  animation-duration: calc(var(--stars-md-speed) / 2);
+}
+.hover-area:active ~ .star-field .stars-md:after {
+  animation-delay: calc(var(--stars-md-speed) / -4);
+}
+.hover-area:active ~ .star-field .stars-lg:before, .hover-area:active ~ .star-field .stars-lg:after {
+  animation-duration: calc(var(--stars-lg-speed) / 2);
+}
+.hover-area:active ~ .star-field .stars-lg:after {
+  animation-delay: calc(var(--stars-lg-speed) / -4);
+}
+.hover-area:active ~ .ship .wrapper {
+  animation: speed-up-ship 80ms linear infinite alternate;
+}
+.hover-area:active ~ .ship .exhaust {
+  animation: speed-up-exhaust 80ms linear infinite alternate;
+}
+
+.ship .wrapper {
+  display: flex;
+}
+
+.ship .body {
+  position: relative;
+  background-color: var(--ship-color);
+  border-radius: 0 0 50% 50%/76% 76% 15% 15%;
+}
+.ship .body:before {
+  content: "";
+  position: absolute;
+  border-radius: 50% 50% 50% 50%/76% 76% 25% 25%;
+}
+
+.ship .main {
+  width: var(--ship-size);
+  height: calc(var(--ship-size) * 1.5);
+  box-shadow: inset rgba(0, 0, 0, 0.15) -0.5vmin 0 2vmin 0;
+}
+.ship .main:before {
+  bottom: 80%;
+  width: 100%;
+  height: 75%;
+  background-color: inherit;
+  box-shadow: inset rgba(0, 0, 0, 0.15) -0.5vmin 1vmin 1vmin 0;
+}
+.ship .main:after {
+  content: "";
+  position: absolute;
+  bottom: 75%;
+  left: 0;
+  right: 0;
+  margin: auto;
+  border: calc(var(--ship-size) / 15) solid var(--ship-window-trim-color);
+  width: calc(var(--ship-size) / 1.8);
+  height: calc(var(--ship-size) / 1.8);
+  box-shadow: inset rgba(0, 0, 0, 0.075) -2vmin -2vmin 0 0, inset rgba(0, 0, 0, 0.1) -1vmin -1.5vmin 0 0;
+  border-radius: 100%;
+}
+
+.ship .side {
+  width: calc(var(--ship-size) / 3);
+  height: var(--ship-size);
+  box-shadow: inset rgba(0, 0, 0, 0.1) -0.5vmin 0 1vmin 0, inset rgba(0, 0, 0, 0.1) 0.5vmin 0 1vmin 0;
+}
+.ship .side:before {
+  bottom: 90%;
+  width: 100%;
+  height: 35%;
+  background-color: var(--ship-cap-color);
+  box-shadow: inset rgba(0, 0, 0, 0.2) -0.5vmin 1vmin 1vmin 0, inset rgba(255, 255, 255, 0.2) 0.5vmin 1vmin 1vmin 0;
+}
+.ship .side.left {
+  left: 1px;
+}
+.ship .side.right {
+  right: 1px;
+}
+
+.ship .wing {
+  position: absolute;
+  bottom: 2vmin;
+  background-color: var(--ship-wing-color);
+  width: calc(var(--ship-size) / 2);
+  height: calc(var(--ship-size) / 1.5);
+  z-index: 1;
+  box-shadow: inset rgba(0, 0, 0, 0.1) -0.5vmin 1vmin 1vmin 0, inset rgba(255, 255, 255, 0.1) 0.5vmin 1vmin 1vmin 0;
+}
+.ship .wing.left {
+  right: 100%;
+  border-radius: 100% 0 10% 10%;
+}
+.ship .wing.right {
+  left: 100%;
+  border-radius: 0 100% 10% 10%;
+}
+
+.ship .booster {
+  position: absolute;
+  top: 80%;
+  left: 0;
+  right: 0;
+  margin: auto;
+  width: calc(var(--ship-size) / 1.2);
+  height: calc(var(--ship-size) / 2.5);
+  background-color: var(--ship-booster-color);
+  border-radius: 0 0 50% 50%/76% 76% 35% 35%;
+  z-index: -1;
+  box-shadow: inset rgba(0, 0, 0, 0.3) -0.5vmin 1vmin 1vmin 0, inset rgba(255, 255, 255, 0.3) 0.5vmin 1vmin 1vmin 0, black 0 0 2vmin;
+}
+
+.ship .exhaust {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: auto;
+  width: calc(var(--ship-size) / 1.4);
+  height: 80%;
+  border-radius: 0 0 100% 100%;
+  background-image: linear-gradient(to bottom, yellow, transparent 70%);
+  z-index: -2;
+  transform-origin: 50% 0;
+  animation: exhaust 0.1s linear alternate infinite;
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.stars:before, .stars:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  animation: stars linear infinite;
+  transform: translateY(-100vh);
+}
+.stars-sm {
+  width: 1px;
+  height: 1px;
+}
+.stars-sm:before, .stars-sm:after {
+  box-shadow: 13vw 44vh var(--star-color), 136vw 148vh var(--star-color), 124vw 164vh var(--star-color), 190vw 52vh var(--star-color), 32vw 149vh var(--star-color), 60vw 40vh var(--star-color), 74vw 48vh var(--star-color), 112vw 143vh var(--star-color), 123vw 33vh var(--star-color), 197vw 60vh var(--star-color), 162vw 87vh var(--star-color), 51vw 18vh var(--star-color), 52vw 161vh var(--star-color), 168vw 78vh var(--star-color), 53vw 99vh var(--star-color), 126vw 154vh var(--star-color), 191vw 200vh var(--star-color), 50vw 68vh var(--star-color), 89vw 158vh var(--star-color), 145vw 97vh var(--star-color), 5vw 83vh var(--star-color), 112vw 187vh var(--star-color), 130vw 37vh var(--star-color), 184vw 72vh var(--star-color), 140vw 15vh var(--star-color), 13vw 122vh var(--star-color), 34vw 173vh var(--star-color), 178vw 128vh var(--star-color), 171vw 102vh var(--star-color), 32vw 178vh var(--star-color), 102vw 188vh var(--star-color), 102vw 94vh var(--star-color), 54vw 167vh var(--star-color), 91vw 100vh var(--star-color), 147vw 75vh var(--star-color), 127vw 1vh var(--star-color), 200vw 44vh var(--star-color), 21vw 31vh var(--star-color), 153vw 115vh var(--star-color), 112vw 116vh var(--star-color), 33vw 187vh var(--star-color), 51vw 171vh var(--star-color), 24vw 61vh var(--star-color), 23vw 40vh var(--star-color), 55vw 122vh var(--star-color), 41vw 163vh var(--star-color), 107vw 149vh var(--star-color), 179vw 123vh var(--star-color), 38vw 128vh var(--star-color), 149vw 143vh var(--star-color), 93vw 156vh var(--star-color), 47vw 30vh var(--star-color), 49vw 71vh var(--star-color), 113vw 144vh var(--star-color), 75vw 3vh var(--star-color), 108vw 179vh var(--star-color), 31vw 157vh var(--star-color), 82vw 7vh var(--star-color), 148vw 71vh var(--star-color), 144vw 21vh var(--star-color), 110vw 190vh var(--star-color), 114vw 53vh var(--star-color), 149vw 199vh var(--star-color), 113vw 138vh var(--star-color), 71vw 190vh var(--star-color), 98vw 95vh var(--star-color), 101vw 103vh var(--star-color), 42vw 23vh var(--star-color), 18vw 11vh var(--star-color), 26vw 34vh var(--star-color), 110vw 139vh var(--star-color), 120vw 162vh var(--star-color), 161vw 83vh var(--star-color), 114vw 85vh var(--star-color), 105vw 118vh var(--star-color), 196vw 156vh var(--star-color), 76vw 14vh var(--star-color), 189vw 96vh var(--star-color), 80vw 18vh var(--star-color), 96vw 159vh var(--star-color), 145vw 134vh var(--star-color), 104vw 133vh var(--star-color), 49vw 82vh var(--star-color), 171vw 36vh var(--star-color), 61vw 128vh var(--star-color), 16vw 55vh var(--star-color), 145vw 180vh var(--star-color), 134vw 132vh var(--star-color), 146vw 86vh var(--star-color), 75vw 13vh var(--star-color), 191vw 112vh var(--star-color), 68vw 105vh var(--star-color), 86vw 200vh var(--star-color), 39vw 161vh var(--star-color), 11vw 3vh var(--star-color), 81vw 155vh var(--star-color), 124vw 76vh var(--star-color), 97vw 59vh var(--star-color), 2vw 159vh var(--star-color), 76vw 45vh var(--star-color), 32vw 14vh var(--star-color), 146vw 57vh var(--star-color), 61vw 103vh var(--star-color), 56vw 75vh var(--star-color), 28vw 15vh var(--star-color), 194vw 154vh var(--star-color), 143vw 101vh var(--star-color), 197vw 79vh var(--star-color), 54vw 38vh var(--star-color), 48vw 132vh var(--star-color), 3vw 128vh var(--star-color), 160vw 48vh var(--star-color), 198vw 37vh var(--star-color), 61vw 152vh var(--star-color), 48vw 2vh var(--star-color), 77vw 187vh var(--star-color), 51vw 81vh var(--star-color), 124vw 42vh var(--star-color), 181vw 155vh var(--star-color), 196vw 153vh var(--star-color), 44vw 177vh var(--star-color), 198vw 198vh var(--star-color), 105vw 141vh var(--star-color), 3vw 82vh var(--star-color), 133vw 99vh var(--star-color), 28vw 103vh var(--star-color), 77vw 151vh var(--star-color), 185vw 43vh var(--star-color), 192vw 118vh var(--star-color), 157vw 36vh var(--star-color), 159vw 113vh var(--star-color), 65vw 59vh var(--star-color), 125vw 69vh var(--star-color), 140vw 45vh var(--star-color), 81vw 161vh var(--star-color), 50vw 158vh var(--star-color), 81vw 172vh var(--star-color), 116vw 198vh var(--star-color), 102vw 140vh var(--star-color), 167vw 192vh var(--star-color), 161vw 112vh var(--star-color), 33vw 72vh var(--star-color), 84vw 154vh var(--star-color), 142vw 198vh var(--star-color), 185vw 185vh var(--star-color), 93vw 44vh var(--star-color), 140vw 195vh var(--star-color), 43vw 36vh var(--star-color), 88vw 16vh var(--star-color), 88vw 73vh var(--star-color), 29vw 29vh var(--star-color), 117vw 121vh var(--star-color), 6vw 8vh var(--star-color), 112vw 111vh var(--star-color), 86vw 143vh var(--star-color), 43vw 182vh var(--star-color), 59vw 197vh var(--star-color), 33vw 126vh var(--star-color), 97vw 12vh var(--star-color), 127vw 175vh var(--star-color), 16vw 19vh var(--star-color), 132vw 38vh var(--star-color), 128vw 180vh var(--star-color), 184vw 152vh var(--star-color), 150vw 188vh var(--star-color), 100vw 32vh var(--star-color), 92vw 118vh var(--star-color), 103vw 127vh var(--star-color), 91vw 162vh var(--star-color), 54vw 17vh var(--star-color), 194vw 22vh var(--star-color), 96vw 140vh var(--star-color), 30vw 107vh var(--star-color), 187vw 193vh var(--star-color), 35vw 99vh var(--star-color), 29vw 148vh var(--star-color), 98vw 39vh var(--star-color), 163vw 138vh var(--star-color), 184vw 115vh var(--star-color), 7vw 5vh var(--star-color), 156vw 160vh var(--star-color), 45vw 157vh var(--star-color), 52vw 95vh var(--star-color), 176vw 96vh var(--star-color), 73vw 14vh var(--star-color), 23vw 185vh var(--star-color), 34vw 114vh var(--star-color), 55vw 118vh var(--star-color), 187vw 1vh var(--star-color), 129vw 29vh var(--star-color), 44vw 98vh var(--star-color), 140vw 113vh var(--star-color), 101vw 98vh var(--star-color), 155vw 160vh var(--star-color), 3vw 9vh var(--star-color), 12vw 167vh var(--star-color), 159vw 38vh var(--star-color), 106vw 151vh var(--star-color), 116vw 98vh var(--star-color), 165vw 142vh var(--star-color), 154vw 66vh var(--star-color), 54vw 41vh var(--star-color), 79vw 119vh var(--star-color), 185vw 113vh var(--star-color), 145vw 168vh var(--star-color), 199vw 110vh var(--star-color), 79vw 10vh var(--star-color), 153vw 102vh var(--star-color), 5vw 192vh var(--star-color), 166vw 36vh var(--star-color), 137vw 111vh var(--star-color), 178vw 32vh var(--star-color), 35vw 139vh var(--star-color), 74vw 93vh var(--star-color), 145vw 109vh var(--star-color), 34vw 94vh var(--star-color), 61vw 85vh var(--star-color), 4vw 146vh var(--star-color), 189vw 148vh var(--star-color), 200vw 35vh var(--star-color), 198vw 55vh var(--star-color), 156vw 119vh var(--star-color), 147vw 29vh var(--star-color), 55vw 195vh var(--star-color), 198vw 94vh var(--star-color), 198vw 25vh var(--star-color), 65vw 98vh var(--star-color), 85vw 154vh var(--star-color), 196vw 16vh var(--star-color), 14vw 108vh var(--star-color), 150vw 152vh var(--star-color), 3vw 112vh var(--star-color), 196vw 170vh var(--star-color), 111vw 52vh var(--star-color), 55vw 106vh var(--star-color), 112vw 120vh var(--star-color), 71vw 3vh var(--star-color), 149vw 123vh var(--star-color), 144vw 101vh var(--star-color), 33vw 88vh var(--star-color), 110vw 38vh var(--star-color), 6vw 51vh var(--star-color), 181vw 47vh var(--star-color), 118vw 11vh var(--star-color), 99vw 57vh var(--star-color), 105vw 36vh var(--star-color), 159vw 114vh var(--star-color), 8vw 70vh var(--star-color), 182vw 82vh var(--star-color), 104vw 200vh var(--star-color), 118vw 50vh var(--star-color), 98vw 184vh var(--star-color), 23vw 30vh var(--star-color), 45vw 85vh var(--star-color), 69vw 114vh var(--star-color), 111vw 116vh var(--star-color), 2vw 5vh var(--star-color), 134vw 154vh var(--star-color), 161vw 30vh var(--star-color), 188vw 151vh var(--star-color), 55vw 36vh var(--star-color), 39vw 114vh var(--star-color), 108vw 119vh var(--star-color), 166vw 150vh var(--star-color), 53vw 52vh var(--star-color), 143vw 183vh var(--star-color), 4vw 69vh var(--star-color), 164vw 184vh var(--star-color), 140vw 83vh var(--star-color), 174vw 176vh var(--star-color), 54vw 32vh var(--star-color), 64vw 115vh var(--star-color), 24vw 122vh var(--star-color), 166vw 92vh var(--star-color), 88vw 7vh var(--star-color), 44vw 160vh var(--star-color), 75vw 102vh var(--star-color), 95vw 12vh var(--star-color), 62vw 57vh var(--star-color), 111vw 86vh var(--star-color), 50vw 139vh var(--star-color), 8vw 103vh var(--star-color), 155vw 31vh var(--star-color), 168vw 140vh var(--star-color), 76vw 186vh var(--star-color), 60vw 66vh var(--star-color), 46vw 173vh var(--star-color), 140vw 129vh var(--star-color), 188vw 3vh var(--star-color), 57vw 90vh var(--star-color), 161vw 152vh var(--star-color), 118vw 33vh var(--star-color), 183vw 133vh var(--star-color), 41vw 192vh var(--star-color), 116vw 104vh var(--star-color), 11vw 67vh var(--star-color), 114vw 126vh var(--star-color), 195vw 130vh var(--star-color), 181vw 142vh var(--star-color), 69vw 68vh var(--star-color), 197vw 136vh var(--star-color), 125vw 45vh var(--star-color), 94vw 85vh var(--star-color), 106vw 81vh var(--star-color), 109vw 1vh var(--star-color), 125vw 20vh var(--star-color), 18vw 58vh var(--star-color), 49vw 8vh var(--star-color), 167vw 30vh var(--star-color), 193vw 136vh var(--star-color), 108vw 50vh var(--star-color), 11vw 179vh var(--star-color), 23vw 117vh var(--star-color), 186vw 47vh var(--star-color), 196vw 36vh var(--star-color), 39vw 88vh var(--star-color), 67vw 171vh var(--star-color), 87vw 79vh var(--star-color), 176vw 171vh var(--star-color), 106vw 137vh var(--star-color), 4vw 109vh var(--star-color), 191vw 7vh var(--star-color), 117vw 20vh var(--star-color), 136vw 107vh var(--star-color), 79vw 137vh var(--star-color), 2vw 160vh var(--star-color), 175vw 166vh var(--star-color), 96vw 141vh var(--star-color), 18vw 9vh var(--star-color), 144vw 44vh var(--star-color), 152vw 14vh var(--star-color), 43vw 111vh var(--star-color), 139vw 62vh var(--star-color), 74vw 174vh var(--star-color), 196vw 192vh var(--star-color), 129vw 71vh var(--star-color), 151vw 75vh var(--star-color), 75vw 81vh var(--star-color), 51vw 66vh var(--star-color), 24vw 184vh var(--star-color), 42vw 121vh var(--star-color), 85vw 57vh var(--star-color), 148vw 3vh var(--star-color), 190vw 188vh var(--star-color), 153vw 43vh var(--star-color), 187vw 176vh var(--star-color), 56vw 5vh var(--star-color), 180vw 158vh var(--star-color), 153vw 74vh var(--star-color), 39vw 100vh var(--star-color), 63vw 88vh var(--star-color), 47vw 82vh var(--star-color), 126vw 30vh var(--star-color), 147vw 193vh var(--star-color), 8vw 141vh var(--star-color), 154vw 81vh var(--star-color), 100vw 26vh var(--star-color), 186vw 193vh var(--star-color), 123vw 141vh var(--star-color), 18vw 92vh var(--star-color), 54vw 185vh var(--star-color), 110vw 55vh var(--star-color), 177vw 24vh var(--star-color), 5vw 73vh var(--star-color), 110vw 139vh var(--star-color), 23vw 37vh var(--star-color), 36vw 63vh var(--star-color), 127vw 129vh var(--star-color), 114vw 83vh var(--star-color), 163vw 193vh var(--star-color), 199vw 168vh var(--star-color), 176vw 10vh var(--star-color), 193vw 114vh var(--star-color), 55vw 66vh var(--star-color), 200vw 133vh var(--star-color), 110vw 111vh var(--star-color), 169vw 118vh var(--star-color), 120vw 51vh var(--star-color), 40vw 47vh var(--star-color), 65vw 21vh var(--star-color), 63vw 27vh var(--star-color), 68vw 111vh var(--star-color), 81vw 15vh var(--star-color), 161vw 41vh var(--star-color), 154vw 155vh var(--star-color), 3vw 153vh var(--star-color), 32vw 78vh var(--star-color), 72vw 186vh var(--star-color), 147vw 129vh var(--star-color), 152vw 140vh var(--star-color), 101vw 137vh var(--star-color), 157vw 50vh var(--star-color), 86vw 56vh var(--star-color), 125vw 66vh var(--star-color), 42vw 13vh var(--star-color), 159vw 82vh var(--star-color), 41vw 71vh var(--star-color), 2vw 69vh var(--star-color), 127vw 166vh var(--star-color), 188vw 75vh var(--star-color), 56vw 78vh var(--star-color), 145vw 43vh var(--star-color), 48vw 135vh var(--star-color), 144vw 40vh var(--star-color), 140vw 14vh var(--star-color), 166vw 73vh var(--star-color), 122vw 194vh var(--star-color), 128vw 78vh var(--star-color), 52vw 16vh var(--star-color), 157vw 169vh var(--star-color), 129vw 125vh var(--star-color), 88vw 65vh var(--star-color), 10vw 52vh var(--star-color), 25vw 70vh var(--star-color), 16vw 97vh var(--star-color), 99vw 40vh var(--star-color), 39vw 153vh var(--star-color), 122vw 44vh var(--star-color), 15vw 67vh var(--star-color), 163vw 130vh var(--star-color), 39vw 195vh var(--star-color), 188vw 123vh var(--star-color), 177vw 57vh var(--star-color), 66vw 121vh var(--star-color), 194vw 70vh var(--star-color), 73vw 187vh var(--star-color), 56vw 29vh var(--star-color), 10vw 192vh var(--star-color), 185vw 177vh var(--star-color), 153vw 148vh var(--star-color), 161vw 123vh var(--star-color), 8vw 23vh var(--star-color), 48vw 12vh var(--star-color), 100vw 112vh var(--star-color), 119vw 13vh var(--star-color), 192vw 138vh var(--star-color), 57vw 64vh var(--star-color), 147vw 45vh var(--star-color), 199vw 71vh var(--star-color), 34vw 26vh var(--star-color), 70vw 138vh var(--star-color), 33vw 121vh var(--star-color), 47vw 157vh var(--star-color), 172vw 22vh var(--star-color), 14vw 40vh var(--star-color), 12vw 91vh var(--star-color), 55vw 140vh var(--star-color), 29vw 37vh var(--star-color), 111vw 46vh var(--star-color), 70vw 185vh var(--star-color), 192vw 82vh var(--star-color), 176vw 3vh var(--star-color), 135vw 109vh var(--star-color), 125vw 85vh var(--star-color), 44vw 97vh var(--star-color), 9vw 184vh var(--star-color), 137vw 167vh var(--star-color), 179vw 124vh var(--star-color), 45vw 165vh var(--star-color), 149vw 30vh var(--star-color), 52vw 76vh var(--star-color), 161vw 17vh var(--star-color), 161vw 33vh var(--star-color), 98vw 46vh var(--star-color), 95vw 77vh var(--star-color), 149vw 55vh var(--star-color), 13vw 172vh var(--star-color), 52vw 13vh var(--star-color), 8vw 123vh var(--star-color), 151vw 54vh var(--star-color), 103vw 43vh var(--star-color), 170vw 18vh var(--star-color), 58vw 182vh var(--star-color), 76vw 189vh var(--star-color), 30vw 78vh var(--star-color), 83vw 56vh var(--star-color), 147vw 118vh var(--star-color), 24vw 161vh var(--star-color), 187vw 28vh var(--star-color), 183vw 57vh var(--star-color), 12vw 18vh var(--star-color), 52vw 169vh var(--star-color), 20vw 73vh var(--star-color), 109vw 29vh var(--star-color), 75vw 106vh var(--star-color), 135vw 59vh var(--star-color), 149vw 155vh var(--star-color), 50vw 75vh var(--star-color), 196vw 67vh var(--star-color), 71vw 85vh var(--star-color), 67vw 121vh var(--star-color), 46vw 144vh var(--star-color), 97vw 82vh var(--star-color), 166vw 163vh var(--star-color), 25vw 123vh var(--star-color), 135vw 37vh var(--star-color), 158vw 98vh var(--star-color), 184vw 75vh var(--star-color), 1vw 150vh var(--star-color), 196vw 27vh var(--star-color);
+  animation-duration: var(--stars-sm-speed);
+}
+.stars-sm:after {
+  animation-delay: calc(var(--stars-sm-speed) / -2);
+}
+.stars-md {
+  width: 2px;
+  height: 2px;
+}
+.stars-md:before, .stars-md:after {
+  box-shadow: 76vw 149vh var(--star-color), 187vw 106vh var(--star-color), 5vw 20vh var(--star-color), 19vw 197vh var(--star-color), 121vw 89vh var(--star-color), 55vw 179vh var(--star-color), 42vw 174vh var(--star-color), 178vw 178vh var(--star-color), 7vw 174vh var(--star-color), 154vw 169vh var(--star-color), 22vw 111vh var(--star-color), 50vw 23vh var(--star-color), 38vw 142vh var(--star-color), 5vw 167vh var(--star-color), 128vw 71vh var(--star-color), 12vw 140vh var(--star-color), 78vw 184vh var(--star-color), 24vw 180vh var(--star-color), 155vw 153vh var(--star-color), 185vw 182vh var(--star-color), 44vw 30vh var(--star-color), 10vw 87vh var(--star-color), 197vw 148vh var(--star-color), 101vw 18vh var(--star-color), 113vw 183vh var(--star-color), 75vw 3vh var(--star-color), 174vw 167vh var(--star-color), 97vw 28vh var(--star-color), 36vw 124vh var(--star-color), 101vw 102vh var(--star-color), 127vw 9vh var(--star-color), 24vw 42vh var(--star-color), 81vw 55vh var(--star-color), 35vw 24vh var(--star-color), 51vw 163vh var(--star-color), 198vw 148vh var(--star-color), 165vw 60vh var(--star-color), 134vw 163vh var(--star-color), 145vw 99vh var(--star-color), 174vw 141vh var(--star-color), 29vw 8vh var(--star-color), 85vw 162vh var(--star-color), 66vw 34vh var(--star-color), 153vw 106vh var(--star-color), 152vw 70vh var(--star-color), 114vw 41vh var(--star-color), 172vw 30vh var(--star-color), 29vw 184vh var(--star-color), 45vw 19vh var(--star-color), 199vw 115vh var(--star-color), 72vw 64vh var(--star-color), 122vw 114vh var(--star-color), 187vw 194vh var(--star-color), 53vw 108vh var(--star-color), 45vw 147vh var(--star-color), 142vw 76vh var(--star-color), 84vw 11vh var(--star-color), 66vw 113vh var(--star-color), 33vw 87vh var(--star-color), 23vw 127vh var(--star-color), 136vw 35vh var(--star-color), 105vw 62vh var(--star-color), 49vw 176vh var(--star-color), 4vw 21vh var(--star-color), 155vw 46vh var(--star-color), 149vw 49vh var(--star-color), 19vw 107vh var(--star-color), 3vw 86vh var(--star-color), 24vw 124vh var(--star-color), 193vw 62vh var(--star-color), 195vw 80vh var(--star-color), 28vw 150vh var(--star-color), 47vw 64vh var(--star-color), 61vw 105vh var(--star-color), 162vw 75vh var(--star-color), 175vw 79vh var(--star-color), 59vw 131vh var(--star-color), 113vw 128vh var(--star-color), 72vw 166vh var(--star-color), 106vw 49vh var(--star-color), 29vw 8vh var(--star-color), 48vw 5vh var(--star-color), 6vw 56vh var(--star-color), 184vw 181vh var(--star-color), 35vw 107vh var(--star-color), 17vw 27vh var(--star-color), 17vw 58vh var(--star-color), 60vw 87vh var(--star-color), 35vw 140vh var(--star-color), 74vw 64vh var(--star-color), 152vw 23vh var(--star-color), 134vw 52vh var(--star-color), 59vw 179vh var(--star-color), 125vw 134vh var(--star-color), 70vw 96vh var(--star-color), 35vw 177vh var(--star-color), 73vw 139vh var(--star-color), 36vw 45vh var(--star-color), 66vw 187vh var(--star-color), 4vw 15vh var(--star-color), 101vw 199vh var(--star-color), 101vw 87vh var(--star-color), 97vw 138vh var(--star-color), 153vw 145vh var(--star-color), 140vw 39vh var(--star-color), 111vw 128vh var(--star-color), 22vw 135vh var(--star-color), 171vw 44vh var(--star-color), 141vw 6vh var(--star-color), 15vw 31vh var(--star-color), 120vw 53vh var(--star-color), 101vw 49vh var(--star-color), 178vw 114vh var(--star-color), 4vw 199vh var(--star-color), 182vw 94vh var(--star-color), 85vw 140vh var(--star-color), 182vw 87vh var(--star-color), 48vw 155vh var(--star-color), 110vw 64vh var(--star-color), 166vw 114vh var(--star-color), 161vw 58vh var(--star-color), 133vw 163vh var(--star-color), 199vw 130vh var(--star-color), 28vw 104vh var(--star-color), 131vw 60vh var(--star-color), 133vw 162vh var(--star-color), 194vw 31vh var(--star-color), 21vw 96vh var(--star-color), 82vw 62vh var(--star-color), 130vw 197vh var(--star-color), 25vw 8vh var(--star-color), 91vw 133vh var(--star-color), 4vw 141vh var(--star-color), 58vw 54vh var(--star-color), 1vw 199vh var(--star-color), 123vw 174vh var(--star-color), 142vw 15vh var(--star-color), 153vw 42vh var(--star-color), 35vw 53vh var(--star-color), 134vw 175vh var(--star-color), 59vw 169vh var(--star-color), 195vw 191vh var(--star-color), 174vw 60vh var(--star-color), 33vw 43vh var(--star-color), 18vw 38vh var(--star-color), 12vw 74vh var(--star-color), 168vw 145vh var(--star-color), 102vw 12vh var(--star-color), 45vw 176vh var(--star-color), 28vw 115vh var(--star-color), 57vw 8vh var(--star-color), 84vw 136vh var(--star-color), 170vw 150vh var(--star-color), 51vw 132vh var(--star-color), 170vw 90vh var(--star-color), 150vw 101vh var(--star-color), 93vw 121vh var(--star-color), 27vw 138vh var(--star-color), 30vw 136vh var(--star-color), 37vw 146vh var(--star-color), 190vw 54vh var(--star-color), 136vw 75vh var(--star-color), 82vw 61vh var(--star-color), 200vw 84vh var(--star-color), 60vw 2vh var(--star-color), 18vw 99vh var(--star-color), 46vw 194vh var(--star-color), 172vw 72vh var(--star-color), 119vw 190vh var(--star-color), 136vw 49vh var(--star-color), 142vw 88vh var(--star-color), 77vw 146vh var(--star-color), 74vw 75vh var(--star-color), 184vw 136vh var(--star-color), 166vw 69vh var(--star-color), 114vw 162vh var(--star-color), 14vw 147vh var(--star-color), 125vw 3vh var(--star-color), 11vw 149vh var(--star-color), 95vw 77vh var(--star-color), 176vw 170vh var(--star-color), 131vw 29vh var(--star-color), 25vw 159vh var(--star-color), 4vw 79vh var(--star-color), 191vw 28vh var(--star-color), 110vw 7vh var(--star-color), 27vw 107vh var(--star-color), 103vw 160vh var(--star-color), 153vw 76vh var(--star-color), 167vw 23vh var(--star-color), 183vw 150vh var(--star-color), 46vw 48vh var(--star-color), 154vw 46vh var(--star-color), 179vw 61vh var(--star-color), 12vw 37vh var(--star-color), 121vw 198vh var(--star-color), 191vw 70vh var(--star-color), 48vw 136vh var(--star-color), 53vw 6vh var(--star-color), 90vw 169vh var(--star-color);
+  animation-duration: var(--stars-md-speed);
+}
+.stars-md:after {
+  animation-delay: calc(var(--stars-md-speed) / -2);
+}
+.stars-lg {
+  width: 4px;
+  height: 4px;
+}
+.stars-lg:before, .stars-lg:after {
+  box-shadow: 72vw 151vh var(--star-color), 36vw 17vh var(--star-color), 57vw 105vh var(--star-color), 75vw 45vh var(--star-color), 101vw 185vh var(--star-color), 58vw 142vh var(--star-color), 84vw 154vh var(--star-color), 103vw 176vh var(--star-color), 176vw 83vh var(--star-color), 200vw 42vh var(--star-color), 87vw 116vh var(--star-color), 172vw 7vh var(--star-color), 119vw 136vh var(--star-color), 41vw 129vh var(--star-color), 152vw 96vh var(--star-color), 44vw 3vh var(--star-color), 179vw 84vh var(--star-color), 49vw 187vh var(--star-color), 107vw 146vh var(--star-color), 127vw 193vh var(--star-color), 53vw 127vh var(--star-color), 110vw 122vh var(--star-color), 109vw 40vh var(--star-color), 91vw 82vh var(--star-color), 74vw 183vh var(--star-color), 139vw 82vh var(--star-color), 181vw 185vh var(--star-color), 21vw 119vh var(--star-color), 62vw 11vh var(--star-color), 156vw 108vh var(--star-color), 78vw 56vh var(--star-color), 84vw 185vh var(--star-color), 114vw 25vh var(--star-color), 193vw 1vh var(--star-color), 1vw 198vh var(--star-color), 144vw 19vh var(--star-color), 162vw 187vh var(--star-color), 24vw 153vh var(--star-color), 11vw 143vh var(--star-color), 169vw 95vh var(--star-color), 104vw 129vh var(--star-color), 68vw 188vh var(--star-color), 145vw 25vh var(--star-color), 185vw 7vh var(--star-color), 184vw 183vh var(--star-color), 147vw 171vh var(--star-color), 150vw 156vh var(--star-color), 174vw 85vh var(--star-color), 121vw 153vh var(--star-color), 150vw 98vh var(--star-color);
+  animation-duration: var(--stars-lg-speed);
+}
+.stars-lg:after {
+  animation-delay: calc(var(--stars-lg-speed) / -2);
+}
+
+@keyframes stars {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+@keyframes exhaust {
+  to {
+    transform: scaleX(0.98) translateY(-1vmin);
+  }
+}
+@keyframes speed-up-exhaust {
+  from {
+    transform: scale(0.98, 1);
+  }
+  to {
+    transform: scale(0.96, 1.5);
+  }
+}
+@keyframes speed-up-ship {
+  from {
+    transform: translateY(-5%);
+  }
+  to {
+    transform: translateY(-3%);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="hover-area"></div>
+<div class="star-field">
+  <div class="stars stars-sm"></div>
+  <div class="stars stars-md"></div>
+  <div class="stars stars-lg"></div>
+</div>
+<div class="ship">
+  <div class="wrapper">
+    <div class="body side left"></div>
+    <div class="body main">
+      <div class="wing left"></div>
+      <div class="wing right"></div>
+      <div class="booster"></div>
+      <div class="exhaust"></div>
+    </div>
+    <div class="body side right"></div>
+  </div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

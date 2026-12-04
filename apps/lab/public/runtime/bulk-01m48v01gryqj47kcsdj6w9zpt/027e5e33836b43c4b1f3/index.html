@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v01gryqj47kcsdj6w9zpt/027e5e33836b43c4b1f3/"><!-- Source and license: /runtime/bulk-01m48v01gryqj47kcsdj6w9zpt/027e5e33836b43c4b1f3/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Off Canvas Mobile Submenu</title>
+
+    <link rel="canonical" href="https://codepen.io/hexagoncircle/pen/YWGbmV">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Roboto:300);
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-family: "Roboto", sans-serif;
+  font-size: 18px;
+}
+
+.screen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: 320px;
+  height: 568px;
+  background-color: #ededed;
+  overflow: hidden;
+}
+@media (max-height: 568px) {
+  .screen {
+    top: 24px;
+    bottom: auto;
+  }
+}
+@media (max-width: 400px) {
+  .screen {
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  background-color: #242424;
+  transform: translate3d(0, 0, 0);
+}
+
+.menu-container {
+  position: relative;
+  transform: translateX(0);
+  transition: transform 0.25s ease-out;
+}
+.view-submenu .menu-container {
+  transform: translateX(-100%);
+}
+
+ul {
+  position: absolute;
+  top: 60px;
+  padding: 6px;
+  width: 100%;
+  height: 508px;
+  color: #ededed;
+  background-color: #313131;
+}
+ul li a {
+  opacity: 0;
+  display: block;
+  padding: 10px 12px;
+  position: relative;
+  cursor: pointer;
+  text-decoration: none;
+  color: white;
+  border-radius: 3px;
+  transform: translateY(12px);
+  transition: opacity 0.15s 0.1s ease-out, transform 0.15s 0.1s ease-out;
+}
+ul li.has-children span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+  padding: 12px 16px;
+  text-indent: -9999px;
+}
+ul li.has-children span:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 12px;
+  bottom: 0;
+  margin: auto;
+  padding: 4px;
+  width: 0px;
+  height: 0px;
+  cursor: pointer;
+  font-size: 0;
+  border-bottom: 2px solid #ededed;
+  border-right: 2px solid #ededed;
+  transform: rotate(-45deg);
+}
+ul li.has-children span:hover:after {
+  border-color: #bababa;
+}
+
+.menu {
+  opacity: 0;
+  transition: background-color 0.25s ease-out, opacity 0.15s ease-out;
+}
+.menu.is-visible {
+  opacity: 1;
+}
+.menu.is-visible li a {
+  opacity: 1;
+  transform: translateY(0);
+}
+.view-submenu .menu {
+  background-color: #3e3e3e;
+}
+.view-submenu .menu > li > a {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.submenu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  background-color: #313131;
+}
+.submenu li {
+  margin-left: 60px;
+}
+
+.hide-submenu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60px;
+  height: 508px;
+  cursor: pointer;
+  background-color: #313131;
+  transition: background-color 0.25s ease-out;
+}
+.hide-submenu:before {
+  opacity: 0;
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 12px;
+  bottom: 0;
+  margin: auto;
+  padding: 4px;
+  width: 6px;
+  height: 6px;
+  cursor: pointer;
+  font-size: 0;
+  border-bottom: 2px solid #ededed;
+  border-right: 2px solid #ededed;
+  transform: rotate(135deg);
+  left: 0;
+  right: -6px;
+  transition: opacity 0.1s ease-out;
+}
+.view-submenu .hide-submenu {
+  background-color: #3e3e3e;
+}
+.view-submenu .hide-submenu:before {
+  opacity: 1;
+  transition: opacity 0.15s 0.3s ease-out;
+}
+
+.toggle {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: 0;
+  left: 18px;
+  bottom: 0;
+  margin: auto;
+  cursor: pointer;
+}
+.toggle span {
+  position: relative;
+  align-self: center;
+  font-size: 0;
+  width: 26px;
+  height: 2px;
+  background-color: #ededed;
+  border-radius: 100px;
+  transition: background-color 0.2s ease-out;
+}
+.toggle span:before, .toggle span:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: #ededed;
+  border-radius: 100px;
+  transition: transform 0.2s ease-out;
+}
+.toggle span:before {
+  bottom: calc(100% + 6px);
+}
+.toggle span:after {
+  top: calc(100% + 6px);
+}
+.is-visible .toggle span {
+  background-color: transparent;
+}
+.is-visible .toggle span:before {
+  bottom: auto;
+  transform: rotate(45deg);
+}
+.is-visible .toggle span:after {
+  top: auto;
+  transform: rotate(-45deg);
+}
+
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="screen">
+  <nav>
+    <div class="toggle"><span>Menu</span></div>
+    <div class="menu-container">
+      <ul class="menu visually-hidden">
+        <li><a href="#">uno</a></li>
+        <li class="has-children"><a href="#">dos<span>more</span></a>
+          <ul class="submenu">
+            <li><a href="#">one</a></li>
+            <li><a href="#">two</a></li>
+            <li><a href="#">three</a></li>
+          </ul>
+        </li>
+        <li><a href="#">tres</a></li>
+        <li><a href="#">cuatro</a></li>
+        <li class="has-children"><a href="#">cinco<span>more</span></a>
+          <ul class="submenu">
+            <li><a href="#">four</a></li>
+            <li><a href="#">five</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</div>
+  <script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+    <script id="rendered-js">
+var nav = $('nav');
+var menu = $('.menu');
+var menuContainer = $('.menu-container');
+var subMenu = $('.submenu');
+var toggle = $('.toggle');
+var subToggle = $('.has-children span');
+var back = '<div class="hide-submenu"></div>';
+var subHide = $(back);
+
+// Toggle menu
+toggle.on("click", function () {
+  nav.toggleClass('is-visible');
+  if (menu.hasClass('visually-hidden')) {
+    menu.toggleClass('visually-hidden is-visible');
+  } else {
+    menu.removeClass('is-visible');
+    // Wait for CSS animation
+    setTimeout(function () {
+      nav.removeClass('view-submenu');
+      menu.addClass('visually-hidden');
+    }, 200);
+  }
+});
+
+// Add submenu hide bar
+subHide.prependTo(subMenu);
+var subHideToggle = $('.hide-submenu');
+
+// Show submenu
+subToggle.on("click", function () {
+  nav.addClass('view-submenu');
+  // Hide all the submenus...
+  subMenu.hide();
+  // ...except for the one being called
+  $(this).parents('li').find('.submenu').show();
+});
+// Hide submenu
+subHideToggle.on("click", function () {
+  nav.removeClass('view-submenu');
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

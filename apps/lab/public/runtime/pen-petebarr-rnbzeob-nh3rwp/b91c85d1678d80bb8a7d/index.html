@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/pen-petebarr-rnbzeob-nh3rwp/b91c85d1678d80bb8a7d/"><!-- Source and license: /runtime/pen-petebarr-rnbzeob-nh3rwp/b91c85d1678d80bb8a7d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP 3 Cube Stripe Loader</title>
+
+    <link rel="canonical" href="https://codepen.io/petebarr/pen/rNBZeoB">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+:root {
+  --cube-width: 50px;
+  --cube-height: var(--cube-width);
+  --cube-depth: var(--cube-width);
+  --face-color: rgba(255,0,0,0);
+  --border-color: rgba(255,0,0,0);
+  --in-color: #ED213A;
+  --mid-color: #c7eafd;
+  --out-color: #0780ba;
+}
+
+html {
+  box-sizing: border-box;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+body {
+  background: black;
+  overflow: hidden;
+  font-size: 10px;
+  background-image: linear-gradient(140deg, #06374e 0%, #02131c 80%);
+}
+
+body,
+html {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/*  ==========================================================
+	MIXINS
+	========================================================== */
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: auto;
+  visibility: hidden;
+}
+
+.scene {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  transform-style: preserve-3d;
+  background-blend-mode: overlay;
+}
+
+/*  ==========================================================
+	CUBES
+	========================================================== */
+.cubes {
+  transform-style: preserve-3d;
+  transform: rotateX(-35deg) rotateY(45deg);
+}
+
+.cube {
+  position: relative;
+  width: var(--cube-width);
+  height: var(--cube-height);
+  transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+.cube .face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--face-color);
+}
+.cube .face--front {
+  width: var(--cube-width);
+  height: var(--cube-height);
+  transform: translateZ(calc(var(--cube-depth)/2));
+}
+.cube .face--back {
+  width: var(--cube-width);
+  height: var(--cube-height);
+  transform: translateZ(calc(var(--cube-depth)/2 *-1)) rotateY(180deg);
+}
+.cube .face--left {
+  width: var(--cube-depth);
+  height: var(--cube-height);
+  transform: translateX(calc(var(--cube-depth)/2 *-1)) rotateY(-90deg);
+}
+.cube .face--right {
+  width: var(--cube-depth);
+  height: var(--cube-height);
+  transform: translateX(calc(var(--cube-width) - var(--cube-depth)/2)) rotateY(90deg);
+}
+.cube .face--top {
+  width: var(--cube-width);
+  height: var(--cube-depth);
+  transform: translateY(calc(var(--cube-depth)/2 *-1)) rotateX(90deg);
+}
+.cube .face--bottom {
+  width: var(--cube-width);
+  height: var(--cube-depth);
+  transform: translateY(calc(var(--cube-height) - var(--cube-depth)/2)) rotateX(-90deg);
+}
+.cube .face {
+  border: none;
+}
+.cube .face--left .face__wrap {
+  transform: rotateZ(90deg);
+}
+.cube .face--right .face__wrap {
+  transform: rotateZ(-90deg);
+}
+.cube .face--top .face__wrap {
+  transform: rotateZ(-90deg);
+}
+.cube .face--bottom .face__wrap {
+  transform: rotateZ(-90deg);
+}
+
+.face__wrap {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.face__panel {
+  flex: 1 0 auto;
+  width: 20%;
+  background: var(--in-color);
+  transform: scaleY(0);
+  opacity: 0;
+  box-shadow: 0px 0px 40px rgba(199, 234, 253, 0.3);
+}
+
+.gsap-3-logo {
+  width: 20vw;
+  max-width: 150px;
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+}
+
+/*  ==========================================================
+	Collection Linl
+	========================================================== */
+.collection {
+  position: fixed;
+  z-index: 1000;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.collection__link {
+  position: relative;
+  margin-bottom: 16px;
+  color: white;
+  font-family: Helvetica, sans-serif;
+  text-decoration: none;
+  font-size: 16px;
+}
+.collection__link span {
+  display: block;
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  height: 1px;
+  width: 10%;
+  background-color: white;
+  content: "";
+  transition: width 0.3s;
+}
+.collection__link:hover span {
+  width: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+	<div class="scene">
+		
+		<div class="cubes">
+			
+			<div class="cube">
+				<div class="face face--front">
+					<div class="face__wrap">
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+					</div>
+				</div>
+				<div class="face face--back">
+					<div class="face__wrap">
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+					</div>
+				</div>
+				<div class="face face--left">
+					<div class="face__wrap">
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+					</div>
+				</div>
+				<div class="face face--right">
+					<div class="face__wrap">
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+					</div>
+				</div>
+				<div class="face face--top">
+					<div class="face__wrap">
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+					</div>
+				</div>
+				<div class="face face--bottom">
+					<div class="face__wrap">
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+						<div class="face__panel"></div>
+					</div>
+				</div>
+			</div>
+			
+		</div>	
+		
+	</div>
+</div>
+
+<div class="collection">
+	<a class="collection__link" href="https://codepen.io/collection/02388423440b98155f8e4002bde094f2" target="_blank">View the collection<span></span></a>
+</div>
+
+<a href="https://greensock.com" target="_blank"><img class="gsap-3-logo" src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/16327/gsap-3-logo.svg" width="150"></a>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.0.0/gsap.min.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+select = e => document.querySelector(e);
+selectAll = e => document.querySelectorAll(e);
+
+let getDocProp = gsap.getProperty(":root"),
+midCol = getDocProp('--mid-color'),
+outCol = getDocProp('--out-color'),
+faceDuration = 0.5,
+staggerOffset = 0.1,
+easing = "sine.inOut",
+gtl = gsap.timeline({ repeat: -1, delay: 0.5 });
+
+gsap.set('.container', { autoAlpha: 1 });
+
+function facesIn() {
+  let tl = gsap.timeline({
+    defaults: {
+      scaleY: 1,
+      opacity: 0.9,
+      backgroundColor: midCol,
+      transformOrigin: "center bottom",
+      duration: faceDuration,
+      ease: easing,
+      stagger: {
+        each: staggerOffset } } }).
+
+
+
+  to('.face--back .face__panel', {}).
+  to('.face--right .face__panel', {}, 0).
+  to('.face--bottom .face__panel', {}, 0).
+  to('.face--top .face__panel', {}, 0.3).
+  to('.face--left .face__panel', {}, 0.3).
+  to('.face--front .face__panel', {}, 0.3);
+
+  return tl;
+}
+
+function facesOut() {
+  let tl = gsap.timeline({
+    defaults: {
+      scaleY: 0,
+      opacity: 0,
+      backgroundColor: outCol,
+      transformOrigin: "center top",
+      duration: faceDuration,
+      ease: easing,
+      stagger: {
+        each: staggerOffset } } }).
+
+
+
+  to('.face--top .face__panel', {}).
+  to('.face--left .face__panel', {}, 0).
+  to('.face--front .face__panel', {}, 0).
+  to('.face--back .face__panel', {}, 0.3).
+  to('.face--right .face__panel', {}, 0.3).
+  to('.face--bottom .face__panel', {}, 0.3);
+
+  return tl;
+}
+
+gtl.add(facesIn()).
+add(facesOut(), "-=0.3").
+timeScale(1.1);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

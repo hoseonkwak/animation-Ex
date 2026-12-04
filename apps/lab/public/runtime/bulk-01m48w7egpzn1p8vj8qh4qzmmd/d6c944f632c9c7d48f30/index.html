@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7egpzn1p8vj8qh4qzmmd/d6c944f632c9c7d48f30/"><!-- Source and license: /runtime/bulk-01m48w7egpzn1p8vj8qh4qzmmd/d6c944f632c9c7d48f30/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Sliding text effect</title>
+
+    <link rel="canonical" href="https://codepen.io/chenxinnn/pen/qGKPOE">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:900&amp;display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.line {
+  width: 100vw;
+}
+.left, .right {
+  width: 50vw;
+  overflow: hidden;
+  display: inline-block;
+}
+.left {
+  color:pink;
+  transform: skew(0deg, -15deg);
+}
+.right {
+  color: black;
+  transform: skew(0deg, 15deg);
+}
+.left .content {
+  width: 100vw;
+  text-align: center;
+}
+.right .content {
+  width: 100vw;
+  text-align: center;
+  transform: translate(-50vw);
+}
+span {
+  display: inline-block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10vw;
+  text-transform: uppercase;
+  line-height: .8;
+  transition: ease-out .6s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="wrap">
+    <div class="line">
+      <div class="left">
+        <div class="content">
+          <span class="spanSlow">Aladdin</span>
+        </div>
+      </div><!--
+      --><div class="right">
+        <div class="content">
+          <span class="spanSlow">Aladdin</span>
+        </div>
+      </div>
+    </div>
+    <div class="line">
+      <div class="left">
+        <div class="content">
+          <span class="spanSlow">What do</span>
+        </div>
+      </div><!--
+      --><div class="right">
+        <div class="content">
+          <span class="spanSlow">what do</span>
+        </div>
+      </div>
+      </div>
+      <div class="line">
+          <div class="left">
+            <div class="content">
+              <span class="spanFast">you</span>
+            </div>
+          </div><!--
+          --><div class="right">
+            <div class="content">
+              <span class="spanFast">you</span>
+            </div>
+          </div>
+        </div>
+        <div class="line">
+            <div class="left">
+              <div class="content">
+                <span class="spanSlow">want</span>
+              </div>
+            </div><!--
+            --><div class="right">
+              <div class="content">
+                <span class="spanSlow">want</span>
+              </div>
+            </div>
+          </div>
+</div>
+  
+    <script id="rendered-js">
+// The place I saw this effect:
+// https://angle2.agency/
+
+// Red Staper made a NICE tutorial about this effect! You should check it out!
+// https://www.youtube.com/watch?v=LgiadQQM6mo&t=5s
+
+window.addEventListener('mousemove', handleMouseMove);
+window.addEventListener('resize', handleWindowResize);
+
+const spansSlow = document.querySelectorAll('.spanSlow');
+const spansFast = document.querySelectorAll('.spanFast');
+
+let width = window.innerWidth;
+
+function handleMouseMove(e) {
+  let normalizedPosition = e.pageX / (width / 2) - 1;
+  let speedSlow = 100 * normalizedPosition;
+  let speedFast = 200 * normalizedPosition;
+  spansSlow.forEach(span => {
+    span.style.transform = `translate(${speedSlow}px)`;
+  });
+  spansFast.forEach(span => {
+    span.style.transform = `translate(${speedFast}px)`;
+  });
+}
+//we need to recalculate width when the window is resized
+function handleWindowResize() {
+  width = window.innerWidth;
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

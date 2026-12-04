@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dnwmvttr7x33jr586mhzw/a37a0eba8b5bc57d19a4/"><!-- Source and license: /runtime/bulk-01m36dnwmvttr7x33jr586mhzw/a37a0eba8b5bc57d19a4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Momentum Scroll Fixed Element</title>
+
+    <link rel="canonical" href="https://codepen.io/nathantaylor/pen/NvOeQr">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+* {
+  backface-visibility: hidden;
+}
+
+.section {
+  height: 100vh;
+}
+.section:nth-child(odd) {
+  background: #eadaea;
+}
+.section:nth-child(even) {
+  background: #daeada;
+}
+
+.pin {
+  position: fixed;
+  top: 30%;
+  left: 30%;
+  width: 40%;
+  height: 40vh;
+  box-sizing: border-box;
+  padding: 2rem;
+  background: white;
+  box-shadow: 0 1rem 5rem -2rem rgba(0, 0, 0, 0.5);
+  transition: transform 100ms linear;
+}
+.pin p {
+  font-size: 5vmin;
+  font-family: "Helvetica", "Avenir Next", sans-serif;
+  line-height: 1.25;
+  font-weight: 600;
+  color: black;
+  position: relative;
+  top: 50%;
+  transform: translatey(-50%);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="section"></div>
+<div class="section"></div>
+<div class="section"></div>
+<div class="section"></div>
+<div class="section"></div>
+<div class="section"></div>
+
+<div class="pin">	
+	<p>
+	fixed <br>
+	element <br>
+	momentum <br>
+	scroll <br>
+	effect <br>
+	</p>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script id="rendered-js">
+//config vars
+const lagAmount = 50;
+const maxSpeed = 100;
+const frameRate = 20;
+const selector = '.pin';
+//code
+let scrollTop = 0;
+let pinTop = 0;
+let lastTime;
+const updatePinPosition = time => {
+  if (!lastTime)
+  lastTime = time;
+  let delta = time - lastTime;
+  if (delta >= frameRate) {
+    scrollTop = $(window).scrollTop();
+    var move = (scrollTop - pinTop) * delta / (lagAmount + delta);
+    var direction = move === 0 ? 0 : move / Math.abs(move);
+    pinTop = pinTop + Math.min(Math.abs(move), maxSpeed) * direction;
+    $(selector).css('transform', `translateY(${-move}px`);
+    lastTime = time;
+  }
+  requestAnimationFrame(updatePinPosition);
+};
+requestAnimationFrame(updatePinPosition);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

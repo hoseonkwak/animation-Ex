@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-rainbow-background/3205d5c6ccbaa96ea6dd/"><!-- Source and license: /runtime/gsap-rainbow-background/3205d5c6ccbaa96ea6dd/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>무지개 배경</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/bNdQVab">
+  
+  
+  
+  
+<style>
+body{
+  background: #000;
+}
+.color-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  overflow: hidden;
+}
+#bg-svg {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  /* SVG 전체에 blend mode 적용 */
+  mix-blend-mode: screen;
+  /* 또는 lighten, plus-lighter 등도 시도 가능 */
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="color-bg">
+    <svg id="bg-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="g1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffb347" stop-opacity="1"></stop>
+          <stop offset="100%" stop-color="#ffb347" stop-opacity="0"></stop>
+        </radialGradient>
+        <radialGradient id="g2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#8fd3f4" stop-opacity="1"></stop>
+          <stop offset="100%" stop-color="#8fd3f4" stop-opacity="0"></stop>
+        </radialGradient>
+        <radialGradient id="g3" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff6a88" stop-opacity="1"></stop>
+          <stop offset="100%" stop-color="#ff6a88" stop-opacity="0"></stop>
+        </radialGradient>
+        <radialGradient id="g4" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#84fab0" stop-opacity="1"></stop>
+          <stop offset="100%" stop-color="#84fab0" stop-opacity="0"></stop>
+        </radialGradient>
+        <radialGradient id="g5" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fcb69f" stop-opacity="1"></stop>
+          <stop offset="100%" stop-color="#fcb69f" stop-opacity="0"></stop>
+        </radialGradient>
+        <filter id="blur" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="120"></feGaussianBlur>
+        </filter>
+      </defs>
+      <circle id="c1" cx="600" cy="600" r="500" fill="url(#g1)" filter="url(#blur)"></circle>
+      <circle id="c2" cx="1400" cy="400" r="400" fill="url(#g2)" filter="url(#blur)"></circle>
+      <circle id="c3" cx="1000" cy="800" r="350" fill="url(#g3)" filter="url(#blur)"></circle>
+      <circle id="c4" cx="900" cy="300" r="300" fill="url(#g4)" filter="url(#blur)"></circle>
+      <circle id="c5" cx="1600" cy="900" r="350" fill="url(#g5)" filter="url(#blur)"></circle>
+    </svg>
+  </div>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script id="rendered-js">
+// 각 gradient의 stop-color를 애니메이션
+function animateGradient(gradId, colorList) {
+  const stops = document.querySelectorAll(`#${gradId} stop`);
+  let idx = 0;
+  function next() {
+    idx = (idx + 1) % colorList.length;
+    gsap.to(stops[0], {
+      stopColor: colorList[idx],
+      duration: 3,
+      onComplete: next });
+
+  }
+  next();
+}
+
+// 각 원의 위치/크기 애니메이션
+function animateCircle(circleId, movePath) {
+  const circle = document.getElementById(circleId);
+  gsap.to(circle, {
+    duration: 6 + Math.random() * 3,
+    repeat: -1,
+    yoyo: true,
+    ...movePath,
+    ease: "sine.inOut" });
+
+}
+
+// 색상 팔레트
+const colorSets = [
+["#ffb347", "#ffcc33", "#fcb69f", "#f857a6"],
+["#8fd3f4", "#84fab0", "#a6c1ee", "#43e97b"],
+["#ff6a88", "#ff99ac", "#fcb69f", "#f857a6"],
+["#84fab0", "#8fd3f4", "#a6c1ee", "#43e97b"],
+["#fcb69f", "#f857a6", "#ffb347", "#ffcc33"]];
+
+
+// 애니메이션 적용
+animateGradient("g1", colorSets[0]);
+animateGradient("g2", colorSets[1]);
+animateGradient("g3", colorSets[2]);
+animateGradient("g4", colorSets[3]);
+animateGradient("g5", colorSets[4]);
+
+animateCircle("c1", { cx: 800, cy: 700, r: 600 });
+animateCircle("c2", { cx: 1200, cy: 600, r: 500 });
+animateCircle("c3", { cx: 900, cy: 900, r: 400 });
+animateCircle("c4", { cx: 1100, cy: 400, r: 400 });
+animateCircle("c5", { cx: 1700, cy: 800, r: 400 });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

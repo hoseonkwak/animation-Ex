@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wqbskhwnnk8c3mxfc1he43/f54f5f7a4b8c58f35264/"><!-- Source and license: /runtime/bulk-01m4wqbskhwnnk8c3mxfc1he43/f54f5f7a4b8c58f35264/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Native dialog element</title>
+
+    <link rel="canonical" href="https://codepen.io/RSH87/pen/RxdGMQ">
+  <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Nunito", sans-serif;
+}
+
+.button {
+  border: none;
+  background-color: #afb8c9;
+  padding: 17px 55px 17px 55px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-family: "Nunito", sans-serif;
+  color: #fff;
+  box-shadow: 0 10px 25px #3c4a5645;
+  outline: none;
+  cursor: pointer;
+}
+
+h3 {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+p {
+  font-size: 16px;
+}
+
+.button-close {
+  padding: 10px;
+  align-self: flex-end;
+  background-color: transparent;
+  box-shadow: none;
+  color: #838282;
+}
+
+dialog {
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  animation: appear 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  box-shadow: 0 25px 40px -20px #3c4a56;
+}
+
+.dialog__animate-out {
+  animation: dissappear 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.dialog__inner {
+  display: flex;
+  flex-direction: column;
+  color: #838282;
+}
+
+.dialog__close-btn {
+  align-self: flex-end;
+}
+
+.dialog__content {
+  padding: 0 55px 55px 55px;
+}
+
+.dialog__footer {
+  padding: 55px 55px 0 55px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes dissappear {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <button class="button">Show modal</button>
+<dialog>
+	<div class="dialog__inner">
+		<button class="button button-close close">╳</button>
+		<div class="dialog__content">
+			<h3>Native dialog element</h3>
+			<p>This is the new native dialog element</p>
+			<footer class="dialog__footer">
+				<button class="button close">Okay!</button>
+			</footer>	
+		</div>	
+	</div>
+</dialog>
+  
+    <script id="rendered-js">
+const modal = document.querySelector('dialog');
+const btn = document.querySelector('button');
+const btnClose = document.querySelectorAll('.close');
+
+btn.addEventListener('click', () => openModal());
+btnClose.forEach(elm => elm.addEventListener('click', () => closeModal()));
+modal.addEventListener('click', e => detectBackdropClick(e));
+
+openModal = () => {
+  modal.showModal();
+};
+
+closeModal = () => {
+  modal.classList.add("dialog__animate-out");
+  modal.addEventListener('animationend', handleClose, false);
+};
+
+handleClose = () => {
+  modal.classList.remove("dialog__animate-out");
+  modal.removeEventListener('animationend', handleClose, false);
+  modal.close();
+};
+
+detectBackdropClick = event => {
+  if (event.target === modal) {
+    closeModal();
+  }
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

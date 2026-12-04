@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7tsdy2gse2v8ks4nv10k/658e240d280a34dd4bb2/"><!-- Source and license: /runtime/bulk-01m48w7tsdy2gse2v8ks4nv10k/658e240d280a34dd4bb2/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Changing Header</title>
+
+    <link rel="canonical" href="https://codepen.io/austin_dudas/pen/LegGVB">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+@charset "UTF-8";
+@import url("https://fonts.googleapis.com/css?family=Montserrat:400,400i,700");
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: "Montserrat", sans-serif;
+  background-image: url("https://images.unsplash.com/photo-1506547113798-5133ceeb3f9a?ixlib=rb-0.3.5&q=85&fm=jpg&crop=entropy&cs=srgb&ixid=eyJhcHBfaWQiOjE0NTg5fQ%3D%3D&s=eb2927ac88cb43a8e396a3d0de7f3451");
+  background-size: cover;
+  background-color: #ff0;
+  background-position: center center;
+  background-blend-mode: multiply;
+}
+
+h1 {
+  color: #fff;
+}
+
+@keyframes letter-in {
+  0% {
+    top: 1.2em;
+  }
+  100% {
+    top: 0em;
+  }
+}
+@keyframes letter-out {
+  0% {
+    top: 0em;
+  }
+  100% {
+    top: -1.2em;
+  }
+}
+div.changing-title {
+  font-size: 8vw;
+  height: 1.2em;
+  position: relative;
+  width: 100%;
+  overflow-y: hidden;
+  margin-left: 1em;
+   transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+}
+div.changing-title h1 {
+  font-size: 1em;
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+}
+div.changing-title h1 .letter {
+  position: relative;
+  top: 1.2em;
+}
+div.changing-title h1 .letter.in {
+  animation-name: letter-in;
+  animation-duration: 0.3s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+div.changing-title h1 .letter.out {
+  top: 0em;
+  animation-name: letter-out;
+  animation-duration: 0.3s;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="changing-title"><h1>Hello</h1></div>
+  
+    <script id="rendered-js">
+class ChangingTitle {
+  constructor(x = null) {
+    this.node = x;
+    this.letterfy(this.node.querySelector('h1'));
+  }
+  letterfy(node) {
+    let text = node.innerText;
+    node.innerText = '';
+    node.classList.add('current');
+    for (let c in text) {
+      let span = document.createElement('span');
+      span.innerText = text[c];
+      span.classList.add('letter', 'in');
+      span.style.animationDelay = `${c * 0.1}s`;
+      node.appendChild(span);
+    }
+  }
+  changeText(newText) {
+    let oldTitle = this.node.querySelector('.current');
+    let i = 0;
+    for (let letter of oldTitle.children) {
+      letter.style.animationDelay = `${i++ * 0.1}s`;
+      letter.classList.remove('in');
+      letter.classList.add('out');
+    }
+    oldTitle.classList.remove('current');
+    let newTitle = document.createElement('h1');
+    newTitle.classList.add('current');
+    for (let c in newText) {
+      let span = document.createElement('span');
+      span.innerText = newText[c];
+      span.classList.add('letter', 'in');
+      span.style.animationDelay = `${c * 0.1 + 0.5}s`;
+      newTitle.appendChild(span);
+    }
+    this.node.appendChild(newTitle);
+    setTimeout(this.removeNode(oldTitle), 2000);
+  }
+  removeNode(x) {
+    return () => {
+      x.remove();
+    };
+  }}
+;
+
+let ct = new ChangingTitle(document.querySelector('.changing-title'));
+const texts = ['Hello', 'Aloha', 'Hola', 'Bonjour'];
+let count = 0;
+setInterval(() => {
+  ct.changeText(texts[++count % texts.length]);
+}, 2000);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

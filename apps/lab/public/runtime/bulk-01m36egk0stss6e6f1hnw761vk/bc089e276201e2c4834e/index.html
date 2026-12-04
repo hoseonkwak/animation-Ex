@@ -1,0 +1,452 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36egk0stss6e6f1hnw761vk/bc089e276201e2c4834e/"><!-- Source and license: /runtime/bulk-01m36egk0stss6e6f1hnw761vk/bc089e276201e2c4834e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Advanced Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/kitjenson/pen/YzzXeaB">
+  
+  
+  
+  
+<style>
+:root {
+  --colorOne:white;
+  --colorTwo:gray;
+  --fontFamily: 'Teko', sans-serif;
+}
+
+@import url('https://fonts.googleapis.com/css?family=Teko&display=swap');
+
+body {
+  margin:0;
+  color:var(--colorOne);
+  perspective:50vw;
+  user-select:none;
+}
+
+#wrapMe {
+  width: 100%;
+  height: 100vh;
+  min-height: 750px;
+  background-image:linear-gradient(180deg, var(--colorOne) 0%, var(--colorTwo) 70%);
+  background-size: ;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  font-family:var(--fontFamily);
+}
+
+#layMe {
+  min-height: 450px;
+  margin: auto;
+  width: 100%;
+  max-width: 1050px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+#layMe:before {
+  height: 100%;
+  width: 50%;
+  background:var(--colorOne);
+  box-shadow: 0px 30px 139px 0px rgba(10, 22, 31, 0.26);
+  border-radius: 30px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  content:'';
+  transform-origin:left;
+  transform:rotateY(10deg);
+/*   animation:before 5s linear infinite; */
+}
+@keyframes before {
+  50% { transform:rotateY(10deg) translateY(-25px); }
+}
+
+#layMe:after {
+  content:'';
+  width: 75%;
+  height: 85%;
+  border-radius: 30px;
+  background:var(--colorTwo);
+  box-shadow: 0 28px 79px 0 rgba(10, 22, 31, 0.35);
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform-origin:right;
+  transform: translateY(-50%) rotateY(-10deg);
+}
+
+#conMe {
+  width:90%;
+  height:100%;
+  min-height: 450px;
+  margin:0 auto;
+  position:relative;
+  z-index:9;
+  display:flex;
+}
+
+.slide {
+  display:none;
+  align-items:center;
+}
+
+.showing {
+  display:flex;
+  align-content:stretch;
+}
+
+.showing img {
+  animation:imgMove .75s ease-out forwards;
+}
+@keyframes imgMove {
+  0% { margin-left:-25%; opacity:0; }
+}
+
+.showing .vehicle-details {
+  animation:deetsMove .75s ease-out forwards;
+  transform-origin:right;
+  transform:rotateY(-10deg);
+}
+@keyframes deetsMove {
+  0% { margin-left:25%; opacity:0; }
+}
+
+.slide img {
+  max-width:50%;
+}
+.slide h1 {
+  font-size:52px;
+  line-height:100%;
+  letter-spacing:2px;
+  margin:0;
+}
+
+.slide .v-info-item {
+  display:inline-block;
+  padding:20px 30px;
+  letter-spacing:2px;
+  font-size:20px;
+  border-right:1px dotted var(--colorOne);  
+}
+.slide .v-info-item:nth-child(2) {
+  border:none;
+}
+
+.slide h2 {
+  margin:0;
+  font-size:60px;
+  font-weight:300;
+  line-height:100%;
+  letter-spacing:2px;
+}
+
+.slide .btn {
+  background-color: var(--colorOne);
+  border: none;
+  color: var(--colorTwo);
+  padding-top: 10px;
+  border-radius: 50px;
+  min-height: 50px;
+  font-weight: 500;
+  font-size: 36px;
+  line-height:50px;
+  letter-spacing: 2px;
+  text-align:center;
+  max-width:75%;
+  margin-top:25px;
+}
+
+.slide .btn a:hover {
+  text-decoration:underline;
+}
+
+a {
+  text-decoration:none;
+  color:inherit;
+  width:100%;
+  line-height:50px;
+  display:inline-block;
+}
+
+.swapBtn {
+  width:60px;
+  height:60px;
+  font-size:40px;
+  font-weight:900;
+  line-height:65px;
+  text-align:center;
+  background:var(--colorOne);
+  color:var(--colorTwo);
+  border:1px solid var(--ColorTwo);
+  position:absolute;
+  border-radius:50%;
+  cursor:pointer;
+  box-shadow:0 0 0 1px var(--colorTwo);
+  transition:.15s;
+  z-index:99;
+}
+
+.swapBtn:nth-child(2) {
+  transform:translateX(-50%);
+}
+.swapBtn:nth-child(3) {
+  right:0;
+  transform:translateX(50%);
+}
+
+@media screen and (max-width:1110px) {
+  #layMe:before {
+    width:75%;
+    height:50%;
+    left: 0%; 
+    transform:none;
+    border-top-left-radius:0;
+    border-bottom-left-radius:0;
+  }
+  #layMe:after {
+    height:40%;
+    top:5%;
+    transform:none;
+    border-top-right-radius:0;
+    border-bottom-right-radius:0;
+  }
+   
+  .showing {
+    flex-direction:column;
+    margin:0 auto;
+  }
+  
+  .slide img {
+    display:block;
+    width:100%;
+    max-width:100%;
+    margin:0 auto;
+  }
+  .slide .vehicle-details {
+    display:block;
+    margin: 0 auto;
+    text-align:center;
+  }
+  .slide .btn {
+    margin:25px auto;
+  }
+  .swapBtn:nth-child(2) {
+    top:25%;
+    transform:translateX(0%) scale(.75);
+  }
+  .swapBtn:nth-child(3) {
+    right:0;
+    top:25%;
+    transform:translateX(0%) scale(.75);
+  }
+  @keyframes imgMove {
+    0% { margin-left:0; margin-top:-10%; opacity:0; }
+  }
+
+  @keyframes deetsMove {
+    0% { margin:0 auto; opacity:0; }
+  }
+}
+
+@media screen and (max-width:520px) {
+  .v-info-item {
+    border-bottom:1px dotted var(--colorOne);
+    border-right:0 !important;
+  }
+  .swapBtn {
+    top:15% !important;
+  }
+  #layMe:before {
+    display:none;
+  }
+  #layMe:after {
+    display:none;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <link href="https://fonts.googleapis.com/css?family=Teko:300,400,500,600,700&amp;display=swap" rel="stylesheet">
+
+<div id="wrapMe">
+  <div id="layMe">
+    <div id="conMe">
+<!--       Vehicle One -->
+      <div class="slide showing">
+        <img src="https://contentservice.mc.reyrey.net/image_v1.0.0/?id=bcc24faa-00f1-5165-8a61-084cf088d117&amp;637062227314430208" alt="2020 GMC Canyon">
+        <div class="vehicle-details">
+          <h1>20XX MAKE MODEL 1</h1>
+          <div class="v-info">
+            <div class="v-info-item">
+              STARTING AT
+              <h2>$XX,XXX</h2>
+            </div>
+            <div class="v-info-item">
+              CITY/HWY UP TO
+              <h2>XX/XX MPG</h2>
+            </div>            
+          </div>
+          
+          <div class="btn"><a href="#">SHOP NOW</a></div>
+        </div>
+      </div>
+<!--       Vehicle One -->
+<!--       Vehicle Two -->
+      <div class="slide">
+        <img src="https://contentservice.mc.reyrey.net/image_v1.0.0/?id=bcc24faa-00f1-5165-8a61-084cf088d117&amp;637062227314430208" alt="2020 GMC Canyon">
+        <div class="vehicle-details">
+          <h1>20XX MAKE MODEL 2</h1>
+          <div class="v-info">
+            <div class="v-info-item">
+              STARTING AT
+              <h2>$XX,XXX</h2>
+            </div>
+            <div class="v-info-item">
+              CITY/HWY UP TO
+              <h2>XX/XX MPG</h2>
+            </div>            
+          </div>
+          
+          <div class="btn"><a href="#">SHOP NOW</a></div>
+        </div>
+      </div>
+<!--       Vehicle Two -->
+<!--       Vehicle Three -->
+      <div class="slide">
+        <img src="https://contentservice.mc.reyrey.net/image_v1.0.0/?id=bcc24faa-00f1-5165-8a61-084cf088d117&amp;637062227314430208" alt="2020 GMC Canyon">
+        <div class="vehicle-details">
+          <h1>20XX MAKE MODEL 3</h1>
+          <div class="v-info">
+            <div class="v-info-item">
+              STARTING AT
+              <h2>$XX,XXX</h2>
+            </div>
+            <div class="v-info-item">
+              CITY/HWY UP TO
+              <h2>XX/XX MPG</h2>
+            </div>            
+          </div>
+          
+          <div class="btn"><a href="#">SHOP NOW</a></div>
+        </div>
+      </div>
+<!--       Vehicle Three -->
+<!--       Vehicle Four -->
+      <div class="slide">
+        <img src="https://contentservice.mc.reyrey.net/image_v1.0.0/?id=bcc24faa-00f1-5165-8a61-084cf088d117&amp;637062227314430208" alt="2020 GMC Canyon">
+        <div class="vehicle-details">
+          <h1>20XX MAKE MODEL 4</h1>
+          <div class="v-info">
+            <div class="v-info-item">
+              STARTING AT
+              <h2>$XX,XXX</h2>
+            </div>
+            <div class="v-info-item">
+              CITY/HWY UP TO
+              <h2>XX/XX MPG</h2>
+            </div>            
+          </div>
+          
+          <div class="btn"><a href="#">SHOP NOW</a></div>
+        </div>
+      </div>
+<!--       Vehicle Four -->
+    </div>
+<!--     Swap Btns -->
+    <div class="swapBtn">←</div>
+    <div class="swapBtn">→</div>
+<!--     Swap Btns -->
+    
+  </div>
+</div>
+  
+    <script id="rendered-js">
+var btn = document.querySelectorAll('.swapBtn');
+var slides = document.querySelectorAll('.slide').length - 1;
+var slot = 0;
+
+btn[0].addEventListener('click', function (e) {
+  if (play) {
+    clearInterval(play);
+  }
+  var e = document.querySelector('.showing');
+
+  if (slot == 0) {
+    slot = 3;
+    document.querySelectorAll('.slide')[slides].classList.add('showing');
+    e.classList.remove('showing');
+  } else {
+    slot--;
+    e.previousElementSibling.classList.add('showing');
+    e.classList.remove('showing');
+  }
+});
+
+btn[1].addEventListener('click', function (e) {
+  if (play) {
+    clearInterval(play);
+  }
+  var e = document.querySelector('.showing');
+
+  if (slot == slides) {
+    slot = 0;
+    document.querySelectorAll('.slide')[0].classList.add('showing');
+    e.classList.remove('showing');
+  } else {
+    slot++;
+    e.nextElementSibling.classList.add('showing');
+    e.classList.remove('showing');
+  }
+});
+
+function autoPlay() {
+  e = document.querySelector('.showing');
+  if (slot == slides) {
+    slot = 0;
+    document.querySelectorAll('.slide')[0].classList.add('showing');
+    e.classList.remove('showing');
+  } else {
+    slot++;
+    e.nextElementSibling.classList.add('showing');
+    e.classList.remove('showing');
+  }
+}
+
+var play = setInterval(autoPlay, 5000);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

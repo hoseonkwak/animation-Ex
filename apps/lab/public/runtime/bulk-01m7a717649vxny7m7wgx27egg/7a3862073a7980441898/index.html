@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a717649vxny7m7wgx27egg/7a3862073a7980441898/"><!-- Source and license: /runtime/bulk-01m7a717649vxny7m7wgx27egg/7a3862073a7980441898/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Simple Stripe.com Like Navigation</title>
+
+    <link rel="canonical" href="https://codepen.io/maciekmaciej/pen/qaPjKd">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  font: 16px Open Sans, Arial, sans-serif;
+  background: #405eff;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.nav__bg-wrapper {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  visibility: hidden;
+  opacity: 0;
+  transition: 0.3s;
+  will-change: opacity;
+}
+.nav__bg-wrapper.is-visible {
+  visibility: visible;
+  opacity: 1;
+}
+.nav__bg {
+  width: 300px;
+  height: 200px;
+  background: white;
+  box-shadow: 0 3px 20px rgba(0, 0, 0, 0.4);
+  transform-origin: left top;
+  will-change: transform;
+}
+.nav__bg.is-animatable {
+  transition: 0.3s;
+}
+.nav__sections {
+  display: flex;
+  justify-content: center;
+}
+.nav__section {
+  position: relative;
+}
+.nav__section:hover .nav__label {
+  opacity: 0.6;
+}
+.nav__section:hover .nav__links {
+  visibility: visible;
+  opacity: 1;
+}
+.nav__label {
+  display: inline-block;
+  padding: 1.875em 1.5625em;
+  color: white;
+  transition: 0.3s;
+}
+.nav__links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding: 1.875em;
+  visibility: hidden;
+  opacity: 0;
+  transition: 0.3s;
+}
+.nav__links--large {
+  width: 25em;
+}
+.nav__links--medium {
+  width: 18.75em;
+}
+.nav__links--small {
+  width: 12.5em;
+}
+.nav__item {
+  color: #666;
+}
+.nav__item:not(:last-of-type) {
+  margin-bottom: 0.625em;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <nav class="nav">
+  <div class="nav__bg-wrapper">
+    <div class="nav__bg"></div>
+  </div>
+  <ul class="nav__sections">
+    <li class="nav__section"><a class="nav__label" href="#0">Products</a>
+      <ul class="nav__links nav__links--large">
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+      </ul>
+    </li>
+    <li class="nav__section"><a class="nav__label" href="#0">Developers</a>
+      <ul class="nav__links nav__links--small">
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+      </ul>
+    </li>
+    <li class="nav__section"><a class="nav__label" href="#0">Company</a>
+      <ul class="nav__links nav__links--medium">
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+        <li class="nav__item"><a href="#0">Lorem ipsum</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+  
+    <script id="rendered-js">
+const sections = document.querySelector(".nav__sections");
+const links = document.querySelectorAll(".nav__section");
+const bgWrapper = document.querySelector(".nav__bg-wrapper");
+const bg = document.querySelector(".nav__bg");
+const bgBCR = bg.getBoundingClientRect();
+
+sections.addEventListener("mouseover", () => {
+  setTimeout(() => bg.classList.add("is-animatable"));
+});
+
+sections.addEventListener("mouseleave", () => {
+  bg.classList.remove("is-animatable");
+});
+
+[].forEach.call(links, link => {
+  link.addEventListener("mouseover", function () {
+    bgWrapper.classList.add("is-visible");
+
+    const links = this.querySelector(".nav__links");
+    const linksBCR = links.getBoundingClientRect();
+
+    const scaleX = linksBCR.width / bgBCR.width;
+    const scaleY = linksBCR.height / bgBCR.height;
+
+    bg.style.transform = `translate(${linksBCR.left}px) scale(${scaleX}, ${scaleY})`;
+  });
+
+  link.addEventListener("mouseleave", () => {
+    bgWrapper.classList.remove("is-visible");
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

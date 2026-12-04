@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a73z0kqj8ncn7kg5q2rcdr/350d576e2e18da3d86bc/"><!-- Source and license: /runtime/bulk-01m7a73z0kqj8ncn7kg5q2rcdr/350d576e2e18da3d86bc/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Safari like URL Full page preview</title>
+
+    <link rel="canonical" href="https://codepen.io/sidthesloth92/pen/ezgLvd">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@import 'https://fonts.googleapis.com/css?family=Lato';
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: "Lato", sans-serif;
+  background: linear-gradient(90deg, #52ffbf 0%, #40e7d4 100%);
+}
+
+.wrapper {
+  width: 100%;
+  height: 100%;
+}
+.wrapper .text {
+  width: 300px;
+  text-align: Center;
+  margin: 10px auto;
+  background: white;
+  border: 5px solid rgba(0, 0, 0, 0.5);
+  padding: 10px;
+}
+.wrapper .link {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-decoration: underline;
+  color: white;
+  font-size: 20px;
+}
+.wrapper .iframe_wrapper {
+  width: 80vw;
+  height: 50vh;
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  border: 1px solid #4a4a4a;
+  transform: translate(-100%, -100%);
+  box-shadow: 0px 0px 10px 0px #4b4b4b;
+  visibility: hidden;
+  transition: visibility 0.3s linear;
+  background: #4b4b4b;
+}
+.wrapper .iframe_wrapper.show {
+  transform: translate(-50%, 35px) !important;
+  visibility: visible;
+}
+.wrapper .iframe_wrapper:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0px;
+  height: 0px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid #4a4a4a;
+  transform: translate(-50%, -100%);
+}
+.wrapper .iframe_wrapper iframe {
+  width: 100%;
+  height: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="wrapper">
+  <div class="text">Hover over the URL to open a full-page preview of the link just like it does, when you do a triple click on a link in Safari.</div><a class="link" href="https://codepen.io">Codepen</a>
+  <div class="iframe_wrapper">
+    <iframe class="iframe" src=""></iframe>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+var wrapper = document.querySelector('.wrapper');
+var link = document.querySelector('.link');
+var iframe_wrapper = document.querySelector('.iframe_wrapper');
+var iframe = document.querySelector('.iframe');
+var shown = false;
+link.addEventListener('mouseenter', event => {
+  if (!shown) {
+    var src = event.target.href;
+    iframe.src = src;
+    iframe_wrapper.classList.add('show');
+    iframe_wrapper.style.left = event.target.offsetLeft + 'px';
+    iframe_wrapper.style.top = event.target.offsetTop + 'px';
+    shown = true;
+  }
+});
+
+wrapper.addEventListener('click', event => {
+  if (shown) {
+    iframe.src = '';
+    iframe_wrapper.classList.remove('show');
+    iframe_wrapper.style.left = '0px';
+    iframe_wrapper.style.top = '0px';
+    shown = false;
+  }
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

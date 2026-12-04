@@ -1,0 +1,873 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kefx0zgj05mbacm7qampj/ca3c71f25b1aa396a85a/"><!-- Source and license: /runtime/bulk-01m36kefx0zgj05mbacm7qampj/ca3c71f25b1aa396a85a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>🙌🏻 Catch these hands</title>
+
+    <link rel="canonical" href="https://codepen.io/jscottsmith/pen/MBOobz">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  cursor: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canvas"></canvas>
+  
+    <script id="rendered-js">
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;}
+function lerp(a, b, n) {
+  return (1 - n) * a + n * b;
+}
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Canvas
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Canvas {
+  constructor({ canvas, entities = [], pointer }) {_defineProperty(this, "setCanvasSize",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    () => {
+      const { innerWidth: w, innerHeight: h } = window;
+      const w2 = w * this.dpr;
+      const h2 = h * this.dpr;
+      this.canvas.width = w2;
+      this.canvas.height = h2;
+      this.canvas.style.width = w + 'px';
+      this.canvas.style.height = h + 'px';
+      this.bounds = new Bounds(0, 0, w2, h2);
+    });_defineProperty(this, "addEntity",
+
+    newEntity => {
+      this.entities = [...this.entities, newEntity];
+      return this.entities.length - 1;
+    });_defineProperty(this, "render",
+
+
+
+
+
+
+    timestamp => {
+      this.currentTime = timestamp;
+      this.deltaTime = this.currentTime - this.previousTime;
+
+      if (this.deltaTime > this.interval) {
+        this.previousTime = this.currentTime - this.deltaTime % this.interval;
+
+        // Draw and Update items here.
+        this.entities.forEach(({ draw, update }) => {
+          draw && draw(this);
+          update && update(this);
+        });
+
+        ++this.tick;
+      }
+
+      if (!this.paused) {
+        this.rafId = window.requestAnimationFrame(this.render);
+      }
+    }); // setup a canvas
+    this.canvas = canvas;this.dpr = window.devicePixelRatio || 1;this.ctx = canvas.getContext('2d');this.ctx.scale(this.dpr, this.dpr);this.framesPerSecond = 60;this.interval = Math.floor(1000 / this.framesPerSecond); // rounding down since our code will rarely run at the exact interval
+    this.startTime = performance.now();this.previousTime = this.startTime;this.currentTime = 0;this.deltaTime = 0; // tick counter
+    this.tick = 0; // entities to be drawn on the canvas
+    this.entities = entities; // track mouse/touch movement
+    this.pointer = pointer || null; // setup and run
+    this.setCanvasSize();this.setupListeners();this.render();}setupListeners() {window.addEventListener('resize', this.setCanvasSize);}removeEntity(deleteIndex) {this.entities = this.entities.filter((el, i) => i !== deleteIndex);return this.entities;}} //*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Entity
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+class Entity {constructor() {_defineProperty(this, "dpr", window.devicePixelRatio || 1);_defineProperty(this, "toValue",
+    value => value * this.dpr);_defineProperty(this, "draw",
+    () => {});_defineProperty(this, "update",
+    () => {});}}
+
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Background
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Background extends Entity {
+  constructor({ color }) {
+    super();_defineProperty(this, "draw",
+
+
+
+
+
+
+
+
+    context => {
+      this.drawBg(context);
+    });this.color = color;}drawBg({ ctx, canvas, bounds }) {ctx.fillStyle = this.color;ctx.fillRect(...bounds.params);}}
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Cursor
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Cursor extends Entity {
+  constructor({ color, radius }) {
+    super();_defineProperty(this, "draw",
+
+
+
+
+
+
+    ({ ctx, pointer }) => {
+      ctx.strokeStyle = this.strokeStyle;
+      ctx.lineWidth = this.lineWidth;
+      ctx.beginPath();
+      ctx.arc(
+      pointer.position.x,
+      pointer.position.y,
+      this.radius,
+      0,
+      this.pi2,
+      true);
+
+      ctx.closePath();
+      ctx.stroke();
+    });this.radius = this.toValue(radius);this.pi2 = Math.PI * 2;this.lineWidth = this.toValue(2);this.strokeStyle = color;}}
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Pointer
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Pointer {
+  constructor() {_defineProperty(this, "update",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ tick }) => {
+      this.modifier && this.modifier(this, tick);
+    });this.dpr = window.devicePixelRatio || 1;this.delta;this.lastPosition = null;this.position = new Point(null, null);this.addListeners();}delta() {return this.position.delta(this.lastPosition);}addListeners() {['mousemove', 'touchmove'].forEach((event, touch) => {window.addEventListener(event, e => {// move previous point
+        const { x: px, y: py } = this.position; // disable the demo modifier if it's been added
+        if (this.modifier) {this.modifier = null;}if (touch) {e.preventDefault();const x = e.targetTouches[0].clientX * this.dpr;const y = e.targetTouches[0].clientY * this.dpr;if (!this.lastPosition) {this.lastPosition = new Point(x, y);} else {this.lastPosition.moveTo(px, py);}this.position.moveTo(x, y);} else {const x = e.clientX * this.dpr;const y = e.clientY * this.dpr;if (!this.lastPosition) {this.lastPosition = new Point(x, y);} else {this.lastPosition.moveTo(px, py);}this.position.moveTo(x, y);}}, false);});}addPointerModifier(modifier) {this.modifier = modifier;}}
+
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Point
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Point {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+
+  get position() {
+    return [this.x, this.y];
+  }
+
+  clone() {
+    return new Point(this.x, this.y);
+  }
+
+  delta(point) {
+    return [this.x - point.x, this.y - point.y];
+  }
+
+  distance(point) {
+    const dx = point.x - this.x;
+    const dy = point.y - this.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  moveTo(x, y) {
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+
+  move(x, y) {
+    this.x += x;
+    this.y += y;
+    return this;
+  }
+
+  moveAtAngle(angle, distance) {
+    this.x += Math.cos(angle) * distance;
+    this.y += Math.sin(angle) * distance;
+    return this;
+  }
+
+  applyVelocity(velocity) {
+    this.x += velocity.vx;
+    this.y += velocity.vy;
+    return this;
+  }
+
+  angleRadians(point) {
+    // radians = atan2(deltaY, deltaX)
+    const y = point.y - this.y;
+    const x = point.x - this.x;
+    return Math.atan2(y, x);
+  }
+
+  angleDeg(point) {
+    // degrees = atan2(deltaY, deltaX) * (180 / PI)
+    const y = point.y - this.y;
+    const x = point.x - this.x;
+    return Math.atan2(y, x) * (180 / Math.PI);
+  }
+
+  rotate(origin, radians) {
+    // rotate the point around a given origin point
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    this.x =
+    cos * (this.x - origin.x) + sin * (this.y - origin.y) + origin.x;
+    this.y =
+    cos * (this.y - origin.y) - sin * (this.x - origin.x) + origin.y;
+    return this;
+  }}
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// PointPhysics
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+const DPR = window.devicePixelRatio || 1;
+const MOUSE_STRENGTH = 0.25; // 0 - 1
+const MOUSE_RADIUS = 100 * DPR;
+
+class PointPhysics extends Point {
+  constructor({ x: _x, y: _y, mass, isFixed }) {
+    super(_x, _y);_defineProperty(this, "update",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ pointer, tick }) => {
+      if (this.isFixed) return;
+      this.applyForceFromMouse(pointer);
+      this.solveVelocity();
+    });_defineProperty(this, "draw",
+
+    ({ ctx }) => {
+      const { x, y } = this;
+      ctx.fillStyle = 'white';
+      ctx.lineWidth = 5;
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2, true);
+      ctx.closePath();
+      ctx.fill();
+    });this.vx = 0; // velocity x
+    this.vy = 0; // velocity y
+    this.fx = 0; // force x
+    this.fy = 0; // force y
+    this.mass = mass;this.isFixed = isFixed;}applyForce(x, y) {this.fx += x;this.fy += y;}applyForceFromMouse(pointer) {const distance = this.distance(pointer.position);if (distance < MOUSE_RADIUS) {const [dx, dy] = pointer.delta();const power = (1 - distance / MOUSE_RADIUS) * MOUSE_STRENGTH;this.applyForce(dx * power, dy * power);}}solveVelocity() {if (this.fx === 0 && this.fy === 0) return; // acceleration = force / mass;
+    const ax = this.fx / this.mass;const ay = this.fy / this.mass; // velocity + acceleration
+    this.vx += ax;this.vy += ay;this.x += this.vx;this.y += this.vy; // reset any applied forces
+    this.fx = 0;this.fy = 0;}} //*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Body
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+class Arm extends Entity {constructor({ width,
+    height,
+    position,
+    resolution,
+    color,
+    force,
+    holeColor })
+  {
+    super();_defineProperty(this, "drawShade",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ ctx }) => {
+      const g1 = this.spine[0];
+      const g2 = this.spine[1];
+
+      const dist = Math.floor(g1.distance(g2) / 2);
+      const rad = g1.angleRadians(g2);
+      const [dx, dy] = g1.delta(g2);
+
+      let i = dist;
+      while (i >= 0) {
+        const n = i / dist;
+        const x = lerp(g2.x, g1.x, n);
+        const y = lerp(g2.y, g1.y, n);
+        // ctx.fillStyle = 'red';
+        // ctx.fillRect(x, y, 2, 2);
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, this.width / 2, 0, Math.PI * 2, true);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = this.holeColor;
+        ctx.globalAlpha = n;
+        ctx.beginPath();
+        ctx.arc(x, y, this.width / 2, 0, Math.PI * 2, true);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 1;
+        i--;
+      }
+    });_defineProperty(this, "draw",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ ctx }) => {
+      this.drawShade({ ctx });
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = this.width;
+      ctx.lineCap = '';
+      ctx.lineJoin = 'round';
+
+      // spine
+      ctx.beginPath();
+      this.spine.forEach((point, i) => {
+        // skip first point, handled by drawShade
+        if (i === 0) return;
+        ctx.lineTo(point.x, point.y);
+      });
+      ctx.stroke();
+
+      // this.spine.forEach(p => p.draw({ ctx }));
+    });_defineProperty(this, "update",
+
+    context => {
+      const { tick } = context;
+      const l = this.spine.length;
+      this.sticks.forEach(stick => stick.update(context));
+      this.spine.forEach((point, i) => {
+        point.applyForce(...this.force.position);
+        const fx = this.toValue(Math.sin(i - tick / 3) * 0.055 * (l - i));
+        point.applyForce(fx, 0);
+        point.update(context);
+      });
+    });this.width = width;this.holeWidth = width * 1.5;this.holeHeight = width / 2;this.color = color;this.holeColor = holeColor;this.height = height;this.position = position;this.resolution = resolution;this.force = force;this.spine = [];this.sticks = [];this.constructSpine();}constructSpine() {const amount = this.height / this.resolution;const pointAmt = Math.round(amount);const offY = this.height / pointAmt;const x = this.position.x;for (let i = 0; i <= pointAmt; i++) {const y = this.position.y - offY * i;const point = new PointPhysics({ x, y, isFixed: i === 0, mass: 1.9 });this.spine.push(point);}this.sticks = this.spine.map((p, i) => {if (i < pointAmt) {return new Stick({ p1: p, p2: this.spine[i + 1] });}}).filter(x => x);}}
+
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// WavingArm
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class WavingArm extends Entity {
+  constructor({ position, width, height, color, force, isLeft, holeColor }) {
+    super();_defineProperty(this, "draw",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ ctx }) => {
+      this.hole.draw({ ctx });
+      this.arm.draw({ ctx });
+      this.hand.draw({ ctx });
+    });_defineProperty(this, "update",
+
+    context => {
+      this.arm.update(context);
+      this.hand.update();
+    });this.resolution = this.toValue(window.innerHeight / 60);this.arm = new Arm({ color, holeColor, width, height, position, force, resolution: this.resolution });const i = this.arm.spine.length - 1;this.hand = new Hand({ p1: this.arm.spine[i], p2: this.arm.spine[i - 1], isLeft, width: width * 3.2 });this.hole = new Hole({ p1: this.arm.spine[0], p2: this.arm.spine[1], color: holeColor, width: width * 2, height: width / 2 });}}
+
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Stick
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Stick extends Entity {
+  constructor({ p1, p2 }) {
+    super();_defineProperty(this, "update",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    () => {
+      if (this.p1.isFixed && this.p2.isFixed) return;
+      this.solveLinks();
+    });this.p1 = p1;this.p2 = p2;this.restingDist = p1.distance(p2);this.iterations = Array(2).fill(null); // more solutions per frame, more accurate
+  }solveLinks() {// verlet relax constraints solution
+    // solve multiple time for accuracy
+    const { restingDist, p1, p2, iterations } = this;iterations.forEach(() => {// console.log(restingDist);
+      const currentDist = p1.distance(p2);const [diffX, diffY] = p1.delta(p2); // difference scalar
+      const diff = restingDist - currentDist;const percent = diff / currentDist / 2; // translation for each axis
+      // pushed 1/2 the required distance to match their resting distances.
+      const translateX = diffX * percent;const translateY = diffY * percent;if (p1.isFixed) {p2.move(-translateX * 2, -translateY * 2);p2.applyForce(-translateX * 2, -translateY * 2);} else if (p2.isFixed) {p1.move(translateX * 2, translateY * 2);p1.applyForce(translateX * 2, translateY * 2);} else {p1.move(translateX, translateY);p1.applyForce(translateX * 2, translateY * 2);p2.move(-translateX, -translateY);p2.applyForce(-translateX * 2, -translateY * 2);}});}}class Hand extends Entity {constructor({ p1, p2, isLeft, width }) {super();_defineProperty(this, "draw",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ ctx }) => {
+      const { h, w } = this;
+      const offX = w / 2.7;
+      const offY = h / 1.2;
+      const x = this.p1.x;
+      const y = this.p1.y;
+      ctx.save();
+      ctx.translate(x, y);
+      if (this.isLeft) {
+        ctx.scale(-1, 1);
+      }
+      ctx.rotate(this.isLeft ? -this.theta : this.theta);
+      // ctx.shadowColor = '#665b85'
+      // ctx.shadowBlur = 0;
+      // ctx.shadowOffsetX = this.toValue(10);
+      // ctx.shadowOffsetY = this.toValue(-5);
+      ctx.drawImage(this.canvas, -offX, -offY, w, h);
+      ctx.restore();
+    });_defineProperty(this, "update",
+
+    () => {
+      this.setAngle();
+    });this.p2 = p2;this.p1 = p1;this.width = width;this.isLeft = isLeft;this.canvas = document.createElement('canvas');this.ctx = this.canvas.getContext('2d');this.image = document.createElement('img');this.image.onload = ({ target: { height, width } }) => {const ratio = width / height;const w = this.width;const h = this.width / ratio; // set sizes
+      this.h = this.canvas.height = this.image.height = h;this.w = this.canvas.width = this.image.width = w;this.drawHand();};this.image.src = hand;this.setAngle();}setAngle() {this.theta = this.p1.angleRadians(this.p2) - Math.PI / 2;}drawHand() {const { h, w } = this;this.ctx.drawImage(this.image, 0, 0, w, h);}}
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Bounds
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Bounds {
+  constructor(x, y, w, h) {
+    this.x = x;
+    this.y = y;
+    this.w = w;
+    this.h = h;
+    const hw = w / 2;
+    const hh = h / 2;
+    this.center = new Point(hw, hh);
+    this.position = new Point(x, y);
+  }
+
+  get params() {
+    return [this.x, this.y, this.w, this.h];
+  }
+
+  offsetOuter(offset) {
+    const [x, y, w, h] = this.params;
+    return new Bounds(
+    x - offset,
+    y - offset,
+    w + offset * 2,
+    h + offset * 2);
+
+  }
+
+  offsetInner(offset) {
+    const [x, y, w, h] = this.params;
+    return new Bounds(
+    x + offset,
+    y + offset,
+    w - offset * 2,
+    h - offset * 2);
+
+  }}
+
+
+
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡/
+// Hole
+//*‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡‡*/
+
+class Hole extends Entity {
+  constructor({ p1, p2, width, height, color }) {
+    super();_defineProperty(this, "draw",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ({ ctx }) => {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.ellipse(...this.ellipseParams);
+      ctx.closePath();
+      ctx.fill();
+    });_defineProperty(this, "update",
+
+    context => {});this.width = width;this.height = height;this.color = color;this.p1 = p1;this.p2 = p2;this.ellipseParams = [this.p1.x, this.p1.y, this.width, this.height, 0, Math.PI * 2, false];}}
+
+
+
+
+const hand = 'https://s3-us-west-2.amazonaws.com/s.cdpn.io/105988/hand.svg';
+
+
+const colors = [
+'#d16060',
+'#edb07b',
+'#7bc4a2',
+'#343a5b',
+'#9b7bad',
+'#a05065'];
+
+
+const p1 = new Point(
+window.innerWidth * .6 * DPR,
+window.innerHeight * DPR * .9);
+
+
+const p2 = new Point(
+window.innerWidth * .4 * DPR,
+window.innerHeight * DPR * .9);
+
+
+const width = 30 * DPR;
+
+const color = {
+  bg: '#EDF8FF',
+  pink: '#EA94BA',
+  teal: '#72dbde',
+  blue: '#6574ff',
+  purple: '#665b85',
+  cursor: '#2a2d32' };
+
+
+// Kick off
+new Canvas({
+  canvas: document.getElementById('canvas'),
+  pointer: new Pointer(),
+  entities: [
+  new Background({ color: color.bg }),
+  new WavingArm({
+    position: p1,
+    holeColor: color.purple,
+    color: color.pink,
+    width: window.innerWidth / 54 * DPR,
+    height: window.innerHeight * 0.5 * DPR,
+    force: new Point(-0.02, -0.2 * DPR),
+    isLeft: true }),
+
+  new WavingArm({
+    position: p2,
+    holeColor: color.purple,
+    color: color.pink,
+    width: window.innerWidth / 54 * DPR,
+    height: window.innerHeight * 0.5 * DPR,
+    force: new Point(0.02 * DPR, -0.2 * DPR) }),
+
+  new Cursor({ color: color.cursor, radius: 10 })] });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

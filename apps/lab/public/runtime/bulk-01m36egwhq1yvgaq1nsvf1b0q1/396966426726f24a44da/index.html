@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36egwhq1yvgaq1nsvf1b0q1/396966426726f24a44da/"><!-- Source and license: /runtime/bulk-01m36egwhq1yvgaq1nsvf1b0q1/396966426726f24a44da/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Fullpage Slider with GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/AlikinVV/pen/OZbVQR">
+  <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700,900" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Playfair Display", serif;
+  color: #fff;
+  min-height: 800px;
+}
+
+.container {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  overflow: hidden;
+}
+
+.child-left-1,
+.child-left-2,
+.child-left-3,
+.child-left-4,
+.child-right-1,
+.child-right-2,
+.child-right-3,
+.child-right-4 {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.left,
+.right {
+  position: absolute;
+  width: 100vw;
+  height: 20vh;
+  background-attachment: fixed;
+  background-size: cover;
+  overflow: hidden;
+}
+
+.left1 {
+  top: 0;
+}
+
+.left2 {
+  top: 20vh;
+}
+
+.left3 {
+  top: 40vh;
+}
+
+.left4 {
+  top: 60vh;
+}
+
+.left5 {
+  top: 80vh;
+}
+
+h1 {
+  position: absolute;
+  z-index: 3;
+  font-size: 100px;
+  color: #fff;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -20%);
+  font-weight: normal;
+  letter-spacing: 40px;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: all 0.7s ease-in-out;
+}
+
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  padding: 55px 90px;
+  max-width: 84%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.header a {
+  color: #fff;
+  margin-right: 60px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.header a:last-child {
+  margin-right: 0;
+}
+
+.child-left-2 h1 {
+  transform: translate(-50%, -64%);
+}
+
+.slide.active.child-left-2 h1 {
+  transform: translate(-50%, -94%);
+  opacity: 1;
+}
+.slide.active h1 {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+}
+
+.child-left-1 {
+  z-index: 2;
+}
+.child-left-1 .left-top {
+  background-image: url("https://alikinvv.github.io/slider-transitions/build/img/slide2-top.png");
+  background-position: -151px -42px;
+  background-size: 108%;
+  z-index: 2;
+}
+.child-left-1 .left-bottom {
+  background-image: url("https://alikinvv.github.io/slider-transitions/build/img/slide2-bottom.png");
+  background-position: -151px -42px;
+  background-size: 108%;
+  z-index: 4;
+}
+
+.child-left-2 {
+  z-index: 4;
+}
+.child-left-2 .left-top {
+  background-image: url("https://alikinvv.github.io/slider-transitions/build/img/slide1-top.png");
+  z-index: 2;
+}
+.child-left-2 .left-bottom {
+  background-image: url("https://alikinvv.github.io/slider-transitions/build/img/slide1-bottom.png");
+  z-index: 4;
+}
+
+.button-left,
+.button-right {
+  width: 100px;
+  height: 50px;
+  background: #1b1b1b;
+  z-index: 20;
+  overflow: hidden;
+  font-family: "Roboto", sans-serif;
+  font-weight: 100;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  transform: skewX(-6deg);
+  margin-top: auto;
+  margin-bottom: auto;
+  text-align: center;
+  padding-top: 14px;
+  transition: all 0.5s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+  cursor: pointer;
+}
+.button-left:before,
+.button-right:before {
+  content: "";
+  position: absolute;
+  overflow: hidden;
+  top: 25px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100px;
+  z-index: -1;
+  height: 0;
+  background: #fff;
+  color: #1b1b1b;
+  transition: all 0.5s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+.button-left:hover:before,
+.button-right:hover:before {
+  top: 0;
+  height: 50px;
+  padding-top: 14px;
+}
+.button-left .view,
+.button-right .view {
+  color: #fff;
+  mix-blend-mode: difference;
+  z-index: 20;
+}
+
+.button-left {
+  margin-left: 19vw;
+}
+
+.button-right {
+  margin-left: 69vw;
+}
+
+.l1 {
+  width: 60vw;
+}
+
+.r1 {
+  width: 40vw;
+  margin-left: 60vw;
+}
+
+.l2 {
+  width: 40vw;
+}
+
+.r2 {
+  width: 60vw;
+  margin-left: 40vw;
+}
+
+.rr {
+  width: 60vw;
+}
+
+.cl1 {
+  width: 100vw;
+}
+
+.cr1 {
+  width: 0vw;
+  margin-left: 100vw;
+}
+
+.cl2 {
+  width: 0vw;
+}
+
+.cr2 {
+  width: 100vw;
+  margin-left: 0vw;
+}
+
+.crr {
+  width: 100vw;
+}
+
+.close {
+  position: absolute;
+  z-index: 30;
+  width: 80px;
+  height: 80px;
+  background: #1b1b1b;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  overflow: hidden;
+  cursor: pointer;
+}
+.close span {
+  display: block;
+  position: absolute;
+  width: 60px;
+  height: 1px;
+  background: #fff;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: auto;
+  margin-bottom: auto;
+  cursor: pointer;
+}
+.close .lin1 {
+  transform-origin: center;
+  transform: rotate(45deg);
+}
+.close .lin2 {
+  transform-origin: center;
+  transform: rotate(-45deg);
+}
+.close:hover {
+  background: #fff;
+}
+.close:hover span {
+  background: #000;
+}
+
+.scroll-indicator {
+  width: 2px;
+  position: absolute;
+  height: 85px;
+  background: #fff;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  margin-top: 95vh;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 50;
+  opacity: 1;
+  transition: 0.4s;
+  animation: ani 1s linear infinite;
+}
+
+@keyframes ani {
+  0% {
+    height: 0px;
+  }
+  25% {
+    height: 85px;
+  }
+  55% {
+    height: 85px;
+  }
+  100% {
+    transform-origin: bottom;
+    transform: scaleY(0);
+  }
+}
+.scroll {
+  font-family: "Roboto", sans-serif;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  color: #fff;
+  text-align: center;
+  margin-top: 91vh;
+  font-weight: 300;
+  font-style: oblique;
+  z-index: 50;
+  opacity: 1;
+  transition: 0.4s;
+}
+
+.opa {
+  opacity: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <header class="header">
+    <p class="logo">Vision</p>
+    <nav class="menu">
+      <a href="#">About</a>
+      <a href="#">Gallery</a>
+      <a href="#">Contact</a>
+    </nav>
+</header>
+  <div class="container">
+    <div class="slide child-left-1">
+      <div class="left1 left left-top"></div>
+      <div class="left2 left left-top"></div>
+      <div class="left3 left left-top"></div>
+      <div class="left4 left left-top"></div>
+      <div class="left5 left left-top"></div>
+      <h1>Meilat</h1>
+      <div class="left1 left left-bottom"></div>
+      <div class="left2 left left-bottom"></div>
+      <div class="left3 left left-bottom"></div>
+      <div class="left4 left left-bottom"></div>
+      <div class="left5 left left-bottom"></div>
+    </div>
+    <div class="slide child-left-2">
+      <div class="left1 left left-top"></div>
+      <div class="left2 left left-top"></div>
+      <div class="left3 left left-top"></div>
+      <div class="left4 left left-top"></div>
+      <div class="left5 left left-top"></div>
+      <h1>Yosemite</h1>
+      <div class="left1 left left-bottom"></div>
+      <div class="left2 left left-bottom"></div>
+      <div class="left3 left left-bottom"></div>
+      <div class="left4 left left-bottom"></div>
+      <div class="left5 left left-bottom"></div>
+    </div>
+</div>
+
+
+
+<!-- github  -->
+<a href="https://github.com/alikinvv/slider-transitions" target="_blank" class="github-corner" aria-label="View source on GitHub"><svg width="80" height="80" viewBox="0 0 250 250" style="fill:#151513; color:#2394a5; position: absolute; top: 0; border: 0; right: 0;" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.3/TweenMax.min.js"></script>
+    <script id="rendered-js">
+let curPage = 1;
+let scrolling = true;
+let viewscroll = false;
+let hoverr = true;
+let animationTime = 1;
+let nexPage;
+let lbutton = false;
+let tl = new TimelineMax({
+  repeat: 0 });
+
+const left = $('.child-left-2>.left');
+const scrollIn = $('.scroll-indicator');
+const scrollIn2 = $('.scroll');
+for (let i = 2; i <= 4; i++) {if (window.CP.shouldStopExecution(0)) break;
+  for (let j = 1; j <= 5; j++) {if (window.CP.shouldStopExecution(1)) break;
+    tl.set($('.child-left-' + i + '>.left' + j), {
+      x: '+=100%' });
+
+  }window.CP.exitedLoop(1);
+}window.CP.exitedLoop(0);
+
+function navigateDown() {
+  if (scrolling && !viewscroll) {
+    console.log('ww');
+    scrolling = false;
+    let tl = new TimelineMax({
+      repeat: 0 });
+
+    for (let i = 1; i <= 5; i++) {if (window.CP.shouldStopExecution(2)) break;
+      if (i === 1 || i === 5) {
+        tl.to([
+        $('.child-left-' + curPage + '>.left' + i),
+        $('.child-left-' + (curPage + 1) + '>.left' + i)],
+        animationTime, {
+          x: '-=100%',
+          ease: Power3.easeInOut },
+        .3).to([],
+
+        animationTime, {
+          x: '+=100%',
+          ease: Power3.easeInOut },
+        .3);
+      } else if (i === 3) {
+        tl.to([
+        $('.child-left-' + curPage + '>.left' + i),
+        $('.child-left-' + (curPage + 1) + '>.left' + i)],
+        animationTime, {
+          x: '-=100%',
+          ease: Power3.easeInOut },
+        .15).to([],
+
+        animationTime, {
+          x: '+=100%',
+          ease: Power3.easeInOut },
+        .15);
+      } else {
+        tl.to([
+        $('.child-left-' + curPage + '>.left' + i),
+        $('.child-left-' + (curPage + 1) + '>.left' + i)],
+        animationTime, {
+          x: '-=100%',
+          ease: Power3.easeInOut },
+        .25).to([],
+
+        animationTime, {
+          x: '+=100%',
+          ease: Power3.easeInOut },
+        .25);
+      }
+    }window.CP.exitedLoop(2);
+    curPage++;
+    $(curPage).addClass('active');
+    if (curPage == 4) {
+      scrollIn.addClass('opa');
+      scrollIn2.addClass('opa');
+    } else if (curPage != 4) {
+      scrollIn.removeClass('opa');
+      scrollIn2.removeClass('opa');
+    }
+
+    setTimeout(() => {
+      scrolling = true;
+    }, 1300);
+  }
+}
+
+function navigateUp() {
+  if (scrolling && !viewscroll) {
+    scrolling = false;
+    let tl = new TimelineMax({
+      repeat: 0 });
+
+    for (let i = 1; i <= 5; i++) {if (window.CP.shouldStopExecution(3)) break;
+      if (i === 1 || i === 5) {
+        tl.to([
+        $('.child-left-' + curPage + '>.left' + i),
+        $('.child-left-' + (curPage - 1) + '>.left' + i)],
+        animationTime, {
+          x: '+=100%',
+          ease: Power3.easeInOut },
+        .4).to([],
+
+        animationTime, {
+          x: '-=100%',
+          ease: Power3.easeInOut },
+        .4);
+      } else if (i === 3) {
+        tl.to([
+        $('.child-left-' + curPage + '>.left' + i),
+        $('.child-left-' + (curPage - 1) + '>.left' + i)],
+        animationTime, {
+          x: '+=100%',
+          ease: Power3.easeInOut },
+        .11).to([],
+
+        animationTime, {
+          x: '-=100%',
+          ease: Power3.easeInOut },
+        .11);
+      } else {
+        tl.to([
+        $('.child-left-' + curPage + '>.left' + i),
+        $('.child-left-' + (curPage - 1) + '>.left' + i)],
+        animationTime, {
+          x: '+=100%',
+          ease: Power3.easeInOut },
+        .25).to([],
+
+        animationTime, {
+          x: '-=100%',
+          ease: Power3.easeInOut },
+        .25);
+      }
+    }window.CP.exitedLoop(3);
+    curPage--;
+    if (curPage == 4) {
+      scrollIn.addClass('opa');
+      scrollIn2.addClass('opa');
+    } else if (curPage != 4) {
+      scrollIn.removeClass('opa');
+      scrollIn2.removeClass('opa');
+    }
+
+    setTimeout(() => {
+      scrolling = true;
+    }, 1300);
+  }
+}
+
+$(document).on("keydown", function (e) {
+  if (e.which === 38) {
+    if (curPage === 1) {
+      return;
+    }
+    navigateUp();
+    $('.slide.active').removeClass('active').prev().addClass('temp');
+    setTimeout(function () {
+      $('.slide.temp').removeClass('temp').addClass('active');
+    }, 1200);
+  } else {
+    if (curPage === 2) {
+      return;
+    }
+    navigateDown();
+
+    $('.slide.active').removeClass('active').next().addClass('temp');
+    setTimeout(function () {
+      $('.slide.temp').removeClass('temp').addClass('active');
+    }, 1200);
+  }
+});
+
+$(document).on("mousewheel DOMMouseScroll", function (e) {
+  if (e.originalEvent.wheelDelta > 0 || e.originalEvent.detail < 0) {
+    if (curPage === 1) {
+      return;
+    }
+    navigateUp();
+    $('.slide.active').removeClass('active').prev().addClass('temp');
+    setTimeout(function () {
+      $('.slide.temp').removeClass('temp').addClass('active');
+    }, 1200);
+  } else {
+    if (curPage === 2) {
+      return;
+    }
+    navigateDown();
+
+    $('.slide.active').removeClass('active').next().addClass('temp');
+    setTimeout(function () {
+      $('.slide.temp').removeClass('temp').addClass('active');
+    }, 1200);
+  }
+});
+
+$(window).on("load", function (e) {
+  $('.slide:first-child').addClass('active');
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

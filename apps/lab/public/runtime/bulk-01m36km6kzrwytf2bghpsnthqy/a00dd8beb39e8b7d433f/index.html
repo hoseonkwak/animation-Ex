@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36km6kzrwytf2bghpsnthqy/a00dd8beb39e8b7d433f/"><!-- Source and license: /runtime/bulk-01m36km6kzrwytf2bghpsnthqy/a00dd8beb39e8b7d433f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>React Scroll</title>
+
+    <link rel="canonical" href="https://codepen.io/StephenScaff/pen/oNjJOWO">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+* {
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font: 1em Helvetica, sans-serif;
+  lineHeight: 1;
+  color: white;
+}
+
+h1 {
+  font-size: 20vw;
+  margin: 0;
+}
+
+nav {
+  font-size: 1.5vw;
+  position: absolute;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0.5em;
+}
+
+h1 {
+  text-align: middle;
+}
+
+ul {
+  font-size: 2vw;
+  margin: 0;
+  left: 0;
+  list-style: none;
+}
+
+li {
+  padding-left: 2vw;
+}
+
+span {
+  opacity: 0.3;
+}
+
+span.inactive {
+  opacity: 0.5;
+}
+
+span.active {
+  opacity: 1;
+}
+
+section {
+  display: flex;
+  height: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.wrapper {
+  position: fixed;
+  height: 100%;
+  width: 100%;
+}
+
+.flex {
+  display: flex;
+  flex-direction: column;
+}
+
+.half-width {
+  width: 50%;
+}
+
+.center-center {
+  justify-content: center;
+  align-items: center;
+}
+
+.left-center {
+  justify-content: center;
+  align-items: flex-start;
+}
+
+a, button {
+  font-size: 1em;
+  color: rgba(0, 0, 0, 0.25);
+  padding: 0.25em 0.75em;
+  margin: 0.25em;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 9999px;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+a.active, button.active {
+  color: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.25);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- Demo for React Skroll
+
+repo:
+https://github.com/du5rte/react-skroll
+
+Install:
+npm install --save react-skroll
+
+-->
+
+<div id="render"></div>
+  <script src="https://unpkg.com/babel-polyfill@6.23.0/dist/polyfill.js"></script>
+<script src="https://unpkg.com/react@16.6.3/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@16.6.3/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/react-spring@7.2.2/web.umd.js"></script>
+<script src="https://unpkg.com/react-skroll@0.7.0/dist/react-skroll.js"></script>
+    <script id="rendered-js">
+const { Component, PropTypes } = React;
+const { render } = ReactDOM;
+const { Scroller, scrollInitalState } = ReactSkroll;
+
+function round(val) {
+  return (Math.round(val * 100) / 100).toFixed(2);
+}
+
+const colors = [
+{ name: "Blue", color: "#215cf4" },
+{ name: "Cyan", color: "#0ccabf" },
+{ name: "Green", color: "#4ac36c" },
+{ name: "Yellow", color: "#e0be18" },
+{ name: "Red", color: "#e91e4f" },
+{ name: "Magenta", color: "#ca28e4" }];
+
+
+class Demo extends Component {
+  constructor() {
+    super();
+
+    this.state = {
+      scroll: scrollInitalState };
+
+  }
+
+  render() {
+    const { scroll } = this.state;
+
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "wrapper" }, /*#__PURE__*/
+      React.createElement("nav", null, /*#__PURE__*/
+      React.createElement("a", {
+        className: scroll.onStart ? 'active' : 'inactive',
+        onClick: () => this.scroll.scrollToPosition(scroll.start),
+        children: "start" }),
+
+
+      scroll.children.map((child, i) => /*#__PURE__*/
+      React.createElement("a", {
+        key: i,
+        className: child.active ? 'active' : 'inactive',
+        onClick: () => this.scroll.scrollToPosition(child.start) },
+
+      colors[i].name)), /*#__PURE__*/
+
+
+
+      React.createElement("a", {
+        className: scroll.onEnd ? 'active' : 'inactive',
+        onClick: () => this.scroll.scrollToPosition(scroll.end),
+        children: "end" })), /*#__PURE__*/
+
+
+
+      React.createElement(Scroller, {
+        scrollRef: ref => this.scroll = ref,
+        autoScroll: false,
+        autoFrame: false,
+        onScrollChange: scroll => this.setState({ scroll }) },
+
+
+      colors.map(({ name, color }, index) => /*#__PURE__*/
+      React.createElement("section", { key: index, name: name, style: { background: color } }, /*#__PURE__*/
+      React.createElement("div", { className: "flex center-center half-width" }, /*#__PURE__*/
+      React.createElement("h1", null, round(scroll.positionRatio))), /*#__PURE__*/
+
+
+      React.createElement("div", { className: "flex left-center half-width" }, /*#__PURE__*/
+      React.createElement("ul", null, /*#__PURE__*/
+      React.createElement("p", null, '{'),
+
+
+      Object.entries(scroll).
+      filter(([key, value]) => typeof value !== 'function').
+      filter(([key, value]) => typeof value !== 'object').
+      map(([key, value]) => /*#__PURE__*/
+      React.createElement("li", { key: key }, /*#__PURE__*/
+      React.createElement("span", null, key, ": "), /*#__PURE__*/
+      React.createElement("span", { className: value ? 'active' : 'inactive' }, value.toString()))), /*#__PURE__*/
+
+
+
+
+      React.createElement("li", null, "..."), /*#__PURE__*/
+      React.createElement("p", null, '}'))))))));
+
+
+
+
+
+
+
+
+
+
+  }}
+
+
+ReactDOM.render( /*#__PURE__*/
+React.createElement(Demo, null),
+document.getElementById('render'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

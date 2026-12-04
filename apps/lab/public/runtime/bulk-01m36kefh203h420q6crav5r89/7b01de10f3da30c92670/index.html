@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kefh203h420q6crav5r89/7b01de10f3da30c92670/"><!-- Source and license: /runtime/bulk-01m36kefh203h420q6crav5r89/7b01de10f3da30c92670/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Minimalist Button Hover Effect</title>
+
+    <link rel="canonical" href="https://codepen.io/kirilbt/pen/ZExbQvR">
+  
+  
+  <link rel="stylesheet" href="https://use.typekit.net/kfu3rpe.css">
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  border-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #d2f7d3;
+}
+
+#cursor {
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-transfrm: transform;
+}
+
+.cursor__inner {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #9e57d9;
+  transition: all .6s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity .3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hide .cursor__inner {
+  opacity: 0;
+  width: 2.5vw;
+  height: 2.5vw;
+}
+
+#cursor.overlay {
+  z-index: 1;
+}
+
+.overlay .cursor__inner {
+  width: 3rem;
+  height: 3rem;
+  background-color: #c185f230;
+  border-color: transparent;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 200px;
+  text-decoration: none;
+  border-radius: 50%;
+  border: 1px solid #c185f2;
+  text-align: center;
+  color: #9e57d9;
+  font-family: "Venn-extended", sans-serif;
+  text-transform: uppercase;
+  font-weight: bolder;
+  transition: all .3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.button .button-text {
+  position: absolute;
+}
+
+.button .foreground-text {
+  opacity: 0;
+  z-index: 1;
+  color: #f7f7f7;
+}
+
+.button::after {
+  content: "";
+  position: relative;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: all .6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    border-color: transparent;
+  }
+  
+  .button:hover::after {
+    width: 100%;
+    height: 100%;
+  }
+  
+  .button:hover .button-text.foreground-text {
+    opacity: 1;
+    color: #9e57d9;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+  <div id="cursor">
+    <div class="cursor__inner"></div>
+  </div>
+  <a href="#" class="button" cursor-class="overlay">
+    <span class="button-text">Hover</span>
+    <span class="button-text foreground-text">Swipe</span>
+  </a>
+</div>
+  
+    <script id="rendered-js">
+const cursor = document.querySelector("#cursor");
+
+let mouse = { x: -100, y: -100 };
+let pos = { x: 0, y: 0 };
+const speed = 0.1;
+
+const updateCoordinates = e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+};
+
+window.addEventListener("mousemove", updateCoordinates);
+
+const updatePosition = () => {
+  pos.x += (mouse.x - pos.x) * speed;
+  pos.y += (mouse.y - pos.y) * speed;
+  cursor.style.transform =
+  "translate3d(" + pos.x + "px ," + pos.y + "px, 0)";
+};
+
+const loop = () => {
+  updatePosition();
+  requestAnimationFrame(loop);
+};
+
+requestAnimationFrame(loop);
+
+const cursorModifiers = document.querySelectorAll("[cursor-class]");
+
+cursorModifiers.forEach(cursorModifier => {
+  cursorModifier.addEventListener("mouseenter", function () {
+    let attribute = this.getAttribute("cursor-class");
+    cursor.classList.add(attribute);
+  });
+
+  cursorModifier.addEventListener("mouseleave", function () {
+    let attribute = this.getAttribute("cursor-class");
+    cursor.classList.remove(attribute);
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

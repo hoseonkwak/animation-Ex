@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6tfwhxjtkyk2va6ffgwmm/c3b70f20895c754a7ac8/"><!-- Source and license: /runtime/bulk-01m7a6tfwhxjtkyk2va6ffgwmm/c3b70f20895c754a7ac8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Elastic Burger Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/petebarr/pen/WjpBgr">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+html {
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  padding: 24px;
+  color: white;
+  background-color: #1f201c;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.outer {
+  width: 800px;
+  height: 100%;
+  max-height: 600px;
+  padding: 24px;
+  background-color: white;
+}
+
+.wrapper {
+  position: relative;
+  height: 100%;
+  background-color: grey;
+  background: linear-gradient(to bottom, #50A7C2 0%, #B7F8DB 100%);
+}
+
+.burger {
+  z-index: 3;
+  position: absolute;
+  top: calc(50% - 50px);
+  left: calc(50% - 50px);
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  background-color: #1f201c;
+  border: none;
+  outline: none;
+}
+.burger:hover {
+  cursor: pointer;
+}
+
+.isNavOpen {
+  overflow: hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="outer">
+	<div class="wrapper">
+
+		<button class="burger">
+			<svg id="burger-svg" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+				<title>Show / Hide Navigation</title>
+				<rect class="burger-svg__base" width="50" height="50" fill="#1f201c"></rect>
+				<g class="burger-svg__bars" fill="#fff">
+					<rect class="burger-svg__bar burger-svg__bar-1" x="14" y="18" width="22" height="2"></rect>
+					<rect class="burger-svg__bar burger-svg__bar-2" x="14" y="24" width="22" height="2"></rect>
+					<rect class="burger-svg__bar burger-svg__bar-3" x="14" y="30" width="22" height="2"></rect>
+				</g>
+			</svg>
+		</button>
+
+	</div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.0/TweenMax.min.js"></script>
+    <script id="rendered-js">
+$(function () {
+
+  var $burger = $('.burger');
+  var $bars = $('.burger-svg__bars');
+  var $bar = $('.burger-svg__bar');
+  var $bar1 = $('.burger-svg__bar-1');
+  var $bar2 = $('.burger-svg__bar-2');
+  var $bar3 = $('.burger-svg__bar-3');
+  var isChangingState = false;
+  var isOpen = false;
+  var burgerTL = new TimelineMax();
+
+  function burgerOver() {
+
+    if (!isChangingState) {
+      burgerTL.clear();
+      if (!isOpen) {
+        burgerTL.to($bar1, 0.5, { y: -2, ease: Elastic.easeOut }).
+        to($bar2, 0.5, { scaleX: 0.6, ease: Elastic.easeOut, transformOrigin: "50% 50%" }, "-=0.5").
+        to($bar3, 0.5, { y: 2, ease: Elastic.easeOut }, "-=0.5");
+      } else
+      {
+        burgerTL.to($bar1, 0.5, { scaleX: 1.2, ease: Elastic.easeOut }).
+        to($bar3, 0.5, { scaleX: 1.2, ease: Elastic.easeOut }, "-=0.5");
+      }
+    }
+  }
+
+  function burgerOut() {
+    if (!isChangingState) {
+      burgerTL.clear();
+      if (!isOpen) {
+        burgerTL.to($bar1, 0.5, { y: 0, ease: Elastic.easeOut }).
+        to($bar2, 0.5, { scaleX: 1, ease: Elastic.easeOut, transformOrigin: "50% 50%" }, "-=0.5").
+        to($bar3, 0.5, { y: 0, ease: Elastic.easeOut }, "-=0.5");
+      } else
+      {
+        burgerTL.to($bar1, 0.5, { scaleX: 1, ease: Elastic.easeOut }).
+        to($bar3, 0.5, { scaleX: 1, ease: Elastic.easeOut }, "-=0.5");
+      }
+    }
+  }
+
+  function showCloseBurger() {
+    burgerTL.clear();
+    burgerTL.to($bar1, 0.3, { y: 6, ease: Power4.easeIn }).
+    to($bar2, 0.3, { scaleX: 1, ease: Power4.easeIn }, "-=0.3").
+    to($bar3, 0.3, { y: -6, ease: Power4.easeIn }, "-=0.3").
+    to($bar1, 0.5, { rotation: 45, ease: Elastic.easeOut, transformOrigin: "50% 50%" }).
+    set($bar2, { opacity: 0, immediateRender: false }, "-=0.5").
+    to($bar3, 0.5, { rotation: -45, ease: Elastic.easeOut, transformOrigin: "50% 50%", onComplete: function () {isChangingState = false;isOpen = true;} }, "-=0.5");
+  }
+
+  function showOpenBurger() {
+    burgerTL.clear();
+    burgerTL.to($bar1, 0.3, { scaleX: 0, ease: Back.easeIn }).
+    to($bar3, 0.3, { scaleX: 0, ease: Back.easeIn }, "-=0.3").
+    set($bar1, { rotation: 0, y: 0 }).
+    set($bar2, { scaleX: 0, opacity: 1 }).
+    set($bar3, { rotation: 0, y: 0 }).
+    to($bar2, 0.5, { scaleX: 1, ease: Elastic.easeOut }).
+    to($bar1, 0.5, { scaleX: 1, ease: Elastic.easeOut }, "-=0.4").
+    to($bar3, 0.5, { scaleX: 1, ease: Elastic.easeOut, onComplete: function () {isChangingState = false;isOpen = false;} }, "-=0.5");
+  }
+
+  $burger.on('click', function (e) {
+
+    if (!isChangingState) {
+      isChangingState = true;
+
+      if (!isOpen) {
+        showCloseBurger();
+      } else
+      {
+        showOpenBurger();
+      }
+    }
+
+  });
+
+  $burger.hover(burgerOver, burgerOut);
+
+});
+
+console.clear();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

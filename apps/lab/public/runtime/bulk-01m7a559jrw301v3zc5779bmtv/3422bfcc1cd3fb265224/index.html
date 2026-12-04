@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a559jrw301v3zc5779bmtv/3422bfcc1cd3fb265224/"><!-- Source and license: /runtime/bulk-01m7a559jrw301v3zc5779bmtv/3422bfcc1cd3fb265224/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Goo Toggle</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/ExPmdgz">
+  
+  
+  
+  
+<style>
+body {
+ background-color: #111;
+ overflow: hidden;
+ text-align:center;
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+}
+
+body,
+html {
+ height: 100%;
+ width: 100%;
+ margin: 0;
+ padding: 0;
+}
+
+#mainSVG {
+ width: 100%;
+ height: 100%;
+ visibility: hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <svg id="mainSVG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+	<defs>
+		<path id="end" d="M420.2,300c0,0-9,0-20.2,0s-20.2,0-20.2,0s9,0,20.2,0S420.2,300,420.2,300z"></path>
+		<filter id="goo" color-interpolation-filters="sRGB">
+			<feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"></feGaussianBlur>
+			<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -13" result="cm"></feColorMatrix>
+			<feBlend></feBlend>
+		</filter>
+		<filter id="plastic" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox" x="-100%" y="-100%" width="250%" height="250%">
+			<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"></feGaussianBlur>
+			<feSpecularLighting in="blur" surfaceScale="5" specularConstant="0.75" specularExponent="80" result="specOut" lighting-color="white">
+				<fePointLight x="-5000" y="-10000" z="20000"></fePointLight>
+			</feSpecularLighting>
+		<feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut2"></feComposite>
+			<feComposite in="SourceGraphic" in2="specOut2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="litPaint"></feComposite>
+		</filter>
+
+		<filter id="bevel" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox" x="-100%" y="-100%" width="250%" height="250%">
+			<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"></feGaussianBlur>
+			<feSpecularLighting in="blur" surfaceScale="5" specularConstant="0.75" specularExponent="80" result="specOut" lighting-color="white">
+				<fePointLight x="-50" y="-100" z="200"></fePointLight>
+			</feSpecularLighting>
+			<feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut2"></feComposite>
+			<feComposite in="SourceGraphic" in2="specOut2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="litPaint"></feComposite>
+		</filter>
+	</defs>
+	<g filter="url(#plastic)">
+	<g filter="url(#bevel)" class="whole">
+		<g filter="url(#goo)" id="container">
+			<circle id="left" cx="320" cy="300" r="90" fill="#04aaff"></circle>
+			<circle id="right" cx="480" cy="300" r="90" fill="#04aaff"></circle>
+		</g>
+	</g>
+</g>
+</svg>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/gsap.min.js"></script>
+<script src="/runtime/bulk-01m7a559jrw301v3zc5779bmtv/3422bfcc1cd3fb265224/__codepen_assets__/de73d727d29a3e6cd68322b7.js"></script>
+    <script id="rendered-js">
+let select = s => document.querySelector(s),
+selectAll = s => document.querySelectorAll(s),
+mainSVG = select('#mainSVG'),
+container = select('#container'),
+dark = '#5DB1FF',
+light = '#FA454F';
+
+gsap.set('svg', {
+  visibility: 'visible' });
+
+gsap.set('circle', {
+  transformOrigin: '50% 50%' });
+
+
+
+function onClick(e) {
+  container.appendChild(select(`#${e.target.id}`));
+
+  let tl = gsap.timeline({
+    defaults: {
+      ease: 'elastic(0.5, 0.5)' } }).
+
+  timeScale(0.75);
+  switch (e.target.id) {
+
+    case 'left':
+      select('#left').style.cursor = 'auto';
+      select('#right').style.cursor = 'pointer';
+      tl.to('#left', {
+        scaleY: 1,
+        x: 0,
+        fill: light }).
+
+      to('#left', {
+        scaleX: 1,
+        duration: 0.86,
+        ease: 'elastic(0.5, 0.45)' },
+      0).
+      to('#right', {
+        scaleY: 0.55,
+        x: -40,
+        fill: dark },
+      0).
+      to('#right', {
+        scaleX: 0.55,
+        duration: 0.86,
+        ease: 'elastic(0.5, 0.45)' },
+      0).
+      to('.whole', {
+        duration: 0.6,
+        x: 80 },
+      0).
+      to('#icon', {
+        //rotation: 180,
+        transformOrigin: '50% 50%',
+        morphSVG: {
+          shape: "M433,300c0,18.2-14.8,33-33,33s-33-14.8-33-33s14.8-33,33-33S433,281.8,433,300z" },
+
+        //ease: 'expo',
+        ease: 'elastic(1, 0.8)',
+        stroke: '#FF858B',
+        duration: 1 },
+      0);
+      break;
+    case 'right':
+      select('#left').style.cursor = 'pointer';
+      select('#right').style.cursor = 'auto';
+
+      tl.to('#right', {
+        scaleY: 1,
+        x: 0,
+        fill: dark }).
+
+      to('#right', {
+        scaleX: 1,
+        duration: 0.86,
+        ease: 'elastic(0.5, 0.45)' },
+      0).
+      to('#left', {
+        scaleY: 0.55,
+        x: 40,
+        fill: light },
+      0).
+      to('#left', {
+        scaleX: 0.55,
+        duration: 0.86,
+        ease: 'elastic(0.5, 0.45)' },
+      0).
+      to('.whole', {
+        duration: 0.6,
+        x: -80 },
+      0).
+      to('#icon', {
+        //rotation: -180,
+        transformOrigin: '50% 50%',
+        stroke: '#99D1FF',
+        morphSVG: {
+          shape: "M433,300c0,0-14.8,0-33,0s-33,0-33,0s14.8,0,33,0S433,300,433,300z" },
+
+        //ease: 'expo',
+        ease: 'elastic(1, 0.8)',
+        duration: 1 },
+      0);
+      break;}
+
+}
+
+document.addEventListener('click', onClick);
+onClick({ target: { id: 'left' } });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

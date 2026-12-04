@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6fbkrzh792tnn0vazk38c/afa0d42025075ada2914/"><!-- Source and license: /runtime/bulk-01m7a6fbkrzh792tnn0vazk38c/afa0d42025075ada2914/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>CSS only fold out mobile menu</title>
+
+    <link rel="canonical" href="https://codepen.io/Sidstumple/pen/RwNZYBe">
+  
+  
+  
+  
+<style>
+* {
+  margin: 0;
+  box-sizing: border-box;
+  font-family: HelveticaNeue, Helvetica, sans-serif;
+}
+
+.nav {
+  color: white;
+}
+.nav__trigger-finger {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  width: 15px;
+  height: 10px;
+  margin: 40px;
+  color: hotpink;
+}
+.nav__trigger-finger::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  bottom: -5px;
+  right: -5px;
+  background: hotpink;
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.3s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.nav__trigger-finger span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  transition: transform 1s cubic-bezier(0.75, 0, 0.25, 1);
+  background: currentColor;
+}
+.nav__trigger-finger span::before, .nav__trigger-finger span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.4s cubic-bezier(0.75, 0, 0.25, 1), top 0.4s 0.4s cubic-bezier(0.75, 0, 0.25, 1), background 0.2s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.nav__trigger-finger span::before {
+  top: 0;
+}
+.nav__trigger-finger span::after {
+  top: calc(100% - 2px);
+}
+.nav__trigger-input, .nav__submenu-trigger-input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  position: fixed;
+}
+.nav__trigger-input:focus + label {
+  color: white;
+}
+.nav__trigger-input:focus + label::before {
+  opacity: 1;
+}
+.nav__trigger-input:checked + label {
+  height: 10px;
+  color: white;
+}
+.nav__trigger-input:checked + label span {
+  transform: rotate(45deg);
+}
+.nav__trigger-input:checked + label span::before, .nav__trigger-input:checked + label span::after {
+  top: calc(50% - 1px);
+  transition: transform 0.4s 0.4s cubic-bezier(0.75, 0, 0.25, 1), top 0.4s cubic-bezier(0.75, 0, 0.25, 1), background 0.2s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.nav__trigger-input:checked + label span::after {
+  transform: rotate(90deg);
+}
+.nav__trigger-input:checked ~ ul {
+  z-index: 9;
+  transform: none;
+  transition: 0.5s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.nav__list {
+  position: fixed;
+  overflow-y: scroll;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  z-index: -1;
+  background: hotpink;
+  font-size: 4rem;
+  padding: 40px;
+  transform: translate(100vw) rotate(45deg);
+  transition: 0.2s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.nav__item {
+  list-style: none;
+}
+.nav__item + .nav__item {
+  margin-top: 20px;
+}
+.nav__submenu-trigger-input:checked + label::after {
+  transform: translateY(10px);
+}
+.nav__submenu-trigger-input:checked ~ ul {
+  display: block;
+}
+.nav__submenu-trigger-input:focus + label::after {
+  transform: translateY(5px);
+}
+.nav__submenu-trigger-finger::after {
+  content: "";
+  display: inline-block;
+  border: 10px solid transparent;
+  border-top-color: white;
+  transition: 0.4s cubic-bezier(0.75, 0, 0.25, 1);
+}
+.nav__link {
+  text-decoration: none;
+  color: inherit;
+}
+.nav__list-child {
+  display: none;
+  font-size: 2rem;
+  margin-top: 10px;
+  padding-left: 2rem;
+}
+
+main {
+  padding: 6rem 4rem;
+}
+main h1 {
+  font-size: 3rem;
+  font-weight: normal;
+}
+main h1 span {
+  color: hotpink;
+}
+main p {
+  line-height: 1.5;
+  margin-top: 1.5rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <nav class="nav">
+  <input class="nav__trigger-input" type="checkbox" id="trigger" aria-label="open the navigation">
+  <label class="nav__trigger-finger" for="trigger">
+    <span></span>
+  </label>
+  <ul class="nav__list">
+    <li class="nav__item">
+      <a href="#hoi" class="nav__link">
+        <span class="nav__text">
+          Work
+        </span>
+      </a>
+    </li>
+    <li class="nav__item">
+      <a href="#hoi" class="nav__link">
+        <span class="nav__text">
+          About
+        </span>
+      </a>
+      <input class="nav__submenu-trigger-input" type="checkbox" id="submenu-trigger">
+      <label class="nav__submenu-trigger-finger" for="submenu-trigger"></label>
+      <ul class="nav__list-child">
+        <li class="nav__item">
+          <a href="#hoi" class="nav__link">
+            <span class="nav__text">
+              About me
+            </span>
+          </a>
+        </li>
+        <li class="nav__item">
+          <a href="#hoi" class="nav__link">
+            <span class="nav__text">
+              About meerkats
+            </span>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <li class="nav__item">
+      <a href="#hoi" class="nav__link">
+        <span class="nav__text">
+          Blog
+        </span>
+      </a>
+    </li>
+    <li class="nav__item">
+      <a href="#hoi" class="nav__link">
+        <span class="nav__text">
+          Contact
+        </span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<main>
+  <h1>
+    Fold out menu with <span>css only</span>;
+  </h1>
+  <p>
+    Lorem ipsum dolor amet gochujang raw denim kogi cloud bread poke lo-fi typewriter cardigan banjo. Activated charcoal letterpress hashtag yuccie. Tote bag blog YOLO vexillologist, hashtag yuccie poke chartreuse succulents hell of hot chicken taxidermy shaman biodiesel. Mustache edison bulb cray ugh everyday carry ethical banjo helvetica forage you probably haven't heard of them fanny pack tacos.
+  </p>
+  <p>
+    Flexitarian PBR&amp;B taxidermy prism mumblecore microdosing lyft YOLO pug williamsburg fashion axe small batch palo santo. Sustainable wayfarers poke enamel pin. Iceland skateboard whatever, pop-up forage ramps vexillologist scenester af trust fund la croix everyday carry raclette fingerstache fashion axe. Offal flannel selvage yuccie kale chips blue bottle tattooed hella typewriter skateboard hoodie shabby chic poke. Adaptogen pop-up gluten-free neutra ennui cronut gentrify whatever post-ironic.
+  </p>
+</main>
+  
+  
+  
+
+
+
+</body></html>

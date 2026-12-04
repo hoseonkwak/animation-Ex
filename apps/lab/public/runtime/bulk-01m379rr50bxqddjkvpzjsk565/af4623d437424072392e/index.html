@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m379rr50bxqddjkvpzjsk565/af4623d437424072392e/"><!-- Source and license: /runtime/bulk-01m379rr50bxqddjkvpzjsk565/af4623d437424072392e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Party Pet Loader</title>
+
+    <link rel="canonical" href="https://codepen.io/ilithya/pen/VJYeNx">
+  
+  
+  
+  
+<style>
+.p-flex {
+  display: flex;
+}
+
+.p-circle {
+  border-radius: 50%;
+}
+
+.p-absolute-00, .spinner, .loader__spinner {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.p-overflow-h {
+  overflow: hidden;
+}
+
+body {
+  background-color: #1f1f1f;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cg fill='%230a0a0a' fill-opacity='0.4'%3E%3Cpath fill-rule='evenodd' d='M0 0h4v4H0V0zm4 4h4v4H4V4z'/%3E%3C/g%3E%3C/svg%3E");
+  margin: 0;
+}
+
+::-moz-selection {
+  background-color: transparent;
+}
+
+::selection {
+  background-color: transparent;
+}
+
+.canvas {
+  width: 100vw;
+  height: 100vh;
+}
+
+.loader {
+  width: 7rem;
+  height: 7rem;
+  background-color: #2e2e2e;
+  margin: auto;
+  position: relative;
+}
+.loader__spinner {
+  width: 100%;
+  height: 100%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  100% {
+    transform: rotateZ(360deg);
+  }
+}
+.loader__pet-bg {
+  width: 83%;
+  height: 83%;
+  background-color: #e5e5e5;
+  margin: auto;
+  position: relative;
+  z-index: 10;
+}
+
+.pet {
+  font-size: 3.5rem;
+  margin: 0.8333333333rem auto 0;
+}
+.pet-sunnies {
+  font-size: 3.0701754386rem;
+  filter: brightness(0.5);
+  position: absolute;
+  top: 25%;
+  left: 23.8%;
+}
+
+.spinner {
+  width: 0;
+  height: 0;
+  border: 3.5rem solid;
+  opacity: 0;
+}
+.spinner--01 {
+  animation: color_change 0.8s -0.4s linear infinite alternate;
+  border-color: transparent transparent #25b800 #25b800;
+}
+.spinner--02 {
+  animation: color_change 0.8s -0.8s linear infinite alternate;
+  border-color: transparent transparent #1877ff #1877ff;
+}
+.spinner--03 {
+  animation: color_change 0.8s -1.2s linear infinite alternate;
+  border-color: transparent transparent #aeb800 #aeb800;
+}
+.spinner--04 {
+  animation: color_change 0.8s -1.6s linear infinite alternate;
+  border-color: transparent transparent #b80084 #b80084;
+}
+@keyframes color_change {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="canvas p-flex p-overflow-h">
+  <div class="loader p-circle p-flex">
+    <div class="loader__spinner p-circle p-overflow-h"> 
+      <div class="spinner spinner--01"></div>
+      <div class="spinner spinner--02"></div>
+      <div class="spinner spinner--03"></div>
+      <div class="spinner spinner--04"></div>
+    </div>
+    <div class="loader__pet-bg p-flex p-circle p-overflow-h"><span class="pet">🐱</span><span class="pet-sunnies">🕶</span></div>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+/*
+ * PARTY PET LOADER
+ * Click anywhere on the screen to switch pet and find out which one likes to wear sunnies.
+ * Resizable loader with 1 SCSS edit.
+ *
+ * FYI: I can only assure this looking best with macOS and iOS emojis. No idea about Windows nor Android emojis.
+ *
+ * Add or remove any emoji pets by editing the elements on the JS animalArray.
+ * If your new pet wears sunnies make sure to add it to the JS hasSunniesArray.
+ *
+ * By ilithya | 2019
+ */
+
+function changePet() {
+  const animalArray = [
+  '🐱',
+  '🐶',
+  '🐰',
+  '🦊',
+  '🐷',
+  '🐹',
+  '🦁',
+  '🐸',
+  '🐯',
+  '🦄',
+  '🐻',
+  '🐵'];
+
+  const hasSunniesArray = [
+  '🐱',
+  '🐶',
+  '🐰',
+  '🦊',
+  '🐹',
+  '🐯',
+  '🐻',
+  '🐵'];
+
+  const pet = document.querySelector('.pet');
+
+  const arrayIndex = animalArray.findIndex(animal => animal === pet.innerHTML);
+  const lastArrayIndex = animalArray.length - 1;
+  /* TIL — with Array.prototype.reduce() I could find the last item in my array: animalArray.reduce((acc, curr) => curr, null); */
+
+  const newPet = arrayIndex === lastArrayIndex ? animalArray[0] : animalArray[arrayIndex + 1];
+
+  const sunnies = document.querySelector('.pet-sunnies');
+  const petHasSunnies = hasSunniesArray.find(animal => animal === newPet);
+  if (typeof petHasSunnies === 'undefined') {
+    sunnies.style.opacity = '0';
+  } else {
+    sunnies.style.opacity = '1';
+  }
+
+  pet.innerHTML = newPet;
+}
+
+const canvas = document.querySelector('.canvas');
+canvas.addEventListener('click', changePet, false);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

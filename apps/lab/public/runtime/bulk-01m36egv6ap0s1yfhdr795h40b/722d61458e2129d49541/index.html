@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36egv6ap0s1yfhdr795h40b/722d61458e2129d49541/"><!-- Source and license: /runtime/bulk-01m36egv6ap0s1yfhdr795h40b/722d61458e2129d49541/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Slideshow GSAP </title>
+
+    <link rel="canonical" href="https://codepen.io/AlainBarrios/pen/Lgyajb">
+  
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Roboto+Mono");
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Roboto Mono", monospace;
+}
+
+.content {
+  background-color: #1d1e22;
+  min-width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.slides {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+.slides .slide {
+  position: relative;
+  max-width: 200px;
+  width: 100%;
+  min-height: 400px;
+  display: none;
+  font-size: 0.86rem;
+  color: #fff;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  transition: clip-path 0.2s ease-out;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+  cursor: context-menu;
+}
+.slides .slide:not(:nth-child(2)) {
+  cursor: pointer;
+}
+.slides .slide:hover .img__slide {
+  transform: scale(1.5);
+  filter: blur(0);
+}
+.slides .slide .img__slide {
+  position: absolute;
+  background-size: cover;
+  width: 100%;
+  height: 100%;
+  filter: blur(2px);
+  transition: transform 0.2s ease-out, filter 0.2s ease-out;
+}
+.slides .slide .number__slide, .slides .slide .title__slide {
+  position: relative;
+  z-index: 20;
+  padding-left: 15px;
+  padding-right: 15px;
+  font-weight: 600;
+}
+.slides .slide .number__slide div, .slides .slide .title__slide div {
+  text-shadow: 5px 5px 3px rgba(0, 0, 0, 0.7);
+}
+.slides .slide .number__slide {
+  font-size: 1.3rem;
+  text-shadow: 5px 5px 3px rgba(0, 0, 0, 0.7);
+}
+.slides .slide:nth-child(1) {
+  display: flex;
+}
+.slides .slide:nth-child(2) {
+  display: flex;
+}
+.slides .slide:nth-child(3) {
+  display: flex;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="content">
+  <div class="slides">
+    <div class="slide left-active">
+      <div class="img__slide"></div>
+      <div class="number__slide"></div>
+      <div class="title__slide"></div>
+    </div>
+    <div class="slide current-active">
+      <div class="img__slide"></div>
+      <div class="number__slide"></div>
+      <div class="title__slide"></div>
+    </div>
+    <div class="slide right-active">
+      <div class="img__slide"></div>
+      <div class="number__slide"></div>
+      <div class="title__slide"></div>
+    </div>
+  </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/plugins/TextPlugin.min.js"></script>
+<script src="/runtime/bulk-01m36egv6ap0s1yfhdr795h40b/722d61458e2129d49541/__codepen_assets__/33b642dc1412908de11877e1.js"></script>
+    <script id="rendered-js">
+class Slideshow {
+  constructor({ img = [], titles = [] }) {
+    this.tl = new TimelineMax();
+    this.urlIMG = img.split(",");
+    this.titles = titles.split(",");
+    this.length = this.urlIMG.length;
+    this.slides = document.querySelector(".slides");
+    this.left = this.slides.querySelector(".left-active");
+    this.current = this.slides.querySelector(".current-active");
+    this.right = this.slides.querySelector(".right-active");
+    this.imgSlide = Array.from(
+    this.slides.querySelectorAll(".slide > .img__slide"));
+
+    this.numbers = Array.from(
+    this.slides.querySelectorAll(".slide > .number__slide"));
+
+    this.titleSlide = Array.from(
+    this.slides.querySelectorAll(".slide > .title__slide"));
+
+
+    this.position = {
+      left: 0,
+      center: 1,
+      right: 2 };
+
+
+    this.active = new Array(3);
+    this.imgLoaded = 0;
+
+    this.urlIMG.map((x, i, arr) => {
+      const src = new Image();
+      src.src = x;
+      src.addEventListener("load", () => {
+        this.imgLoaded++;
+        if (this.imgLoaded === arr.length) {
+          console.log(this.imgLoaded);
+          this.init();
+        }
+      });
+    });
+  }
+
+  init() {
+    this.left.addEventListener("click", () => this.prev());
+    this.right.addEventListener("click", () => this.next());
+
+    this.slides.addEventListener("mouseenter", e => this.dispertion(e));
+    this.titleSlide.map((el) =>
+    el.addEventListener("mouseenter", e => this.dispertion(e)));
+
+
+    this.imgSlide.map((slide, i) =>
+    this.tl.set(slide, {
+      backgroundImage: `url(${this.urlIMG[i]})` }));
+
+
+
+    this.numbers.map((number, i) => this.tl.set(number, { text: `0${i + 1}` }));
+
+    this.titleSlide.map((title, i) =>
+    this.tl.set(title, { text: `${this.titles[i]}` }));
+
+  }
+
+  prev() {
+    this.position.left =
+    this.position.left <= 0 ? this.length - 1 : this.position.left - 1;
+    this.position.center =
+    this.position.center <= 0 ? this.length - 1 : this.position.center - 1;
+    this.position.right =
+    this.position.right <= 0 ? this.length - 1 : this.position.right - 1;
+
+    this.tl.
+    to(this.titleSlide, 0.5, {
+      x: -100,
+      opacity: 0 }).
+
+    to([this.left, this.current, this.right], 0.2, {
+      clipPath: "polygon(0 0, 0 100%, 100% 100%, 0 100%)",
+      ease: Power3.easeOut }).
+
+    set(
+    this.imgSlide[0],
+    {
+      backgroundImage: `url(${this.urlIMG[this.position.left]})` },
+
+    "+=0.2").
+
+    set(
+    this.imgSlide[1],
+    {
+      backgroundImage: `url(${this.urlIMG[this.position.center]})` },
+
+    "+=0.2").
+
+    set(
+    this.imgSlide[2],
+    {
+      backgroundImage: `url(${this.urlIMG[this.position.right]})` },
+
+    "+=0.2").
+
+    set(this.numbers[0], {
+      text: `0${this.position.left + 1}` }).
+
+    set(this.numbers[1], {
+      text: `0${this.position.center + 1}` }).
+
+    set(this.numbers[2], {
+      text: `0${this.position.right + 1}` }).
+
+    to([this.left, this.current, this.right], 0.2, {
+      clipPath: "polygon(0 0, 100% 0%, 100% 100%, 0 100%)",
+      ease: Power3.easeOut }).
+
+    set(this.titleSlide[0], {
+      text: `${this.titles[this.position.left]}` }).
+
+    set(this.titleSlide[1], {
+      text: `${this.titles[this.position.center]}` }).
+
+    set(this.titleSlide[2], {
+      text: `${this.titles[this.position.right]}` }).
+
+    to(this.titleSlide, 0.5, {
+      opacity: 1,
+      x: 1,
+      ease: Back.easeOut });
+
+
+    this.resetActive();
+  }
+
+  next() {
+    this.position.left = ++this.position.left % this.length;
+    this.position.center = ++this.position.center % this.length;
+    this.position.right = ++this.position.right % this.length;
+
+    this.tl.
+    to(this.titleSlide, 0.5, {
+      x: 100,
+      opacity: 0 }).
+
+    to([this.left, this.current, this.right], 0.2, {
+      clipPath: "polygon(200px 100%, 100% 0%, 100% 100%, 0% 100%)",
+      ease: Power3.easeOut }).
+
+    set(
+    this.imgSlide[0],
+    {
+      backgroundImage: `url(${this.urlIMG[this.position.left]})` },
+
+    "+=0.2").
+
+    set(
+    this.imgSlide[1],
+    {
+      backgroundImage: `url(${this.urlIMG[this.position.center]})` },
+
+    "+=0.2").
+
+    set(
+    this.imgSlide[2],
+    {
+      backgroundImage: `url(${this.urlIMG[this.position.right]})` },
+
+    "+=0.2").
+
+    set(this.numbers[0], {
+      text: `0${this.position.left + 1}` }).
+
+    set(this.numbers[1], {
+      text: `0${this.position.center + 1}` }).
+
+    set(this.numbers[2], {
+      text: `0${this.position.right + 1}` }).
+
+    to([this.left, this.current, this.right], 0.2, {
+      clipPath: "polygon(0 0, 100% 0%, 100% 100%, 0 100%)",
+      ease: Power3.easeOut }).
+
+    set(this.titleSlide[0], {
+      text: `${this.titles[this.position.left]}` }).
+
+    set(this.titleSlide[1], {
+      text: `${this.titles[this.position.center]}` }).
+
+    set(this.titleSlide[2], {
+      text: `${this.titles[this.position.right]}` }).
+
+    to(this.titleSlide, 0.5, {
+      opacity: 1,
+      x: 1,
+      ease: Back.easeOut });
+
+
+    this.resetActive();
+  }
+
+  dispertion(e) {
+    if (e.target.classList.contains("title__slide")) {
+      const slides = Array.from(this.slides.querySelectorAll(".slide"));
+      const slideIMG = e.target.parentNode;
+      const index = slides.indexOf(slideIMG);
+      const slideWidth = slideIMG.getBoundingClientRect().width;
+
+      const titleSlide =
+      index === 0 ?
+      this.titleSlide[0] :
+      index === 1 ?
+      this.titleSlide[1] :
+      index === 2 ? this.titleSlide[2] : false;
+
+      let chars = "";
+
+      if (!this.active[index]) {
+        const split = new SplitText(titleSlide, {
+          type: "chars" });
+
+        chars = split.chars;
+        this.active[index] = true;
+      } else {
+        chars = titleSlide.children;
+      }
+
+      TweenMax.staggerTo(chars, 0.7, {
+        x: () => Math.random() * chars.length * 0.5,
+        y: () => Math.random() * chars.length * 1.5,
+        ease: Power4.easeOut });
+
+
+      e.target.addEventListener("mouseleave", () => {
+        TweenMax.staggerTo(chars, 0.7, {
+          x: () => 0,
+          y: () => 0,
+          ease: Power4.easeOut });
+
+      });
+    }
+  }
+
+  resetActive() {
+    this.active = new Array(3);
+  }}
+
+
+// Para su uso debes colocar estos CDNs
+// https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js
+// https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/plugins/TextPlugin.min.js
+// https://s3-us-west-2.amazonaws.com/s.cdpn.io/16327/SplitText.min.js?r=5
+
+new Slideshow({
+  img:
+  "https://image.ibb.co/ghGvvf/photo-1531279550271-23c2a77a765c.jpg, https://image.ibb.co/bv8fT0/photo-1511848324154-9df0746e2473.jpg, https://image.ibb.co/k4jLT0/photo-1533997281735-b5eacc58df14.jpg,https://image.ibb.co/cUGpML/photo-1534270804882-6b5048b1c1fc.jpg,https://image.ibb.co/eZGpML/photo-1536276217085-ee65e3e58996.jpg,https://image.ibb.co/dA9Xaf/photo-1538103120145-8f06491e4587.jpg",
+  titles:
+  "Rebel of despair,Army without faith,Companions of water,Strife of water,Enhancing the forest,Gangsters without a conscience" });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

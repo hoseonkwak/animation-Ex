@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmgmns6ffgayfge7q6awa/c174083a5ee12ea2d7c5/"><!-- Source and license: /runtime/bulk-01m36kmgmns6ffgayfge7q6awa/c174083a5ee12ea2d7c5/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Custom Cursor</title>
+
+    <link rel="canonical" href="https://codepen.io/joshuaward/pen/Xovaob">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400">
+  
+<style>
+*, *:before, *:after {
+  box-sizing: border-box;
+  outline: none;
+}
+
+html {
+  font-family: "Source Sans Pro", sans-serif;
+  font-size: 16px;
+  font-smooth: auto;
+  font-weight: 300;
+  line-height: 1.5;
+  color: #444;
+}
+
+body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  cursor: none !important;
+  background-image: url("https://images.pexels.com/photos/995939/pexels-photo-995939.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260");
+  background-position: center center;
+  background-size: cover;
+}
+body:before {
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 15px 30px;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: none;
+  border-radius: 5px;
+  color: white;
+  font-family: "Source Sans Pro", sans-serif;
+  cursor: none;
+  overflow: hidden;
+  z-index: 3;
+}
+button:before, button:after {
+  position: absolute;
+  content: "";
+  top: 0;
+  width: 0;
+  height: 100%;
+  background-color: black;
+  transition: 0.25s;
+  z-index: -1;
+}
+button:before {
+  left: 0;
+}
+button:after {
+  right: 0;
+}
+button:hover:before, button:hover:after {
+  width: 51%;
+}
+
+.cursor {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  background-color: rgba(255, 64, 129, 0.4);
+  border: 2px solid #FF4081;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.25s;
+  pointer-events: none;
+  z-index: 1000000000000000100000;
+}
+.cursor:before, .cursor:after {
+  position: absolute;
+  content: "";
+  background-color: rgba(255, 255, 255, 0.5);
+  transition: 0.25s;
+}
+.cursor:before {
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 50px;
+  transform: translateY(-25%);
+}
+.cursor:after {
+  top: 50%;
+  left: 0;
+  width: 50px;
+  height: 1px;
+  transform: translateX(-25%);
+}
+.cursor span {
+  position: relative;
+  display: flex;
+  width: 11px;
+  height: 11px;
+  background-color: #FF4081;
+  border-radius: 50%;
+  transition: 0.25s;
+  z-index: -1;
+}
+.cursor.green {
+  width: 40px;
+  height: 40px;
+  background-color: rgba(118, 255, 3, 0.4);
+  border: 2px solid #76FF03;
+}
+.cursor.green:before {
+  transform: translateY(-12.5%) rotate(45deg);
+}
+.cursor.green:after {
+  transform: translateX(-12.5%) rotate(45deg);
+}
+.cursor.green span {
+  background-color: #76FF03;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="cursor"><span></span></div>
+<button class="changer">a button worthy of a click</button>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script id="rendered-js">
+const cursor = document.querySelector('.cursor');
+const changer = document.querySelector('.changer');
+const span = document.querySelector('span');
+
+document.addEventListener('mousemove', e => {
+  let x = e.clientX;
+  let y = e.clientY;
+  cursor.style.top = y + 'px';
+  cursor.style.left = x + "px";
+  //console.log(x + 'px,' + y + 'px');
+});
+
+changer.addEventListener('click', () => {
+  cursor.classList.toggle('green');
+});
+
+changer.addEventListener('mouseover', () => {
+  span.style.width = 100 + '%';
+  span.style.height = 100 + '%';
+  span.style.opacity = 0.6;
+  span.style.boxShadow = 'inset 0 0 10px rgba(0,0,0,0.9)';
+});
+
+changer.addEventListener('mouseout', () => {
+  span.style.width = 11 + 'px';
+  span.style.height = 11 + 'px';
+  span.style.boxShadow = 'none';
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

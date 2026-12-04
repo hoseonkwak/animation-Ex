@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdk45d8vwdn037a15xhn94/bbd7dff84d316dda7d33/"><!-- Source and license: /runtime/bulk-01m4xdk45d8vwdn037a15xhn94/bbd7dff84d316dda7d33/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>trichotomous</title>
+
+    <link rel="canonical" href="https://codepen.io/tmrDevelops/pen/RraGEy">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body{
+  width:100%; 
+  margin:0;
+  overflow:hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canv"></canvas>
+  
+    <script id="rendered-js">
+var c = document.getElementById("canv");
+var $ = c.getContext('2d');
+var w = c.width = window.innerWidth;
+var h = c.height = window.innerHeight;
+var st = 1 / 90,t = 0;
+function draw() {
+  $.globalCompositeOperation = "source-over";
+  $.fillStyle = 'hsla(0, 0%, 0%, 1)';
+  $.fillRect(0, 0, w, h);
+  $.globalCompositeOperation = "lighter";
+  Math.seed = 4;
+  for (var j = 0; j < 1500; j++) {
+    var x = 4 * rnd() - 2 - Math.cos(3.14 * t);
+    var y = 4 * rnd() - 2 - Math.sin(3.14 * t);
+    if (x * x + y * y < 1) {
+      var d = Math.pow(x * x + y * y, 1 / 4);
+      x /= d;y /= d;
+      var s = (2 + Math.sin(t * 2.2)) / 3;
+      x *= s;y *= s;
+      x = x * 100 + w / 2;
+      y = y * 100 + h / 2;
+      $.fillStyle = 'hsla(228, 100%, 85%, 1)';
+      $.beginPath();
+      $.arc(x, y, 1, 0, 2 * Math.PI);
+      $.fill();
+    }
+  }
+  var cnt = 2.0;
+  for (var i = 0; i < cnt; i++) {
+    var val = cnt - 1 - i;
+    noise($, c, w, h, Math.pow(1.8, 1.8 / Math.pow(1, val / 6)));}
+  t += st;
+  window.requestAnimationFrame(draw);
+};
+draw();
+function noise($, c, w, h, sc) {
+  $.save();
+  $.translate(w / 2, h / 2);
+  $.scale(sc, sc);
+  $.translate(-w / 2, -h / 2);
+  $.drawImage(c, 0, 0);
+  $.restore();
+}
+function rnd() {
+  Math.seed = Math.seed * 108013 + 2531011 & 0xffffffff;
+  return Math.abs(Math.seed >> 16) / 32869;
+}
+window.addEventListener('resize', function () {
+  c.width = w = window.innerWidth;
+  c.height = h = window.innerHeight;
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

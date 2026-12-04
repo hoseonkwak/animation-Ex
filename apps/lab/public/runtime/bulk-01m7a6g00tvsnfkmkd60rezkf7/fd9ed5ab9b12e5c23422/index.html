@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6g00tvsnfkmkd60rezkf7/fd9ed5ab9b12e5c23422/"><!-- Source and license: /runtime/bulk-01m7a6g00tvsnfkmkd60rezkf7/fd9ed5ab9b12e5c23422/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Blur gradient on text (SVG)</title>
+
+    <link rel="canonical" href="https://codepen.io/hzlo/pen/WNwQePb">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+}
+text {
+  font-size: 20px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- 
+I've never seen a blur gradient applied to text on the web, so I tried to create it. Opacity fades are common as they're simple in CSS. 
+
+This method is a merge of two duplicate text nodes:
+ - one node fades to transparent on the right,
+ - the other is blurred and fades to transparent on the left.
+
+I'd prefer if:
+- there were no duplicated nodes (even in the shadow dom)
+- this effect could be achieved with a single CSS filter (insted of <text> inside SVG)
+-->
+<svg viewBox="0 0 240 300">
+  <defs>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="2"></feGaussianBlur>
+    </filter>
+
+    <linearGradient id="fadeToRight" x1="0%" x2="100%">
+      <stop offset="0%" stop-color="white"></stop>
+      <stop offset="80%" stop-color="black"></stop>
+    </linearGradient>
+
+    <linearGradient id="fadeToLeft" x1="0%" x2="100%">
+      <stop offset="0%" stop-color="black"></stop>
+      <stop offset="20%" stop-color="white"></stop>
+    </linearGradient>
+
+    <mask id="fadeToRightMask">
+      <rect width="100%" height="100%" fill="url(#fadeToRight)"></rect>
+    </mask>
+
+    <mask id="fadeToLeftMask">
+      <rect width="100%" height="100%" fill="url(#fadeToLeft)"></rect>
+    </mask>
+  </defs>
+
+  <!-- <text> is only inside this <g> so we can duplicate it with <use> -->
+  <g mask="url(#fadeToRightMask)">
+    <text dx="0" dy="80" id="text">i think i need my eyes tested</text>
+  </g>
+  <use xlink:href="#text" filter="url(#blur)" mask="url(#fadeToLeftMask)"></use>
+</svg>
+  
+  
+  
+
+
+
+</body></html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-from-fromto-timeline/d2e4c9d4a692a48411e9/"><!-- Source and license: /runtime/gsap-from-fromto-timeline/d2e4c9d4a692a48411e9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>gsap 기초 - 3 (from, fromTo, Timeline)</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/KwpZWwM">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f0f0f0;
+}
+
+.box {
+  width: 100px;
+  height: 100px;
+  background-color: #88ce02;
+  border-radius: 10px;
+} 
+
+.box:nth-child(1) { background: #88ce02; }
+.box:nth-child(2) { background: #ff6f61; }
+.box:nth-child(3) { background: #2196f3; }
+.box:nth-child(4) { background: #ffeb3b; }
+.box:nth-child(5) { background: #9c27b0; }
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script id="rendered-js">
+// from
+// 설명: 요소가 “어디서부터” 시작할지 지정하고, 현재 상태로 애니메이션된다.
+// 예시
+// gsap.from(".box", {
+//   x: -200,
+//   opacity: 0,
+//   duration: 1,
+//   stagger: 0.2
+// });
+// → 모든 박스가 왼쪽(-200px)과 투명(0) 상태에서 현재 위치와 불투명(1) 상태로 애니메이션됩니다.
+
+// fromTo
+// 설명: 시작 상태와 끝 상태를 모두 지정할 수 있습니다.
+// 예시:
+// gsap.fromTo(".box",
+//   { y: 200, opacity: 0 }, // 시작 상태
+//   { y: 0, opacity: 1, duration: 1, stagger: 0.2 } // 끝 상태
+// );
+// → 아래쪽(200px)과 투명(0)에서 시작해, 원래 위치와 불투명(1)으로 애니메이션됩니다.
+
+// Timeline(타임라인)
+// Timeline을 사용하면 여러 애니메이션을 순차적 또는 동시적으로 쉽게 연결할 수 있습니다.
+
+//(1) 기본 사용법
+// const tl = gsap.timeline();
+// tl.to(".box", { x: 200, duration: 1 })
+//   .to(".box", { y: -100, duration: 1 })
+//   .to(".box", { rotation: 360, duration: 1 });
+
+// .box가 오른쪽으로 이동 → 위로 이동 → 회전, 순서대로 실행됩니다.
+
+// (2) stagger와 timeline 결합
+// const tl = gsap.timeline({ repeat: -1, yoyo: true });
+
+// tl.from(".box", { scale: 0, duration: 0.5, stagger: 0.1 })
+//   .to(".box", { x: 200, duration: 1, stagger: 0.1 })
+//   .to(".box", { rotation: 360, duration: 1, stagger: 0.1 });
+
+// → 박스들이 작게 나타나고 → 오른쪽으로 이동 → 회전, 모두 순차적으로 실행됩니다.
+
+const tl = gsap.timeline({ repeat: -1, yoyo: true });
+
+tl.from(".box", { scale: 0, opacity: 0, duration: 0.5, stagger: 0.1 }).
+to(".box", { x: 200, duration: 1, stagger: 0.1 }).
+to(".box", { rotation: 360, duration: 1, stagger: 0.1 });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

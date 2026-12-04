@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6pd1v3pnyjterggam6vcs/789bc3bc13d0523d4880/"><!-- Source and license: /runtime/bulk-01m7a6pd1v3pnyjterggam6vcs/789bc3bc13d0523d4880/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Singular Field</title>
+
+    <link rel="canonical" href="https://codepen.io/YarivFrd/pen/NXomOV">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet">
+
+  
+  
+  
+<style>
+:root {
+    --main-color: white;
+    --accent-color: dodgerblue;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    background-color: var(--accent-color);
+}
+
+body,
+#singular-form button,
+.container>#singular-form>#input-container>input {
+    font-size: 2rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: bold;
+}
+
+.container {
+    width: 19rem;
+    height: 5rem;
+    padding: 10px;
+    background-color: var(--main-color);
+    text-align: center;
+    border-radius: 3rem;
+    overflow: hidden;
+    transition: width .4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.container>#singular-form {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: --main-color;
+}
+
+.container>#singular-form button {
+    width: 9rem;
+    padding: 0;
+    border: none;
+    outline: none;
+    border-radius: 3rem;
+    cursor: pointer;
+}
+
+.container>#singular-form>button#trigger {
+    padding: 0;
+    width: 100%;
+    color: var(--accent-color);
+    background-color: transparent;
+    z-index: 3;
+}
+
+.container>#singular-form>#input-container {
+    z-index: 2;
+}
+
+.container>#singular-form>#input-container>input {
+    display: inline-block;
+    height: 100%;
+    width: 100%;
+    background-color: var(--main-color);
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    padding: 0 26% 0 3%;
+    opacity: 0;
+    transform: scale(0);
+    transition: all .4s ease .4s;
+}
+
+.container>#singular-form>#input-container>button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    background-color: var(--accent-color);
+    color: var(--main-color);
+    opacity: 0;
+    transform: scale(0);
+    transition: all .4s ease .4s;
+}
+
+.container>#singular-form>#success {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--accent-color);
+    font-weight: bold;
+    z-index: 1;
+}
+
+.container>#singular-form>button#trigger,
+.container>#singular-form>#input-container,
+.container>#singular-form>#success {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: scale(0);
+    opacity: 0;
+}
+
+.container>#singular-form>button#trigger {
+    transition: all .4s ease;
+}
+
+.container>#singular-form>#input-container {
+    transform: scale(1);
+    opacity: 1;
+    transition: all .4s ease .4s;
+}
+
+.container>#singular-form>#success {
+    transition: all .2s ease .4s;
+}
+
+.container>#singular-form>button#trigger.shown,
+.container>#singular-form>#input-container.shown,
+.container>#singular-form>#success.shown,
+.container>#singular-form>#input-container>button.shown,
+.container>#singular-form>#input-container>input.shown {
+    transform: scale(1);
+    opacity: 1;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+
+        <form id="singular-form">
+
+            <button class="shown" type="button" id="trigger">Notify me</button>
+
+            <div id="input-container">
+                <input type="text" placeholder="E-mail">
+                <button type="button">Send</button>
+            </div>
+
+            <div id="success">Thank you!</div>
+
+        </form>
+
+    </div>
+  
+    <script id="rendered-js">
+const sf = {};
+
+sf.container = document.querySelector('.container');
+sf.form = document.querySelector('.container > #singular-form');
+sf.trigger = document.querySelector('.container > #singular-form > button#trigger');
+sf.input = document.querySelector('.container>#singular-form>#input-container>input');
+sf.submitButton = document.querySelector('.container > #singular-form > #input-container > button');
+sf.successMessage = document.querySelector('.container > #singular-form > #success');
+
+sf.submitDelay = 1500;
+
+sf.clickHandler = e => {
+  switch (e.target) {
+    case sf.trigger:
+      console.log('case trigger');
+      sf.container.style.width = '37rem';
+      e.target.classList.remove('shown');
+      sf.input.classList.add('shown');
+      sf.submitButton.classList.add('shown');
+      sf.input.focus();
+      break;
+    case sf.submitButton:
+      sf.submitForm();
+      break;}
+
+};
+
+sf.handleInputKeypress = e => {
+  if (e.keyCode === 13) {
+    e.preventDefault();
+    sf.submitForm();
+  }
+};
+
+sf.submitForm = () => {
+  sf.input.style.transition = 'all .4s ease';
+  sf.submitButton.style.transition = 'all .4s ease';
+  sf.input.classList.remove('shown');
+  sf.submitButton.classList.remove('shown');
+  sf.container.style.transition = 'all .4s cubic-bezier(0.47, 0.47, 0.27, 1.20) .4s';
+  sf.container.style.width = '';
+  sf.successMessage.classList.add('shown');
+  let submission = setTimeout(() => sf.form.submit(), sf.submitDelay);
+};
+
+sf.input.addEventListener('keypress', e => sf.handleInputKeypress(e));
+document.addEventListener('click', e => sf.clickHandler(e));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

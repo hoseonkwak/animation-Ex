@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dg7zpq8k4aq5s256mn6yd/0fd910a7905acd3c03af/"><!-- Source and license: /runtime/bulk-01m36dg7zpq8k4aq5s256mn6yd/0fd910a7905acd3c03af/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Scroll Progressbar</title>
+
+    <link rel="canonical" href="https://codepen.io/daniel-hult/pen/RvReWY">
+  
+  
+  
+  
+<style>
+@import url('https://fonts.googleapis.com/css?family=Raleway:200');
+
+*,
+*:before,
+*:after {
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family: 'Raleway', sans-serif;
+  font-size: 24px;
+}
+
+.progress {
+  position: fixed;
+  top:0;
+  left:0;
+  height:10px;
+  background-color: #a38678;
+  z-index: 2;
+}
+
+p {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  font-size: 2rem;
+}
+
+section {
+  min-height: 100vh;
+  width: 100%;
+}
+
+section:first-of-type {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+section:nth-child(odd) {
+  background-color: lightblue;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="progress">
+  <p></p>
+</div>
+
+
+<section>
+  <h1>Scroll down to progress</h1>
+</section>
+<section></section>
+<section></section>
+<section></section>
+  
+    <script id="rendered-js">
+const progressTag = document.querySelector('.progress');
+const progressText = document.querySelector('p');
+const bodyTag = document.querySelector('body');
+
+document.addEventListener('scroll', () => {
+  const pixels = window.pageYOffset;
+  const pageHeight = bodyTag.getBoundingClientRect().height;
+  const totalHeight = pageHeight - window.innerHeight;
+  const percentage = pixels / totalHeight;
+
+  progressTag.style.width = `${100 * percentage}%`;
+
+  if (pixels > 0) {
+    progressText.innerHTML = `${Math.floor(100 * percentage)}` + '%';
+  } else
+
+  {
+    progressText.innerHTML = '';
+  }
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

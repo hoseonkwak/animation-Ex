@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37adzfe2rnxcnkw307n93q1/eac21930c59239d0b352/"><!-- Source and license: /runtime/bulk-01m37adzfe2rnxcnkw307n93q1/eac21930c59239d0b352/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Tilted Tiles 🔹 | 3D CSS Rotation with mouse tracking  | @keyframers 2.4.0</title>
+
+    <link rel="canonical" href="https://codepen.io/team/keyframers/pen/YbXJZG">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  position: relative;
+}
+
+:root {
+  --duration: .4s;
+  --easing: cubic-bezier(.7, 0, .2, 1);
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background-color: #000;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  transform-style: preserve-3d;
+  perspective: 801px;
+  perspective-origin: center center;
+}
+#app > * {
+  transform-style: preserve-3d;
+}
+
+.tiles {
+  margin: auto;
+  width: 90vmin;
+  height: 55vmin;
+  display: grid;
+  grid-template: 1fr 1fr/1fr 1fr;
+  grid-gap: 5vmin;
+  transform: translateZ(-100px) rotateX(50deg);
+}
+
+.tile {
+  opacity: 0.99;
+  display: grid;
+  grid-template: 50% 50%/50% 50%;
+  padding: 1em;
+  background: #555 radial-gradient(circle at top center, rgba(255, 255, 255, 0.8), transparent);
+  transition: transform var(--duration) var(--easing), background-color var(--duration) linear;
+}
+.tile > header {
+  grid-column: 2;
+  grid-row: 2/3;
+  font-size: 2vmin;
+  font-weight: bold;
+  color: white;
+  transition: inherit;
+  transition-property: transform, color, opacity;
+  text-shadow: 0 0.25vmin 1vmin rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+  display: flex;
+  justify-content: flex-end;
+}
+.tile > header:after {
+  content: "";
+  display: inline-block;
+  top: 0.5em;
+  height: 1px;
+  width: 40%;
+  margin-left: 2em;
+  background-color: rgba(255, 255, 255, 0.3);
+  transform-origin: 0 0;
+  transition: inherit;
+}
+.tile::before {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 50%;
+  font-size: 22vmin;
+  opacity: 0.2;
+  font-weight: bold;
+  transform: scale(0.6);
+  transform-origin: 50% 0%;
+  align-self: flex-end;
+  transition: inherit;
+}
+
+.tiles {
+  counter-reset: tileCounter;
+}
+
+.tile {
+  counter-increment: tileCounter;
+}
+
+.tile::before {
+  content: counter(tileCounter, decimal-leading-zero);
+}
+
+.tile:hover {
+  background-color: var(--color, green);
+  transform: translateZ(20px);
+}
+.tile:hover::before {
+  transform: translateX(-50%) scale(1);
+}
+.tile:hover header {
+  transform: translate(50%, -100%);
+  color: #000;
+  opacity: 0.4;
+}
+.tile:hover header::after {
+  transform: scaleX(0);
+}
+
+/* ---------------------------------- */
+.tiles {
+  transform: rotateX(calc(-15deg * var(--rot-x,0))) rotateY(calc(-15deg * var(--rot-y,0)));
+}
+
+/* ---------------------------------- */
+.mouser {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2vmin;
+  height: 2vmin;
+  border-radius: 50%;
+  background: #FFF;
+  z-index: 999;
+  transform: translate(calc(1px * var(--mouse-x, 50vw)), calc(1px * var(--mouse-y, 50vh))) translate(-50%, -50%);
+}
+.mouser:before {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  background: inherit;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(calc(1 + var(--over)));
+  transition: transform 0.2s var(--easing);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <a href="https://youtu.be/61vUm4I25Oc" target="_blank" data-keyframers-credit="" style="color: #FFF"></a>
+<script src="/runtime/bulk-01m37adzfe2rnxcnkw307n93q1/eac21930c59239d0b352/__codepen_assets__/6b50862608218b22d7a8ba0a.js"></script>  
+
+<div id="app">
+  
+  <div class="tiles">
+    <div class="tile" style="--color: #FDBBBA">
+      <header>Awake</header>
+    </div>
+    <div class="tile" style="--color: #CE98BC">
+      <header>Listening</header>
+    </div>
+    <div class="tile" style="--color: #93B2E9">
+      <header>Thinking</header>
+    </div>
+    <div class="tile" style="--color: #92E6D1">
+      <header>Eating</header>
+    </div>
+  </div>
+  
+</div>
+
+<div class="mouser"></div>
+  
+    <script id="rendered-js">
+console.clear();
+
+const tileEls = document.querySelectorAll('.tile');
+
+let x = 0;
+let y = 0;
+let currX = 0;
+let currY = 0;
+
+document.addEventListener('mousemove', event => {
+  let e = event.touches ? event.touches[0] : event;
+  x = e.clientX;
+  y = e.clientY;
+});
+
+Array.from(tileEls).forEach(tileEl => {
+  tileEl.addEventListener('mousemove', () => {
+    document.body.style.setProperty('--over', 1);
+  });
+
+  tileEl.addEventListener('mouseout', () => {
+    document.body.style.setProperty('--over', 0);
+  });
+});
+
+function update() {
+  requestAnimationFrame(() => {
+    currX = currX + (x - currX) * .15;
+    currY = currY + (y - currY) * .15;
+    const { innerWidth, innerHeight } = window;
+    const rotX = currY / innerHeight * -2 + 1;
+    const rotY = currX / innerWidth * 2 - 1;
+
+    document.body.style.setProperty('--mouse-x', currX);
+    document.body.style.setProperty('--mouse-y', currY);
+    document.body.style.setProperty('--rot-x', rotX);
+    document.body.style.setProperty('--rot-y', rotY);
+
+    update();
+  });
+}
+
+update();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

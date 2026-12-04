@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-morphsvg/6b29eecac28ad72fb5ba/"><!-- Source and license: /runtime/gsap-morphsvg/6b29eecac28ad72fb5ba/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>flubber + GSAP SVG Morph</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/PwqdgOm">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f0f0f0 0%, #e0e7ff 100%);
+  font-family: Arial, sans-serif;
+}
+
+.flubber-demo {
+  margin: 80px auto 0 auto;
+  text-align: center;
+}
+#flubber-svg {
+  margin: 30px auto;
+  display: block;
+}
+#flubber-btn {
+  background: #ff6f61;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin-top: 10px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="flubber-demo">
+    <h2>flubber + GSAP SVG Morph 데모</h2>
+    <svg id="flubber-svg" width="220" height="220" viewBox="0 0 220 220">
+      <path id="flubber-shape" fill="#ff6f61" d="M110,30 Q140,60 110,90 Q80,60 110,30 Z"></path>
+      <!-- 아래는 별 모양 path, 화면에는 보이지 않음 -->
+      <path id="flubber-star" fill="none" stroke="none" d="M110,40 L125,90 L175,90 L135,120 L150,170 L110,140 L70,170 L85,120 L45,90 L95,90 Z"></path>
+    </svg>
+    <button id="flubber-btn">모양 변형!</button>
+  </div>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/Draggable.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollSmoother.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flubber/0.4.2/flubber.min.js"></script>
+    <script id="rendered-js">
+// flubber + GSAP SVG Morph 예제
+// 이 코드는 무료 flubber 라이브러리와 GSAP을 이용해 SVG path를 부드럽게 변형(morph)합니다.
+// flubber.interpolate(path1, path2)는 두 path 사이를 보간하는 함수를 반환합니다.
+// GSAP의 onUpdate에서 이 함수를 호출해 path의 d 속성을 계속 업데이트합니다.
+
+if (window.flubber) {
+  // heart(하트)와 star(별) path 데이터를 가져옵니다.
+  const heartPath = document.getElementById('flubber-shape').getAttribute('d');
+  const starPath = document.getElementById('flubber-star').getAttribute('d');
+  let morphed = false; // 현재 상태 (false: 하트, true: 별)
+
+  document.getElementById('flubber-btn').addEventListener('click', function () {
+    // flubber.interpolate로 두 path 사이의 보간 함수를 만듭니다.
+    const morph = flubber.interpolate(
+    morphed ? starPath : heartPath,
+    morphed ? heartPath : starPath);
+
+    // t: 0 ~ 1 사이의 값에 따라 path가 변형됨
+    gsap.to({ t: 0 }, {
+      t: 1,
+      duration: 1.2,
+      ease: "power1.inOut",
+      onUpdate: function () {
+        // morph(this.targets()[0].t)로 현재 t에 해당하는 path를 얻음
+        const newPath = morph(this.targets()[0].t);
+        document.getElementById('flubber-shape').setAttribute('d', newPath);
+      } });
+
+    morphed = !morphed;
+  });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

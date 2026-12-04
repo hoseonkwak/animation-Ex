@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kegxdkt5c6hnygdb68pkt/e8258078bff5d00f83ce/"><!-- Source and license: /runtime/bulk-01m36kegxdkt5c6hnygdb68pkt/e8258078bff5d00f83ce/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Magnetic button</title>
+
+    <link rel="canonical" href="https://codepen.io/webstoryboy/pen/qBPeyrG">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@font-face {
+  src: url("/runtime/bulk-01m36kegxdkt5c6hnygdb68pkt/e8258078bff5d00f83ce/__codepen_assets__/48778989974fb75058e46743.otf");
+  font-family: "Besier Mono";
+}
+body {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  background-color: black;
+  font-family: "Besier Mono", sans-serif;
+}
+
+body {
+  --button-border-radius: 50%;
+  --button-bg: transparent;
+  --button-stroke: #c5cfc7;
+  --button-stroke-width: 1px;
+  --button-text: #ffffff;
+  --button-bg-hover: transparent;
+  --button-stroke-hover: #c5cfc7;
+  --button-stroke-width-hover: 1px;
+  --button-text-hover: #ffffff;
+  --cursor-stroke: #fff;
+  --cursor-fill: #fff;
+  --cursor-stroke-width: 1px;
+  --color-text: #ffffff;
+  --color-bg: #312b35;
+  --color-link: #89639e;
+  --color-link-hover: #ce1352;
+  --button-filler: #c5cfc7;
+}
+
+.button {
+  position: relative;
+  cursor: pointer;
+  color: var(--button-text);
+  border: 0;
+  background: none;
+  width: 10rem;
+  height: 10rem;
+  padding: 0;
+  margin: 1rem;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button:focus,
+.button--hover {
+  outline: none;
+  border-width: var(--button-stroke-width-hover);
+  border-color: var(--button-stroke-hover);
+  color: var(--button-text-hover);
+  background: var(--button-bg-hover);
+}
+
+.button__deco {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-width: var(--button-stroke-width);
+  border-color: var(--button-stroke);
+  border-style: solid;
+  border-radius: var(--button-border-radius);
+  background: var(--button-bg);
+}
+
+.button__deco-filler {
+  background: var(--button-filler);
+  position: absolute;
+  width: 150%;
+  height: 200%;
+  border-radius: 50%;
+  top: -50%;
+  left: -25%;
+  transform: translate3d(0, 75%, 0);
+}
+
+.button__text,
+.button__text-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  font-size: 1.6rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <button class="button">
+    <div class="button__deco">
+        <div class="button__deco-filler"></div>
+    </div>
+    <span class="button__text">
+        <span class="button__text-inner">Enter</span>
+    </span>
+</button>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.4.2/gsap.min.js"></script>
+    <script id="rendered-js">
+const buttons = [...document.querySelectorAll('.button')];
+
+document.addEventListener('mousemove', e => {
+  const mouseX = e.pageX;
+  const mouseY = e.pageY;
+
+  buttons.forEach(button => {
+    const filler = button.querySelector('.button__deco-filler');
+    const text = button.querySelector('.button__text-inner');
+
+    const rect = button.getBoundingClientRect();
+
+    const x = mouseX - (rect.x + rect.width / 2);
+    const y = mouseY - (rect.y + rect.height / 2);
+
+    const dist = Math.sqrt(x * x + y * y);
+    const angle = Math.atan2(y, x);
+    const capped_dist = Math.min(dist, 100);
+
+    const dx = capped_dist * Math.cos(angle);
+    const dy = capped_dist * Math.sin(angle);
+
+    const maxDistance = 100;
+
+    const mouseIsInRange =
+    e.pageX > rect.x - maxDistance &&
+    e.pageX < rect.x + (rect.width + maxDistance) &&
+    e.pageY > rect.y - maxDistance &&
+    e.pageY < rect.y + (rect.height + maxDistance);
+
+    if (mouseIsInRange) {
+      gsap.timeline().
+      to(button, {
+        duration: 1,
+        x: dx,
+        y: dy }).
+      to(filler, {
+        y: 0,
+        duration: 1,
+        ease: 'power3.easeOut' },
+      '<').to(text, {
+        color: '#222222',
+        scale: 0.8 },
+      '<');
+    } else {
+      gsap.timeline().
+      to(button, {
+        duration: 1,
+        x: 0,
+        y: 0 }).
+      to(filler, {
+        y: '75%',
+        duration: 0.5,
+        ease: 'power3.easeOut' },
+      '<').to(text, {
+        color: '#fff',
+        scale: 1 },
+      '<');
+    }
+
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

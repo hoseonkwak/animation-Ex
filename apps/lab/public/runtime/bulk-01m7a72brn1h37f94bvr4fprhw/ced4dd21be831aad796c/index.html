@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a72brn1h37f94bvr4fprhw/ced4dd21be831aad796c/"><!-- Source and license: /runtime/bulk-01m7a72brn1h37f94bvr4fprhw/ced4dd21be831aad796c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Circular Image Transition</title>
+
+    <link rel="canonical" href="https://codepen.io/ste-vg/pen/NrNKOZ">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body {
+  background-color: #222;
+}
+
+#preload {
+  display: none;
+}
+
+.holder {
+  width: 300px;
+  height: 300px;
+  border: 5px solid #ffffff;
+  margin: 40px auto;
+  position: relative;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 15px black;
+}
+
+#photo-holder {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+
+.section {
+  background-repeat: no-repeat;
+  background-position: center center;
+  overflow: hidden;
+  border-radius: 50%;
+  position: absolute;
+  /*
+  transition: background-image 1s ease;*/
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="holder">
+	<div id="photo-holder"></div>
+</div>
+<div id="preload"></div>
+  <script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+<script src="/runtime/bulk-01m7a72brn1h37f94bvr4fprhw/ced4dd21be831aad796c/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.4/TweenMax.min.js"></script>
+    <script id="rendered-js">
+var photoCount = 6;
+var pieceCount = 6;
+var onPhoto = 0;
+var pieceCompleteCount = 0;
+var delay;
+
+var transitions = ['center', 'random'];
+var transitionType = 0;
+
+$(document).ready(function ()
+{
+  preload();
+});
+
+function preload()
+{
+  for (var i = 0; i < photoCount; i++)
+  {
+    $('#preload').append('<img src="https://placekitten.com/500/' + (500 + i) + '">');
+  };
+  $(window).load(function ()
+  {
+    setup();
+  });
+}
+
+function setup()
+{
+  $('#photo-holder').html('');
+  for (var i = 0; i < pieceCount; i++)
+  {
+    var newWidth = (100 - 100 / pieceCount * i) / 100 * 100; //((pieceWidth - ((pieceWidth / pieceCount) * i)) / pieceWidth) * 100;
+    var newBackgroundSize = 100 + (100 - newWidth) / newWidth * 100; //100 + (100 - newWidth);
+    var newTop = 100 / pieceCount * i / 2;
+
+    $('#photo-holder').append('<div class="section" id="piece' + i + '" style="top: ' + newTop + '%; left: ' + newTop + '%; width: ' + newWidth + '%; height: ' + newWidth + '%; background-size:' + newBackgroundSize + '%; background-image: url(\'https://placekitten.com/500/' + (500 + onPhoto) + '\')"></div>');
+  };
+  nextSlide();
+}
+
+function nextSlide()
+{
+  clearInterval(delay);
+  pieceCompleteCount = 0;
+  ++onPhoto;
+  if (onPhoto >= photoCount)
+  {
+    onPhoto = 0;
+  }
+
+  for (var i = 0; i < pieceCount; i++)
+  {
+    var spinDelay = 0;
+    var spin = 360;
+    var piece = $('#piece' + i);
+
+    switch (transitions[transitionType]) {
+
+      case 'random':
+        spinDelay = Math.random() / 2;
+        spin = Math.random() * 360;
+        break;
+      case 'center':
+        spinDelay = (pieceCount - i) / 10;
+        spin = 181;
+        break;}
+
+
+    TweenMax.to(piece, 1, {
+      delay: spinDelay,
+      directionalRotation: spin + '_long',
+      onComplete: completeRotation,
+      onCompleteParams: [piece],
+      ease: Power4.easeIn });
+
+  }
+}
+
+function completeRotation(piece)
+{
+  piece.css('background-image', 'url(https://placekitten.com/500/' + (500 + onPhoto) + ')');
+  TweenMax.to(piece, 2, {
+    directionalRotation: '0_short',
+    onComplete: finishPieceanimation,
+    ease: Elastic.easeOut });
+
+}
+
+function finishPieceanimation()
+{
+  ++pieceCompleteCount;
+  if (pieceCompleteCount == pieceCount)
+  {
+    delay = setInterval(nextSlide, 1000);
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

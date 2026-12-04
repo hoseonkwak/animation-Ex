@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dnv3jdpjt797mpz29qaaa/16e5c29aaff584e0d359/"><!-- Source and license: /runtime/bulk-01m36dnv3jdpjt797mpz29qaaa/16e5c29aaff584e0d359/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Scroll-snap + position: sticky + intersectionObserver</title>
+
+    <link rel="canonical" href="https://codepen.io/michellebarker/pen/XwQXGv">
+  
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Montserrat:700");
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Montserrat, sans-serif;
+}
+
+figure {
+  margin: 0;
+}
+
+.scroll-container {
+  height: 100vh;
+  overflow: scroll;
+  scroll-snap-type: y mandatory;
+}
+
+.scroll-item {
+  position: relative;
+  scroll-snap-align: start;
+  height: 100vh;
+  background-color: #212121;
+}
+.scroll-item:nth-child(2) {
+  background-color: #E040FB;
+}
+.scroll-item:nth-child(2n) h2 {
+  background-color: #1d276b;
+}
+.scroll-item:nth-child(3n) .scroll-item__bg-image img {
+  object-position: bottom;
+}
+.scroll-item h2 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 1rem;
+  background-color: #283593;
+  color: #a1aae6;
+  z-index: 1;
+}
+
+.scroll-item__content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: white;
+  text-align: center;
+  font-size: 1.2rem;
+}
+.scroll-item__content span {
+  display: block;
+}
+
+.scroll-item__inner {
+  border: 2px solid white;
+  padding: 1rem;
+  transition: opacity 800ms, transform 800ms;
+  opacity: 0;
+  transform: translate3d(0, -1.5rem, 0);
+}
+.scroll-item__inner.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.scroll-item__bg-image {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.scroll-item__bg-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scroll-item__bg-image::after {
+  display: block;
+  content: "";
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.7);
+  transition: background 1000ms;
+}
+.scroll-item__bg-image.is-visible::after {
+  background: rgba(0, 0, 0, 0.3);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main class="scroll-container">
+	<section class="scroll-item is-visible">
+		<figure class="scroll-item__bg-image" data-img="">
+			<img src="https://images.unsplash.com/photo-1485470733090-0aae1788d5af?ixlib=rb-1.2.1&amp;q=85&amp;fm=jpg&amp;crop=entropy&amp;cs=srgb&amp;ixid=eyJhcHBfaWQiOjE0NTg5fQ" alt="mountain">
+		</figure>
+		<h2>Scroll item 1</h2>
+		<div class="scroll-item__content">
+			<div class="scroll-item__inner" data-observer="">
+				<span>Scroll me</span>
+				<span>↓</span>
+			</div>
+		</div>
+	</section>
+	<section class="scroll-item">
+		<h2>Scroll item 2</h2>
+		<div class="scroll-item__content">
+			<div class="scroll-item__inner" data-observer="">
+				<span>Keep scrolling</span>
+				<span>↓</span>
+			</div>
+		</div>
+	</section>
+	<section class="scroll-item">
+		<figure class="scroll-item__bg-image" data-img="">
+			<img src="https://images.unsplash.com/photo-1509515837298-2c67a3933321?ixlib=rb-1.2.1&amp;q=85&amp;fm=jpg&amp;crop=entropy&amp;cs=srgb&amp;ixid=eyJhcHBfaWQiOjE0NTg5fQ" alt="night sky">
+		</figure>
+		<h2>Scroll item 3</h2>
+		<div class="scroll-item__content">
+			<div class="scroll-item__inner" data-observer="">
+				<span>I fade in and out on scroll</span>
+				<span>↓</span>
+			</div>
+		</div>
+	</section>
+	<section class="scroll-item">
+		<h2>Scroll item 4</h2>
+		<div class="scroll-item__content">
+			<div class="scroll-item__inner" data-observer="">
+				<span>The end.</span>
+			</div>
+		</div>
+	</section>
+</main>
+  
+    <script id="rendered-js">
+const targets = document.querySelectorAll('[data-observer]');
+const images = document.querySelectorAll('[data-img]');
+
+const options = {
+  rootMargin: '0px',
+  threshold: 1.0 };
+
+
+const addClass = el => {
+  if (!el.classList.contains('is-visible')) {
+    el.classList.add('is-visible');
+  }
+};
+
+const removeClass = el => {
+  if (el.classList.contains('is-visible')) {
+    el.classList.remove('is-visible');
+  }
+};
+
+const doThings = (entries, observer) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      addClass(entry.target);
+    } else {
+      removeClass(entry.target);
+    }
+  });
+};
+
+const observer = new IntersectionObserver(doThings, options);
+
+const observer2 = new IntersectionObserver(doThings, { ...options, threshold: 0.4 });
+
+targets.forEach(target => {
+  observer.observe(target);
+});
+
+images.forEach(target => {
+  observer2.observe(target);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

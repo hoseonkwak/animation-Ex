@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kedygsc3pxbvajv6khbam/491540f6607caf58ce77/"><!-- Source and license: /runtime/bulk-01m36kedygsc3pxbvajv6khbam/491540f6607caf58ce77/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Navigation Cursor Effect - Vanilla JS</title>
+
+    <link rel="canonical" href="https://codepen.io/vstefanova/pen/MWMKVav">
+  
+  
+  
+  
+<style>
+@import url('https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800,900&display=swap');
+
+body {
+  margin: 0;
+  padding: 0;
+  cursor: none;
+  font-family: 'Poppins', sans-serif;
+  background: #161616;
+}
+
+.nav-wrapper {
+  width: 100%;
+  height: 100vh;  
+}
+
+.nav-wrapper nav {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  position: absolute;
+  top: 50%;
+}
+
+.link {
+  transition: all 0.3s ease;
+}
+
+.link span {
+  display: inline-block;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #fff;
+  font-size: 36px;
+  text-transform: uppercase;
+  pointer-event: none;
+  transition: transform 0.1s linear;
+}
+
+.cursor {
+  pointer-events: none;
+  position: fixed;
+  padding: 0.3rem;
+  background-color: #fff;
+  border-radius: 50%;
+  mix-blend-mode: difference;
+  transition: transform 0.3s ease;
+}
+
+.link:hover ~ .cursor {
+  transform:translate(-50%, -50%) scale(8);
+}
+
+
+@media screen and (max-width: 1024px) { 
+
+  .nav-wrapper nav {
+    flex-direction: column;
+  }
+
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="nav-wrapper">
+  <nav>
+    <a href="#" class="link">
+      <span>Home</span>
+    </a>
+    <a href="#" class="link">
+      <span>Our Story</span>
+    </a>
+    <a href="#" class="link">
+      <span>Studio</span>
+    </a>
+    <a href="#" class="link">
+      <span>Contact</span>
+    </a>
+
+    <div class="cursor"></div>
+  </nav>
+</div>
+  
+    <script id="rendered-js">
+(function () {
+
+  const link = document.querySelectorAll('nav > .link');
+  const cursor = document.querySelector('.cursor');
+
+  const animateit = function (e) {
+    const span = this.querySelector('.link > span');
+    const { offsetX: x, offsetY: y } = e,
+    { offsetWidth: width, offsetHeight: height } = this,
+
+    move = 25,
+    xMove = x / width * (move * 2) - move,
+    yMove = y / height * (move * 2) - move;
+
+    span.style.transform = `translate(${xMove}px, ${yMove}px)`;
+
+    if (e.type === 'mouseleave') span.style.transform = '';
+  };
+
+  const editCursor = e => {
+    const { clientX: x, clientY: y } = e;
+    cursor.style.left = x + 'px';
+    cursor.style.top = y + 'px';
+  };
+
+  link.forEach(b => b.addEventListener('mousemove', animateit));
+  link.forEach(b => b.addEventListener('mouseleave', animateit));
+  window.addEventListener('mousemove', editCursor);
+
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

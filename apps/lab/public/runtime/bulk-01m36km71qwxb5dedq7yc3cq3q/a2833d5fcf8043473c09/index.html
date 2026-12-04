@@ -1,0 +1,611 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36km71qwxb5dedq7yc3cq3q/a2833d5fcf8043473c09/"><!-- Source and license: /runtime/bulk-01m36km71qwxb5dedq7yc3cq3q/a2833d5fcf8043473c09/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Click the button!</title>
+
+    <link rel="canonical" href="https://codepen.io/bnhovde/pen/OJLYGKx">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:200,700&amp;display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://unpkg.com/backpack.css">
+  
+<style>
+html {
+  font-size: 18px;
+}
+@media (min-width: 900px) {
+  html {
+    font-size: 24px;
+  }
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 300;
+  line-height: 1.45;
+  color: #0F1108;
+}
+
+h1 {
+  font-size: 2.2rem;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.15;
+}
+@media (min-width: 900px) {
+  h1 {
+    font-size: 2.488rem;
+  }
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin: 0.5rem 0;
+  line-height: 1.15;
+  font-weight: 200;
+}
+@media (min-width: 900px) {
+  h2 {
+    margin: 1rem 0;
+    font-size: 1.44rem;
+  }
+}
+
+p {
+  margin-top: 0.25rem;
+}
+@media (min-width: 900px) {
+  p {
+    margin-top: 0.5rem;
+  }
+}
+
+a {
+  color: #0F1108;
+  text-decoration: none;
+  border-bottom: currentcolor 1px solid;
+}
+
+.container {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 1rem 100px 1rem;
+}
+@media (min-width: 900px) {
+  .container {
+    max-width: 650px;
+    padding: 0 1rem 90px 1rem;
+  }
+}
+
+.app {
+  position: relative;
+  background: #F2E9DE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 2rem);
+  margin: 1rem;
+  overflow: hidden;
+}
+.app--debug .grab-zone {
+  background: rgba(0, 0, 0, 0.15);
+}
+.app--debug .grab-zone__debug {
+  display: block;
+}
+.app--debug .grab-zone__danger {
+  background: rgba(0, 0, 0, 0.15);
+}
+.app--debug .grabber__arm-wrapper {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.grab-zone-wrapper {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  transform: translateX(30%) translateY(50%);
+}
+
+.grab-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 700px;
+  height: 700px;
+  border-radius: 50%;
+}
+.grab-zone__danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+}
+.grab-zone__debug {
+  display: none;
+  position: absolute;
+  width: 300px;
+  top: -100px;
+  font-size: 14px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.grabber {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.grabber__arm-wrapper {
+  position: absolute;
+  top: -80px;
+  width: 24px;
+  height: 260px;
+}
+.grabber__arm {
+  position: relative;
+  width: 24px;
+  height: 200px;
+  background: #7D9A9E;
+  border-radius: 20px;
+  overflow: visible;
+  transform: translateY(100%);
+  transition: transform 0.2s ease;
+}
+.grabber__hand {
+  display: block;
+  position: absolute;
+  top: -12px;
+  transform: scale(1.4) rotate(-10deg) translateY(100%);
+  transform-origin: bottom center;
+  transition: transform 0.3s ease;
+}
+.grabber__face {
+  position: absolute;
+  width: 75px;
+  height: 84px;
+  right: 5%;
+  transition: transform 0.3s ease;
+}
+.grabber__body {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 110px;
+  height: 95px;
+  border-radius: 50%;
+  background: #7D9A9E;
+  transition: transform 0.3s ease;
+}
+.grabber--waiting .grabber__hand {
+  transform: scale(1.4) rotate(-10deg);
+}
+.grabber--waiting .grabber__arm {
+  transform: translateY(80%);
+}
+.grabber--waiting .grabber__face {
+  transform: translateY(60%);
+}
+.grabber--stalking .grabber__hand {
+  transform: scale(1.4) rotate(-10deg);
+}
+.grabber--stalking .grabber__arm {
+  transform: translateY(70%);
+}
+.grabber--stalking .grabber__face {
+  transform: translateY(10%);
+}
+.grabber--grabbing .grabber__face {
+  transform: translateY(-40%) rotate(10deg);
+}
+.grabber--grabbing .grabber__arm {
+  transform: translateY(0%);
+}
+.grabber--grabbing .grabber__body {
+  transform: translateY(-20%);
+}
+.grabber--grabbing .grabber__hand {
+  transform: scale(1.7) rotate(10deg);
+}
+.grabber--grabbed .grabber__arm {
+  transition: transform 1s ease;
+}
+.grabber--grabbed .grabber__hand {
+  transition: transform 2.5s ease;
+}
+.grabber--grabbed .grabber__face {
+  transform: translateY(70%);
+  transition: transform 1s ease;
+}
+.grabber--grabbed .grabber__body {
+  transform: translateY(50%);
+  transition: transform 1s ease;
+}
+.grabber--extended .grabber__arm {
+  transform: translateY(-20%);
+}
+.grabber--extended .grabber__face {
+  transform: translateY(-60%) rotate(15deg);
+}
+.grabber--extended .grabber__body {
+  transform: translateY(-40%);
+}
+.grabber--shaka .grabber__arm {
+  transform: translateY(50%);
+}
+.grabber--shaka .grabber__hand {
+  transform: scale(2.5) translateY(10%);
+  animation: shaka 0.5s infinite alternate forwards;
+  transform-origin: 55% 60%;
+}
+.grabber--shaka .grabber__face {
+  transform: translateY(70%);
+  transition: transform 1s ease;
+}
+.grabber--shaka .grabber__body {
+  transform: translateY(50%);
+  transition: transform 1s ease;
+}
+
+.trap-button {
+  position: absolute;
+  bottom: 80px;
+  right: 70px;
+  min-width: 140px;
+  background: #8ECACC;
+  color: white;
+  border-radius: 5px;
+  text-align: center;
+  padding: 0.4rem;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 0;
+}
+
+.debug-button {
+  position: fixed;
+  top: 0;
+  right: 0;
+  background: transparent;
+  padding: 1rem;
+  margin: 1rem;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.5;
+  border: 0;
+}
+
+@keyframes shaka {
+  0% {
+    transform: scale(2.5) translateY(0%) rotate(-20deg);
+  }
+  100% {
+    transform: scale(2.5) translateY(0%) rotate(20deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="app"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/16.9.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/16.9.0/umd/react-dom.production.min.js"></script>
+    <script id="rendered-js">
+const { useState, useRef, useEffect, useLayoutEffect, createContext } = React;
+
+/**
+ * Globals
+ */
+
+// SVGs are inlined so the pen doesn't depend on any external asset hosting
+const svg = markup => `data:image/svg+xml;utf8,${encodeURIComponent(markup)}`;
+
+const SVGS = {
+  "head": `<svg width="144" height="162" viewBox="0 0 144 162" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="31" fill="#EFCAA0" width="110" height="76"/><rect x="43" y="63" width="11" height="22"/><rect x="86" y="63" width="11" height="22"/><rect x="65" fill="#8C6239" width="79" height="47"/><rect x="1" y="7" fill="#8C6239" width="59" height="36"/><rect x="125" y="74" fill="#EFCAA0" width="15" height="22"/><rect x="118" y="31" fill="#8C6239" width="13" height="51"/><path fill="#8C6239" d="M125,107c0,30-24.6,55-55,55s-55-25-55-55c0,0,24.6,0,55,0S125,107,125,107z"/><rect x="54" y="118" fill="#EFCAA0" width="32" height="11"/><rect y="74" fill="#EFCAA0" width="19" height="22"/><rect x="9" y="36" fill="#8C6239" width="14" height="46"/></svg>`,
+  "hand": `<svg width="48" height="43" viewBox="0 0 48 43" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24.694" cy="30" r="13" fill="#EFCAA0"/><rect y="27.6642" width="8" height="24" rx="4" transform="rotate(-56.5027 0 27.6642)" fill="#EFCAA0"/><rect x="15.694" y="2.31513" width="8" height="24" rx="4" transform="rotate(-16.8215 15.694 2.31513)" fill="#EFCAA0"/><rect x="1.69397" y="12.6208" width="8" height="24" rx="4" transform="rotate(-44.6362 1.69397 12.6208)" fill="#EFCAA0"/><rect x="40.694" y="13" width="8" height="24" rx="4" transform="rotate(30 40.694 13)" fill="#EFCAA0"/></svg>`,
+  "hand-waiting": `<svg width="37" height="41" viewBox="0 0 37 41" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="23.694" cy="28" r="13" fill="#EFCAA0"/><rect x="28.8353" y="13" width="8" height="24" rx="4" transform="rotate(4.3857 28.8353 13)" fill="#EFCAA0"/><path d="M22.0815 6.24521C24.9538 10.2173 28.3814 19.4427 19.1131 24.567" stroke="#EFCAA0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.84553 19.7457C12.7451 19.8945 22.1449 22.8095 20.5479 33.279" stroke="#EFCAA0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.7668 11.4789C16.7851 14.2863 23.0543 21.8726 15.9851 29.7584" stroke="#EFCAA0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  "hand-with-cursor": `<svg width="46" height="47" viewBox="0 0 46 47" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><circle cx="23.5438" cy="29.861" r="13" transform="rotate(13.1704 23.5438 29.861)" fill="#EFCAA0"/><rect x="21.2209" y="6.01976" width="8" height="24" rx="4" transform="rotate(-3.65108 21.2209 6.01976)" fill="#EFCAA0"/><rect x="8.16215" y="13.548" width="8" height="24" rx="4" transform="rotate(-31.4658 8.16215 13.548)" fill="#EFCAA0"/><rect x="14.5392" y="8.24062" width="29" height="29" transform="rotate(13.1704 14.5392 8.24062)" fill="url(#pattern0)"/><rect x="24.1074" y="25.2551" width="8" height="14.9196" rx="4" transform="rotate(-41.8009 24.1074 25.2551)" fill="#EFCAA0"/><rect x="7.18845" y="13.3202" width="8" height="18.729" rx="4" transform="rotate(-31.4658 7.18845 13.3202)" fill="#EFCAA0"/><rect x="21.2209" y="6.01976" width="8" height="15.3269" rx="4" transform="rotate(-3.65108 21.2209 6.01976)" fill="#EFCAA0"/><rect x="3.46907" y="24.8259" width="8" height="15.031" rx="4" transform="rotate(-43.3323 3.46907 24.8259)" fill="#EFCAA0"/><defs><pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1"><use xlink:href="#image0" transform="scale(0.015625)"/></pattern><image id="image0" width="64" height="64" xlink:href="data:image/png;base64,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"/></defs></svg>`,
+  "hand-surfs-up": `<svg width="59" height="53" viewBox="0 0 59 53" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="30.8066" cy="34.6684" rx="10.4143" ry="9.80828" transform="rotate(30.7061 30.8066 34.6684)" fill="#EFCAA0"/><rect x="9.00304" y="14.6946" width="8" height="30.1292" rx="4" transform="rotate(-27.092 9.00304 14.6946)" fill="#EFCAA0"/><rect x="29.3306" y="21.1993" width="8" height="21.0715" rx="4" transform="rotate(-27.092 29.3306 21.1993)" fill="#EFCAA0"/><rect x="51.616" y="21.1228" width="8" height="27.9427" rx="4" transform="rotate(50.2129 51.616 21.1228)" fill="#EFCAA0"/><rect x="22.6371" y="23.7986" width="8" height="20.3984" rx="4" transform="rotate(-27.092 22.6371 23.7986)" fill="#EFCAA0"/></svg>` };
+
+
+const ASSETS = {
+  head: svg(SVGS["head"]),
+  waiting: svg(SVGS["hand"]),
+  stalking: svg(SVGS["hand-waiting"]),
+  grabbing: svg(SVGS["hand"]),
+  grabbed: svg(SVGS["hand-with-cursor"]),
+  shaka: svg(SVGS["hand-surfs-up"]) };
+
+
+// Preload images
+Object.keys(ASSETS).forEach(key => {
+  const img = new Image();
+  img.src = ASSETS[key];
+});
+
+
+/**
+ * Shared hooks
+ */
+
+// Hover state - https://dev.to/spaciecat/hover-states-with-react-hooks-4023
+const useHover = () => {
+  const ref = useRef();
+  const [hovered, setHovered] = useState(false);
+
+  const enter = () => setHovered(true);
+  const leave = () => setHovered(false);
+
+  useEffect(
+  () => {
+    ref.current.addEventListener("mouseenter", enter);
+    ref.current.addEventListener("mouseleave", leave);
+    return () => {
+      ref.current.removeEventListener("mouseenter", enter);
+      ref.current.removeEventListener("mouseleave", leave);
+    };
+  },
+  [ref]);
+
+
+  return [ref, hovered];
+};
+
+// Mouse position
+const useMousePosition = () => {
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const setFromEvent = e => setPosition({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", setFromEvent);
+
+    return () => {
+      window.removeEventListener("mousemove", setFromEvent);
+    };
+  }, []);
+
+  return position;
+};
+
+// Element position
+const usePosition = () => {
+  const ref = useRef();
+  const [position, setPosition] = useState({});
+
+  const handleResize = () => {
+    setPosition(ref.current.getBoundingClientRect());
+  };
+
+  useLayoutEffect(() => {
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [ref.current]);
+
+  return [ref, position];
+};
+
+
+/**
+ * React Components
+ */
+
+class App extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      debug: false,
+      cursorGrabbed: false,
+      gameOver: false };
+
+
+    this.handleToggleDebug = this.handleToggleDebug.bind(this);
+    this.handleButtonClicked = this.handleButtonClicked.bind(this);
+    this.handleCursorGrabbed = this.handleCursorGrabbed.bind(this);
+  }
+
+  handleToggleDebug() {
+    this.setState({
+      debug: !this.state.debug });
+
+  }
+
+  handleCursorGrabbed() {
+    this.setState({
+      cursorGrabbed: true });
+
+    setTimeout(() => {
+      this.setState({
+        cursorGrabbed: false });
+
+    }, 2000);
+  }
+
+
+  handleButtonClicked() {
+    this.setState({
+      gameOver: true });
+
+    setTimeout(() => {
+      this.setState({
+        gameOver: false });
+
+    }, 4000);
+  }
+
+  render() {
+    const { cursorGrabbed, gameOver, debug } = this.state;
+    const screenStyle = cursorGrabbed ? { cursor: "none" } : {};
+    const appClass = debug ? "app app--debug" : "app";
+
+    return /*#__PURE__*/(
+      React.createElement("div", { className: appClass, style: screenStyle }, /*#__PURE__*/
+      React.createElement("section", { className: "container" }, /*#__PURE__*/
+      React.createElement("h1", null, "Hello!"), /*#__PURE__*/
+      React.createElement("h2", null, "Welcome to the internet."), /*#__PURE__*/
+      React.createElement("p", null, "This is a classic website, no traps or weird stuff!"), /*#__PURE__*/
+      React.createElement("p", null, "Feel free to browse, relax and, I don't know, click the button down there? Might as well, right?"), /*#__PURE__*/
+
+      React.createElement("button", {
+        className: "debug-button",
+        onClick: this.handleToggleDebug }, "Debug")), /*#__PURE__*/
+
+
+
+
+      React.createElement("button", {
+        className: "trap-button",
+        onClick: this.handleButtonClicked },
+      gameOver && "Nice one",
+      cursorGrabbed && "Gotcha!",
+      !gameOver && !cursorGrabbed && "Button!"), /*#__PURE__*/
+
+
+      React.createElement("div", { className: "grab-zone-wrapper" }, /*#__PURE__*/
+      React.createElement(GrabZone, {
+        onCursorGrabbed: this.handleCursorGrabbed,
+        cursorGrabbed: cursorGrabbed,
+        gameOver: gameOver }))));
+
+
+
+
+  }}
+
+
+// GrabZone (The hover trigger zone)
+const GrabZone = ({ cursorGrabbed, gameOver, onCursorGrabbed }) => {
+  const [outerRef, outerHovered] = useHover();
+  const [innerRef, innerHovered] = useHover();
+  const [isExtended, setExtendedArm] = useState(false);
+
+  let state = "waiting";
+  if (outerHovered) {
+    state = "stalking";
+  }
+  if (innerHovered) {
+    state = "grabbing";
+  }
+  if (cursorGrabbed) {
+    state = "grabbed";
+  }
+  if (gameOver) {
+    state = "shaka";
+  }
+
+  // If state is grabbing for a long time, they're being clever!
+  useEffect(() => {
+    let timer;
+    if (state === "grabbing") {
+      timer = setTimeout(() => {
+        // Not so clever now, are they?
+        setExtendedArm(true);
+        timer = null;
+      }, 2000);
+    }
+    return () => {
+      setExtendedArm(false);
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  },
+  [state]);
+
+
+  return /*#__PURE__*/(
+    React.createElement("div", { className: "grab-zone", ref: outerRef }, /*#__PURE__*/
+    React.createElement("div", { className: "grab-zone__debug" }, /*#__PURE__*/
+    React.createElement("strong", null, "Debug info:"), /*#__PURE__*/
+    React.createElement("p", null, "Current state: ", state), /*#__PURE__*/
+    React.createElement("p", null, "Extended arm: ", isExtended ? "Yes" : "No")), /*#__PURE__*/
+
+    React.createElement("div", { className: "grab-zone__danger", ref: innerRef }, /*#__PURE__*/
+    React.createElement(Grabber, {
+      state: state,
+      gameOver: gameOver,
+      extended: isExtended,
+      onCursorGrabbed: onCursorGrabbed }))));
+
+
+
+
+};
+
+// Grabber (The graphic)
+const Grabber = ({ state, gameOver, extended, onCursorGrabbed }) => {
+  const mousePos = useMousePosition();
+  const [ref, position] = usePosition();
+  const hasCursor = false;
+
+  // Calculate rotation of armWrapper
+  const x = position.left + position.width * 0.5;
+  const y = position.top + position.height * 0.5;
+  const angle = gameOver ? 0 : Math.atan2(mousePos.x - x, -(mousePos.y - y)) * (180 / Math.PI);
+
+  // Ensure value is within acceptable range (-75 to 75)
+  const rotation = Math.min(Math.max(parseInt(angle), -79), 79);
+
+  const grabberClass = `grabber grabber--${state} ${extended && "grabber--extended"}`;
+  const wrapperStyle = { transform: `rotate(${rotation}deg)` };
+
+  let handImageSrc = ASSETS[state];
+
+  return /*#__PURE__*/(
+    React.createElement("div", { className: grabberClass }, /*#__PURE__*/
+    React.createElement("div", { className: "grabber__body" }), /*#__PURE__*/
+    React.createElement("img", { className: "grabber__face", src: ASSETS.head }), /*#__PURE__*/
+    React.createElement("div", { className: "grabber__arm-wrapper", ref: ref, style: wrapperStyle }, /*#__PURE__*/
+    React.createElement("div", { className: "grabber__arm" }, /*#__PURE__*/
+    React.createElement("img", {
+      className: "grabber__hand",
+      src: handImageSrc,
+      onMouseEnter: onCursorGrabbed })))));
+
+
+
+
+
+};
+
+// Render app
+ReactDOM.render( /*#__PURE__*/React.createElement(App, null), document.getElementById("app"));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

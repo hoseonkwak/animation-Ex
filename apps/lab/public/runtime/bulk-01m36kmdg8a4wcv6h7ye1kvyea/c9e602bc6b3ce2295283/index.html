@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmdg8a4wcv6h7ye1kvyea/c9e602bc6b3ce2295283/"><!-- Source and license: /runtime/bulk-01m36kmdg8a4wcv6h7ye1kvyea/c9e602bc6b3ce2295283/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>¿Primeros pasos en 3D CSS?</title>
+
+    <link rel="canonical" href="https://codepen.io/AndreusCafe/pen/bXBjyE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(30deg, #224, #001);
+  overflow: hidden;
+}
+
+.box {
+  width: 300px;
+  height: 300px;
+  transform-style: preserve-3d;
+  transform: perspective(40rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 90, 0, 0.4);
+  background: linear-gradient(45deg, rgba(0, 0, 0, 0.3), rgba(255, 5, 5, 0.3));
+  color: #2ab7ca;
+  pointer-events: none;
+  transform-origin: 50% 50% 150px;
+  box-shadow: 0 0 50px 5px rgba(255, 5, 5, 0.3);
+  text-shadow: 0 0 20px #000;
+  font-size: 2rem;
+  transition: transform 0.5s ease-out, font-size 0.3s ease-in-out;
+}
+@media (max-width: 768px) {
+  .box {
+    width: 40vmin;
+    height: 40vmin;
+    transform-origin: 50% 50% 20vmin;
+    font-size: 1.4rem;
+  }
+}
+.box .top, .box .left, .box .right, .box .bottom, .box .front {
+  height: 300px;
+  width: 300px;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 90, 0, 0.4);
+  transform-style: preserve-3d;
+  background: linear-gradient(45deg, rgba(0, 0, 0, 0.3), rgba(255, 5, 5, 0.3));
+  box-shadow: 0 0 50px 5px rgba(255, 5, 5, 0.3);
+}
+@media (max-width: 768px) {
+  .box .top, .box .left, .box .right, .box .bottom, .box .front {
+    width: 40vmin;
+    height: 40vmin;
+  }
+}
+.box .right {
+  transform: rotateY(90deg);
+  transform-origin: right;
+  position: absolute;
+}
+.box .right .label {
+  transform: rotateY(-90deg);
+}
+.box .left {
+  transform: rotateY(-90deg);
+  transform-origin: left;
+}
+.box .left .label {
+  transform: rotateY(90deg);
+}
+.box .bottom {
+  transform: rotateX(-90deg);
+  transform-origin: bottom;
+}
+.box .bottom .label {
+  transform: rotateX(90deg);
+}
+.box .top {
+  transform: rotateX(90deg);
+  transform-origin: top;
+}
+.box .top .label {
+  transform: rotateX(-90deg);
+}
+.box .front {
+  transform: translateZ(300px);
+  transform-origin: top;
+}
+@media (max-width: 768px) {
+  .box .front {
+    transform: translateZ(40vmin);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="wrapper">
+  <div class="box js-3dbox">
+    Back
+    <div class="right"><span class="label">Right</span></div>
+    <div class="left"><span class="label">Left</span></div>
+    <div class="top"><span class="label">Top</span></div>
+    <div class="bottom"><span class="label">Bottom</span></div>
+    <div class="front"><span class="label">Front</span></div>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+// Fun factor. lower is funnier.
+let customFactor = 5;
+let perspective = "60rem";
+
+document.addEventListener("DOMContentLoaded", function () {
+  // the magic box
+  const wrapper = document.querySelector('.wrapper');
+  const box = document.querySelector('.js-3dbox');
+
+  // vars
+  let factor = customFactor ? customFactor : 10; // less is more
+
+  init3dEffect(wrapper, box);
+
+  function init3dEffect(elController, elAffected) {
+    elController.addEventListener('mousemove', e => {
+      x = (elController.offsetWidth / 2 - e.offsetX) / factor;
+      y = (elController.offsetHeight / 2 - e.offsetY) / -factor;
+
+      elAffected.style.transform =
+      `perspective(${perspective}) rotateY(${x}deg) rotateX(${y}deg) translateZ(0)`;
+    });
+
+    elController.addEventListener('mouseout', () => {
+      elAffected.style.transform = "perspective(" + perspective + ")";
+    });
+
+    // Mobile shit
+    var lastX = 0;
+    var lastY = 0;
+
+    var diffX = 0;
+    var diffY = 0;
+
+    elController.addEventListener('touchmove', e => {
+      // var rect = e.target.getBoundingClientRect();
+      // var x = e.targetTouches[0].pageX / factor;
+      // var y = e.targetTouches[0].pageY / -factor;
+
+      // x = ((elController.offsetWidth / 2) - e.targetTouches[0].pageX) / factor;
+      // y = ((elController.offsetHeight / 2) - e.targetTouches[0].pageY) / -factor;
+
+      var x = (e.targetTouches[0].pageX - lastX) / -factor;
+      var y = (e.targetTouches[0].pageY - lastY) / -factor;
+
+      diffX += x;
+      diffY += y;
+
+      lastX = e.targetTouches[0].pageX;
+      lastY = e.targetTouches[0].pageY;
+
+      elAffected.style.transform =
+      `perspective(${perspective}) rotateY(${-diffX}deg) rotateX(${-diffY}deg) translateZ(0)`;
+    });
+
+    // elController.addEventListener('touchend', () => {
+    //   elAffected.style.transform = "perspective("+perspective+")";
+    // });
+  }
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

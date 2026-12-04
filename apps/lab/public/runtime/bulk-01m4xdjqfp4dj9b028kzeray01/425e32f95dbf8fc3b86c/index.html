@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdjqfp4dj9b028kzeray01/425e32f95dbf8fc3b86c/"><!-- Source and license: /runtime/bulk-01m4xdjqfp4dj9b028kzeray01/425e32f95dbf8fc3b86c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Arrows! --dark</title>
+
+    <link rel="canonical" href="https://codepen.io/StephenScaff/pen/xxGwaYe">
+  
+  
+  
+  
+<style>
+:root {
+--num-columns: 6;
+--num-rows: 6;
+--arrow-angle: 0;
+--arrow-scale: 0.5;
+--color-arrow: rgba(255,255,255,0.9)
+}
+
+body {
+  min-height: 100vh;
+  background: #111;
+  overflow: hidden;
+  cursor:none
+}
+
+#base-arrow {
+  display: none;
+  
+}
+
+.arrow {
+  transform: rotate(calc(var(--arrow-angle) * 1rad)) scale(var(--arrow-scale));
+  max-width: 100%;
+  
+  
+  & > path {
+    stroke: var(--color-arrow);
+  }
+}
+
+#grid {
+  width: 100%;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: repeat(var(--num-columns), 1fr);
+  grid-template-rows: repeat(var(--num-rows), 1fr);
+  grid-gap: 2em;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="grid"></div>
+
+<svg id="base-arrow" viewBox="0 0 122 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M6 34H116M116 34L87.5 62.5M116 34L87.5 5.5" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/109/three.min.js"></script>
+    <script id="rendered-js">
+/**
+ * Settings
+ */
+const baseArrow = document.getElementById("base-arrow");
+const grid = document.getElementById("grid");
+let arrows, arrowCenters;
+let numArrowsX, numArrowsY;
+const center = new THREE.Vector2();
+const mousePos = new THREE.Vector2();
+const PI = Math.PI;
+let maxDist;
+
+// Number of Arrows
+let arrowDensity = 15;
+
+/**
+ * Throttler Util
+ */
+function throttle(fn) {
+  let didRequest = false;
+  return param => {
+    if (!didRequest) {
+      requestAnimationFrame(() => {
+        fn(param);
+        didRequest = false;
+      });
+      didRequest = true;
+    }
+  };
+}
+
+/**
+ * Map Util
+ */
+function map(value, min1, max1, min2, max2) {
+  return (value - min1) * (max2 - min2) / (max1 - min1) + min2;
+}
+
+/**
+ * Init IFFE
+ */
+var init = function () {
+  window.addEventListener("resize", throttle(handleResize));
+  window.addEventListener("mousemove", throttle(handleMouseMove));
+  handleResize();
+}();
+
+/**
+ * Generate Arrow Grid
+ */
+function generateArrowGrid() {
+  arrows = [];
+  arrowCenters = [];
+
+  // Create grid
+  for (let i = 0; i < numArrowsX * numArrowsY; i += 1) {
+    const newArrow = baseArrow.cloneNode(true);
+    newArrow.id = `arrow-${i}`;
+    newArrow.setAttribute("class", "arrow");
+    grid.appendChild(newArrow);
+    arrows.push(newArrow);
+
+    // save center point for use later
+    const arrowRect = newArrow.getBoundingClientRect();
+    const arrowCenter = new THREE.Vector2(
+    arrowRect.left + newArrow.clientWidth * 0.5,
+    arrowRect.top + newArrow.clientHeight * 0.5);
+
+    arrowCenters.push(arrowCenter);
+  }
+}
+
+/**
+ * Handle Mouse Mover
+ * @param {Event}
+ */
+function handleMouseMove(event) {
+  mousePos.set(event.clientX, event.clientY);
+
+  arrows.forEach((arrow, i) => {
+    const vecToMouse = new THREE.Vector2().subVectors(
+    mousePos,
+    arrowCenters[i]);
+
+    const angle = vecToMouse.angle();
+    const dist = mousePos.distanceTo(arrowCenters[i]);
+    arrow.style.setProperty("--arrow-angle", angle);
+  });
+}
+
+/**
+ * Handle Resize
+ */
+function handleResize() {
+  // recreate the grid and elements
+  const largeSide = Math.max(innerWidth, innerHeight);
+  const size = Math.round(largeSide / arrowDensity);
+
+  numArrowsX = Math.ceil(innerWidth / size);
+  numArrowsY = Math.ceil(innerHeight / size);
+  grid.style.setProperty("--num-columns", numArrowsX);
+  grid.style.setProperty("--num-rows", numArrowsY);
+  grid.innerHTML = "";
+  generateArrowGrid();
+  center.set(innerWidth * 0.5, innerHeight * 0.5);
+  maxDist = center.length() * 2;
+
+  // send a fake mouse event to trigger the initial point
+  handleMouseMove({ clientX: center.x, clientY: center.y });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

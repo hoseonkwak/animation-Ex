@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wqbr341xf32brpzctasp6c/8a1b3cbc36e50cd53715/"><!-- Source and license: /runtime/bulk-01m4wqbr341xf32brpzctasp6c/8a1b3cbc36e50cd53715/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Moving a modal with GSAP Draggable &amp; Tailwind CSS</title>
+
+    <link rel="canonical" href="https://codepen.io/jorgecheevers/pen/jOpmbyy">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&amp;display=swap" rel="stylesheet">
+  
+  
+  
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap');
+
+body {
+  font-family: 'Manrope', sans-serif;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="page" class="w-screen h-screen bg-zinc-800 transition-colors duration-500 p-2 md:p-10">
+
+  <div id="wrapper" class="w-full h-full">
+
+    <div id="modal" class="w-[80%] max-w-screen-md rounded-3xl bg-neutral-50 text-center antialiased px-5 md:px-20 py-10 shadow-2xl shadow-zinc-900 relative top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+
+      <span class="text-2xl">✋ → ✊ → ✋</span>
+
+      <h1 class="text-2xl lg:text-3xl font-bold text-neutral-900 my-4">
+        Drag the modal
+      </h1>
+
+      <p class="text-base lg:text-xl text-neutral-500">
+        Move this window anywhere you want in the page. Click on the button below to bring it back to its initial position.
+      </p>
+
+      <button type="button" id="reset" disabled="" class="px-8 py-4 mt-8 rounded-2xl text-neutral-50 bg-violet-800 hover:bg-violet-600 active:bg-violet-900 disabled:bg-neutral-900 disabled:cursor-not-allowed transition-colors">
+        Reset the position
+      </button>
+
+      <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" class="w-[16px] h-[16px] absolute right-6 top-6">
+        <path d="m2 2 12 12m0-12-12 12" class="stroke-2 stroke-current"></path>
+      </svg>
+
+    </div>
+
+  </div>
+  
+</div>
+  <script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/Draggable.min.js"></script>
+<script src="/runtime/bulk-01m4wqbr341xf32brpzctasp6c/8a1b3cbc36e50cd53715/__codepen_assets__/edba56bf177b81ddcb10b824.js"></script>
+    <script id="rendered-js">
+const page = document.getElementById('page'),
+wrapper = document.getElementById('wrapper'),
+modal = document.getElementById('modal'),
+reset = document.getElementById('reset'),
+initialX = -50,
+initialY = -50;
+
+const resetModalPosition = () => {
+  TweenLite.to(
+  modal,
+  0.6,
+  {
+    ease: Power3.easeOut,
+    x: 0,
+    y: 0,
+    xPercent: initialX,
+    yPercent: initialY });
+
+
+  reset.disabled = true;
+};
+
+Draggable.create(
+modal,
+{
+  type: 'x,y',
+  bounds: wrapper,
+  edgeResistance: 0.85,
+  inertia: true,
+  throwResistance: 3000,
+  onPressInit: function () {
+    page.classList.add('bg-violet-900');
+  },
+  onRelease: function () {
+    page.classList.remove('bg-violet-900');
+  },
+  onDrag: function () {
+    const x = gsap.getProperty(this, 'x'),
+    y = gsap.getProperty(this, 'y');
+
+    if (x === 0 & y === 0) {
+      reset.disabled = true;
+    } else {
+      reset.disabled = false;
+    }
+  } });
+
+
+
+reset.addEventListener('click', () => {
+  resetModalPosition();
+});
+
+window.addEventListener('resize', () => {
+  resetModalPosition();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

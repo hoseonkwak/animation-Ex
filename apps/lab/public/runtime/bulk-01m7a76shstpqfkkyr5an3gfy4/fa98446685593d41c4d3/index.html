@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a76shstpqfkkyr5an3gfy4/fa98446685593d41c4d3/"><!-- Source and license: /runtime/bulk-01m7a76shstpqfkkyr5an3gfy4/fa98446685593d41c4d3/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>CHROMAtrix</title>
+
+    <link rel="canonical" href="https://codepen.io/tmrDevelops/pen/OyRVPb">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Orbitron:700);
+body {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: hsla(0, 0%, 15%, 1);
+  font-family: 'Orbitron', sans-serif;
+}
+
+header {
+  left: 50%;
+  top: 30%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: hsla(0, 0%, 0%, .2);
+  text-align: center;
+  font-size: 4em;
+}
+
+div.content {
+  text-align: center;
+  color: hsla(255, 255%, 255%, 1);
+  font-size: 1.8em;
+}
+
+canvas {
+  box-shadow: -2px 2px 8px hsla(0, 0%, 0%, .6);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canv"></canvas>
+<header>CHROMAtrix</header>
+<div class="content">
+  <h1>Animated Header</h1>
+</div>
+  
+    <script id="rendered-js">
+var c = document.getElementById("canv");
+var $ = c.getContext("2d");
+c.width = window.innerWidth;
+c.height = window.innerHeight / 2;
+
+var num = 300;
+var rad = 105 * Math.PI / num;
+var o = [];
+var _o;
+
+var draw = function () {
+
+  for (var i = 0; i < num; i++) {
+    if (o.length < num) o[i] = i / num;
+    _o = o[0];
+    if (o[i] + 1 / num > 1) o[i] = 0;
+    o[i] = o[i] + 1 / num;
+    $.fillStyle = 'hsla(' + i + 2 + ', 90%, 50%,' + o[i] + ')';
+    $.beginPath();
+    $.setTransform(Math.cos(num * i),
+    Math.sin(num * rad),
+    Math.sin(num * i),
+    Math.cos(num * rad),
+    c.width / 2, c.height);
+    if (i != 0)
+    $.fillRect(num * 6 * o[i - 1], 0, c.width, c.height);else
+
+    $.fillRect(num * 6 * _o, 0, c.width, c.height);
+    $.fill();
+  }
+
+};
+//animate && resize
+window.addEventListener('resize', function () {
+  c.width = window.innerWidth;
+  c.height = window.innerHeight / 2;
+}, false);
+
+window.requestAnimFrame = function () {
+  return window.requestAnimationFrame ||
+  window.webkitRequestAnimationFrame ||
+  window.mozRequestAnimationFrame ||
+  window.oRequestAnimationFrame ||
+  window.msRequestAnimationFrame ||
+  function (callback) {
+    window.setTimeout(callback, 1000 / 60);
+  };
+}();
+
+var run = function () {
+  window.requestAnimFrame(run);
+  window.requestAnimationFrame(draw);
+
+};
+run();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

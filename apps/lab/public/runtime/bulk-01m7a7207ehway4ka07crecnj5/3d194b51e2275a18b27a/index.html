@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a7207ehway4ka07crecnj5/3d194b51e2275a18b27a/"><!-- Source and license: /runtime/bulk-01m7a7207ehway4ka07crecnj5/3d194b51e2275a18b27a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>React DailyUI - 016 - Overlay / Popup</title>
+
+    <link rel="canonical" href="https://codepen.io/studiojvla/pen/bwNrjq">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css">
+  
+<style>
+@import 'https://fonts.googleapis.com/css?family=Titillium+Web:300,400,600,700';
+body {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.App {
+  background: #99E1D9;
+  /* Old browsers */
+  /* FF3.6-15 */
+  /* Chrome10-25,Safari5.1-6 */
+  background: linear-gradient(135deg, #99e1d9 50%, #f0f7f4 50%);
+  /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr="#ff0084", endColorstr="#ffffff",GradientType=1 );
+  /* IE6-9 fallback on horizontal gradient */
+  height: 100vh;
+  display: flex;
+  font-family: "Titillium Web";
+  align-items: center;
+  justify-content: center;
+  color: #19192B;
+  overflow: hidden;
+  width: 100vw;
+}
+
+.Modal {
+  height: 400px;
+  width: 300px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 20px -10px rgba(25, 25, 43, 0.25);
+  box-sizing: border-box;
+  padding: 30px;
+  display: flex;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -150px;
+  margin-top: -200px;
+  flex-direction: column;
+  top: 150%;
+  transition: top 0.63s ease-in-out, opacity 0.63s ease-in-out, transform 0.315s ease-in-out 0.315s;
+  opacity: 0;
+  transform: scale(2);
+  overflow: hidden;
+}
+.Modal[data-status=true] {
+  top: 50%;
+  opacity: 1;
+  transform: scale(1);
+}
+.Modal h1 {
+  font-size: 48px;
+  margin-bottom: 0.4em;
+  color: #EF3054;
+}
+.Modal h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  opacity: 0.75;
+}
+.Modal button {
+  margin-top: auto;
+  background: #19192B;
+  color: #FFFFFF;
+  border: 0;
+  outline: none;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50px;
+  font-family: "Titillium Web";
+  font-size: 18px;
+  transform: scale(0.99);
+  text-transform: uppercase;
+  transition: transform 0.125s ease;
+}
+.Modal button:hover {
+  transform: scale(1);
+  background: #3f3f6c;
+  cursor: pointer;
+}
+.Modal button:active {
+  transform: scale(0.97);
+  background: #EF3054;
+}
+
+.Button {
+  background: #3f3f6c;
+  color: #FFFFFF;
+  width: 100px;
+  height: 100px;
+  border-radius: 100px;
+  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.95);
+}
+.Button .fa {
+  pointer-events: none;
+}
+.Button:hover {
+  background: #51518c;
+  transform: scale(1);
+  cursor: pointer;
+}
+.Button:active {
+  background: #EF3054;
+  transform: scale(0.9);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="app"></div>
+  <script src="https://npmcdn.com/react@15.3.0/dist/react.min.js"></script>
+<script src="https://npmcdn.com/react-dom@15.3.0/dist/react-dom.min.js"></script>
+    <script id="rendered-js">
+var App = React.createClass({ displayName: "App",
+  getInitialState: function () {
+    return {
+      modal: false };
+
+  },
+  checkoutClick: function () {
+    this.setState({ modal: true });
+  },
+  okayClick: function () {
+    this.setState({ modal: false });
+  },
+  render: function () {
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "App" }, /*#__PURE__*/
+      React.createElement(Button, { onClick: this.checkoutClick }), /*#__PURE__*/
+      React.createElement(Modal, { onClick: this.okayClick, status: this.state.modal })));
+
+
+  } });
+
+
+var Button = React.createClass({ displayName: "Button",
+  render: function () {
+    return /*#__PURE__*/(
+      React.createElement("div", { onClick: this.props.onClick, className: "Button" }, /*#__PURE__*/
+      React.createElement("i", { className: "fa fa-fw fa-cart-arrow-down" })));
+
+
+  } });
+
+
+var Modal = React.createClass({ displayName: "Modal",
+  getDefaultProps: function () {
+    return {
+      title: 'Thanks!',
+      subtitle: 'Your order is being processed, hang tight and have an ice cream!',
+      cta: 'Gee, thanks!' };
+
+  },
+  render: function () {
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "Modal", "data-status": this.props.status }, /*#__PURE__*/
+      React.createElement("h1", null, this.props.title), /*#__PURE__*/
+      React.createElement("h2", null, this.props.subtitle), /*#__PURE__*/
+      React.createElement("button", { onClick: this.props.onClick }, this.props.cta)));
+
+
+  } });
+
+
+// Render
+ReactDOM.render( /*#__PURE__*/
+React.createElement(App, null),
+document.getElementById('app'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

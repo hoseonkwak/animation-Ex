@@ -1,0 +1,591 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq44hpv28jjd2ge5xw9ab6/7e0c57ee460eb9fa3b17/"><!-- Source and license: /runtime/bulk-01m4wq44hpv28jjd2ge5xw9ab6/7e0c57ee460eb9fa3b17/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Magnetic Button</title>
+
+    <link rel="canonical" href="https://codepen.io/daniel-hult/pen/jOazxve">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@font-face {
+  src: url("/runtime/bulk-01m4wq44hpv28jjd2ge5xw9ab6/7e0c57ee460eb9fa3b17/__codepen_assets__/6ddf864fe5238bba42ac5877.woff2");
+  font-family: "Matter Regular";
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: transparent;
+  min-height: 100vh;
+  width: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: "Matter Regular", sans-serif;
+}
+
+h1 {
+  margin-bottom: 64px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+h1 {
+  font-size: 24px;
+}
+@media screen and (min-width: 500px) {
+  h1 {
+    font-size: calc( 24px + 56 * ( (100vw - 500px) / 1420 ) );
+  }
+}
+@media screen and (min-width: 1920px) {
+  h1 {
+    font-size: 80px;
+  }
+}
+
+button {
+  background-color: black;
+  color: white;
+  border: none;
+  border-radius: 100px;
+  padding: 16px 64px;
+  font-size: 18px;
+  font-family: inherit;
+  transition: transform 0.1s;
+  cursor: pointer;
+}
+
+.hero {
+  height: 100vh;
+  min-height: 800px;
+  padding: 120px 40px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.hero__content {
+  max-width: 1400px;
+}
+
+canvas {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <section class="hero">
+    <div class="hero__content">
+        <h1>Your new tool to create immersive 3D experiences on the web.</h1>
+        <button>Learn more</button>
+    </div>
+</section>
+
+<script type="x-shader/x-fragment" id="fragment">
+    varying vec2 vUv;
+    uniform float u_time;
+    uniform float u_aspect;
+    uniform float u_progress;
+
+
+float hue2rgb(float f1, float f2, float hue) {
+    if (hue < 0.0)
+        hue += 1.0;
+    else if (hue > 1.0)
+        hue -= 1.0;
+    float res;
+    if ((6.0 * hue) < 1.0)
+        res = f1 + (f2 - f1) * 6.0 * hue;
+    else if ((2.0 * hue) < 1.0)
+        res = f2;
+    else if ((3.0 * hue) < 2.0)
+        res = f1 + (f2 - f1) * ((2.0 / 3.0) - hue) * 6.0;
+    else
+        res = f1;
+    return res;
+}
+
+vec3 hsl2rgb(vec3 hsl) {
+    vec3 rgb;
+    
+    if (hsl.y == 0.0) {
+        rgb = vec3(hsl.z); // Luminance
+    } else {
+        float f2;
+        
+        if (hsl.z < 0.5)
+            f2 = hsl.z * (1.0 + hsl.y);
+        else
+            f2 = hsl.z + hsl.y - hsl.y * hsl.z;
+            
+        float f1 = 2.0 * hsl.z - f2;
+        
+        rgb.r = hue2rgb(f1, f2, hsl.x + (1.0/3.0));
+        rgb.g = hue2rgb(f1, f2, hsl.x);
+        rgb.b = hue2rgb(f1, f2, hsl.x - (1.0/3.0));
+    }   
+    return rgb;
+}
+
+vec3 hsl2rgb(float h, float s, float l) {
+    return hsl2rgb(vec3(h, s, l));
+}
+
+vec3 random3(vec3 c) {
+	float j = 4096.0*sin(dot(c,vec3(17.0, 59.4, 15.0)));
+	vec3 r;
+	r.z = fract(512.0*j);
+	j *= .125;
+	r.x = fract(512.0*j);
+	j *= .125;
+	r.y = fract(512.0*j);
+	return r-0.5;
+}
+
+const float F3 =  0.3333333;
+const float G3 =  0.1666667;
+
+float simplex3d(vec3 p) {
+	 vec3 s = floor(p + dot(p, vec3(F3)));
+	 vec3 x = p - s + dot(s, vec3(G3));
+	 
+	 vec3 e = step(vec3(0.0), x - x.yzx);
+	 vec3 i1 = e*(1.0 - e.zxy);
+	 vec3 i2 = 1.0 - e.zxy*(1.0 - e);
+	 	
+	 vec3 x1 = x - i1 + G3;
+	 vec3 x2 = x - i2 + 2.0*G3;
+	 vec3 x3 = x - 1.0 + 3.0*G3;
+	 
+	 vec4 w, d;
+	 
+	 w.x = dot(x, x);
+	 w.y = dot(x1, x1);
+	 w.z = dot(x2, x2);
+	 w.w = dot(x3, x3);
+	 
+	 w = max(0.6 - w, 0.0);
+	 
+	 d.x = dot(random3(s), x);
+	 d.y = dot(random3(s + i1), x1);
+	 d.z = dot(random3(s + i2), x2);
+	 d.w = dot(random3(s + 1.0), x3);
+	 
+	 w *= w;
+	 w *= w;
+	 d *= w;
+	 
+	 return dot(d, vec4(52.0));
+}
+
+float hash(vec2 p) { return fract(1e4 * sin(17.0 * p.x + p.y * 0.1) * (0.1 + abs(sin(p.y * 13.0 + p.x)))); }
+
+uniform float blur;
+uniform float speed;
+
+    
+void main() {
+
+    vec2 center = vUv - 0.5;
+	float dist = length(center);
+    float alpha = smoothstep(0.5, blur, dist);
+    float n = simplex3d(vec3(vUv.xy, u_time * speed));
+
+    vec3 color = hsl2rgb(
+        0.5 + n * 0.3,
+        0.6,
+        0.7
+    );
+
+    float val = hash(vUv + u_time);
+	gl_FragColor = vec4(color + vec3(val / 20.), alpha * u_progress);
+}
+</script>
+
+<script type="x-shader/x-vertex" id="vertex">
+    varying vec2 vUv;
+uniform float u_time;
+uniform float u_noiseFreq;
+
+
+    
+    
+vec3 mod289(vec3 x) {
+  return x - floor(x * (1.0 / 289.0)) * 289.0;
+}
+
+vec4 mod289(vec4 x) {
+  return x - floor(x * (1.0 / 289.0)) * 289.0;
+}
+
+vec4 permute(vec4 x) {
+     return mod289(((x*34.0)+1.0)*x);
+}
+
+vec4 taylorInvSqrt(vec4 r)
+{
+  return 1.79284291400159 - 0.85373472095314 * r;
+}
+
+
+ float snoise(vec3 v) {
+  const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+  const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+  
+  // First corner
+  vec3 i  = floor(v + dot(v, C.yyy) );
+  vec3 x0 =   v - i + dot(i, C.xxx) ;
+  
+  // Other corners
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min( g.xyz, l.zxy );
+  vec3 i2 = max( g.xyz, l.zxy );
+
+  //   x0 = x0 - 0.0 + 0.0 * C.xxx;
+  //   x1 = x0 - i1  + 1.0 * C.xxx;
+  //   x2 = x0 - i2  + 2.0 * C.xxx;
+  //   x3 = x0 - 1.0 + 3.0 * C.xxx;
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy; // 2.0*C.x = 1/3 = C.y
+  vec3 x3 = x0 - D.yyy;      // -1.0+3.0*C.x = -0.5 = -D.y
+  
+  // Permutations
+  i = mod289(i);
+  vec4 p = permute( permute( permute(
+             i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+           + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))
+           + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+           
+  // Gradients: 7x7 points over a square, mapped onto an octahedron.
+  // The ring size 17*17 = 289 is close to a multiple of 49 (49*6 = 294)
+  float n_ = 0.142857142857; // 1.0/7.0
+  vec3  ns = n_ * D.wyz - D.xzx;
+
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);  //  mod(p,7*7)
+
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_ );    // mod(j,N)
+
+  vec4 x = x_ *ns.x + ns.yyyy;
+  vec4 y = y_ *ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+
+  vec4 b0 = vec4( x.xy, y.xy );
+  vec4 b1 = vec4( x.zw, y.zw );
+
+  //vec4 s0 = vec4(lessThan(b0,0.0))*2.0 - 1.0;
+  //vec4 s1 = vec4(lessThan(b1,0.0))*2.0 - 1.0;
+  vec4 s0 = floor(b0)*2.0 + 1.0;
+  vec4 s1 = floor(b1)*2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+
+  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+  vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+
+  vec3 p0 = vec3(a0.xy,h.x);
+  vec3 p1 = vec3(a0.zw,h.y);
+  vec3 p2 = vec3(a1.xy,h.z);
+  vec3 p3 = vec3(a1.zw,h.w);
+  
+  // Normalise gradients
+  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+  p0 *= norm.x;
+  p1 *= norm.y;
+  p2 *= norm.z;
+  p3 *= norm.w;
+  
+  // Mix final noise value
+  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+  m = m * m;
+  return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1),
+                                dot(p2,x2), dot(p3,x3) ) );
+}
+
+ void main() {
+   vUv = uv;
+
+   vec3 pos = position;
+   float noiseFreq = 10.5;
+   float noiseAmp = 1.5; 
+   vec3 noisePos = vec3(pos.x + u_time, pos.y, pos.z);
+   pos.z += snoise(noisePos) * u_noiseFreq;
+
+   gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0 );
+ }
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.7/dat.gui.min.js"></script>
+<script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
+    <script id="rendered-js">
+const lerp = (current, target, factor) =>
+current * (1 - factor) + target * factor;
+
+let mousePosition = { x: 0, y: 0 };
+window.addEventListener("mousemove", e => {
+  mousePosition.x = e.pageX;
+  mousePosition.y = e.pageY;
+});
+
+const calculateDistance = (x1, y1, x2, y2) => {
+  return Math.hypot(x1 - x2, y1 - y2);
+};
+
+class MagneticObject {
+  constructor(domElement) {
+    this.domElement = domElement;
+    this.boundingClientRect = this.domElement.getBoundingClientRect();
+    this.triggerArea = 200;
+    this.interpolationFactor = 0.8;
+
+    this.lerpingData = {
+      x: { current: 0, target: 0 },
+      y: { current: 0, target: 0 } };
+
+
+    this.render();
+    this.resize();
+  }
+
+  resize() {
+    window.addEventListener("resize", () => {
+      this.boundingClientRect = this.domElement.getBoundingClientRect();
+    });
+  }
+
+  render() {
+    const distanceFromMouseToCenter = calculateDistance(
+    mousePosition.x,
+    mousePosition.y,
+    this.boundingClientRect.left + this.boundingClientRect.width / 2,
+    this.boundingClientRect.top + this.boundingClientRect.height / 2);
+
+
+    let targetHolder = { x: 0, y: 0 };
+
+    if (distanceFromMouseToCenter < this.triggerArea) {
+      this.domElement.classList.add("focus");
+      targetHolder.x =
+      (mousePosition.x - (
+      this.boundingClientRect.left +
+      this.boundingClientRect.width / 2)) *
+      0.2;
+      targetHolder.y =
+      (mousePosition.y - (
+      this.boundingClientRect.top +
+      this.boundingClientRect.height / 2)) *
+      0.2;
+    } else {
+      this.domElement.classList.remove("focus");
+    }
+    this.lerpingData["x"].target = targetHolder.x;
+    this.lerpingData["y"].target = targetHolder.y;
+
+    for (const item in this.lerpingData) {
+      this.lerpingData[item].current = lerp(
+      this.lerpingData[item].current,
+      this.lerpingData[item].target,
+      this.interpolationFactor);
+
+    }
+
+    this.domElement.style.transform = `translate(${this.lerpingData["x"].current}px, ${this.lerpingData["y"].current}px)`;
+
+    window.requestAnimationFrame(() => this.render());
+  }}
+
+
+const button = document.querySelector("button");
+new MagneticObject(button);
+
+class WebGL {
+  constructor(container = document.body) {
+    this.container = container;
+
+    this.setup();
+    this.camera();
+    this.addObjects();
+    this.eventListeners();
+    this.settings();
+    this.animate();
+    this.render();
+  }
+
+  settings() {
+    this.settings = {
+      blur: 0.2,
+      speed: 0.3,
+      noiseFreq: 0.3 };
+
+
+    const gui = new dat.GUI();
+    gui.add(this.settings, "blur", 0.0, 0.49, 0.01);
+    gui.add(this.settings, "speed", 0.0, 1.5, 0.1);
+    gui.add(this.settings, "noiseFreq", 0.0, 10.0, 0.1);
+  }
+
+  setup() {
+    this.clock = new THREE.Clock();
+    this.mouse = new THREE.Vector2();
+    this.scene = new THREE.Scene();
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true });
+
+    this.renderer.setSize(this.viewport.width, this.viewport.height);
+    this.renderer.setPixelRatio = window.devicePixelRatio;
+    this.renderer.setClearColor(0xffffff, 1);
+    this.container.appendChild(this.renderer.domElement);
+  }
+
+  camera() {
+    const FOV = 50;
+    const NEAR = 1;
+    const FAR = 10;
+    const ASPECT_RATIO = this.viewport.aspectRatio;
+
+    this.camera = new THREE.PerspectiveCamera(FOV, ASPECT_RATIO, NEAR, FAR);
+    this.camera.position.set(0, 0, 10);
+  }
+
+  addObjects() {
+    this.time = 0;
+    this.geometry = new THREE.PlaneBufferGeometry(2, 2, 16, 16);
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        u_time: { type: "f", value: 0 },
+        u_resolution: { type: "v4", value: new THREE.Vector4() },
+        u_aspect: { type: "f", value: this.aspectRatio },
+        u_noiseFreq: { value: this.settings.blur },
+        u_progress: { value: 0 },
+        blur: { value: this.settings.blur },
+        speed: { value: this.settings.speed } },
+
+      transparent: true,
+      wireframe: false,
+      vertexShader: document.getElementById("vertex").textContent,
+      fragmentShader: document.getElementById("fragment").textContent });
+
+
+    this.mesh = new THREE.Mesh(this.geometry, this.material);
+    this.mesh.position.set(0, 0, 0);
+    this.scene.add(this.mesh);
+  }
+
+  animate() {
+    const tl = gsap.timeline();
+
+    if (window.innerWidth < 1200) {
+      tl.to(this.material.uniforms.u_progress, {
+        duration: 2,
+        value: 1.0,
+        ease: "power3.out" }).
+      to(
+      this.camera.position,
+      {
+        z: 3,
+        duration: 2,
+        ease: "power3.out" },
+
+      0);
+
+    } else {
+      tl.to(this.material.uniforms.u_progress, {
+        duration: 2,
+        value: 1.0,
+        ease: "power3.out" }).
+      to(
+      this.camera.position,
+      {
+        z: 2.5,
+        duration: 2,
+        ease: "power3.out" },
+
+      0);
+
+    }
+  }
+
+  render() {
+    this.camera.lookAt(this.scene.position);
+    this.renderer.render(this.scene, this.camera);
+
+    this.material.uniforms.u_time.value = this.clock.getElapsedTime();
+    this.material.uniforms.blur.value = this.settings.blur;
+    this.material.uniforms.speed.value = this.settings.speed;
+    this.material.uniforms.u_noiseFreq.value = this.settings.noiseFreq;
+
+    requestAnimationFrame(() => {
+      this.render();
+    });
+  }
+
+  eventListeners() {
+    window.addEventListener("resize", this.onWindowResize.bind(this));
+  }
+
+  onWindowResize() {
+    this.camera.aspect = this.viewport.aspectRatio;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(this.viewport.width, this.viewport.height);
+  }
+
+  get viewport() {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const aspectRatio = width / height;
+
+    this.aspectRatio = aspectRatio;
+
+    return {
+      width,
+      height,
+      aspectRatio };
+
+  }}
+
+
+new WebGL();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

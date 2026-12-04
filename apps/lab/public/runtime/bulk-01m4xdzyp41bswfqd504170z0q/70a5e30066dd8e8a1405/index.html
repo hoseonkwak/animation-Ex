@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdzyp41bswfqd504170z0q/70a5e30066dd8e8a1405/"><!-- Source and license: /runtime/bulk-01m4xdzyp41bswfqd504170z0q/70a5e30066dd8e8a1405/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>WebGL Wonderland #3</title>
+
+    <link rel="canonical" href="https://codepen.io/cvaneenige/pen/ZwqQMp">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
+    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  letter-spacing: 0;
+  font-style: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+canvas {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+
+a, span {
+  position: fixed;
+  margin: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  border-radius: 0;
+  cursor: pointer;
+  outline: none;
+  padding: 8px 20px;
+  color: white;
+  z-index: 1;
+  font-weight: bold;
+}
+
+span {
+  text-align: center;
+  bottom: 16px;
+  border: none;
+  width: 100%;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  color: black;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- Made with THREE.Phenomenon: A small wrapper around threejs built for high-performance WebGL experiences. -->
+
+<a href="https://github.com/vaneenige/three.phenomenon" target="_blank">Made with Phenomenon</a>
+  <script src="https://unpkg.com/three@0.101.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three.phenomenon@1.1.0/dist/three.phenomenon.umd.js"></script>
+<script src="https://cdn.rawgit.com/mrdoob/three.js/r104/examples/js/controls/OrbitControls.js"></script>
+<script src="https://unpkg.com/uot@1.3.0/dist/uot.umd.js"></script>
+    <script id="rendered-js">
+const { renderer, scene, camera, controls } = base();
+const { mesh, uniforms } = instance();
+
+let colors = [];
+for (let i = 0; i < 4; i += 1) {
+  colors.push(
+  `#${new THREE.Color().setHSL(0.5 + i / 3 * 0.25, 0.6, 0.7).getHexString()}`);
+
+}
+
+document.querySelector(
+"a").
+style.background = `linear-gradient(to right, ${colors.join(", ")})`;
+
+scene.add(mesh);
+
+let progress = 0;
+
+uot(p => {
+  progress = p;
+}, 3000, Infinity);
+
+function render() {
+  requestAnimationFrame(render);
+  controls.update();
+  uniforms.uProgress.value = progress;
+  renderer.render(scene, camera);
+}
+
+render();
+
+// === INSTANCE ===
+
+function instance() {
+  const duration = 0.7;
+
+  const geometry = new THREE.IcosahedronGeometry(1, 2);
+
+  const material = new THREE.MeshPhongMaterial({
+    flatShading: false,
+    shininess: 100 });
+
+
+  const castShadow = true;
+
+  const multiplier = 100;
+
+  const attributes = [
+  {
+    name: "aPositionStart",
+    data: i => getArrayWithNoise([0, -20, 0], 0),
+    size: 3 },
+
+  {
+    name: "aControlPointOne",
+    data: i => getArrayWithNoise([0, 10, 0], 2),
+    size: 3 },
+
+  {
+    name: "aControlPointTwo",
+    data: i => getArrayWithNoise([0, -10, 0], 10),
+    size: 3 },
+
+  {
+    name: "aPositionEnd",
+    data: i => getArrayWithNoise([0, 15, 0], 10),
+    size: 3 },
+
+  {
+    name: "aOffset",
+    data: i => [i * ((1 - duration) / (multiplier - 1))],
+    size: 1 },
+
+  {
+    name: "aBaseRotation",
+    data: (i, total) => [i / total],
+    size: 1 },
+
+  {
+    name: "aColor",
+    data: (i, total) => {
+      const color = new THREE.Color();
+      color.setHSL(0.5 + i / total * 0.25, 0.6, 0.7);
+      return [color.r, color.g, color.b];
+    },
+    size: 3 }];
+
+
+
+  const uniforms = {
+    uProgress: {
+      value: 0 } };
+
+
+
+  const vertex = `
+   attribute vec3 aPositionStart;
+    attribute vec3 aControlPointOne;
+    attribute vec3 aControlPointTwo;
+    attribute vec3 aPositionEnd;
+    attribute vec3 aColor;
+    attribute float aOffset;
+    attribute float aBaseRotation;
+    uniform float uProgress;
+
+    varying vec3 vColor;
+
+    float easeInOutSin(float t){
+      return (1.0 + sin(${Math.PI} * t - ${Math.PI} / 2.0)) / 2.0;
+    }
+
+    vec4 quatFromAxisAngle(vec3 axis, float angle) {
+      float halfAngle = angle * 0.5;
+      return vec4(axis.xyz * sin(halfAngle), cos(halfAngle));
+    }
+
+    vec3 rotateVector(vec4 q, vec3 v) {
+      return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+    }
+
+    vec3 bezier4(vec3 a, vec3 b, vec3 c, vec3 d, float t) {
+      return mix(mix(mix(a, b, t), mix(b, c, t), t), mix(mix(b, c, t), mix(c, d, t), t), t);
+    }
+
+    void main(){
+            float tProgress = easeInOutSin(min(1.0, max(0.0, (uProgress - aOffset)) / ${duration}));
+   
+      vec3 basePosition = position;
+      vec3 newPosition = bezier4(aPositionStart, aControlPointOne, aControlPointTwo, aPositionEnd, tProgress);
+      float scale = tProgress * 2.0 - 1.0;
+      scale = 1.0 - scale * scale;
+      basePosition *= scale;
+
+      gl_Position = basePosition + newPosition;
+      vColor = aColor;
+    }
+  `;
+
+  const fragment = [
+  ["#define PHONG", "varying vec3 vColor;"],
+  ["vec4( diffuse, opacity )", "vec4( vColor, opacity )"],
+  [
+  "vec3 totalEmissiveRadiance = emissive;",
+  "vec3 totalEmissiveRadiance = vColor;"]];
+
+
+
+  const instance = new THREE.Phenomenon({
+    geometry,
+    multiplier,
+    material,
+    castShadow,
+    attributes,
+    uniforms,
+    vertex,
+    fragment });
+
+
+  return instance;
+}
+
+// === STRUCTURE ===
+
+function base() {
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true });
+
+
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  renderer.setClearColor(0x212121, 0);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(1);
+
+  document.querySelector("body").appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(
+  40,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  10000);
+
+  camera.position.set(0, 20, 40);
+  camera.lookAt(scene.position);
+  scene.add(camera);
+
+  const ambientLight = new THREE.AmbientLight("#ffffff", 0.1);
+  scene.add(ambientLight);
+
+  const emissive = `#${new THREE.Color().setHSL(0.2, 0.5, 0.8).getHexString()}`;
+
+  const box = new THREE.Mesh(
+  new THREE.BoxGeometry(200, 200, 40),
+  new THREE.MeshPhongMaterial({ emissive, side: THREE.BackSide }));
+
+  box.receiveShadow = true;
+  box.rotation.x = Math.PI * -0.5;
+  scene.add(box);
+
+  const light = new THREE.SpotLight(0xffffff, 1, 80, Math.PI * 0.25, 1, 2);
+  light.position.set(0, 40, 0);
+  light.castShadow = true;
+  light.shadow.mapSize.width = 1024;
+  light.shadow.mapSize.height = 1024;
+  light.shadow.camera.near = 0.5;
+  light.shadow.camera.far = 31;
+
+  scene.add(light);
+
+  window.addEventListener(
+  "resize",
+  () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  },
+  false);
+
+
+  const controls = new THREE.OrbitControls(camera);
+
+  return { renderer, scene, camera, controls };
+}
+
+function getArrayWithNoise(array, noise) {
+  return array.map(item => item + getRandomBetween(noise));
+}
+
+function getRandomBetween(value) {
+  const floor = -value;
+  return floor + Math.random() * value * 2;
+}
+
+if (
+navigator.userAgent.match(/(iPod|iPhone|iPad)/) &&
+navigator.userAgent.match(/AppleWebKit/))
+{
+  document.body.insertAdjacentHTML("beforeend", `<span>Tap for 60FPS</span>`);
+  const span = document.querySelector("span");
+  window.addEventListener("touchstart", () => {
+    span.outerHTML = "";
+  });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

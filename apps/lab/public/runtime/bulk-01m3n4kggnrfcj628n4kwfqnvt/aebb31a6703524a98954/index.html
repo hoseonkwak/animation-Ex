@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n4kggnrfcj628n4kwfqnvt/aebb31a6703524a98954/"><!-- Source and license: /runtime/bulk-01m3n4kggnrfcj628n4kwfqnvt/aebb31a6703524a98954/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Tab Switch with Sibling Combinators</title>
+
+    <link rel="canonical" href="https://codepen.io/jh3y/pen/MWxLbMR">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+*,
+*:after,
+*:before {
+	box-sizing: border-box;
+}
+
+body {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	font-family:  "SF Pro Text", "SF Pro Icons", "AOS Icons", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui;
+	background: hsl(0 0% 4%);
+	color: hsl(0 0% 100%);
+}
+
+.controls {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	border-radius: 100px;
+	background: radial-gradient(circle at 0 50%, hsl(215 99% 67%), transparent) border-box, hsl(239 100% 75%);
+	border: 4px solid transparent;
+	padding-left: 0.5rem;
+	position: relative;
+	color: hsl(0 0% 4%);
+}
+
+.controls::after {
+	content: "";
+	position: absolute;
+	inset: -4px;
+	border-radius: 100px;
+	pointer-events: none;
+	box-shadow:
+		0 1px inset hsl(0 0% 100% / 0.5),
+		0 -1px inset hsl(0 0% 0% / 0.5);
+}
+
+button {
+	width: 40px;
+	aspect-ratio: 1;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+	cursor: pointer;
+	transition: background 0.25s;
+}
+
+button:hover {
+	background: hsl(215, 99%, 58%);
+}
+
+button svg {
+	width: 32px;
+	fill: currentColor;
+}
+
+.tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	position: relative;
+	cursor: pointer;
+}
+
+.tabs__indicator {
+	position: absolute;
+	width: 50%;
+	height: 100%;
+	background: black;
+	border-radius: 100px;
+	overflow: hidden;
+	transition: translate 0.25s;
+	pointer-events: none;
+}
+.tabs__track {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	width: 200%;
+	color: white;
+	transition: translate 0.25s;
+}
+
+.divider {
+	width: 2px;
+	height: 24px;
+	background: currentColor;
+	margin-right: 0.5rem;
+}
+
+button:focus-visible {
+	outline-color: hsl(239 100% 75%);
+}
+input:focus-visible ~ .tabs__indicator {
+	outline: 2px solid hsl(239 100% 95%);
+	outline-offset: 2px;
+}
+
+label {
+	font-size: 1.35rem;
+	font-weight: 500;
+	text-align: center;
+	padding: 0.5rem 1rem;
+	cursor: pointer;
+	transition: background 0.25s;
+	border-radius: 100px;
+}
+
+label:hover {
+	background: hsl(239 100% 70% / 0.5);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border-width: 0;
+}
+
+input:nth-of-type(2):checked ~ .tabs__indicator {
+	translate: 100% 0;
+}
+input:nth-of-type(2):checked ~ .tabs__indicator .tabs__track {
+	translate: -50% 0;
+}
+
+body::before {
+	--line: hsl(0 0% 95% / 0.15);
+	--size: 60px;
+	content: "";
+	height: 100vh;
+	width: 100vw;
+	position: fixed;
+	background:
+		linear-gradient(90deg, var(--line) 1px, transparent 1px var(--size)) 50% 50% / var(--size) var(--size),
+		linear-gradient(var(--line) 1px, transparent 1px var(--size)) 50% 50% / var(--size) var(--size);
+	-webkit-mask: linear-gradient(-15deg, transparent 30%, white);
+	        mask: linear-gradient(-15deg, transparent 30%, white);
+	top: 0;
+	z-index: -1;
+	transform: translate3d(0, 0, -100vmin);
+}
+
+.bear-link {
+	color: currentColor;
+	position: fixed;
+	top: 1rem;
+	left: 1rem;
+	width: 48px;
+	aspect-ratio: 1;
+	display: grid;
+	place-items: center;
+	opacity: 0.8;
+}
+
+:where(.x-link, .bear-link):is(:hover, :focus-visible) {
+	opacity: 1;
+}
+.bear-link svg {
+	width: 75%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="controls">
+  <button>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <title>dots-grid</title>
+      <path d="M12 16C13.1 16 14 16.9 14 18S13.1 20 12 20 10 19.1 10 18 10.9 16 12 16M12 10C13.1 10 14 10.9 14 12S13.1 14 12 14 10 13.1 10 12 10.9 10 12 10M12 4C13.1 4 14 4.9 14 6S13.1 8 12 8 10 7.1 10 6 10.9 4 12 4M6 16C7.1 16 8 16.9 8 18S7.1 20 6 20 4 19.1 4 18 4.9 16 6 16M6 10C7.1 10 8 10.9 8 12S7.1 14 6 14 4 13.1 4 12 4.9 10 6 10M6 4C7.1 4 8 4.9 8 6S7.1 8 6 8 4 7.1 4 6 4.9 4 6 4M18 16C19.1 16 20 16.9 20 18S19.1 20 18 20 16 19.1 16 18 16.9 16 18 16M18 10C19.1 10 20 10.9 20 12S19.1 14 18 14 16 13.1 16 12 16.9 10 18 10M18 4C19.1 4 20 4.9 20 6S19.1 8 18 8 16 7.1 16 6 16.9 4 18 4Z"></path>
+    </svg>
+  </button>
+  <div class="divider"></div>
+  <div class="tabs">
+    <input class="sr-only" id="day" type="radio" name="tabs" value="day">
+    <label for="day">Day</label>
+    <input class="sr-only" id="week" type="radio" name="tabs" value="week">
+    <label for="week">Week</label>
+    <div class="tabs__indicator" aria-hidden="true">
+      <div class="tabs__track">
+        <label for="day">Day</label>
+        <label for="week">Week</label>
+      </div>
+    </div>
+  </div>
+</div>
+<a class="bear-link" href="https://twitter.com/intent/follow?screen_name=jh3yy" target="_blank" rel="noreferrer noopener">
+  <svg class="w-9" viewBox="0 0 969 955" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="161.191" cy="320.191" r="133.191" stroke="currentColor" stroke-width="20"></circle>
+    <circle cx="806.809" cy="320.191" r="133.191" stroke="currentColor" stroke-width="20"></circle>
+    <circle cx="695.019" cy="587.733" r="31.4016" fill="currentColor"></circle>
+    <circle cx="272.981" cy="587.733" r="31.4016" fill="currentColor"></circle>
+    <path d="M564.388 712.083C564.388 743.994 526.035 779.911 483.372 779.911C440.709 779.911 402.356 743.994 402.356 712.083C402.356 680.173 440.709 664.353 483.372 664.353C526.035 664.353 564.388 680.173 564.388 712.083Z" fill="currentColor"></path>
+    <rect x="310.42" y="448.31" width="343.468" height="51.4986" fill="#FF1E1E"></rect>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M745.643 288.24C815.368 344.185 854.539 432.623 854.539 511.741H614.938V454.652C614.938 433.113 597.477 415.652 575.938 415.652H388.37C366.831 415.652 349.37 433.113 349.37 454.652V511.741L110.949 511.741C110.949 432.623 150.12 344.185 219.845 288.24C289.57 232.295 384.138 200.865 482.744 200.865C581.35 200.865 675.918 232.295 745.643 288.24Z" fill="currentColor"></path>
+  </svg>
+</a>
+  
+    <script id="rendered-js">
+// 404
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

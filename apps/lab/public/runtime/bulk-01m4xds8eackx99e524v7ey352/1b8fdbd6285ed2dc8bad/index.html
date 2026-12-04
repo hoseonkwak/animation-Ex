@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xds8eackx99e524v7ey352/1b8fdbd6285ed2dc8bad/"><!-- Source and license: /runtime/bulk-01m4xds8eackx99e524v7ey352/1b8fdbd6285ed2dc8bad/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Simple Bokeh (w/ GSAP + HTML5 Canvas)</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/mdrbVQL">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+* {
+  width:100%;
+  height:100%;
+  background:#000;
+  position:absolute;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="c"></canvas>
+  <script src="https://unpkg.co/gsap@3/dist/gsap.min.js"></script>
+    <script id="rendered-js">
+var n = 40,
+speed = 6,
+size = 220,
+c = document.getElementById("c"),
+ctx = c.getContext("2d"),
+cw,ch,
+bg = new Image(),
+img = new Image(),
+particles = [],
+Particle = function (index) {
+  this.index = index;
+  this.x = this.y = this.progress = this.opacity = this.scale = 1;
+  this.size = size / 2 + size * (index / n);
+  this.dur = gsap.utils.random(speed / 2, speed * 2);
+  this.rot = gsap.utils.random(3, 5);
+  if (index % 3 == 0) this.rot = -this.rot;
+
+  this.draw = () => {
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot * this.progress);
+    ctx.globalAlpha = this.opacity;
+    ctx.globalCompositeOperation = index > n / 2.5 ? 'lighter' : 'overlay';
+    ctx.drawImage(img, -this.size * this.scale / 2, -this.size * this.scale / 2, this.size * this.scale, this.size * this.scale);
+    ctx.rotate(-this.rot * this.progress);
+    ctx.translate(-this.x, -this.y);
+  };
+
+  this.tl = gsap.timeline({ repeat: -1, repeatRefresh: true }).
+  fromTo(this, {
+    x: () => gsap.utils.random(0, cw),
+    y: () => gsap.utils.random(0, ch),
+    progress: 0,
+    scale: i => index % 2 == 0 ? 1 : gsap.utils.random(1.5, 2) },
+  {
+    duration: this.dur,
+    scale: i => index % 2 == 0 ? gsap.utils.random(1.5, 2) : 1,
+    progress: 1,
+    ease: 'sine.inOut' },
+  0).
+  fromTo(this, {
+    opacity: 0.05 },
+  {
+    duration: this.dur / 4,
+    opacity: 0.2,
+    yoyo: true,
+    repeat: 3,
+    ease: 'back.inOut(4.5)' },
+  0).
+  progress(Math.random());
+};
+
+bg.src = '/runtime/bulk-01m4xds8eackx99e524v7ey352/1b8fdbd6285ed2dc8bad/__codepen_assets__/014ee9ccce2b3fcca525c0a0.jpg';
+img.src = '/runtime/bulk-01m4xds8eackx99e524v7ey352/1b8fdbd6285ed2dc8bad/__codepen_assets__/6b0aa62f8b940394114343a4.png';
+
+img.onload = () => {
+  updateSize();
+  for (var i = 0; i < n; i++) {if (window.CP.shouldStopExecution(0)) break;particles.push(new Particle(i));}window.CP.exitedLoop(0);
+  gsap.ticker.add(drawBg);
+};
+
+window.onresize = updateSize;
+
+function updateSize() {
+  cw = c.width = window.innerWidth;
+  ch = c.height = window.innerHeight;
+}
+
+function drawBg() {
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(bg, 0, 0, cw, ch);
+  for (var i = 0; i < n; i++) {if (window.CP.shouldStopExecution(1)) break;particles[i].draw();}window.CP.exitedLoop(1);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

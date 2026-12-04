@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6yty4eq6v3benwe5mb0ft/55e08d75b8ceb6d1da6a/"><!-- Source and license: /runtime/bulk-01m7a6yty4eq6v3benwe5mb0ft/55e08d75b8ceb6d1da6a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Bouncy full stop</title>
+
+    <link rel="canonical" href="https://codepen.io/maximebonhomme/pen/WxZJRZ">
+  
+  
+  
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Lato);
+body {
+  margin: 0;
+  color: black;
+  font-family: "Lato", sans-serif;
+  font-size: 1.4em;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sentance {
+  display: flex;
+  line-height: 1;
+}
+
+.sentance__half {
+  position: relative;
+  display: flex;
+  padding: 0 0.1em;
+  overflow: hidden;
+}
+.sentance__half.right {
+  padding-right: 0.2em;
+}
+.sentance__half > .inner {
+  display: inline-block;
+}
+
+.dot {
+  position: absolute;
+  bottom: 3px;
+  right: 0;
+  display: block;
+  width: 3px;
+  height: 3px;
+  background-color: black;
+  border-radius: 50%;
+}
+
+.info {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: black;
+  font-family: monospace;
+  font-size: 0.8em;
+  opacity: 0.2;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="sentance">
+  <div class="sentance__half left">
+    <span class="inner">
+      It all starts 
+    </span>
+  </div>
+  <div class="sentance__half right">
+    <span class="inner">
+      with an idea
+    </span>
+    <span class="dot"></span>
+  </div>
+</div>
+
+<div class="info">Hit space to restart</div>
+  <script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.4/TweenMax.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.5/TimelineLite.min.js"></script>
+    <script id="rendered-js">
+var $left = $('.sentance__half.left .inner');
+var $right = $('.sentance__half.right .inner');
+var $dot = $('.dot');
+var rightW = $right.width();
+var mainDuration = 1.2;
+
+var tl = new TimelineLite({ delay: 1, paused: false });
+
+$(document).on('keyup', keyup);
+
+tl.
+to($left, mainDuration, { xPercent: 101, ease: Expo.easeIn }).
+to($right, mainDuration, { xPercent: -101, ease: Expo.easeIn }, '-=' + mainDuration).
+to($dot, mainDuration, { x: -rightW, ease: Expo.easeIn }, '-=' + mainDuration).
+to($dot, 0.2, { y: -16 }).
+to($dot, 0.6, { y: 0, ease: Bounce.easeOut }).
+to($dot, 1, { x: -rightW + 15 }, '-=0.8');
+
+
+function keyup(e) {
+  var key = e.keyCode;
+
+  if (key === 32) tl.restart();
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

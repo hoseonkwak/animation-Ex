@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6xtn0rfrfx70z5e8zgby6/8c9619d5fb99326b74e4/"><!-- Source and license: /runtime/bulk-01m7a6xtn0rfrfx70z5e8zgby6/8c9619d5fb99326b74e4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>UI + React</title>
+
+    <link rel="canonical" href="https://codepen.io/sashatran/pen/jmBbNL">
+  
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Lato:300,400,700");
+@import url("https://fonts.googleapis.com/css?family=Inconsolata");
+body {
+  background: #EF767A;
+  font-family: "Lato", sans-serif;
+  overflow: hidden;
+}
+
+#container {
+  height: 100vh;
+}
+
+.rules,
+.app,
+#container {
+  display: flex;
+  justify-content: center;
+}
+
+#container,
+.app {
+  align-items: center;
+}
+
+.app {
+  flex-direction: column;
+  height: 400px;
+}
+.app ul {
+  padding: 0;
+}
+.app li {
+  color: #FFDBB5;
+  letter-spacing: 1px;
+  font-weight: 300;
+  font-size: 16px;
+  margin: 5px;
+}
+.app .passed {
+  color: rgba(255, 255, 255, 0.3);
+  transition: 0.4s all;
+  text-decoration: line-through;
+}
+.app .missing {
+  color: #FFDBB5;
+  transition: 0.4s all;
+}
+
+.rules {
+  width: 330px;
+}
+
+input,
+button {
+  border: none;
+  outline: none;
+}
+
+input {
+  background: none;
+  width: 260px;
+  border-bottom: 3px solid #FFDBB5;
+  color: white;
+  font-size: 27px;
+  transition: 0.4s all;
+  text-align: center;
+}
+input:focus {
+  width: 330px;
+  transition: 0.4s all;
+}
+
+::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+button {
+  background: #FFDBB5;
+  width: 120px;
+  height: 30px;
+  font-size: 15px;
+  color: #EF767A;
+  border-radius: 4px;
+  transition: 0.4s all;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  transition: 0.4s all;
+}
+button:disabled:hover {
+  animation: 500ms shake;
+}
+button:hover {
+  animation: 500ms nod infinite;
+}
+
+@keyframes shake {
+  0% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes nod {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+footer {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 13px;
+  font-family: "Inconsolata", monospace;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+footer a {
+  color: #FFDBB5;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="container"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/15.4.2/react.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/15.4.2/react-dom.min.js"></script>
+    <script id="rendered-js">
+class PasswordChecker extends React.Component {
+  constructor(props) {
+    super();
+    this.state = {
+      text: "" };
+
+
+    this.handleChange = this.handleChange.bind(this);
+    this.checkChar = this.checkChar.bind(this);
+    this.checkLower = this.checkLower.bind(this);
+    this.checkUpper = this.checkUpper.bind(this);
+    this.finalCheck = this.finalCheck.bind(this);
+  }
+
+  handleChange(event) {
+    this.setState({
+      text: event.target.value });
+
+  }
+
+  checkChar() {
+    return this.state.text.length >= 6;
+  }
+
+  checkLower() {
+    let reg = /[a-z]/;
+    return reg.test(this.state.text);
+  }
+
+  checkUpper() {
+    let reg = /[A-Z]/;
+    return reg.test(this.state.text);
+  }
+
+  finalCheck() {
+    return this.checkUpper() && this.checkLower() && this.checkChar();
+  }
+
+  render() {
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "app" }, /*#__PURE__*/
+      React.createElement("input", {
+        type: "text",
+        placeholder: "username",
+        onChange: this.handleChange }), /*#__PURE__*/
+
+      React.createElement("div", { className: "rules" }, /*#__PURE__*/
+      React.createElement("ul", null, /*#__PURE__*/
+      React.createElement("li", { className: this.checkLower() ? "passed" : "missing" }, "1 lowercase character"), /*#__PURE__*/
+
+
+      React.createElement("li", { className: this.checkUpper() ? "passed" : "missing" }, "1 uppercase character"), /*#__PURE__*/
+
+
+
+      React.createElement("li", { className: this.checkChar() ? "passed" : "missing" }, "6 minimum characters"))), /*#__PURE__*/
+
+
+
+
+      React.createElement("button", { disabled: this.finalCheck() ? false : true }, " Submit "), /*#__PURE__*/
+      React.createElement("footer", null, "Made by ", /*#__PURE__*/React.createElement("a", { href: "https://twitter.com/sa_sha26", target: "_blank" }, "Sasha Tran"))));
+
+
+  }}
+
+
+ReactDOM.render( /*#__PURE__*/React.createElement(PasswordChecker, null), document.getElementById("container"));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

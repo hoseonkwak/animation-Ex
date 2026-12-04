@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w6pts4zjf892yzrm57xe4/1c6868f37e1cc9ad55d3/"><!-- Source and license: /runtime/bulk-01m48w6pts4zjf892yzrm57xe4/1c6868f37e1cc9ad55d3/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Rainbow Button</title>
+
+    <link rel="canonical" href="https://codepen.io/JuanFuentes/pen/RwZGjgZ">
+  
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap");
+:root {
+  --white: #fdf9f3;
+  --bg: #fdf9f3;
+  --black: #211f22;
+  --pink: #ff6188;
+  --orange: #fc9867;
+  --yellow: #ffd866;
+  --green: #a9dc76;
+  --blue: #78dce8;
+  --purple: #ab9df2;
+  --font-regular: "IBM Plex Mono", monospace;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-regular);
+  background-color: var(--black);
+  color: var(--white);
+}
+
+a {
+  text-decoration: none;
+}
+
+a#rainbow-btn {
+  display: inline-block;
+  border-bottom: 2px solid currentColor;
+  background: none;
+  color: var(--white);
+  cursor: pointer;
+  margin: 0;
+  padding: 0.65em 1em;
+  font-family: var(--regular-font);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 48px;
+  z-index: 0;
+  transition: transform 450ms ease-in-out;
+  transition-delay: 100ms;
+}
+a#rainbow-btn:before, a#rainbow-btn:after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  background: var(--blue);
+  z-index: 1;
+  width: 100%;
+  height: 2px;
+  transition: transform 450ms ease-in-out;
+  transform: scale(0, 1);
+  transform-origin: right center;
+  transition-delay: 200ms;
+}
+a#rainbow-btn:after {
+  background: var(--pink);
+  transition-delay: 300ms;
+  z-index: 2;
+}
+a#rainbow-btn:focus, a#rainbow-btn:hover {
+  color: currentColor;
+  border-color: var(--yellow);
+}
+a#rainbow-btn:focus:before, a#rainbow-btn:hover:before {
+  transform-origin: left center;
+  transform: scale(1, 1);
+}
+a#rainbow-btn:focus:after, a#rainbow-btn:hover:after {
+  transform-origin: left center;
+  transform: scale(1, 1);
+}
+
+a#monokai-link {
+  color: var(--white);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 1em;
+}
+a#monokai-link:hover, a#monokai-link:focus {
+  color: var(--orange);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- 
+Copyleft (ↄ) 2025 JuanFuent.es — Licensed under GNU GPL v3  
+Full license: https://juanfuent.es/LICENSE
+-->
+<a id="rainbow-btn" href="https://c.anvas.co/" target="_blank">Rainbow me!</a>
+<a href="https://monokai.pro/" id="monokai-link" target="_blank">Credits: Monokai Color Scheme</a>
+  
+    <script id="rendered-js">
+/* 
+Copyleft (ↄ) 2025 JuanFuent.es — GNU GPL v3 or later
+See: https://juanfuent.es/LICENSE
+*/
+const ASCII_CHARS = "abcdefghijklmnñopqrstuvwxyz0123456789!#$%&/?'_-";
+const COLORS = ["#ff6188", "#fc9867", "#ffd866", "#a9dc76", "#78dce8", "#ab9df2"];
+
+class RainbowButton {
+  constructor(_btn) {
+    this.el = _btn;
+    this.txt = this.el.innerText;
+    this.overColor = COLORS[0];
+    this.fps = 24;
+    this.events();
+  }
+
+  events() {
+    this.el.addEventListener("mouseenter", () => this.onMouseEnter(), false);
+    this.el.addEventListener("mouseleave", () => this.onMouseLeave(), false);
+  }
+
+  onMouseEnter() {
+    this.over_active = true;
+    this.el.innerHTML = "";
+    this.rainbow();
+  }
+
+  rainbow() {
+    let letters = this.txt.split("");
+    for (let i = 0; i < letters.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+      const span = document.createElement("span");
+      this.el.appendChild(span);
+      const letter = letters[i];
+      span.innerText = letter;
+      if (letter != " ") {
+        let idx = ASCII_CHARS.indexOf(letter.toLowerCase());
+        let initChar = idx > 10 ? ASCII_CHARS[idx - 9] : ASCII_CHARS[0];
+        setTimeout(() => this.letterTo(span, initChar, letter), 60 * i);
+      }
+    }window.CP.exitedLoop(0);
+  }
+
+  onMouseLeave() {
+    this.over_active = false;
+    this.el.innerHTML = this.txt;
+  }
+
+  letterTo(span, from, to) {
+    let char = to;
+    let color = this.overColor;
+    if (from != to.toLowerCase() && this.over_active) {
+      const idx = ASCII_CHARS.indexOf(from.toLowerCase());
+      color = COLORS[~~(Math.random() * COLORS.length)];
+      char = Math.random() > .5 ? from : from.toUpperCase();
+      setTimeout(() => this.letterTo(span, ASCII_CHARS[idx + 1], to), 1000 / this.fps);
+    }
+    span.style.color = color;
+    span.innerText = char;
+  }}
+
+
+const _btn = new RainbowButton(document.querySelector("#rainbow-btn"));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

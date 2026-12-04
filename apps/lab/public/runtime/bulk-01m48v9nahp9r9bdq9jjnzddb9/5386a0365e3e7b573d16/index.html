@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v9nahp9r9bdq9jjnzddb9/5386a0365e3e7b573d16/"><!-- Source and license: /runtime/bulk-01m48v9nahp9r9bdq9jjnzddb9/5386a0365e3e7b573d16/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Control Interaction</title>
+
+    <link rel="canonical" href="https://codepen.io/dev_loop/pen/gOpwywd">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat&amp;display=swap&quot;rel=&quot;stylesheet">
+  
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #1355f6;
+  overflow: hidden;
+}
+
+#app {
+  width: 300px;
+  height: 300px;
+  display: grid;
+  place-items: center;
+}
+#app ul {
+  position: relative;
+  width: 300px;
+  height: 70px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-radius: 45px;
+  background: rgba(255, 255, 255, 0.65);
+  transform-origin: center center;
+  transform: perspective(1000px);
+  overflow: hidden;
+}
+#app ul li {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-family: "montserrat";
+  font-weight: 500;
+  text-transform: capitalize;
+  color: #1355f6;
+  z-index: 10;
+  cursor: pointer;
+}
+#app ul .focus-el {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / 2);
+  height: 100%;
+  border-radius: 45px;
+  background: #fff;
+}
+
+.support {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 10px;
+  display: flex;
+}
+.support a {
+  margin: 0 10px;
+  color: #fffdf9;
+  font-size: 1.8rem;
+  backface-visibility: hidden;
+  transition: all 150ms ease;
+}
+.support a:hover {
+  transform: scale(1.1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="app">
+	<ul>
+		<li>photo</li>
+		<li>video</li>
+		<span class="focus-el"></span>
+	</ul>
+</div>
+
+<div class="support">
+	<a href="https://twitter.com/DevLoop01" target="_blank"><i class="fab fa-twitter-square"></i></a>
+	<a href="https://dribbble.com/devloop01" target="_blank"><i class="fab fa-dribbble"></i></a>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.1.1/gsap.min.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+const liContainer = document.querySelector("ul");
+const liEls = [...document.querySelectorAll("ul li")];
+const slideEl = document.querySelector(".focus-el");
+
+let liContainerRect = liContainer.getBoundingClientRect();
+
+let degreesToRotate = 25;
+let animationDuration = 0.75;
+let activeIndex = 0;
+
+let tl = gsap.timeline();
+
+liEls.forEach((li, index) => {
+  let liRect = li.getBoundingClientRect();
+  li.addEventListener("mousedown", () => {
+    if (index == activeIndex) {
+      return;
+    }
+
+    let x = index == 0 ? -1 : 1;
+
+    activeIndex = index;
+
+    tl.to(liContainer, animationDuration - 0.3, {
+      rotateY: `${x * degreesToRotate}deg` });
+
+
+    tl.to(
+    slideEl,
+    animationDuration,
+    {
+      left: `${liRect.left - liContainerRect.left}px`,
+      ease: "bounce.out" },
+
+    `-=${animationDuration - 0.3}`);
+
+
+    tl.to(
+    liContainer,
+    animationDuration - 0.3,
+    {
+      rotateY: `0deg` },
+
+    "-=0.3");
+
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

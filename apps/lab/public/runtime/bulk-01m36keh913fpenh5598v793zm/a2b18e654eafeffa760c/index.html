@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36keh913fpenh5598v793zm/a2b18e654eafeffa760c/"><!-- Source and license: /runtime/bulk-01m36keh913fpenh5598v793zm/a2b18e654eafeffa760c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Heart Button 💖</title>
+
+    <link rel="canonical" href="https://codepen.io/ykadosh/pen/PoJYONy">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  width: 100vw;
+  height: 100vh;
+  font-family: "Montserrat", sans-serif;
+  background-image: radial-gradient(circle, #edc9db, #f391c3);
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+}
+
+.heart {
+  perspective: 1000px;
+  width: 100px;
+  height: 100px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  outline: none;
+}
+.heart::after {
+  content: "";
+  position: absolute;
+  border-radius: 100%;
+  left: 10%;
+  bottom: -20%;
+  width: 80%;
+  height: 20%;
+  background-color: rgba(179, 77, 121, 0.4);
+  filter: blur(5px);
+  transform: scale(var(--scale));
+}
+.heart svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.heart .inner-wrapper {
+  width: 100%;
+  height: 100%;
+  transform: scale(var(--scale));
+  transition: 0.1s ease-out;
+}
+.heart .splash {
+  width: 100%;
+  height: 100%;
+}
+.heart .splash path {
+  stroke: #ebadc8;
+  stroke-width: 0;
+  fill: none;
+  transform-origin: center;
+  animation-timing-function: linear;
+  animation-duration: 0.5s;
+  animation-name: splash;
+}
+.heart .heart-stroke {
+  fill: none;
+  stroke: white;
+  stroke-width: 20px;
+  stroke-dasharray: 300 1206;
+  stroke-linecap: round;
+}
+.heart .heart-layer {
+  transition: fill 0.3s ease-out;
+  fill: hsl(334deg, var(--lightness), 50%);
+  stroke: hsl(334deg, var(--lightness), 35%);
+  stroke-width: 10px;
+}
+.heart .heart-shine {
+  filter: blur(3px);
+}
+
+@keyframes splash {
+  0% {
+    transform: scale(0.5);
+    stroke-width: 10;
+  }
+  50% {
+    transform: scale(1.5);
+    stroke-width: 100;
+  }
+  100% {
+    transform: scale(2.5);
+    stroke-width: 1;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  
+  
+    <script id="rendered-js" type="module">
+import React, { useEffect, useState, useRef, memo } from "https://esm.sh/react@19";
+import ReactDOM from "https://esm.sh/react-dom@19/client";
+import { nanoid } from 'https://esm.sh/nanoid@4.0.0';
+
+const PATH_LENGTH = 1506;
+const LAYERS = 20;
+const LAYER_GAP = 2; // In pixels
+
+const clamp = (min, max, n) =>
+Math.min(max, Math.max(min, n));
+
+
+const useDocumentEvent = (event, handler) => {
+  useEffect(() => {
+    const events = event.split(' ');
+    events.forEach(event => document.addEventListener(event, handler));
+    return () => events.forEach(event => document.removeEventListener(event, handler));
+  }, []);
+};
+
+// Read more about this hook here: https://yoavik.com/snippets/use-perishable
+const usePerishable = () => {
+  const [items, setItems] = useState([]);
+  const timeouts = useRef({});
+
+  useEffect(() => {
+    // Cleanup pending timeouts when the component unmounts
+    return () => Object.values(timeouts.current).forEach(clearTimeout);
+  }, []);
+
+  return { items, add: (delay, data) => {
+      // Generate a unique ID
+      const id = nanoid();
+      // Create a new item with the given id & data
+      setItems(arr => [...arr, { id, data }]);
+      // Create a timeout to remove the item after the given delay
+      timeouts.current[id] = setTimeout(() => {
+        setItems(ids => ids.filter(item => item.id !== id));
+        delete timeouts.current[id];
+      }, delay);
+    } };
+};
+
+const useCursorTilt = ({ ref, tilt, bounds }) => {
+  const [rotate, setRotate] = useState([-25, 25]);
+  useDocumentEvent('mousemove', e => {
+    requestAnimationFrame(() => {
+      const { left, top, width, height } = ref.current.getBoundingClientRect();
+      const [x, y] = [e.clientX, e.clientY];
+      const rect = bounds ?
+      { top: top - bounds, left: left - bounds, width: width + bounds * 2, height: height + bounds * 2 } :
+      { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+
+      setRotate([
+      -(clamp(0, rect.height, y - rect.top) - rect.height / 2) / rect.height * tilt,
+      (clamp(0, rect.width, x - rect.left) - rect.width / 2) / rect.width * tilt]);
+
+    });
+  });
+  return rotate;
+};
+
+const Splash = memo(({ circles }) => {
+  return /*#__PURE__*/(
+    React.createElement("svg", { viewBox: "0 0 500 430", className: "splash" },
+    circles.map(({ id }) => /*#__PURE__*/
+    React.createElement(HeartPath, { key: id }))));
+
+
+
+});
+
+const HeartPath = () => /*#__PURE__*/
+React.createElement("path", { d: "M500 143.64C500 286.45 321.49 322.15 250.08 429.26C178.68 322.15 0.17 286.45 0.17 143.64C0.17 72.24 53.72 0.83 142.98 0.83C214.38 0.83 250.08 72.24 250.08 72.24C250.08 72.24 285.79 0.83 357.19 0.83C446.45 0.83 500 72.24 500 143.64Z" });
+
+
+const ShineSVG = ({ x, opacity, rotate, translateZ }) => /*#__PURE__*/
+React.createElement("svg", { viewBox: "0 0 500 430", style: { transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) translateZ(${translateZ}px) scale(0.9)` }, className: "heart-shine" }, /*#__PURE__*/
+React.createElement("defs", null, /*#__PURE__*/
+React.createElement("clipPath", { id: "heart" }, /*#__PURE__*/
+React.createElement(HeartPath, null))), /*#__PURE__*/
+
+
+React.createElement("rect", { x: 500 - x * 700, y: "0", width: "200", height: "430", fill: `rgba(255,255,255,${opacity}`, clipPath: "url(#heart)" }));
+
+
+
+const HeartSVG = ({ rotate: { x, y }, translateZ, strokeDashoffset, scale = 1, className }) => /*#__PURE__*/
+React.createElement("svg", { className: className, viewBox: "0 0 500 430", style: { transform: `rotateX(${x}deg) rotateY(${y}deg) translateZ(${translateZ}px) scale(${scale})`, strokeDashoffset } }, /*#__PURE__*/
+React.createElement(HeartPath, null));
+
+
+
+const Heart = () => {
+  const ref = useRef();
+  const [love, setLove] = useState(1);
+  const [pressed, setPressed] = useState(false);
+  const { items, add } = usePerishable();
+  const [x, y] = useCursorTilt({ ref, tilt: 50, bounds: 50 });
+  const offset = Math.atan2(y, x) / Math.PI * (PATH_LENGTH / 2) + PATH_LENGTH / 2;
+  useDocumentEvent('mouseup', () => {
+    setPressed(pressed => {
+      if (pressed) {
+        setLove(a => {
+          if (a >= 1) {
+            return 0;
+          }
+          add(1000);
+          return a + 0.3;
+        });
+      }
+      return false;
+    });
+  });
+
+  return /*#__PURE__*/(
+    React.createElement("button", { className: "heart", onMouseDown: () => setPressed(true), ref: ref, style: { '--lightness': `${love * 80 + 20}%`, '--scale': 0.8 + love * 0.2 - pressed * 0.1 } }, /*#__PURE__*/
+    React.createElement("div", { className: "inner-wrapper" }, /*#__PURE__*/
+    React.createElement(Splash, { circles: items }),
+    [...new Array(LAYERS)].map((_, i) => /*#__PURE__*/
+    React.createElement(HeartSVG, { className: "heart-layer", rotate: { x, y }, translateZ: i * LAYER_GAP, scale: Math.sin(i / LAYERS * Math.PI) / 10 + 1 })), /*#__PURE__*/
+
+    React.createElement(HeartSVG, { className: "heart-stroke", rotate: { x, y }, translateZ: (LAYERS + 1) * LAYER_GAP, strokeDashoffset: offset, scale: 0.9 }), /*#__PURE__*/
+    React.createElement(ShineSVG, { x: y / 50 + 0.5, opacity: x / 200 + 0.5, rotate: { x, y }, translateZ: (LAYERS + 1) * LAYER_GAP }))));
+
+
+
+
+};
+
+const App = () => /*#__PURE__*/
+React.createElement("div", { className: "app" }, /*#__PURE__*/
+React.createElement(Heart, null));
+
+
+
+const root = ReactDOM.createRoot(document.body);
+root.render( /*#__PURE__*/React.createElement(App, null));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

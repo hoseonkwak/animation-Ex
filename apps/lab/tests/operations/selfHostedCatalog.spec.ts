@@ -19,6 +19,24 @@ describe('전체 자체 실행 전환의 누락·오집계 방지', () => {
     expect(inventory.rawOriginKnown + inventory.legacyUnresolved).toBe(inventory.total)
     const acquired = acquisition.items.filter((x: { status: string }) => x.status === 'acquired')
     expect(runtime.complete).toBe(true)
+    expect(runtime.basis).toBe('exact-packaged-sandbox-release')
+    const release = proof('SELF_HOSTED_CATALOG_RELEASE.json')
+    const provenance = proof('SELF_HOSTED_CATALOG_PROVENANCE.json')
+    expect(slugs(provenance.items)).toEqual(slugs(acquired))
+    for (const item of runtime.results) {
+      const exact = release.items.find(
+        (entry: { slug: string; version: string; artifactSha256: string }) =>
+          entry.slug === item.slug &&
+          entry.version === item.version &&
+          entry.artifactSha256 === item.artifactSha256,
+      )
+      expect(exact, item.slug).toBeDefined()
+      expect(item.runtimeStatus).toBe(exact.runtime)
+      expect(item.comparisonStatus).toBe(exact.visual)
+      expect(
+        provenance.items.find((entry: { slug: string }) => entry.slug === item.slug).artifactSha256,
+      ).toBe(item.artifactSha256)
+    }
     // A retained pilot .slice(0, 24) would fail this assertion.
     expect(slugs(runtime.results)).toEqual(slugs(acquired))
     expect(runtime.acquired).toBe(acquired.length)

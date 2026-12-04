@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w7dmyy3n9b1xj5n1ehjfy/63b85098c64c2b7bfa00/"><!-- Source and license: /runtime/bulk-01m48w7dmyy3n9b1xj5n1ehjfy/63b85098c64c2b7bfa00/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Sing along with the bouncing ball v2</title>
+
+    <link rel="canonical" href="https://codepen.io/danwilson/pen/mEaarZ">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+* {
+  box-sizing: border-box;
+}
+
+#bouncer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  width: 2.8vmin;
+  height: 2.8vmin;
+  will-change: transform;
+  z-index: 10;
+}
+
+.y {
+  display: inline-block;
+  background: #fe7842;
+  width: 2.8vmin;
+  height: 2.8vmin;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #16161d;
+  background: radial-gradient(circle, #343449, #16161d);
+  color: #fcfeff;
+  font-family: -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  font-size: 5vmin;
+  padding: 1vmin 1vmin 1vmin;
+  overflow: hidden;
+  text-align: center;
+}
+
+p {
+  width: 100%;
+  line-height: 2;
+}
+span {
+  display: inline-block;
+  opacity: .6;
+  transition: opacity .15s .15s ease-in;
+  will-change: opacity;
+}
+span.bounced {
+  opacity: 1;
+}
+
+
+#support {
+  display: none;
+  color: #fcfeff;
+  font-size: 1rem;
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  right: 0;
+}
+#support a {
+  color: #fcfeff;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="bouncer" class="x"><div class="y"></div></div>
+
+
+<div id="support">Uses the Web Animations API's <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/animate" target="_blank">Element.animate()</a></div>
+
+<p>Why is the world in love <span>a</span><span>gain?</span></p>
+<p>Why are we <span>march</span><span>ing</span> hand in hand?</p>
+<p>Why are the <span>o</span><span>cean</span> <span>lev</span><span>els</span> <span>ris</span><span>ing</span> up?</p>
+<p>It's a brand new <span>rec</span><span>ord</span> for <span>Nine</span><span>teen</span> <span>Nine</span><span>ty</span></p>
+<p>They Might Be <span>Gi</span><span>ants</span> brand new <span>al</span><span>bum</span> Flood</p>
+  <script src="/runtime/bulk-01m48w7dmyy3n9b1xj5n1ehjfy/63b85098c64c2b7bfa00/__codepen_assets__/d9aafd77e07acf2c34a2f1ac.js"></script>
+    <script id="rendered-js">
+if (typeof document.documentElement.animate === 'function') {
+  var ps = [].slice.call(document.querySelectorAll('p'));
+  var ball = document.getElementById('bouncer');
+  var width = ball.offsetWidth / 2;
+  var y = ball.querySelector('.y');
+  var RATE = .9;
+  var syllables;
+
+  var score = getScore();
+
+  ps.forEach(function (p) {
+    var split = p.innerHTML.split(' ');
+    for (var i = 0, l = split.length; i < l; ++i) {if (window.CP.shouldStopExecution(0)) break;
+      if (split[i].indexOf('<') !== 0) {
+        split[i] = '<span>' + split[i] + '</span>';
+      }
+    }window.CP.exitedLoop(0);
+    p.innerHTML = split.join(' ');
+  });
+
+  playByScore();
+} else {
+
+}
+
+function playByScore() {
+  syllables = [].slice.call(document.querySelectorAll('span'));
+
+  var duration = score[0].duration * 2;
+  var starter = syllables[score[0].index].getBoundingClientRect();
+  console.log(starter);
+  syllables[score[0].index].classList.add('bounced');
+
+  var latest = ball.animate([
+  { transform: 'translate(' + (starter.left - width + starter.width / 2) + 'px, ' + starter.top + 'px) scale(0)', opacity: 1 },
+  { transform: 'translate(' + (starter.left - width + starter.width / 2) + 'px, ' + starter.top + 'px) scale(1)', opacity: 1 }],
+  {
+    duration: duration,
+    fill: 'forwards',
+    easing: 'ease-in-out' });
+
+  latest.playbackRate = RATE;
+  console.log(latest);
+  animateY(duration);
+
+  latest.onfinish = function () {
+    doNextAnimation(1, starter);
+  };
+}
+
+function doNextAnimation(i, prev) {
+  var beat = score[i];
+
+  if (!beat) {
+    theEnd(prev);
+    return false;
+  }
+
+  var next = syllables[beat.index].getBoundingClientRect();
+  bounceBall(prev, next, beat).onfinish = function () {
+    doNextAnimation(i + 1, next);
+  };
+}
+
+function animateY(duration, delay) {
+  y.animate([
+  { transform: 'translateY(-2vmin) scaleY(.8)', offset: 0 },
+  { transform: 'translateY(-3vmin) scaleY(1)', offset: .2 },
+  { transform: 'translateY(-7vmin) scaleY(1)', offset: 1 }],
+  {
+    duration: duration / 2,
+    iterations: 2,
+    direction: 'alternate',
+    easing: 'ease-in-out',
+    fill: 'forwards',
+    delay: delay || 0 }).
+  playbackRate = RATE;
+}
+
+function bounceBall(prev, next, beat) {
+  syllables[beat.index].classList.add('bounced');
+  var duration = beat.duration * .75;
+  animateY(duration);
+
+  var current = ball.animate([
+  { transform: 'translate(' + (prev.left - width + prev.width / 2) + 'px, ' + prev.top + 'px)' },
+  { transform: 'translate(' + (next.left - width + next.width / 2) + 'px, ' + next.top + 'px)' }],
+  {
+    duration: duration,
+    fill: 'forwards',
+    easing: 'ease-in-out',
+    delay: 0 });
+
+  current.playbackRate = RATE;
+  return current;
+}
+
+function theEnd(prev) {
+  ball.animate([
+  { transform: 'translate(' + (prev.left - width + prev.width / 2) + 'px, ' + prev.top + 'px) scale(1)' },
+  { transform: 'translate(' + (prev.left - width + prev.width / 2) + 'px, ' + prev.top + 'px) scale(0)' }],
+  {
+    duration: 500,
+    easing: 'ease-in-out',
+    fill: 'forwards' });
+
+
+  y.animate([
+  { transform: 'translateY(-15px) scaleY(.8)' },
+  { transform: 'translateY(-15px) scaleY(1)' }],
+  {
+    duration: 100,
+    easing: 'ease-in-out',
+    fill: 'forwards' });
+
+}
+
+/*
+function playBySpan() {
+  var syllables = [].slice.call(document.querySelectorAll('span'));
+
+  var i = 1;
+  
+  
+  var syllable = syllables[0].getBoundingClientRect();
+  var duration = 330;
+  var latest = ball.animate([
+    { transform: 'translate(0px, ' + (syllable.top) + 'px) scale(.5)', opacity: 0},
+    { transform: 'translate(' +  (syllable.x - width + syllable.width/2) +'px, ' + (syllable.top) + 'px) scale(1)', opacity: 1}
+  ], {
+    duration: duration,
+    fill: 'forwards',
+    easing: 'ease-in-out'
+  });
+  
+  animateY(duration, 0);
+  
+  while (i < syllables.length - 1) {
+    var syllable = syllables[i].getBoundingClientRect();
+    var next = syllables[i + 1].getBoundingClientRect();
+    
+    latest = ball.animate([
+      { transform: 'translate(' + (syllable.x - width + syllable.width/2) +'px, ' + (syllable.top) + 'px)'},
+      { transform: 'translate(' +  (next.x - width + next.width/2) +'px, ' + (next.top) + 'px)'}
+    ], {
+      duration: duration,
+      fill: 'forwards',
+      easing: 'ease-in-out',
+      delay: duration * i
+    });
+    animateY(duration, duration * i);
+    i++;
+  }
+  ball.animate([
+    {transform: 'translate(' +  (next.x - width + next.width/2) +'px, ' + (next.top) + 'px) scale(1)'},
+    {transform: 'translate(' +  (next.x - width + next.width/2) +'px, ' + (next.top) + 'px) scale(0)'}
+  ], {
+    duration: duration,
+    delay: duration * i,
+    easing: 'ease-in-out',
+    fill: 'forwards'
+  });
+}
+*/
+
+
+
+
+function getScore() {
+  var tmbg = [
+  { duration: 200, index: 0 },
+  { duration: 250, index: 1 },
+  { duration: 250, index: 2 },
+  { duration: 250, index: 3 },
+  { duration: 500, index: 4 },
+  { duration: 500, index: 5 },
+  { duration: 500, index: 6 },
+  { duration: 500, index: 7 },
+  { duration: 1000, index: 8 },
+
+  { duration: 250, index: 9 },
+  { duration: 250, index: 10 },
+  { duration: 250, index: 11 },
+  { duration: 500, index: 12 },
+  { duration: 500, index: 13 },
+  { duration: 500, index: 14 },
+  { duration: 500, index: 15 },
+  { duration: 1000, index: 16 },
+
+  { duration: 250, index: 17 },
+  { duration: 250, index: 18 },
+  { duration: 250, index: 19 },
+  { duration: 500, index: 20 },
+  { duration: 500, index: 21 },
+  { duration: 500, index: 22 },
+  { duration: 500, index: 23 },
+  { duration: 500, index: 24 },
+  { duration: 500, index: 25 },
+  { duration: 500, index: 26 },
+
+  { duration: 250, index: 27 },
+  { duration: 250, index: 28 },
+  { duration: 500, index: 29 },
+  { duration: 500, index: 30 },
+  { duration: 250, index: 31 },
+  { duration: 500, index: 32 },
+  { duration: 250, index: 33 },
+  { duration: 500, index: 34 },
+  { duration: 500, index: 35 },
+  { duration: 250, index: 36 },
+  { duration: 1000, index: 37 },
+
+  { duration: 250, index: 38 },
+  { duration: 500, index: 39 },
+  { duration: 250, index: 40 },
+  { duration: 500, index: 41 },
+  { duration: 500, index: 42 },
+  { duration: 500, index: 43 },
+  { duration: 650, index: 44 },
+  { duration: 800, index: 45 },
+  { duration: 800, index: 46 },
+  { duration: 1000, index: 46 },
+  { duration: 1200, index: 46 },
+  { duration: 1400, index: 46 } //*/
+  ];
+  return tmbg;
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

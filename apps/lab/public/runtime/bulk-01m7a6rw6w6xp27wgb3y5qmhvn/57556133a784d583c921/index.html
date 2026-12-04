@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6rw6w6xp27wgb3y5qmhvn/57556133a784d583c921/"><!-- Source and license: /runtime/bulk-01m7a6rw6w6xp27wgb3y5qmhvn/57556133a784d583c921/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Quote Effect w/ Web Animation API</title>
+
+    <link rel="canonical" href="https://codepen.io/dudleystorey/pen/pRLMrE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+@charset "UTF-8";
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #000;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+blockquote {
+  font-size: 3rem;
+}
+
+cite {
+  display: block;
+  text-align: right;
+  font-family: Verdana, Arial, sans-serif;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #aaa;
+  font-style: normal;
+}
+
+blockquote q {
+  font-family: Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.1rem;
+}
+
+blockquote q span {
+  will-change: opacity, filter;
+  opacity: 0;
+  filter: blur(0px);
+}
+
+q {
+  quotes: "“" "”" "‘" "’";
+}
+
+q:before {
+  content: open-quote;
+  margin-right: 0.8rem;
+}
+
+q:after {
+  content: close-quote;
+}
+
+q:before, q:after {
+  color: #ccc;
+  font-size: 4rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <blockquote contenteditable="true"><q>What we think, we become.</q>
+  <cite>Gautama Buddha</cite>
+</blockquote>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/web-animations/2.2.2/web-animations.min.js"></script>
+    <script id="rendered-js">
+function splitWords() {
+  let quote = document.querySelector("blockquote q");
+  quote.innerText.replace(/(<([^>]+)>)/ig, "");
+  quotewords = quote.innerText.split(" "),
+  wordCount = quotewords.length;
+  quote.innerHTML = "";
+  for (let i = 0; i < wordCount; i++) {if (window.CP.shouldStopExecution(0)) break;
+    quote.innerHTML += "<span>" + quotewords[i] + "</span>";
+    if (i < quotewords.length - 1) {
+      quote.innerHTML += " ";
+    }
+  }window.CP.exitedLoop(0);
+  quotewords = document.querySelectorAll("blockquote q span");
+  fadeWords(quotewords);
+}
+
+function getRandom(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function fadeWords(quotewords) {
+  Array.prototype.forEach.call(quotewords, function (word) {
+    let animate = word.animate([{
+      opacity: 0,
+      filter: "blur(" + getRandom(2, 5) + "px)" },
+    {
+      opacity: 1,
+      filter: "blur(0px)" }],
+
+    {
+      duration: 1000,
+      delay: getRandom(500, 3300),
+      fill: 'forwards' });
+
+
+  });
+}
+
+
+splitWords();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

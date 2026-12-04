@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dnshae06b5w4tk8kksmmv/f43d1a523afad7eff156/"><!-- Source and license: /runtime/bulk-01m36dnshae06b5w4tk8kksmmv/f43d1a523afad7eff156/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Scroll Wobble</title>
+
+    <link rel="canonical" href="https://codepen.io/bradarnett/pen/VWQYyY">
+  <link href="https://fonts.googleapis.com/css?family=Pacifico" rel="stylesheet">
+  
+  
+  
+<style>
+body {
+  background-color: #EE534F;
+  font-family: "Pacifico", cursive;
+  overflow: hidden;
+}
+
+h1 {
+  color: #FEFEFE;
+  font-size: 50px;
+  left: 50%;
+  margin: 0;
+  pointer-events: none;
+  position: fixed;
+  top: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  h1 {
+    font-size: 10vmin;
+  }
+}
+
+main {
+  bottom: 0;
+  left: 0;
+  overflow-y: scroll;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.content {
+  height: 180%;
+  width: 100%;
+}
+
+.bg {
+  height: 100%;
+  width: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main>
+  <div class="content">
+    <h1>Scroll Wobble</h1>
+    <svg class="bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 1000" width="500" height="1000" preserveAspectRatio="none">
+      <path class="wobble" d="M0 0 C 250 0, 500 0, 500 0 C 500 250, 500 500, 500 500 C 250 500, 0 500, 0 500 C 0 250, 0 500, 0 0 Z" fill="#6141A3"></path>
+    </svg>
+  </div>
+</main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.1/TweenMax.min.js"></script>
+    <script id="rendered-js">
+var main = document.getElementsByTagName('main')[0],
+wobbles = document.getElementsByClassName('wobble'),
+curve = 500;
+
+function setWobble() {
+  for (var x = 0; x < wobbles.length; x++) {
+    wobbles[x].setAttribute('d', 'M0 0 C 250 0, 500 0, 500 0 C 500 250, 500 500, 500 500 C 250 ' + curve + ', 0 500, 0 500 C 0 250, 0 500, 0 0 Z');
+  }
+  requestAnimationFrame(setWobble);
+};
+
+setWobble();
+
+main.addEventListener('scroll', trackScroll);
+
+var scrollSpeed,
+curveAmount;
+
+function trackScroll() {
+  scrollSpeed = checkScrollSpeed();
+  curveAmount = 500 + scrollSpeed * 2;
+
+  if (curveAmount > 500) {
+    curveAmount = Math.min(curveAmount, 750);
+  } else {
+    curveAmount = Math.max(curveAmount, 250);
+  }
+
+  TweenMax.to(window, 2.2, { ease: Elastic.easeOut.config(1, 0.3), curve: curveAmount });
+
+  if (scrollSpeed != 0) {
+    requestAnimationFrame(trackScroll);
+  }
+}
+
+var lastPos,
+newPos,
+timer,
+delta,
+delay = 100;
+
+var checkScrollSpeed = function () {
+
+  function clear() {
+    lastPos = null;
+    delta = 0;
+  }
+
+  clear();
+
+  return function () {
+    newPos = main.scrollTop;
+
+    if (lastPos != null) {
+      delta = newPos - lastPos;
+    }
+
+    lastPos = newPos;
+    clearTimeout(timer);
+    timer = setTimeout(clear, delay);
+
+    return delta;
+  };
+}();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

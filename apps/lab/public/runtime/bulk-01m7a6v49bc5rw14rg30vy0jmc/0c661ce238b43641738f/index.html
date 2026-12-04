@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6v49bc5rw14rg30vy0jmc/0c661ce238b43641738f/"><!-- Source and license: /runtime/bulk-01m7a6v49bc5rw14rg30vy0jmc/0c661ce238b43641738f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Web Animation API, Hover animation</title>
+
+    <link rel="canonical" href="https://codepen.io/GennadiD/pen/rwQEYJ">
+  
+  
+  
+  
+<style>
+:root {
+  --blue: #23278A;
+}
+.grid {
+  display: grid;
+  grid-auto-columns: auto;
+  grid-auto-rows: 300px;
+  grid-gap: 10px;
+}
+.grid .box-cont {
+  box-sizing: border-box;
+  position: relative;
+  background-color: tomato;
+  overflow: hidden;
+}
+.box {
+  transform: scale(0);
+  position: absolute;
+  background-color: var(--blue);
+  border-radius: 100%;
+  will-change: transform;
+}
+.multiple-col {
+  grid-column: 3 / 5;
+}
+.multiple-row {
+  grid-row: 1 / 3;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="grid">
+  <div class="box-cont"><div class="box"></div></div>
+  <div class="box-cont multiple-col"><div class="box"></div>     </div>
+  <div class="box-cont multiple-row"><div class="box"></div>     </div>
+  <div class="box-cont"><div class="box"></div></div>
+  <div class="box-cont"><div class="box"></div></div>
+  <div class="box-cont"><div class="box"></div></div>
+</div>
+
+<!--Polyfill for safari and Edge, normally I would use feature detection in js and add the script dynamically-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/web-animations/2.2.5/web-animations-next-lite.min.js"></script>
+  
+    <script id="rendered-js">
+const container = document.querySelectorAll(".box-cont");
+
+container.forEach(element => {
+  element.addEventListener("mouseenter", function (event) {
+    const element = event.target.querySelector(".box");
+    const coords = getCoords(event.target.getBoundingClientRect());
+    const radius = circleSize(event.target.getBoundingClientRect(), coords);
+
+    circleConstraints(element, coords, radius);
+    animation(element);
+  });
+
+  element.addEventListener("mouseleave", function (event) {
+    const element = event.target.querySelector(".box");
+    animationLeave(element);
+  });
+});
+
+function animation(element) {
+  const transform = [
+  "scale(0)",
+  "scale(1)"];
+
+  const options = {
+    duration: 600,
+    fill: "forwards",
+    easing: "cubic-bezier(.2, 1, .2, 1)",
+    iterations: 1 };
+
+  element.animate({ transform }, options);
+};
+
+function animationLeave(element) {
+  const transform = [
+  "scale(1)",
+  "scale(0)"];
+
+  const options = {
+    duration: 400,
+    fill: "forwards",
+    easing: "cubic-bezier(.2, 1, .2, 1)",
+    iterations: 1 };
+
+  element.animate({ transform }, options);
+};
+
+function getCoords(rectangle) {
+  return {
+    x: rectangle.width * Math.random(),
+    y: rectangle.height * Math.random() };
+
+};
+
+function circleSize(rectangle, coords) {
+  const x1 = coords.x;
+  const y1 = coords.y;
+  const rectCoords = [
+  { x: 0, y: 0 },
+  { x: 0, y: rectangle.height },
+  { x: rectangle.width, y: 0 },
+  { x: rectangle.width, y: rectangle.height }];
+
+
+  return Math.max(...rectCoords.map(el => {
+    const x2 = el.x;
+    const y2 = el.y;
+    return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+  }));
+}
+
+function circleConstraints(element, coords, radius) {
+  element.style.height = radius * 2 + 'px';
+  element.style.width = radius * 2 + 'px';
+  element.style.top = coords.y - radius + 'px';
+  element.style.left = coords.x - radius + 'px';
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

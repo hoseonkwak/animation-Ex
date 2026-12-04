@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a57b111chzh1xt0xemx0st/682cb6fe315dbdf70e70/"><!-- Source and license: /runtime/bulk-01m7a57b111chzh1xt0xemx0st/682cb6fe315dbdf70e70/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Basic Wind Strip</title>
+
+    <link rel="canonical" href="https://codepen.io/mipete07/pen/vvJPoN">
+  
+  
+  
+  
+<style>
+body {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: hsla(0,0%,50%, 0.9);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canvi"></canvas>
+  
+    <script id="rendered-js">
+var c = document.getElementById('canvi');
+var $ = c.getContext('2d');
+
+var w = c.width = window.innerWidth;
+var h = c.height = window.innerHeight;
+
+var txt = function () {
+  var _t = "Breezy".split("").join(String.fromCharCode(0x2004));
+  $.font = "comic sans";
+  $.fillStyle = 'hsla(354, 50%, 50%, .8)';
+  $.fillText(_t, (c.width - $.measureText(_t).width) * 0.5, c.height * 0.5);
+  return _t;
+};
+
+var draw = function (a, b, t) {
+  $.lineWidth = 0.8;
+  $.fillStyle = 'hsla(12,60%,76%, 1)';
+  $.fillRect(0, 0, w, h);
+  for (var i = -60; i < 60; i += 1) {
+    $.strokeStyle = 'hsla(0,15%,40%, .15)';
+    $.beginPath();
+    $.moveTo(0, h / 2);
+    for (var j = 0; j < w; j += 10) {
+      $.lineTo(10 * Math.sin(i / 10) +
+      j + 0.008 * j * j,
+      Math.floor(h / 2 + j / 2 *
+      Math.sin(j / 50 - t / 50 - i / 118) +
+      i * 0.9 * Math.sin(j / 25 - (i + t) / 65)));
+    };
+    $.stroke();
+  }
+};
+var t = 0;
+
+window.addEventListener('resize', function () {
+  c.width = w = window.innerWidth;
+  c.height = h = window.innerHeight;
+  $.fillStyle = 'hsla(160, 95%, 55%, 1)';
+}, false);
+
+var run = function () {
+  window.requestAnimationFrame(run);
+  t += 5;
+  draw(33, 52 * Math.sin(t / 2400), t);
+  txt();
+};
+
+run();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

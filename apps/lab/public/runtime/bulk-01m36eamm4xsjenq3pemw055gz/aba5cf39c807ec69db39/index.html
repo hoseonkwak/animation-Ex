@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36eamm4xsjenq3pemw055gz/aba5cf39c807ec69db39/"><!-- Source and license: /runtime/bulk-01m36eamm4xsjenq3pemw055gz/aba5cf39c807ec69db39/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Carousel</title>
+
+    <link rel="canonical" href="https://codepen.io/ykadosh/pen/ZEJLapj">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&amp;display=swap">
+  
+<style>
+body {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-image: linear-gradient(45deg, #8B5CF6, #EC4899);
+  font-family: "Montserrat", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.carousel {
+  position: relative;
+  width: 23rem;
+  height: 23rem;
+  perspective: 500px;
+  transform-style: preserve-3d;
+}
+
+.card-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(calc(var(--offset) * 50deg)) scaleY(calc(1 + var(--abs-offset) * -0.4)) translateZ(calc(var(--abs-offset) * -30rem)) translateX(calc(var(--direction) * -5rem));
+  filter: blur(calc(var(--abs-offset) * 1rem));
+  transition: all 0.3s ease-out;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  background-color: hsl(280deg, 40%, calc(100% - var(--abs-offset) * 50%));
+  border-radius: 1rem;
+  color: #9CA3AF;
+  text-align: justify;
+  transition: all 0.3s ease-out;
+}
+.card h2 {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0 0 0.7em;
+  color: #1F2937;
+}
+.card p, .card h2 {
+  transition: all 0.3s ease-out;
+  opacity: var(--active);
+}
+
+.nav {
+  color: white;
+  font-size: 5rem;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 50%;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+  background: unset;
+  border: unset;
+}
+.nav.left {
+  transform: translateX(-100%) translatey(-50%);
+}
+.nav.right {
+  right: 0;
+  transform: translateX(100%) translatey(-50%);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  
+  
+    <script id="rendered-js" type="module">
+import React, { useState } from "https://esm.sh/react@19";
+import ReactDOM from "https://esm.sh/react-dom@19/client";
+import { TiChevronLeftOutline, TiChevronRightOutline } from 'https://esm.sh/react-icons@4.12.0/ti';
+
+const CARDS = 10;
+const MAX_VISIBILITY = 3;
+
+const Card = ({ title, content }) => /*#__PURE__*/
+React.createElement("div", { className: "card" }, /*#__PURE__*/
+React.createElement("h2", null, title), /*#__PURE__*/
+React.createElement("p", null, content));
+
+
+
+const Carousel = ({ children }) => {
+  const [active, setActive] = useState(2);
+  const count = React.Children.count(children);
+
+  return /*#__PURE__*/(
+    React.createElement("div", { className: "carousel" },
+    active > 0 && /*#__PURE__*/React.createElement("button", { className: "nav left", onClick: () => setActive(i => i - 1) }, /*#__PURE__*/React.createElement(TiChevronLeftOutline, null)),
+    React.Children.map(children, (child, i) => /*#__PURE__*/
+    React.createElement("div", { className: "card-container", style: {
+        '--active': i === active ? 1 : 0,
+        '--offset': (active - i) / 3,
+        '--direction': Math.sign(active - i),
+        '--abs-offset': Math.abs(active - i) / 3,
+        'pointer-events': active === i ? 'auto' : 'none',
+        'opacity': Math.abs(active - i) >= MAX_VISIBILITY ? '0' : '1',
+        'display': Math.abs(active - i) > MAX_VISIBILITY ? 'none' : 'block' } },
+
+    child)),
+
+
+    active < count - 1 && /*#__PURE__*/React.createElement("button", { className: "nav right", onClick: () => setActive(i => i + 1) }, /*#__PURE__*/React.createElement(TiChevronRightOutline, null))));
+
+
+};
+
+const App = () => /*#__PURE__*/
+React.createElement("div", { className: "app" }, /*#__PURE__*/
+React.createElement(Carousel, null,
+[...new Array(CARDS)].map((_, i) => /*#__PURE__*/
+React.createElement(Card, { title: 'Card ' + (i + 1), content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." }))));
+
+
+
+
+
+const root = ReactDOM.createRoot(document.body);
+root.render( /*#__PURE__*/React.createElement(App, null));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,856 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq5qxykkxxsrmsvaaf1tc7/be219b9cbff8bc073451/"><!-- Source and license: /runtime/bulk-01m4wq5qxykkxxsrmsvaaf1tc7/be219b9cbff8bc073451/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title> (⌐🔴_🔵) Turnable Tables, Part 2 (🔴_🔵¬) | 3D CSS Record Player App | @keyframers 1.18.1</title>
+
+    <link rel="canonical" href="https://codepen.io/team/keyframers/pen/NLWYXM">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@charset "UTF-8";
+body {
+  display: flex;
+}
+
+* {
+  transition: opacity 0.4s linear;
+}
+
+#app {
+  background-color: #E8E4E1;
+  color: #46443D;
+  border: solid 0.25rem #000;
+  box-shadow: 0 0 6vmin rgba(0, 0, 0, 0.2);
+  height: 70vh;
+  width: 40vh;
+  border-radius: 2vmin;
+  overflow: hidden;
+  margin: auto;
+  display: flex;
+  justify-content: flex-start;
+}
+#app > .layer {
+  margin-right: -100%;
+}
+
+.layer {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+.layer[data-view] {
+  visibility: hidden;
+}
+.layer[data-view][data-active=true] {
+  visibility: visible;
+}
+
+[class*=_exit],
+[class*=_enter] {
+  transition: transform 0.6s ease, opacity 0.6s ease, visibility 0s linear 0.6s;
+  visibility: visible;
+  opacity: 1;
+}
+
+[data-view]:not([data-active=true]) [class*=_exit],
+[data-view]:not([data-active=true]) [class*=_enter] {
+  visibility: hidden;
+  opacity: 0;
+}
+[data-view]:not([data-active=true])[data-view=closeup] .ui-animation:after {
+  transform: none;
+}
+[data-view]:not([data-active=true]) ._exit-left {
+  transform: translateX(-100%);
+}
+[data-view]:not([data-active=true]) ._enter-up {
+  transform: translateY(100%);
+}
+[data-view]:not([data-active=true]) ._enter-right {
+  transform: translateX(100%);
+}
+[data-view]:not([data-active=true]) ._enter-bottom {
+  transform: translateY(100%);
+}
+
+[data-view][data-active=true] [class*=_exit],
+[data-view][data-active=true] [class*=_enter] {
+  transition-delay: 0s, 0s, 0s;
+  visibility: visible;
+  transform: none;
+}
+
+[data-state]:not([data-state=closeup]) [data-view=details] .ui-animation {
+  transform: translateX(-100%);
+}
+
+[data-state=closeup][data-prev-state=closeup] .ui-animation {
+  transform: none;
+}
+
+.ui-header {
+  margin: 1rem 0;
+  padding: 0 1rem;
+}
+
+.ui-heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+.ui-heading, .ui-heading.-h1 {
+  font-size: 1.5rem;
+}
+.ui-heading.-h2 {
+  font-size: 1.25rem;
+}
+.ui-heading.-h3 {
+  font-size: 1rem;
+}
+
+.ui-subheading {
+  font-size: 0.5rem;
+  text-transform: uppercase;
+  font-weight: bold;
+  opacity: 0.5;
+  margin-bottom: 0.25rem;
+}
+
+.ui-section {
+  padding: 1rem;
+}
+.ui-section.-animation-detail {
+  margin: 0.5rem 0;
+}
+.ui-section.-animation-detail > .ui-animation {
+  position: relative;
+}
+
+.ui-animations {
+  display: block;
+  height: calc(25vh + 2rem);
+  width: 100%;
+}
+
+.ui-animation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+  width: 25vh;
+  height: 25vh;
+  box-shadow: 0 0 2vh rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+.ui-animation:not(.-current) {
+  transform: translateX(-50%) scale(0.75);
+}
+.ui-animation.-current {
+  z-index: 1;
+  font-size: 20vh;
+}
+.ui-animation.-current:before {
+  content: "🍌";
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1em;
+  background-color: #fff;
+}
+.ui-animation.-current + .ui-animation {
+  transform: translateX(50%) scale(0.75);
+}
+.ui-animation.-full {
+  width: 35vh;
+  height: 35vh;
+  left: -50%;
+  font-size: 30vh;
+}
+.ui-animation.-full:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-image: radial-gradient(circle at center, white, white 20%, #333 20.001%, #333);
+  z-index: -1;
+  transform: none;
+  transition: transform 0.4s cubic-bezier(0.25, 0, 0.5, 1);
+}
+.ui-animation.-full[data-flip-state=complete]:after {
+  transform: translateX(50%);
+}
+
+.ui-link {
+  text-indent: -1ch;
+  font-size: 0.8rem;
+  opacity: 0.5;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+/* ---------------------------------- */
+[data-view=details] .ui-header {
+  margin: 1rem 0;
+}
+
+.ui-description,
+.ui-details,
+.ui-sound {
+  font-size: 0.8rem;
+  color: #ACA8A0;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+
+.ui-details {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ui-details dt, .ui-details dd {
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+.ui-details dt {
+  flex: 30%;
+  font-size: 0.7rem;
+}
+.ui-details dt:after {
+  content: ":";
+}
+.ui-details dd {
+  flex: 70%;
+  color: #000;
+}
+
+.ui-sound {
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  font-size: 0.7rem;
+}
+
+.players-list,
+.player-item {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+
+.players-list {
+  display: flex;
+}
+
+.player-item {
+  background: #FFF;
+  flex: 35%;
+  flex-shrink: 0;
+  margin-left: 1rem;
+  height: 12vh;
+  display: flex;
+}
+
+.ui-button {
+  display: block;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  width: calc(100% - 2rem);
+  border: none;
+  background-color: #CF703D;
+  padding: 0.5rem;
+  margin: 1rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  text-transform: uppercase;
+  color: #FFF;
+  font-size: 0.7rem;
+  box-shadow: 0 0.1rem 0 rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.ui-button:hover {
+  background-color: #CFA690;
+}
+
+/* ---------------------------------- */
+[data-view=details] .turntable {
+  font-size: 5vh;
+}
+
+[data-view=player] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+[data-view=player] .ui-header {
+  width: 100%;
+}
+[data-view=player] .turntable {
+  margin: auto;
+  font-size: 12vh;
+}
+[data-view=player] .turntable-container {
+  --rotateY: 0;
+  --open: 1;
+}
+[data-view=player][data-active] .turntable {
+  animation: intro-table 0.6s cubic-bezier(0.5, 0, 0.5, 1) both;
+}
+@keyframes intro-table {
+  from {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+}
+[data-view=player][data-active] .turntable-top {
+  animation: intro-top 0.6s cubic-bezier(0.5, 0, 0.5, 1) both;
+}
+@keyframes intro-top {
+  from {
+    transform: translateY(calc( -1 * var(--height) / 1.5 )) rotateX(0deg);
+  }
+}
+
+/* ---------------------------------- */
+.turntable-container {
+  margin: auto;
+  perspective: 90vh;
+  transform-style: preserve-3d;
+}
+
+.turntable {
+  transform-style: preserve-3d;
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+
+.prism {
+  position: absolute;
+  transform-style: preserve-3d;
+  top: 50%;
+  left: 50%;
+  margin: calc(-1 * var(--height)/2) calc(-1 * var(--width)/2);
+  transform-style: preserve-3d;
+  --width: 1em;
+  --height: 1em;
+  --depth: 1em;
+  width: var(--width);
+  height: var(--height);
+}
+
+.side {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--width);
+  height: var(--height);
+  border: solid 0.1px #000;
+  transform-style: preserve-3d;
+  --rotation: rotateY(0);
+  --z: 1em;
+  transform: translate(-50%, -50%) var(--rotation) translateZ(calc( var(--z) / 2 ));
+}
+.side:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: black;
+  opacity: var(--shade, 0) !important;
+}
+
+.top,
+.bottom {
+  background: #FEC288;
+  height: var(--depth);
+  --z: var(--height);
+  --shade: 0;
+}
+
+.left,
+.right {
+  background: red;
+  width: var(--depth);
+  --z: var(--width);
+  --shade: 0.1;
+}
+
+.front,
+.back {
+  background: blue;
+  --z: var(--depth);
+  --shade: 0.1;
+}
+
+.top {
+  --rotation: rotateX(90deg);
+}
+
+.bottom {
+  --rotation: rotateX(-90deg);
+}
+
+.left {
+  --rotation: rotateY(90deg);
+}
+
+.right {
+  --rotation: rotateY(-90deg);
+}
+
+.front {
+  --rotation: rotateY(0deg);
+}
+
+.back {
+  --rotation: rotateY(180deg);
+}
+
+/* ---------------------------------- */
+.turntable-top {
+  --width: 2em;
+  --height: .5em;
+  --depth: 1.5em;
+  transform: translateY(-0.45em);
+}
+.turntable-top .bottom {
+  display: none;
+}
+.turntable-top .side {
+  background-color: #aaa;
+  border-color: #555555;
+  opacity: 0.5;
+}
+
+.turntable-bottom {
+  --width: 2em;
+  --height: .2em;
+  --depth: 1.5em;
+}
+.turntable-bottom > .side {
+  background: #FEC288;
+  border-color: #d18f4f;
+}
+
+/* ---------------------------------- */
+.turntable-container {
+  --rotateY: 0;
+  --open: 0;
+}
+
+.turntable {
+  width: 1em;
+  height: 1em;
+  transform: rotateX(calc( -20deg + (-40deg * var(--open, 0)) )) rotateY(calc( -360deg * var(--rotateY, 0) ));
+}
+
+.turntable-top {
+  transform: translateY(calc( -1 * var(--height) / 1.5 )) rotateX(calc( 70deg * var(--open, 0) ));
+  transform-origin: center calc( 1 * var(--height) ) calc( -1 * var(--depth) / 2 );
+}
+
+/* ---------------------------------- */
+.shadow {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  height: 1em;
+  width: 1em;
+  background: rgba(0, 0, 0, 0.2);
+  transform-style: preserve-3d;
+  transform: translate(-50%, 0) rotateX(calc(90deg + (var(--open) * 20deg)));
+  box-shadow: 0 0 0.5em 0.5em rgba(0, 0, 0, 0.2);
+}
+
+/* ---------------------------------- */
+.record {
+  position: absolute;
+  height: var(--depth);
+  width: var(--depth);
+  left: 0;
+  border-radius: 50%;
+  background-color: #5A5A5A;
+  transform: translateZ(10px) scale(0.8);
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+.record:before {
+  content: "";
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: #AEACAB;
+  border-radius: inherit;
+  transform: translateZ(-5px) scale(1.05);
+}
+.record:after {
+  content: "";
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: inherit;
+  transform: translateZ(-9.5px) scale(0.5);
+  box-shadow: 0 0 2rem 4rem rgba(0, 0, 0, 0.2);
+}
+
+.needle-base {
+  position: absolute;
+  background-color: #75726B;
+  height: calc(var(--depth) / 2);
+  width: calc(var(--depth) / 2);
+  right: 10%;
+  top: 15%;
+  border-radius: 10px;
+  transform: translateZ(5px);
+  transform-style: preserve-3d;
+}
+.needle-base:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: #000;
+  transform: translateZ(-5px);
+}
+.needle-base:after {
+  content: "";
+  position: absolute;
+  height: 90%;
+  width: 25%;
+  right: 10%;
+  top: 0;
+  transform: translateZ(1px);
+  border-radius: 5px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  background-color: #fff;
+}
+
+/* ---------------------------------- */
+*, *:before, *:after {
+  box-sizing: border-box;
+  position: relative;
+}
+
+html {
+  height: 100%;
+  background-image: linear-gradient(#F5EAE3, #E6CAB6);
+}
+
+html, body {
+  min-height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <a href="https://youtu.be/9q1_H4IcYH4" target="_blank" data-keyframers-credit="" style="color: #000"></a>
+<script src="/runtime/bulk-01m4wq5qxykkxxsrmsvaaf1tc7/be219b9cbff8bc073451/__codepen_assets__/6b50862608218b22d7a8ba0a.js"></script>
+
+<div id="app" data-state="feed">
+
+  <div class="layer" data-view="feed">
+    <header class="ui-header _exit-left">
+      <div class="ui-subheading">Monday, August 20</div>
+      <h1 class="ui-heading -h1">Feed</h1>
+    </header>
+    <section class="ui-section _exit-left">
+      <h3 class="ui-heading -h3">New Animations</h3>
+      <div class="ui-animations">
+        <div class="ui-animation"></div>
+        <div class="ui-animation -current" data-flip-key="current-animation"></div>
+        <div class="ui-animation"></div>
+      </div>
+    </section>
+    <section class="ui-section _exit-left">
+      <h2 class="ui-heading -h2">Ceremonials</h2>
+    </section>
+  </div>
+
+
+  <div class="layer" data-view="closeup">
+    <header class="ui-header">
+      <button class="ui-link" data-back="" data-flip-key="back">
+        〈 Back
+      </button>
+    </header>
+
+    <div class="ui-section -animation-detail _exit-left">      
+      <div class="ui-animation -full -current" data-flip-key="current-animation">
+      </div>
+    </div>
+
+    <section class="ui-section _enter-bottom">
+      <div class="ui-subheading">Current animation</div>
+      <div class="ui-heading -h2" data-flip-key="album-name">Turnable Tables</div>
+    </section>
+
+  </div>
+  <div class="layer" data-view="details">
+
+    <header class="ui-header">
+      <button class="ui-link" data-back="" data-flip-key="back">
+        〈 Back
+      </button>
+      <h1 class="ui-heading" data-flip-key="album-name">Turnable Tables</h1>
+    </header>
+
+    <div class="ui-description _enter-bottom" data-flip-key="album-description">The @keyframers is an animated, collaborative coding live stream where we bring imaginitive user interfaces to life.</div>
+
+    <dl class="ui-details _enter-bottom">
+      <dt>Label</dt>
+      <dd>Independent</dd>
+
+      <dt>Country</dt>
+      <dd>USA</dd>
+
+      <dt>Genre</dt>
+      <dd>Smooth Jazz</dd>
+    </dl>
+
+    <div class="ui-sound _enter-up">Sounds Best On</div>
+
+    <ul class="players-list _enter-up">
+      <li class="player-item -primary">
+
+        <div class="turntable-container" data-flip-key="turntable">
+          <div class="turntable">
+            <div class="turntable-top prism">
+              <div class="side top"></div>
+              <div class="side bottom"></div>
+              <div class="side left"></div>
+              <div class="side right"></div>
+              <div class="side front"></div>
+              <div class="side back"></div>
+            </div>
+
+            <div class="turntable-bottom prism">
+              <div class="side top">
+                <div class="record"></div>
+                <div class="needle-base">
+                  <div class="needle"></div>
+                </div>
+              </div>
+              <div class="side bottom"></div>
+              <div class="side left"></div>
+              <div class="side right"></div>
+              <div class="side front"></div>
+              <div class="side back"></div>
+            </div>
+
+            <div class="shadow"></div>
+
+          </div>
+        </div>
+
+      </li>
+      <li class="player-item"></li>
+      <li class="player-item"></li>
+    </ul>
+
+    <button class="ui-button _enter-bottom">
+      FREE • ADD TO CART
+    </button>
+
+  </div>
+
+
+  <div class="layer" data-view="player">
+    <header class="ui-header">
+      <button class="ui-link" data-back="" data-flip-key="back">
+        〈 Back
+      </button>
+    </header>
+
+    <div class="turntable-container" data-flip-key="turntable">
+      <div class="turntable">
+        <div class="turntable-top prism">
+          <div class="side top"></div>
+          <div class="side bottom"></div>
+          <div class="side left"></div>
+          <div class="side right"></div>
+          <div class="side front"></div>
+          <div class="side back"></div>
+        </div>
+
+        <div class="turntable-bottom prism">
+          <div class="side top">
+            <div class="record"></div>
+            <div class="needle-base">
+              <div class="needle"></div>
+            </div>
+          </div>
+          <div class="side bottom"></div>
+          <div class="side left"></div>
+          <div class="side right"></div>
+          <div class="side front"></div>
+          <div class="side back"></div>
+        </div>
+
+        <div class="shadow"></div>
+
+      </div>
+    </div>
+
+
+    <header class="ui-header _enter-bottom">
+      <div class="ui-subheading">EXCLUSIVE</div>
+      <h1 class="ui-heading">Turnt Tables</h1>
+    </header>
+
+
+  </div>
+
+</div>
+  <script src="https://unpkg.com/flipping@1.1.0/dist/flipping.web.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+const elApp = document.querySelector('#app');
+const elAlbumSmall = document.querySelector('[data-view="feed"] .ui-animation.-current');
+const elAlbumLarge = document.querySelector('[data-view="closeup"] .ui-animation.-current');
+const elItem = document.querySelector('.player-item.-primary');
+const losBackButtons = document.querySelectorAll('[data-back]');
+
+const machine = {
+  initial: elApp.dataset.state, //'feed',
+  states: {
+    feed: {
+      on: {
+        ALBUM: 'closeup' } },
+
+
+    closeup: {
+      on: {
+        ALBUM: 'details',
+        BACK: 'feed' } },
+
+
+    details: {
+      on: {
+        TURNTABLE: 'player',
+        BACK: 'closeup' } },
+
+
+    player: {
+      on: {
+        BACK: 'details' } } } };
+
+
+
+
+
+let currentState = machine.initial;
+
+const lasVistas = document.querySelectorAll('[data-view]');
+
+const flipping = new Flipping({
+  duration: 600,
+  delay: 0,
+  activeSelector: el => el.matches('[data-active="true"] *') });
+
+
+function showCurrentState(state, prevState) {
+  flipping.read();
+  elApp.dataset.state = state;
+
+  Array.from(lasVistas).forEach(view => {
+    if (view.matches(`[data-view="${state}"]`)) {
+      view.dataset.active = true;
+    } else {
+      delete view.dataset.active;
+    }
+  });
+
+  flipping.flip();
+}
+
+function send(event) {
+  elApp.dataset.prevState = currentState;
+  const nextState = machine.states[currentState].on[event];
+
+  if (!nextState) return;
+
+  showCurrentState(nextState);
+  currentState = nextState;
+}
+
+elApp.dataset.state = currentState;
+showCurrentState(currentState);
+
+// Events
+elAlbumSmall.addEventListener('click', () => {
+  send('ALBUM');
+});
+
+elAlbumLarge.addEventListener('click', () => {
+  send('ALBUM');
+});
+
+elItem.addEventListener('click', () => {
+  send('TURNTABLE');
+});
+
+Array.from(losBackButtons).forEach(backButton => {
+  backButton.addEventListener('click', () => {
+    send('BACK');
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

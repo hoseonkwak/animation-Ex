@@ -1,0 +1,564 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48tyxdcpk4jewsch0yhrfq1/d13957d1c910601c55b1/"><!-- Source and license: /runtime/bulk-01m48tyxdcpk4jewsch0yhrfq1/d13957d1c910601c55b1/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Split Screen Slide-Out Menu</title>
+
+    <link rel="canonical" href="https://codepen.io/kjbrum/pen/EoPjWY">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
+  
+<style>
+@import url(https://fonts.googleapis.com/css?family=Open+Sans:400|Raleway:300,700);
+*,
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Open Sans", Helvetica, arial, sans-serif;
+  color: #333333;
+  background-color: #eeeeee;
+}
+
+h1, h2, h3,
+h4, h5, h6 {
+  font-family: "Raleway", "Open Sans", sans-serif;
+}
+
+a {
+  color: #333333;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  transition: color 0.3s ease-in-out;
+}
+a:hover {
+  color: #7a9367;
+}
+
+.hero,
+.content,
+.nav {
+  width: 100%;
+}
+@media (min-width: 650px) {
+  .hero,
+.content,
+.nav {
+    width: 50%;
+  }
+}
+
+.hero {
+  background-color: #181d15;
+}
+@media (min-width: 650px) {
+  .hero {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+  }
+}
+
+.hero__content {
+  width: 100%;
+  padding: 2rem 4.5rem 2rem 2rem;
+  color: #7a9367;
+  z-index: 1;
+}
+@media (min-width: 650px) {
+  .hero__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: 0 2rem;
+    padding: 0 6vmin;
+  }
+}
+
+.hero__heading {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: bold;
+}
+@media (min-width: 650px) {
+  .hero__heading {
+    font-size: 3rem;
+    font-size: 5.5vmin;
+  }
+}
+
+.hero__subheading {
+  text-transform: uppercase;
+  font-size: 1rem;
+  margin: 1rem 0 0;
+}
+@media (min-width: 650px) {
+  .hero__subheading {
+    margin: 0 0 2rem;
+    margin: 0 0 6vmin;
+    font-size: 2vmin;
+  }
+}
+.hero__subheading,
+.hero__subheading a {
+  color: #7a9367;
+}
+
+@media (min-width: 650px) {
+  .content {
+    margin-left: 50%;
+  }
+}
+
+.article {
+  padding: 2rem;
+  position: relative;
+}
+@media (min-width: 650px) {
+  .article {
+    padding: 6vmin;
+  }
+}
+.article:not(:last-of-type):after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 2rem;
+  width: 50px;
+  height: 2px;
+  background-color: #7a9367;
+}
+@media (min-width: 650px) {
+  .article:not(:last-of-type):after {
+    left: 6vmin;
+  }
+}
+
+.article__title {
+  display: block;
+  position: relative;
+  font-family: "Raleway", "Open Sans", sans-serif;
+  font-size: 1.5rem;
+  color: #181d15;
+}
+@media (min-width: 650px) {
+  .article__title {
+    font-size: 3vmin;
+  }
+}
+.article__title:hover {
+  color: #7a9367;
+}
+
+.article__time {
+  display: block;
+  position: relative;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  margin-top: 1rem;
+}
+@media (min-width: 650px) {
+  .article__time {
+    font-size: 1.5vmin;
+  }
+}
+
+.article__content {
+  margin: 1rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+@media (min-width: 650px) {
+  .article__content {
+    font-size: 2vmin;
+  }
+}
+
+.nav__trigger {
+  display: block;
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  padding: 8px 0;
+  transition: 0.2s ease-in-out;
+  z-index: 99;
+}
+@media (min-width: 650px) {
+  .nav__trigger {
+    right: auto;
+    left: 2rem;
+    left: 6vmin;
+  }
+}
+.nav__trigger .bars {
+  position: relative;
+}
+.nav__trigger .bars, .nav__trigger .bars:before, .nav__trigger .bars:after {
+  width: 28px;
+  height: 4px;
+  background-color: #7a9367;
+  transition: 0.2s ease-in-out;
+  border-radius: 4px;
+}
+.nav__trigger .bars:before, .nav__trigger .bars:after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.nav__trigger .bars:before {
+  transform: translateY(-8px);
+}
+.nav__trigger .bars:after {
+  transform: translateY(8px);
+}
+.nav__trigger.is-active {
+  transform: rotate(-45deg);
+}
+.nav__trigger.is-active .bars:before, .nav__trigger.is-active .bars:after {
+  transform: translateX(0) rotate(-90deg);
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #d0d9ca;
+  transform: translate3d(0, 100%, 0);
+  transition: 0.55s cubic-bezier(0.645, 0.045, 0.355, 1);
+  will-change: transform;
+}
+.nav.is-active {
+  transform: translate3d(0, 0, 0);
+}
+
+.nav__content {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  padding: 2rem;
+  font-family: "Raleway", "Open Sans", sans-serif;
+  transform: translateY(-50%);
+}
+@media (min-width: 650px) {
+  .nav__content {
+    padding: 6vmin;
+  }
+}
+.nav__content a {
+  color: #181d15;
+}
+.nav__content.is-active a {
+  opacity: 1;
+}
+.nav__content.is-active .nav__list a,
+.nav__content.is-active .nav__social a {
+  transform: translateY(0);
+  transition: 0.5s ease-in-out;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(1) a {
+  transition-delay: 0s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(2) a {
+  transition-delay: 0.1s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(3) a {
+  transition-delay: 0.2s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(4) a {
+  transition-delay: 0.3s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(5) a {
+  transition-delay: 0.4s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(6) a {
+  transition-delay: 0.5s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(7) a {
+  transition-delay: 0.6s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(8) a {
+  transition-delay: 0.7s;
+}
+.nav__content.is-active .nav__list .nav__item:nth-of-type(9) a {
+  transition-delay: 0.8s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(1) a {
+  transition-delay: 0.5s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(2) a {
+  transition-delay: 0.55s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(3) a {
+  transition-delay: 0.6s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(4) a {
+  transition-delay: 0.65s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(5) a {
+  transition-delay: 0.7s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(6) a {
+  transition-delay: 0.75s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(7) a {
+  transition-delay: 0.8s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(8) a {
+  transition-delay: 0.85s;
+}
+.nav__content.is-active .nav__social .nav__item:nth-of-type(9) a {
+  transition-delay: 0.9s;
+}
+
+.nav__list,
+.nav__social {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav__list a,
+.nav__social a {
+  display: inline-block;
+  opacity: 0;
+  transition: 0.25s ease-in-out 0s;
+  will-change: transform, opacity;
+}
+
+.nav__list a {
+  font-size: 2rem;
+  line-height: 1.5;
+  transform: translateY(15px);
+}
+@media (min-width: 650px) {
+  .nav__list a {
+    font-size: 6vmin;
+  }
+}
+
+.nav__social {
+  overflow: hidden;
+  padding-top: 2rem;
+  font-size: 2.5rem;
+}
+@media (min-width: 650px) {
+  .nav__social {
+    margin-top: 2rem;
+  }
+}
+.nav__social li {
+  float: left;
+}
+.nav__social li:not(:last-of-type) {
+  margin-right: 1.5rem;
+}
+.nav__social a {
+  transform: translateY(-10px);
+}
+@media (min-width: 650px) {
+  .nav__social {
+    font-size: 5vmin;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <main class="main">
+    <section class="hero">
+        <a href="#" class="nav__trigger">
+            <div class="bars"></div>
+        </a>
+        
+        <div class="hero__content">
+            <h1 class="hero__heading">Split Screen<br>Slide-Out Menu</h1>
+            <h4 class="hero__subheading">By: <a href="http://kylebrumm.com" target="_blank">Kyle Brumm</a></h4>            
+        </div>
+    </section>
+    
+    <section class="content">
+        <article class="article">
+            <a href="" class="article__title">Vinegar Polaroid Tote Bag Vegan Street</a>
+            
+            <time class="article__time">NOVEMBER 15, 2015</time>
+            
+            <p class="article__content">
+                Seitan wayfarers bitters direct trade  keytar lomo fanny pack pop-up Carles yr forage drinking vinegar polaroid tote bag vegan street art next level Odd Future gentrify sustainable hella.   
+            </p>
+        </article>
+        
+        <article class="article">
+            <a href="" class="article__title">Tofu Vinyl Salvia Readymade Mixtape Viral</a>
+            
+            <time class="article__time">SEPTEMBER 29, 2015</time>
+            
+            <p class="article__content">
+                Retro keffiyeh flannel kogi asymmetrical Portland Etsy mumblecore craft beer occupy fap Neutra organic 3 wolf moon pour-over tofu vinyl salvia readymade mixtape viral 90's single-origin coffee Bushwick kale chips church-key art party Thundercats...
+            </p>
+        </article>
+        
+        <article class="article">
+            <a href="#" class="article__title">Umami Quinoa Blog Kitsch Gluten-Free Plaid Pug</a>
+            
+            <time class="article__time">AUGUST 17, 2015</time>
+            
+            <p class="article__content">
+                Before they sold out crucifix Kickstarter Godard Marfa chambray four loko wolf scenester Tumblr heirloom chia put a bird on it umami quinoa blog kitsch gluten-free plaid pug.
+            </p>
+        </article>
+        
+        <article class="article">
+            <a href="#" class="article__title">Chillwave Stumptown Leggings Raw Denim</a>            
+            <time class="article__time">AUGUST 05, 2015</time>
+            
+            <p class="article__content">
+                Intelligentsia pickled photo booth McSweeney's +1 actually Schlitz whatever 8-bit sriracha iPhone chillwave stumptown leggings raw denim Williamsburg food truck aesthetic narwhal authentic selvage Wes Anderson disrupt.
+            </p>
+        </article>
+        
+        <article class="article">
+            <a href="#" class="article__title">Shoreditch Cardigan Farm-to-Table Butcher</a>
+            
+            <time class="article__time">JULY 31, 2015</time>
+            
+            <p class="article__content">
+                Tonx PBR ethical banjo trust fund meggings fingerstache ennui ugh cornhole fixie meh try-hard Shoreditch cardigan farm-to-table butcher synth DIY irony Banksy paleo mustache.
+            </p>
+        </article>
+        
+        <article class="article">
+            <a href="#" class="article__title">Artisan Echo Park Gastropub Brunch</a>
+            
+            <time class="article__time">JULY 13, 2015</time>
+            
+            <p class="article__content">
+                Brooklyn cliche cray Blue Bottle skateboard distillery small batch master cleanse semiotics swag lo-fi High Life hoodie hashtag artisan Echo Park gastropub brunch.
+            </p>
+        </article>
+    </section>
+</main>
+
+<nav class="nav">
+    <div class="nav__content">
+        <ul class="nav__list">
+            <li class="nav__item"><a href="#">Sriracha</a></li>
+            <li class="nav__item"><a href="#">Wolf Moon</a></li>
+            <li class="nav__item"><a href="#">Raw Denim</a></li>
+            <li class="nav__item"><a href="#">Mumblecore</a></li>
+            <li class="nav__item"><a href="#">Fingerstache</a></li>
+        </ul>
+        
+        <ul class="nav__social">
+            <li class="nav__item"><a href="#"><i class="fa fa-facebook-square"></i></a></li>
+            <li class="nav__item"><a href="#"><i class="fa fa-twitter-square"></i></a></li>
+            <li class="nav__item"><a href="#"><i class="fa fa-instagram"></i></a></li>
+            <li class="nav__item"><a href="#"><i class="fa fa-pinterest-square"></i></a></li>
+        </ul>        
+    </div>
+</nav>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script id="rendered-js">
+var navigation = {
+  // Variables
+  $nav: document.querySelector('.nav'),
+  $navTrigger: document.querySelector('.nav__trigger'),
+  $navContent: document.querySelector('.nav__content'),
+  transitionEnd: 'webkitTransitionEnd otransitionend oTransitionEnd msTransitionEnd transitionend',
+
+  init: function () {
+    var self = this;
+
+    // Handle the transitions
+    self.$navTrigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!self.$navTrigger.classList.contains('is-active')) {
+        // .nav--trigger active
+        self.$navTrigger.classList.add('is-active');
+
+        // .nav active
+        if (!self.$nav.classList.contains('is-active')) {
+          self.$nav.classList.add('is-active');
+          self.$nav.addEventListener('transitionend', function (e) {
+            if (e.propertyName == 'transform' && self.$navTrigger.classList.contains('is-active')) {
+              self.$navContent.classList.add('is-active');
+            }
+          });
+        } else {
+          self.$navContent.classList.add('is-active');
+        }
+
+        // no-csstransitions fallback
+        if (document.documentElement.classList.contains('no-csstransitions')) {
+          self.$navContent.classList.add('is-active');
+        }
+      } else {
+        // .nav--trigger inactive
+        self.$navTrigger.classList.remove('is-active');
+
+        // .nav__content inactive
+        if (self.$navContent.classList.contains('is-active')) {
+          self.$navContent.classList.remove('is-active');
+          self.$navContent.addEventListener('transitionend', function (e) {
+            if (e.propertyName == 'opacity' && !self.$navTrigger.classList.contains('is-active')) {
+              // .nav inactive
+              self.$nav.classList.remove('is-active');
+            }
+          });
+        } else {
+          self.$nav.classList.remove('is-active');
+        }
+
+        // no-csstransitions fallback
+        if (document.documentElement.classList.contains('no-csstransitions')) {
+          self.$nav.classList.add('is-active');
+        }
+      }
+    });
+  } };
+
+
+navigation.init();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

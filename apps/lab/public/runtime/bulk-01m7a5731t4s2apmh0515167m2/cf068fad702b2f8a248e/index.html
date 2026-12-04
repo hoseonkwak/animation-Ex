@@ -1,0 +1,1100 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a5731t4s2apmh0515167m2/cf068fad702b2f8a248e/"><!-- Source and license: /runtime/bulk-01m7a5731t4s2apmh0515167m2/cf068fad702b2f8a248e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>@keyframers 2.0.0 Intro Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/team/keyframers/pen/omvVJV">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css">
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Orbitron:700");
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2B2E31;
+}
+
+body {
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  grid-template-rows: 1fr;
+}
+
+svg {
+  width: 2.5em;
+  display: block;
+  display: none;
+  opacity: 0;
+  position: relative;
+  z-index: 2;
+}
+svg path {
+  fill: #000 !important;
+}
+svg path[stroke] {
+  stroke: #000 !important;
+  fill: none !important;
+}
+svg path:last-child {
+  stroke: #FFF !important;
+}
+
+body:hover svg {
+  opacity: 0.1;
+}
+
+svg, .kf-logo.kf-logo {
+  font-size: 18vw;
+  grid-area: 1/1;
+}
+
+/* ---------------------------------- */
+.kf-bg {
+  position: absolute;
+  top: -50vmax;
+  right: -50vmax;
+  bottom: -45vmax;
+  left: -50vmax;
+  margin: auto;
+  width: 110vmax;
+  height: 110vmax;
+  z-index: 2;
+  opacity: 0.2;
+  mix-blend-mode: luminosity;
+}
+.kf-bg.small {
+  width: 60vmax;
+  height: 60vmax;
+  opacity: 0.3;
+}
+.kf-bg:before {
+  content: "";
+  display: block;
+  background-image: url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/39255/kf_waves.png");
+  background-size: cover;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  clip-path: polygon(0% 0%, 0% 100%, 15% 100%, 15% 15%, 85% 15%, 85% 85%, 15% 85%, 15% 100%, 100% 100%, 100% 0%);
+  transform: rotate(45deg);
+}
+
+/* ---------------------------------- */
+.kf-logo {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  margin-bottom: 0.35em;
+  font-size: 18vw;
+  display: flex;
+  align-items: center;
+}
+.kf-logo *,
+.kf-logo *:before,
+.kf-logo *:after {
+  box-sizing: inherit;
+}
+
+.kf-text {
+  font-family: "Orbitron", monospace;
+  font-weight: 700;
+  font-size: 0.4em;
+  color: #FFB909;
+  text-shadow: 0 0.1em 0 #000;
+  -webkit-font-smoothing: antialiased;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 1em;
+  white-space: nowrap;
+  z-index: 1;
+}
+.kf-text .the {
+  position: absolute;
+  top: 0;
+  left: 5.6em;
+  color: #FFF;
+  font-size: 0.2em;
+  z-index: -1;
+  text-shadow: 0 0.1em 0 #000;
+}
+
+/* ---------------------------------- */
+.kf-diamond {
+  transform: rotate(45deg);
+  border: solid 0.15em #FFB909;
+  width: 0.9em;
+  height: 0.9em;
+  z-index: 2;
+}
+
+.kf-diamond.center {
+  background: #FFB909;
+  width: 1em;
+  height: 1em;
+  margin: 0 -0.4em;
+}
+
+/* ---------------------------------- */
+.kf-diamond {
+  width: 0.93em;
+  height: 0.93em;
+}
+
+.kf-diamond.center {
+  margin: 0 -0.4em;
+}
+
+/* ---------------------------------- */
+.kf-k {
+  position: absolute;
+  z-index: 3;
+  color: transparent;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  font-size: 0.5em;
+  width: 1em;
+  height: 1em;
+  margin: auto;
+  display: flex;
+}
+
+.kf-k-line {
+  display: block;
+  width: 0.3em;
+  height: 1em;
+  background: #2B2E31;
+  margin-left: 0.15em;
+  margin-right: -0.17em;
+}
+
+.kf-k-arrow {
+  display: block;
+  position: relative;
+  height: 1em;
+  top: 0.25em;
+  left: 0.32em;
+  transform: rotate(-45deg);
+}
+.kf-k-arrow:before, .kf-k-arrow:after {
+  content: "";
+  display: block;
+  width: 0.3em;
+  height: 0.7em;
+  background: #2B2E31;
+}
+.kf-k-arrow:before {
+  width: 0.7em;
+  height: 0.3em;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ---------------------------------- */
+.kf-code-bg {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: 100vw;
+  height: 100vh;
+  font-size: 0.6vw;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  z-index: 1;
+  opacity: 0.15;
+  -moz-columns: 6;
+       columns: 6;
+  -moz-column-gap: 4em;
+       column-gap: 4em;
+  height: -moz-fit-content;
+  height: fit-content;
+}
+.kf-code-bg .word {
+  display: inline-block;
+  border-radius: 0.4em;
+  height: 0.8em;
+  min-width: 1em;
+  color: transparent;
+}
+.kf-code-bg .cm-1 {
+  background-color: #CDD3DE;
+}
+.kf-code-bg .cm-2 {
+  background-color: #65737e;
+}
+.kf-code-bg .cm-3 {
+  background-color: #c594c5;
+}
+.kf-code-bg .cm-4 {
+  background-color: #c594c5;
+}
+.kf-code-bg .cm-5 {
+  background-color: #99c794;
+}
+.kf-code-bg .cm-6 {
+  background-color: #ec5f67;
+}
+.kf-code-bg .cm-7 {
+  background-color: #fac863;
+}
+.kf-code-bg .cm-8 {
+  background-color: #99c794;
+}
+.kf-code-bg .cm-9 {
+  background-color: #6699cc;
+}
+.kf-code-bg .cm-10 {
+  background-color: #f99157;
+}
+.kf-code-bg .cm-11 {
+  background: rgba(236, 95, 103, 0.4);
+}
+.kf-code-bg .cm-12 {
+  background-color: #cdd3de;
+}
+.kf-code-bg .cm-13 {
+  background-color: #ec5f67;
+}
+.kf-code-bg .cm-14 {
+  background-color: #c594c5;
+}
+
+/* ---------------------------------- */
+*,
+*:before,
+*:after {
+  animation-duration: 7s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  animation-delay: 0.5s;
+  animation-fill-mode: both;
+  animation-iteration-count: infinite;
+}
+
+.kf-k {
+  animation-name: kf-k;
+  font-size: 2em;
+}
+@keyframes kf-k {
+  0%, 15%, 100% {
+    transform: scale(1);
+  }
+  34%, 88% {
+    transform: scale(0.25);
+    animationg-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+}
+
+.kf-k-line {
+  animation-name: kf-k-line;
+  animation-timing-function: cubic-bezier(0, 0.8, 0.3, 1);
+}
+@keyframes kf-k-line {
+  0%, 12% {
+    transform: translateY(-100vh);
+  }
+  18%, 88% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  93%, 100% {
+    transform: translateY(100vh);
+  }
+}
+
+.kf-k-arrow::before {
+  animation-name: kf-k-arrow-before;
+  transform-origin: left center;
+  animation-timing-function: cubic-bezier(0, 0.8, 0.3, 1);
+}
+@keyframes kf-k-arrow-before {
+  0% {
+    transform: translateX(100vw);
+  }
+  6%, 91% {
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  96%, 100% {
+    transform: translateX(-120vw);
+  }
+}
+
+.kf-k-arrow::after {
+  animation-name: kf-k-arrow-after;
+  transform-origin: center top;
+  animation-timing-function: cubic-bezier(0, 0.8, 0.3, 1);
+}
+@keyframes kf-k-arrow-after {
+  0%, 5% {
+    transform: translateY(100vh);
+  }
+  10%, 89% {
+    transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  94%, 100% {
+    transform: translateY(-120vh);
+  }
+}
+
+/* ---------------------------------- */
+.kf-diamond.center {
+  animation-name: kf-center-scale;
+}
+@keyframes kf-center-scale {
+  0%, 10% {
+    transform: rotate(270deg) scale(10);
+  }
+  35%, 88% {
+    transform: rotate(45deg) scale(1);
+  }
+  100% {
+    transform: rotate(-270deg) scale(10);
+  }
+}
+
+.kf-diamond.left {
+  animation-name: kf-diamond-left-side;
+  animation-timing-function: cubic-bezier(0, 0.7, 0.3, 1);
+}
+@keyframes kf-diamond-left-side {
+  0%, 30% {
+    transform: translateX(0.6em) rotate(45deg) scale(0.85);
+  }
+  60%, 100% {
+    transform: translateX(0) rotate(45deg) scale(1);
+  }
+}
+
+.kf-diamond.right {
+  animation-name: kf-diamond-right-side;
+  animation-timing-function: cubic-bezier(0, 0.7, 0.3, 1);
+}
+@keyframes kf-diamond-right-side {
+  0%, 30% {
+    transform: translateX(-0.6em) rotate(45deg) scale(0.85);
+  }
+  60%, 100% {
+    transform: translateX(0) rotate(45deg) scale(1);
+  }
+}
+
+/* ---------------------------------- */
+.kf-bg {
+  animation-name: kf-bg;
+  animation-timing-function: cubic-bezier(0, 0.7, 0.3, 1);
+}
+@keyframes kf-bg {
+  0%, 15% {
+    transform: scale(0.4) rotate(40deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.kf-bg.small {
+  animation-name: kf-bg-small;
+}
+@keyframes kf-bg-small {
+  0%, 20% {
+    transform: scale(0.4) rotate(-20deg);
+  }
+  100%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.kf-code-bg {
+  -webkit-mask-image: radial-gradient(#000 15%, transparent);
+          mask-image: radial-gradient(#000 15%, transparent);
+  -webkit-mask-position: center center;
+          mask-position: center center;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  animation-name: mask-move;
+  animation-timing-function: cubic-bezier(0, 0.4, 0.3, 1);
+}
+@keyframes mask-move {
+  0%, 20% {
+    opacity: 0;
+  }
+}
+
+/*.word {
+
+animation-name: kf-code-bg;
+animation-delay: calc(var(--random) * 1.4s);
+
+opacity: 0; //calc(var(--random) * .5);
+//   transform: scaleX(calc(var(--random) * .5));
+//   transform-origin: left center;
+@keyframes kf-code-bg {
+// 0% { transform: scale(0); } 
+70%, 100% { opacity: 1; } //transform: scaleX(1); }
+}
+} */
+/* ---------------------------------- */
+.kf-text .the {
+  animation-name: kf-the, kf-the-fade;
+  animation-timing-function: cubic-bezier(0, 0.7, 0.3, 1), linear;
+}
+@keyframes kf-the-fade {
+  0%, 40% {
+    opacity: 0;
+  }
+  65%, 100% {
+    opacity: 1;
+  }
+}
+@keyframes kf-the {
+  0%, 40% {
+    transform: translateX(-150%);
+  }
+  70%, 100% {
+    transform: translateX(0);
+  }
+}
+
+.kf-text {
+  perspective: 400px;
+}
+
+.kf-text .char {
+  animation-name: kf-text, kf-text-fade;
+  animation-timing-function: cubic-bezier(0, 0.8, 0.3, 1), linear;
+  animation-delay: calc( 0.5s + ( .15s * (1 - var(--distance-percent)) ) );
+}
+@keyframes kf-text-fade {
+  0%, 25%, 95%, 100% {
+    opacity: 0;
+  }
+  50%, 88% {
+    opacity: 1;
+  }
+}
+@keyframes kf-text {
+  0%, 25% {
+    transform: translate3d(calc(var(--char-offset) * .5em), 0.5em, 3em) rotateX(30deg);
+  }
+  80%, 86% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0.01, 0.8, 0.7);
+  }
+  96%, 100% {
+    transform: translate3d(calc(var(--char-offset) * .5em), 0em, 3em) rotateX(-30deg);
+  }
+}
+
+.two-oh {
+  perspective: 500px;
+}
+
+.two-oh .char {
+  animation-name: kf-two, kf-two-fade;
+  animation-timing-function: cubic-bezier(0.24, 0.83, 0.32, 0.99), linear;
+}
+.two-oh .char[data-char="."] {
+  animation-name: kf-two-fade;
+  animation-timing-function: linear;
+}
+@keyframes kf-two-fade {
+  0%, 40% {
+    opacity: 0;
+  }
+  60%, 100% {
+    opacity: 1;
+  }
+}
+@keyframes kf-two {
+  0%, 40% {
+    transform: translate3d(calc(var(--char-offset) * 1em), 0, -1em) rotateX(50deg);
+  }
+  70%, 100% {
+    transform: translate3d(0, 0, 0) rotateX(15deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="kf-bg"></div>
+<div class="kf-bg small"></div>
+
+<div class="kf-logo">
+
+  <div class="kf-diamond left"></div>
+  <div class="kf-diamond center"></div>
+  <div class="kf-diamond right"></div>
+
+  <div class="kf-k">
+    <span class="kf-k-line"></span>
+    <span class="kf-k-arrow"></span>
+  </div>
+
+
+  <div class="kf-text">
+    <span class="the">the</span>
+    <span data-splitting="">@keyframers</span>
+  </div>
+
+</div>
+
+<svg viewBox="0 0 122 68" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-miterlimit="1.5">
+  <path d="M33.807 6.788L6.654 33.941l27.153 27.153L60.96 33.941 33.807 6.788zM88.113 6.788L60.96 33.941l27.153 27.153 27.153-27.153L88.113 6.788z" fill="none" stroke="#ffde09" stroke-width="7.2"></path>
+  <path d="M60.96 0L27.019 33.941 60.96 67.882l33.941-33.941L60.96 0z" fill="#ffde09"></path>
+  <path d="M70.56 43.541l-9.6-9.6 9.6-9.6M55.68 21.941V46.11" fill="none" stroke="#333" stroke-width="7.2" stroke-linecap="butt"></path>
+</svg>
+
+
+<pre class="kf-code-bg">
+.house {
+  height: 225px;
+  width: 520px;
+}
+
+.house-label {
+  text-transform: uppercase;
+  font-weight: bold;
+  padding-left: calc(20px + 1ch);
+  font-size: 25px;
+  color: $color-primary;
+  margin: 30px 0 5px;
+  font-family: Arial Rounded MT Bold, Helvetica Neue, Helvetica, sans serif;
+  
+  &amp;:before, &amp;:after {
+    position: absolute;
+    text-align: right;
+    left: 0;
+    top: 0;
+    padding: 0 .5ch;
+    will-change: transform;
+  }
+  
+  &amp;:before {
+    content: attr(data-prev-rooms);
+  }
+  
+  &amp;:after {
+    content: attr(data-rooms);
+  }
+  
+  @for $i from 6 through 3 {
+    &amp;[data-rooms="#{$i}"][data-rooms-delta^="-"] {
+      &amp;:before {
+        animation: prev-label-up-#{$i} $duration $easing both;
+      }
+      &amp;:after {
+        animation: label-up-#{$i} $duration * 2 $easing both;
+      }
+    }
+
+    &amp;[data-rooms="#{$i}"]:not([data-rooms-delta^="-"]) {
+      &amp;:before {
+        animation: prev-label-down-#{$i} $duration $delay $easing both;
+      }
+      &amp;:after {
+        animation: label-down-#{$i} $duration * 2 $delay $easing both;
+      }
+    }
+
+    @keyframes prev-label-up-#{$i} {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-100%) scale(1.5);
+        opacity: 0;
+      }
+    }
+    @keyframes prev-label-down-#{$i} {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(100%) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    @keyframes label-up-#{$i} {
+      from {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+      50% {
+        transform: translateY(0) scale(1.5);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    @keyframes label-down-#{$i} {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      50% {
+        transform: translateY(0) scale(1.5);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  }
+}
+
+
+
+.house-wings {
+  position: absolute;
+  bottom: 0;
+  height: 125px;
+  
+  &amp;:before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    border: 5px solid $color-primary;
+    box-shadow: inset 0 15px $color-shadow;
+  }
+  
+  &amp;:after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 5px;
+    width: 100%;
+    background-color: $color-primary;
+    transform: scaleX(1.2)
+  }
+  
+  &gt; .house-roof {
+    height: 65px;
+    width: calc(100% + 40px);
+    left: -20px;
+    border-bottom: 5px solid $color-primary;
+    position: absolute;
+    bottom: 100%;
+    
+    &amp;:before, &amp;:after {
+      position: absolute;
+      height: 100%;
+      width: 50%;
+      background-color: $color-roof;
+      border: 5px solid $color-primary;
+      border-bottom: none;
+    }
+    
+    &amp;:before {
+      left: 0;
+      transform-origin: bottom left;
+      transform: skewX(-30deg);
+      border-right: none;
+    }
+    &amp;:after {
+      right: 0;
+      transform-origin: bottom right;
+      transform: skewX(30deg);
+      border-left: none;
+    }
+  }
+  
+  .house-ledge {
+    position: absolute;
+    bottom: -15px;
+    width: 100%;
+    height: 15px;
+    border: 5px solid $color-primary;
+    background-color: $color-ledge;
+  }
+}
+
+.house-facade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: 15px 0 rgba(darken($color-shadow, 20%), 0.2);
+  
+  &amp;:before, &amp;:after {
+    position: absolute;
+    height: 100%;
+    width: 50%;
+    background-color: #fff;
+    top: 0;
+    border-top: 5px solid $color-primary;
+    box-shadow: inset 0 calc(var(--front-width) / 6) $color-shadow;
+  }
+  
+  &amp;:before {
+    left: 0;
+    transform-origin: top left;
+    transform: skewY(-40deg);
+    border-left: 5px solid $color-primary;
+  }
+  
+  &amp;:after {
+    right: 0;
+    transform-origin: top right;
+    transform: skewY(40deg);
+    border-right: 5px solid $color-primary;
+  }
+}
+
+$wing-roof-moves: (
+  6: (
+    (origin: bottom left, transform: translateY(-10px) rotate(-5deg)),
+    (origin: bottom right, transform: translateY(-5px) rotate(2deg)),
+  ),
+  5: (
+    (origin: bottom right, transform: translateY(-20px) rotate(10deg)),
+    (origin: bottom left, transform: translateY(-10px) rotate(-2deg)),
+  ),
+  4: (
+    (origin: bottom left, transform: translateY(-15px) rotate(-10deg)),
+    (origin: bottom right, transform: translateY(-10px) rotate(2deg)),
+  ),
+  3: (
+    (origin: bottom right, transform: translateY(-20px) rotate(10deg)),
+    (origin: bottom left, transform: translateY(-10px) rotate(-2deg)),
+  ),
+);
+
+$front-roof-moves: (
+  6: (
+    (origin: bottom right, transform: translateY(-5px) rotate(5deg)),
+    (origin: bottom left, transform: translateY(-2px) rotate(-1deg)),
+  ),
+  5: (
+    (origin: bottom left, transform: translateY(-10px) rotate(-5deg)),
+    (origin: bottom right, transform: translateY(-5px) rotate(1deg)),
+  ),
+  4: (
+    (origin: bottom right, transform: translateY(-5px) rotate(10deg)),
+    (origin: bottom left, transform: translateY(-2px) rotate(-2deg)),
+  ),
+  3: (
+    (origin: bottom right, transform: translateY(-10px) rotate(-5deg)),
+    (origin: bottom left, transform: translateY(-5px) rotate(2deg)),
+  ),
+);
+
+$house-moves: (
+  6: (
+    (transform: scale(.95, 1.05)),
+    (transform: scale(.98, 1.02)),
+  ),
+  5: (
+    (transform: scale(.9, 1.2)),
+    (transform: scale(.95, 1.05)),
+  ),
+  4: (
+    (transform: scale(.9, 1.2)),
+    (transform: scale(.95, 1.05)),
+  ),
+  3: (
+    (transform: scale(.9, 1.2)),
+    (transform: scale(.95, 1.05)),
+  ),
+);
+
+$facade-moves: (
+  6: (
+    (transform: scale(.95, 1.05)),
+    (transform: scale(.98, 1.02)),
+  ),
+  5: (
+    (transform: scale(.9, 1.05)),
+    (transform: scale(.95, 1.02)),
+  ),
+  4: (
+    (transform: scale(.9, 1.05)),
+    (transform: scale(.95, 1.02)),
+  ),
+  3: (
+    (transform: scale(.9, 1.05)),
+    (transform: scale(.95, 1.02)),
+  ),
+);
+
+$chimney-moves: (
+  6: (
+    (transform: rotate(10deg) translateY(-15px)),
+    (transform: rotate(-5deg) translateY(-5px)),
+  ),
+  5: (
+    (transform: rotate(-10deg) translateY(-15px)),
+    (transform: rotate(5deg) translateY(-5px)),
+  ),
+  4: (
+    (transform: rotate(10deg) translateY(-15px)),
+    (transform: rotate(-5deg) translateY(-5px)),
+  ),
+  3: (
+    (transform: rotate(-10deg) translateY(-15px)),
+    (transform: rotate(5deg) translateY(-5px)),
+  ),
+);
+    
+$move-parts: (
+  wing-roof: $wing-roof-moves,
+  front-roof: $front-roof-moves,
+  house: $house-moves,
+  facade: $facade-moves,
+  chimney: $chimney-moves,
+);
+
+@function either($a, $b) {
+  @return if($a, $a, $b);
+}
+
+@each $part, $move-config in $move-parts {
+  @each $rooms, $moves in $move-config {
+    $move-1: nth($moves, 1);
+    $move-2: nth($moves, 2);
+  @keyframes #{$part}-#{$rooms}-move {
+      from {
+        transform-origin: either(map-get($move-1, origin), bottom center);
+      }
+      25% {
+        transform: map-get($move-1, transform);
+      }
+      50% {
+        transform-origin: either(map-get($move-1, origin), bottom center);
+        transform: none;
+      }
+      51% {
+        transform-origin: either(map-get($move-2, origin), bottom center);
+      }
+      75% {
+        transform-origin: either(map-get($move-2, origin), bottom center);
+        transform: map-get($move-2, transform);
+      }
+      to {
+        transform-origin: either(map-get($move-2, origin), bottom center);
+        transform: none;
+      }
+    }
+  }
+}
+
+@for $i from 6 through 3 {
+  [data-rooms="#{$i}"] {
+    .house-wings &gt; .house-roof {
+      animation: wing-roof-#{$i}-move $duration $delay $easing;
+    }
+    .house-front &gt; .house-gable {
+      animation: front-roof-#{$i}-move $duration $delay $easing;
+    }
+    .house-wings:before,
+    .house-left-wing,
+    .house-right-wing {
+      animation: house-#{$i}-move $duration $delay $easing;
+    }
+    .house-facade,
+    .house-front .house-window,
+    .house-doorway {
+      animation: facade-#{$i}-move $duration $delay $easing;
+    }
+    .house-chimney {
+      animation: chimney-#{$i}-move $duration $delay $easing;
+    }
+  }
+}
+
+
+.house-front {
+  position: absolute;
+  bottom: 0;
+  height: 160px;
+  
+  &gt; .house-window {
+    width: 60px;
+    height: 55px;
+    position: absolute;
+    left: calc(50% - 30px);
+    top: -10px;
+    
+    [data-rooms="4"] &amp;,
+    [data-rooms="3"] &amp; {
+      border-bottom-left-radius: 50% 40%;
+      border-bottom-right-radius: 50% 40%;
+      
+      &amp;:after {
+        display: none;
+      }
+    }
+    
+    [data-rooms="4"]:not([data-prev-rooms="3"]) &amp;,
+    [data-rooms="3"]:not([data-prev-rooms="4"]) &amp;,
+    [data-rooms="5"]:not([data-prev-rooms="6"]) &amp;,
+    [data-rooms="6"]:not([data-prev-rooms="5"]) &amp;,
+    {
+      &gt; .house-sparkle {
+        display: block;
+      }
+    }
+    
+    &gt; .house-sparkle {
+      display: none;
+    }
+  }
+  
+  .house-ledge {
+    height: 20px;
+    width: 20px;
+    position: absolute;
+    background: #000;
+    left: calc(50% - 10px);
+    background-color: $color-ledge;
+    border: 5px solid $color-primary;
+    transform: rotate(-45deg) translate(5px, -5px);
+    
+    &amp;:before, &amp;:after {
+      position: absolute;
+      width: calc(var(--front-width) / 1.25);
+      height: calc(100% + 10px);
+      top: -5px;
+      background-color: $color-ledge;
+      border: 5px solid $color-primary;
+    }
+    
+    &amp;:before {
+      right: 100%;
+      border-right: none;
+    }
+    &amp;:after {
+      left: 0;
+      transform-origin: left bottom;
+      transform: rotate(90deg) translate(-5px, 5px);
+      border-left: none;
+    }
+    
+  }
+}
+
+</pre>
+  <script src="https://unpkg.com/splitting/dist/splitting.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+Splitting();
+
+// Restart all animations on click
+var s = document.createElement('style');
+s.innerHTML = " *, *:before, *:after { animation: none !important; }";
+
+document.addEventListener('click', function () {
+  document.head.appendChild(s);
+  setTimeout(function () {
+    document.head.removeChild(s);
+  });
+});
+
+// Semi-randomized effect for the background
+function createElement(tagName, attributes, innerHTML) {
+  let el = document.createElement(tagName);
+  for (let key in attributes) {
+    if (attributes.hasOwnProperty(key)) {
+      el.setAttribute(key, attributes[key]);
+    }
+  }
+  el.innerHTML = innerHTML;
+  return el;
+};
+function Split(els) {
+
+  els = els.nodeName ? [els] : els[0].nodeName ? els : document.querySelectorAll(els);
+
+
+  return Array.prototype.map.call(els,
+  function (el) {
+
+    el.className += ' split-char';
+
+    var frag = new DocumentFragment();
+    var words = [];
+
+    var whiteSpace = /\s/;
+    var matcher = /(\s+|\S+)/gm;
+    var matches = el.innerText.match(matcher);
+    matches && matches.forEach(function (c, i) {
+
+      let isWhiteSpace = whiteSpace.test(c);
+      let el = isWhiteSpace ? document.createTextNode(c) :
+      createElement('span', {
+        class: 'word cm-' + Math.ceil(Math.random() * 14),
+        style: '--word-index: ' + i + '; --random: ' + Math.random() },
+      c);
+      frag.appendChild(el);
+      if (!isWhiteSpace) {words.push(el);}
+      // return isWhiteSpace ? null : el;
+      // '<span class="word" style="--word-index: '+ ( i )+'">' + c + '</span>';
+    });
+
+    el.style.setProperty('--total-words', words.length);
+    el.innerHTML = '';
+    el.appendChild(frag); //content.join('');
+    return el; //{ el: el, words: content }
+  });
+}
+
+Split('.kf-code-bg');
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

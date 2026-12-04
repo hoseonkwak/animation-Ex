@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48wfwwd8xbjphtc9d5khvcn/035102f47daa3f4c5634/"><!-- Source and license: /runtime/bulk-01m48wfwwd8xbjphtc9d5khvcn/035102f47daa3f4c5634/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Sliding text</title>
+
+    <link rel="canonical" href="https://codepen.io/nathantaylor/pen/WowbBE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css?family=Merriweather|Open+Sans:300,400" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+.swipe {
+  position: relative;
+  text-align: center;
+  height: 3em;
+}
+.swipe .sentence {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  z-index: 1;
+  color: transparent;
+}
+.swipe .sentence .line-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  color: transparent;
+  transition: color 1ms;
+  transition-delay: 500ms;
+}
+.swipe .sentence .line-wrap:nth-child(2) {
+  transition-delay: 666.6666666667ms;
+}
+.swipe .sentence .line-wrap:nth-child(3) {
+  transition-delay: 833.3333333333ms;
+}
+.swipe .sentence .line-wrap:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: #EBE8E1;
+  transform: translateX(-100%);
+  transform-origin: 0% 50%;
+}
+.swipe .sentence--show {
+  z-index: 2;
+}
+.swipe .sentence--show .line-wrap {
+  color: #333;
+}
+.swipe .sentence--show .line-wrap:after {
+  transform: translateX(100%);
+  transition: transform 1000ms ease-in-out;
+}
+.swipe .sentence--show .line-wrap:nth-child(2):after {
+  transition-delay: 166.6666666667ms;
+}
+.swipe .sentence--show .line-wrap:nth-child(3):after {
+  transition-delay: 333.3333333333ms;
+}
+
+body {
+  background: #F0CF61;
+  color: #333;
+  font-family: "Avenir", sans-serif;
+  font-weight: 100;
+  font-size: 5vw;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60vw;
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.sig {
+  position: fixed;
+  bottom: 5px;
+  right: 5px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: sans-serif;
+  color: rgba(0, 0, 0, 0.4);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="center">
+  <p class="swipe"> <span class="sentence sentence--show">Do you not think so far ahead? Because I've been thinking about forever</span><span class="sentence">I remember how I forget how you feel. How you were the first for me</span></p>
+</div><a class="sig" href="http://nathan.tokyo" target="_blank">NATHAN.TOKYO</a>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+    <script id="rendered-js">
+linePage();
+cycleText();
+
+function linePage() {
+
+  var splitMe = $('.sentence');
+
+  splitMe.each(function (index) {
+
+    var text = $(this).html();
+    var output = '';
+
+    //split all letters into spans
+    for (var i = 0, len = text.length; i < len; i++) {
+
+      output += '<span data-index="' + i + '">' + text[i] + '</span>';
+
+    }
+
+    //put it in the html
+    $(this).html(output);
+
+    //check the offset of each letter to figure out where the line breaks
+    var prev = 0;
+    var parts = [];
+    $(this).find('span').each(function (i) {
+      if ($(this).offset().top > prev) {
+        parts.push(i);
+        prev = $(this).offset().top;
+      }
+    });
+
+    parts.push(text.length);
+
+    //create final 
+    var finalOutput = '';
+
+    parts.forEach(function (endPoint, i) {
+      if (endPoint > 0) {
+        finalOutput += '<span data-line="' + i + '" class="line-wrap"><span class="line-inner">' + text.substring(parts[i - 1], parts[i]) + '</span></span>';
+      }
+    });
+
+    $(this).html(finalOutput);
+    $(this).addClass("lined");
+
+  });
+
+}
+
+function cycleText() {
+
+  setInterval(function () {
+
+    $('.sentence').toggleClass('sentence--show');
+
+  }, 4000);
+
+  setTimeout(function () {
+    $('.sentence').toggleClass('sentence--show');
+  }, 1000);
+
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

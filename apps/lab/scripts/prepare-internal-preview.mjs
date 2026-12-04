@@ -1,8 +1,14 @@
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, copyFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
+import { atomicJson } from './atomic-json.mjs'
+import {
+  dynamicAssetPath,
+  rewriteSnapshotAssets,
+  resolveStylesheetUrls,
+} from './snapshot-assets.mjs'
 import {
   manifestPath,
   releaseReportPath,
@@ -16,15 +22,34 @@ const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const policyVersion = 'opaque-snapshot-v1'
 const candidates = {}
+const writeImmutable = async (file, bytes) => {
+  try {
+    if (hash(await readFile(file)) === hash(bytes)) return
+  } catch {
+    /* New version. */
+  }
+  await writeFile(file, bytes)
+}
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.json': 'application/json',
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 }
 const license = (item) =>
   `MIT License\n\nCopyright (c) ${item.source.creatorName}\nOriginal: ${item.source.canonicalUrl}\nPublic Pen license: https://blog.codepen.io/documentation/licensing/\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n`
@@ -32,6 +57,57 @@ const license = (item) =>
 for (const item of manifest.items.filter(
   (record) => record.status === 'acquired' && record.source.licenseCode === 'MIT',
 )) {
+  if (item.legacyCompiled) {
+    let dependencies
+    try {
+      dependencies = JSON.parse(
+        await readFile(path.join(cache, item.slug, 'dependencies.json'), 'utf8'),
+      )
+    } catch {
+      continue /* Still waiting for this source's dependency checkpoint. */
+    }
+    const sourceSignature = hash(
+      JSON.stringify(item.files.map(({ path, sha256 }) => ({ path, sha256 }))),
+    )
+    if (dependencies.sourceSignature !== sourceSignature)
+      throw new Error('DEPENDENCY_SOURCE_MISMATCH: ' + item.slug)
+    Object.assign(item, {
+      codepenAssets: dependencies.codepenAssets,
+      externalOrigins: dependencies.externalOrigins,
+      stylesheets: dependencies.stylesheets,
+      dynamicAssetOrigins: dependencies.dynamicAssetOrigins ?? [],
+    })
+    try {
+      const observed = JSON.parse(
+        await readFile(path.join(cache, item.slug, 'observed-resources.json'), 'utf8'),
+      )
+      if (
+        observed.complete &&
+        observed.sourceSignature === sourceSignature &&
+        observed.sourceDocumentSha256 === item.sourceDocument.sha256 &&
+        observed.referenceUrl === item.referenceUrl
+      ) {
+        const successful = new Set(
+          observed.resources
+            .filter(
+              (resource) =>
+                resource.status >= 200 &&
+                resource.status < 300 &&
+                resource.frame === 'original-result-srcdoc',
+            )
+            .map((resource) => new URL(resource.url).origin),
+        )
+        item.externalOrigins = [
+          ...new Set([
+            ...item.externalOrigins,
+            ...observed.origins.filter((origin) => successful.has(origin)),
+          ]),
+        ].sort()
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+  }
   const files = [...item.files, ...(item.codepenAssets ?? []).filter((record) => record.path)]
   const version = hash(
     JSON.stringify({
@@ -39,6 +115,9 @@ for (const item of manifest.items.filter(
       files: files.map(({ path, sha256 }) => ({ path, sha256 })),
       origins: item.externalOrigins,
       source: item.source,
+      ...(item.dynamicAssetOrigins?.length
+        ? { dynamicAssetOrigins: item.dynamicAssetOrigins }
+        : {}),
     }),
   ).slice(0, 20)
   const prefix = `/runtime/${item.slug}/${version}`
@@ -50,8 +129,17 @@ for (const item of manifest.items.filter(
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
     if (/\.(html|css|m?js|svg)$/.test(file.path)) {
       let text = bytes.toString('utf8')
-      for (const asset of item.codepenAssets ?? [])
-        if (asset.path) text = text.replaceAll(asset.sourceUrl, prefix + asset.path)
+      if (
+        file.path.endsWith('.css') &&
+        (item.codepenAssets ?? []).some((asset) => asset.path === file.path)
+      )
+        text = resolveStylesheetUrls(text, file.resolutionUrl ?? file.sourceUrl)
+      text = rewriteSnapshotAssets(
+        text,
+        item.codepenAssets ?? [],
+        prefix,
+        item.dynamicAssetOrigins ?? [],
+      )
       for (const local of item.files) {
         text = text.replaceAll(item.rawOrigin + local.path, prefix + local.path)
         for (const quote of ['"', "'", '`'])
@@ -67,14 +155,44 @@ for (const item of manifest.items.filter(
     }
     const output = path.join(target, file.path)
     await mkdir(path.dirname(output), { recursive: true })
-    await writeFile(output, bytes)
+    await writeImmutable(output, bytes)
     outputs.push({ path: file.path, sha256: hash(bytes), bytes: bytes.length })
+    if (item.dynamicAssetOrigins?.includes(new URL(file.sourceUrl).origin)) {
+      const alias = dynamicAssetPath(file.sourceUrl)
+      if (alias) {
+        const aliasOutput = path.join(target, alias)
+        await mkdir(path.dirname(aliasOutput), { recursive: true })
+        await writeImmutable(aliasOutput, bytes)
+        outputs.push({ path: alias, sha256: hash(bytes), bytes: bytes.length })
+      }
+    }
   }
-  await writeFile(path.join(target, 'LICENSE.txt'), license(item))
+  const licenseText =
+    license(item) +
+    (item.sourceDocument?.resolvedCanonicalUrl &&
+    item.sourceDocument.resolvedCanonicalUrl !== item.source.canonicalUrl
+      ? '\nCurrent canonical: ' +
+        item.sourceDocument.resolvedCanonicalUrl +
+        '\nCurrent creator / copyright: ' +
+        new URL(item.sourceDocument.resolvedCanonicalUrl).pathname.split('/').at(-3) +
+        '\n'
+      : '') +
+    (item.codepenAssets ?? [])
+      .filter((asset) => asset.sourceCanonicalUrl)
+      .map(
+        (asset) =>
+          '\nAdditional public MIT dependency: ' +
+          asset.sourceCanonicalUrl +
+          '\nCopyright (c) ' +
+          new URL(asset.sourceCanonicalUrl).pathname.split('/').at(-3) +
+          '\nLicense: https://blog.codepen.io/documentation/licensing/\n',
+      )
+      .join('')
+  await writeImmutable(path.join(target, 'LICENSE.txt'), licenseText)
   outputs.push({
     path: '/LICENSE.txt',
-    sha256: hash(license(item)),
-    bytes: Buffer.byteLength(license(item)),
+    sha256: hash(licenseText),
+    bytes: Buffer.byteLength(licenseText),
   })
   candidates[item.slug] = {
     version,
@@ -83,12 +201,49 @@ for (const item of manifest.items.filter(
     files: outputs.map((file) => file.path),
     hashes: outputs,
     title: item.title,
+    provenance: {
+      canonicalUrl: item.source.canonicalUrl,
+      sourceDocument: item.sourceDocument ?? null,
+      publicEditorImport: item.publicEditorImport ?? null,
+      normalizationVersion: item.normalizationVersion ?? null,
+      inputs: files.map((file) => ({
+        path: file.path,
+        retrievalUrl: file.retrievalUrl ?? file.sourceUrl,
+        ...(file.sourceUrlPurpose
+          ? { resolutionBaseUrl: file.sourceUrl, sourceUrlPurpose: file.sourceUrlPurpose }
+          : {}),
+        sha256: file.sha256,
+        bytes: file.bytes,
+        ...(file.clientSha256
+          ? { clientSha256: file.clientSha256, clientFileId: file.clientFileId }
+          : {}),
+        ...(file.sourceDocument ? { sourceDocument: file.sourceDocument } : {}),
+        ...(file.sourceCanonicalUrl ? { sourceCanonicalUrl: file.sourceCanonicalUrl } : {}),
+        licenseCode:
+          file.sourceCanonicalUrl ||
+          (item.files.includes(file) && /\.(html|css|m?js|json|svg)$/.test(file.path))
+            ? 'MIT'
+            : null,
+      })),
+    },
+    ...(item.referenceUrl
+      ? {
+          referenceUrl: item.referenceUrl,
+          referenceFrame: item.referenceFrame,
+          ...(item.referenceUnavailable ? { referenceUnavailable: item.referenceUnavailable } : {}),
+        }
+      : {}),
   }
 }
 await mkdir(stage, { recursive: true })
-await writeFile(path.join(stage, 'catalog.json'), JSON.stringify(candidates, null, 2))
+await atomicJson(path.join(stage, 'catalog.json'), candidates)
 
 if (process.argv[2] === 'serve') {
+  let servedCatalog = candidates
+  const stagedVersions = new Map(
+    Object.entries(candidates).map(([slug, item]) => [slug + '/' + item.version, item]),
+  )
+  let catalogModified = (await stat(path.join(stage, 'catalog.json'))).mtimeMs
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://127.0.0.1:5175')
@@ -100,7 +255,14 @@ if (process.argv[2] === 'serve') {
         return
       }
       const [, , slug, version, ...parts] = url.pathname.split('/')
-      const item = candidates[slug]
+      const modified = (await stat(path.join(stage, 'catalog.json'))).mtimeMs
+      if (modified !== catalogModified) {
+        servedCatalog = JSON.parse(await readFile(path.join(stage, 'catalog.json'), 'utf8'))
+        for (const [key, record] of Object.entries(servedCatalog))
+          stagedVersions.set(key + '/' + record.version, record)
+        catalogModified = modified
+      }
+      const item = stagedVersions.get(slug + '/' + version)
       const file = '/' + parts.join('/')
       if (!item || item.version !== version || !item.files.includes(file))
         throw new Error('not found')
@@ -178,7 +340,12 @@ if (process.argv[2] === 'serve') {
       await mkdir(path.dirname(output), { recursive: true })
       await copyFile(path.join(stage, 'runtime', decision.slug, item.version, file), output)
     }
-    const { hashes, title, ...record } = item
+    const record = {
+      version: item.version,
+      canonicalUrl: item.canonicalUrl,
+      origins: item.origins,
+      files: item.files,
+    }
     const thumbnail = path.join(
       root,
       'public/self-hosted-thumbnails',
@@ -187,7 +354,7 @@ if (process.argv[2] === 'serve') {
     await mkdir(path.dirname(thumbnail), { recursive: true })
     await copyFile(path.join(stage, 'evidence', decision.slug, 'local-1280.png'), thumbnail)
     catalog[decision.slug] = record
-    console.log('published snapshot', title, hashes.length)
+    console.log('published snapshot', item.title, item.hashes.length)
   }
   if (!Object.keys(catalog).length) throw new Error('NO_RELEASE_READY_SNAPSHOTS')
   await writeFile(

@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-advanced-morph-interaction/f2941ea8dce25af9ea75/"><!-- Source and license: /runtime/gsap-advanced-morph-interaction/f2941ea8dce25af9ea75/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP 심화 인터랙션 데모</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/xbGyrxL">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  min-height: 200vh;
+  background: linear-gradient(180deg, #f0f0f0 0%, #e0e7ff 100%);
+  font-family: Arial, sans-serif;
+}
+
+.advanced-demo {
+  margin: 100vh auto 0 auto;
+  text-align: center;
+}
+#adv-svg {
+  margin: 30px auto;
+  display: block;
+}
+#adv-reset {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.adv-drag-box {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, #ff6f61 0%, #ffeb3b 100%);
+  color: #333;
+  font-size: 1.2rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  margin: 40px auto 0 auto;
+  cursor: grab;
+  user-select: none;
+  position: relative;
+  z-index: 10;
+  transition: background 0.3s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="advanced-demo">
+  <h2>GSAP 심화 인터랙션 데모</h2>
+  <svg id="adv-svg" width="220" height="220" viewBox="0 0 220 220">
+    <path id="adv-shape" fill="#667eea" d="M110,30 Q140,60 110,90 Q80,60 110,30 Z"></path>
+    <path id="adv-star" fill="none" stroke="none" d="M110,40 L125,90 L175,90 L135,120 L150,170 L110,140 L70,170 L85,120 L45,90 L95,90 Z"></path>
+  </svg>
+  <button id="adv-reset">리셋</button>
+  <div class="adv-drag-box" id="adv-drag">Drag me!</div>
+</div>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollSmoother.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/Draggable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flubber/0.4.2/flubber.min.js"></script>
+    <script id="rendered-js">
+// =========================
+// GSAP 심화 인터랙션 데모
+// =========================
+
+// 1. 스크롤에 따라 하트 → 별로 morph (변형)
+if (typeof flubber !== 'undefined' && flubber.interpolate) {
+  // 현재 하트와 별의 path 데이터를 가져옴
+  const heartPath = document.getElementById('adv-shape').getAttribute('d');
+  const starPath = document.getElementById('adv-star').getAttribute('d');
+
+  // flubber로 하트→별 path 간 인터폴레이션 함수 생성
+  let morph = flubber.interpolate(heartPath, starPath);
+
+  // GSAP 애니메이션: 스크롤에 따라 morph 진행
+  gsap.to({ t: 0 }, {
+    t: 1, // t는 0→1 사이 값을 애니메이션함 (morph 비율)
+    scrollTrigger: {
+      trigger: "#adv-svg", // 이 요소가 트리거가 됨
+      start: "top 80%", // 화면 상단에서 80% 지점일 때 시작
+      end: "top 20%", // 화면 상단에서 20% 지점일 때 끝
+      scrub: true, // 스크롤 위치에 따라 애니메이션 진행
+      markers: true // 디버그용 마커 표시 (개발 중에만 사용)
+    },
+    onUpdate: function () {
+      // morph 비율에 따라 새로운 path 생성 및 적용
+      const newPath = morph(this.targets()[0].t);
+      document.getElementById('adv-shape').setAttribute('d', newPath);
+    } });
+
+
+  // 2. 버튼 클릭 시 하트 모양으로 리셋
+  document.getElementById('adv-reset').addEventListener('click', function () {
+    gsap.to({ t: 1 }, {
+      t: 0, // 다시 t를 0으로 이동시켜 원래 하트 모양으로 복원
+      duration: 1, // 애니메이션 지속 시간 (초)
+      ease: "power1.inOut", // 부드러운 가감속 이징
+      onUpdate: function () {
+        const newPath = morph(this.targets()[0].t);
+        document.getElementById('adv-shape').setAttribute('d', newPath);
+      } });
+
+  });
+}
+
+// 3. 드래그 박스: 드래그하면 색상 변경
+if (window.Draggable) {
+  // Draggable 플러그인 등록
+  gsap.registerPlugin(Draggable);
+
+  Draggable.create("#adv-drag", {
+    type: "x,y", // X, Y 방향 모두 드래그 가능
+    bounds: ".advanced-demo", // 드래그 범위를 해당 컨테이너 내부로 제한
+    inertia: true, // 관성 효과 추가 (자연스러운 멈춤)
+    onPress: function () {
+      // 드래그 시작 시 배경색과 글자색 변경
+      this.target.style.background = "linear-gradient(135deg, #2196f3 0%, #9c27b0 100%)";
+      this.target.style.color = "#fff";
+    },
+    onRelease: function () {
+      // 드래그 종료 시 배경색 복구
+      this.target.style.background = "linear-gradient(135deg, #ff6f61 0%, #ffeb3b 100%)";
+      this.target.style.color = "#000";
+    } });
+
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48w88vxvxs31knvkrj97afm/42717efda0a7c558149c/"><!-- Source and license: /runtime/bulk-01m48w88vxvxs31knvkrj97afm/42717efda0a7c558149c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Splitted text reveal</title>
+
+    <link rel="canonical" href="https://codepen.io/supah/pen/VbJWeq">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100">
+  
+<style>
+body {
+  height: 100vh;
+  background: linear-gradient(15deg, #00a9f1, #cf00f1);
+  color: #fff;
+  position: relative;
+}
+body:before {
+  content: "CLICK";
+  font-family: "Roboto";
+  font-size: 15px;
+  color: white;
+  position: absolute;
+  z-index: 10;
+  right: 30px;
+  top: 30px;
+}
+@media (max-width: 480px) {
+  body:before {
+    top: auto;
+    bottom: 20px;
+    right: 20px;
+  }
+}
+
+h1 {
+  font-family: Roboto, sans-serif;
+  font-weight: 100;
+  font-size: 100px;
+  margin: 0;
+  padding: 30px;
+  text-transform: uppercase;
+}
+@media (max-width: 700px) {
+  h1 {
+    padding: 20px;
+    font-size: 40px;
+  }
+}
+h1 span {
+  display: inline-block;
+  transition: transform 0.6s cubic-bezier(0.65, 0.02, 0.23, 1);
+  transform: translate(20%, 100%);
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.1);
+}
+h1 span:before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateY(-40%);
+  transition: transform 0.6s cubic-bezier(0.65, 0.02, 0.23, 1);
+}
+h1 span.row {
+  overflow: hidden;
+  line-height: 0.9;
+  display: block;
+  transform: none;
+}
+h1 span.row:before {
+  display: none;
+}
+h1 .animate {
+  transform: translate(0, 0);
+}
+h1 .animate:before {
+  transform: translateY(100%);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!--
+
+Follow me on
+Dribbble: https://dribbble.com/supahfunk
+Twitter: https://twitter.com/supahfunk
+Codepen: https://codepen.io/supah/
+
+-->
+<h1 class="strip">
+  Work hard<br>
+  Do good<br>
+  Be incredible
+</h1><h1>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script id="rendered-js">
+$('.strip').each(function () {
+  var $t = $(this),
+  rows = $.trim($t.html()).split('<br>');
+
+  $t.html('');
+
+  $.each(rows, function (i, val) {
+    $('<span class="row"></span>').appendTo($t);
+
+    var letters = $.trim(val).split('');
+
+    $.each(letters, function (j, v) {
+      v = v == ' ' ? '&nbsp;' : v;
+      $('<span>' + $.trim(v) + '</span>').appendTo($('.row:last', $t));
+    });
+
+  });
+});
+
+$('body').click(function () {
+  for (i = 0; i < $('.strip span').length; i++) {if (window.CP.shouldStopExecution(0)) break;
+    (function (ind) {
+      setTimeout(function () {
+        $('.strip span:not(".row")').eq(ind).toggleClass('animate');
+      }, ind * 15);
+    })(i);
+  }window.CP.exitedLoop(0);
+}).click();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</h1></body></html>

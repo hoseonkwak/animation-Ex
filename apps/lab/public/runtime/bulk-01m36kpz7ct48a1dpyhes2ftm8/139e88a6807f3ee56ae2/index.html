@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kpz7ct48a1dpyhes2ftm8/139e88a6807f3ee56ae2/"><!-- Source and license: /runtime/bulk-01m36kpz7ct48a1dpyhes2ftm8/139e88a6807f3ee56ae2/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>SVG | Circle Randomize</title>
+
+    <link rel="canonical" href="https://codepen.io/tobiasdev/pen/mBMwzy">
+  
+  
+  
+  
+<style>
+* {
+  cursor: crosshair;
+}
+
+body {
+  background: #E91E63;
+  font-family: 'Abril Fatface', cursive;
+  color: #FFFFFF;
+}
+
+h1 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  text-align: center;
+  font-size: 3.2em;
+  letter-spacing: .03em;
+}
+
+svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+
+#circle {
+  transition: r 1s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  fill: #f9f9f9;
+  fill: #FFC107;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <svg viewBox="0 0 100 100">
+  <!-- The SVG size is related to 'viewBox' size (%). -->
+  <circle id="circle" cx="50" cy="50" r="25"></circle>
+</svg>
+
+<h1>Perfect Circle</h1>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css?family=Abril+Fatface" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script id="rendered-js">
+/*
+===============================================================
+
+Hi! Welcome to my little playground!
+
+My name is Tobias Bogliolo. 'Open source' by default and always 'responsive',
+I'm a publicist, visual designer and frontend developer based in Barcelona. 
+
+Here you will find some of my personal experiments. Sometimes usefull,
+sometimes simply for fun. You are free to use them for whatever you want 
+but I would appreciate an attribution from my work. I hope you enjoy it.
+
+===============================================================
+*/
+
+//Get distance between two points (coords):
+function getDistance(x1, y1, x2, y2) {
+  return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2)); //Distance.
+};
+
+//Function:
+function update(e) {
+  //Window center (array):
+  var winCenter = [$(window).width() / 2, $(window).height() / 2]; // => winCenter[width, height];
+  //Cursor position (array):
+  var cursorPos = [e.clientX, e.clientY]; //cursorPos[left, top];
+  //Find SVG 'viewBox' shorter side (circle size fit the shorter size of the 'viewBox'):
+  var viewBoxSize = Math.min(winCenter[0], winCenter[1]);
+  //Distance between circle center and mouse position (px):
+  var distancePx = getDistance(winCenter[0], winCenter[1], cursorPos[0], cursorPos[1]);
+  //Distance between circle center and mouse position (%):
+  //Multiply by 100 to get the diameter or multiply by 50 to get the radius.
+  var distancePercent = parseInt(distancePx / viewBoxSize * 50);
+  //Circle radius attribute update:
+  circle.setAttribute("r", distancePercent);
+  //Debug:
+  console.log(distancePercent);
+};
+
+//Event handler:
+$(window).mousemove(function (e) {
+  update(e);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdjz7xa9mch5z8yqshvbsc/ce88c88d931f97fdfc31/"><!-- Source and license: /runtime/bulk-01m4xdjz7xa9mch5z8yqshvbsc/ce88c88d931f97fdfc31/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Galactic Orbitals</title>
+
+    <link rel="canonical" href="https://codepen.io/tmrDevelops/pen/PqQKzJ">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+body{
+  width:100%;
+  margin:0;
+  overflow:hidden;
+  background:hsla(0,0%,0%,1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canv"></canvas>
+  
+    <script id="rendered-js">
+var c = document.getElementById('canv');
+var $ = c.getContext('2d');
+var w = c.width = window.innerWidth;
+var h = c.height = window.innerHeight;
+
+window.addEventListener('resize', function () {
+  c.width = w = window.innerWidth;
+  c.height = h = window.innerHeight;
+}, false);
+
+var num = w * h / 810;
+var arr = [];
+var i = 0;
+
+while (arr.length < num) {
+  arr.push({
+    x: Math.random() * w | 0,
+    y: Math.random() * h | 0,
+    vx: 0,
+    vy: 0 });
+
+}
+
+function _X(foo) {
+  return Math.sin(foo.y / 45) / 0.3;
+}
+
+function _Y(foo) {
+  return Math.sin(foo.x / 45) / 0.3;
+}
+
+function upd(bar) {
+  var n = arr[i];
+  n.x += n.vx;
+  n.y += n.vy;
+  if (n.x < 0) {
+    n.x = w + n.x;
+  } else if (n.x >= w) {
+    n.x -= w;
+  }
+
+  if (n.y < 0) {
+    n.y = h + n.y;
+  } else if (n.y >= h) {
+    n.y -= h;
+  }
+
+  n.vy = _Y(n);
+  n.vx = _X(n);
+}
+
+function draw(bar) {
+  var n = arr[i];
+  var col = 'hsla(' + i + ',90%, 60%, 1)';
+  //outer rings
+  $.beginPath();
+  $.fillStyle = col;
+  $.globalAlpha = .1;
+  $.arc(n.x, n.y, 15 / Math.max(n.vx * n.vx + n.vy * n.vy, 0.5), 0, 2 * Math.PI, 0);
+  $.closePath();
+  $.fill();
+  //inner rings
+  $.beginPath();
+  $.globalAlpha = 1;
+  $.fillStyle = col;
+  $.arc(n.x, n.y, 8 / Math.max(n.vx * n.vx + n.vy * n.vy, 0.8), 0, 2 * Math.PI, 0);
+  $.closePath();
+  $.fill();
+}
+
+function go() {
+  $.fillStyle = 'hsla(0,0%,0%,1)';
+  $.fillRect(0, 0, w, h);
+  for (i = 0; i < num; i++) {
+    upd(i);
+    draw(i);
+  }
+};
+
+run();
+function run() {
+  window.requestAnimationFrame(run);
+  go();
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

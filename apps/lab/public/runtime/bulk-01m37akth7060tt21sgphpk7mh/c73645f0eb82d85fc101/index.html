@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37akth7060tt21sgphpk7mh/c73645f0eb82d85fc101/"><!-- Source and license: /runtime/bulk-01m37akth7060tt21sgphpk7mh/c73645f0eb82d85fc101/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>SVG clip-path Hover Effect</title>
+
+    <link rel="canonical" href="https://codepen.io/noeldelgado/pen/PZJGLx">
+  <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,600" rel="stylesheet" type="text/css">
+
+  
+  
+  
+<style>
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  font-size: 13px;
+  font-family: "Source Sans Pro", sans-serif;
+  line-height: 1.618;
+  font-weight: 400;
+}
+
+body {
+  background-color: #2f3238;
+  color: #f5f5f5;
+}
+
+a {
+  color: #1abc89;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+p {
+  font-size: 1.2rem;
+  color: rgba(245, 245, 245, 0.5);
+}
+
+.small {
+  font-size: 1rem;
+  margin-top: 1em;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+
+header {
+  text-align: center;
+  padding-bottom: 3rem;
+}
+
+h1 {
+  font-size: 2.6rem;
+  line-height: 1.2em;
+  padding-bottom: 1rem;
+  font-weight: 600;
+}
+
+svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+circle {
+  transform-origin: 50% 50%;
+  transform: scale(0);
+  transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+text {
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  text-anchor: middle;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.svg-text {
+  fill: #545a64;
+}
+
+.svg-masked-text {
+  fill: white;
+}
+
+image {
+  transform: scale(1.1);
+  transform-origin: 50% 50%;
+  transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.items {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  width: 300px;
+  height: 200px;
+  margin: 5px;
+  cursor: pointer;
+  background-color: #3b3e46;
+  border-radius: 2px;
+  box-shadow: 0 5px 5px rgba(0, 0, 0, 0.02), inset 0 0px 0px 1px rgba(0, 0, 0, 0.07);
+  transform: translateZ(0);
+}
+
+.item:hover circle,
+.item:hover image {
+  transform: scale(1);
+}
+
+button {
+  width: 12px;
+  height: 12px;
+  border: none;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  border-radius: 1px;
+}
+button.dark {
+  background-color: #2f3238;
+}
+button.light {
+  background-color: #f9f9f9;
+}
+
+.options {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+.options button {
+  margin-left: 0.5rem;
+}
+
+.light {
+  background-color: #f9f9f9;
+  color: #1a1a1a;
+}
+.light p {
+  color: rgba(26, 26, 26, 0.5);
+}
+.light .item {
+  background: #f5f5f5;
+}
+.light .svg-text {
+  fill: rgba(0, 0, 0, 0.1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+  <header>
+    <h1>SVG clip-path Hover Effect</h1>
+    <p>
+      Attempt to re-create <a href="http://www.cjgammon.com/" target="_blank">CJ Gammon’s</a>
+      portfolio grid hover effect using SVG and CSS Transitions.
+    </p>
+    <p class="small">
+      <b>Note:</b> this is an experiment, it does not seem to work on Firefox 43.0.4
+      neither have touch support.
+      <br>Tested on Chrome 47.0.2526.106, Opera 34.0 and Safari 8.0.6.
+    </p>
+  </header>
+  <main>
+    <div class="items">
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-0">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            X-rays
+          </text>
+          <g clip-path="url(#clip-0)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-xrays.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              X-rays
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-1">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            Worms
+          </text>
+          <g clip-path="url(#clip-1)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-worms.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              Worms
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-2">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            Aurora
+          </text>
+          <g clip-path="url(#clip-2)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-aurora.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              Aurora
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-3">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            Angus
+          </text>
+          <g clip-path="url(#clip-3)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-angus.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              Angus
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-4">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            Huitzi
+          </text>
+          <g clip-path="url(#clip-4)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-huitzi.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              Huitzi
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-5">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            Dalí
+          </text>
+          <g clip-path="url(#clip-5)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-dali.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              Dalí
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-6">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            The Bride
+          </text>
+          <g clip-path="url(#clip-6)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-bride.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              The Bride
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-7">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            The Man
+          </text>
+          <g clip-path="url(#clip-7)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-man.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              The Man
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-8">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            D
+          </text>
+          <g clip-path="url(#clip-8)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-d.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              D
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-9">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            V
+          </text>
+          <g clip-path="url(#clip-9)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-v.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              V
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-10">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            V II
+          </text>
+          <g clip-path="url(#clip-10)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-v2.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              V II
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="item">
+        <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 200">
+          <defs>
+            <clipPath id="clip-11">
+              <circle cx="0" cy="0" fill="#000" r="150px"></circle>
+            </clipPath>
+          </defs>
+          <text class="svg-text" dy=".3em" x="50%" y="50%">
+            V III
+          </text>
+          <g clip-path="url(#clip-11)">
+            <image height="100%" preserveAspectRatio="xMinYMin slice" width="100%" xlink:href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/9473/i-v3.png"></image>
+            <text class="svg-masked-text" dy=".3em" x="50%" y="50%">
+              V III
+            </text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="options">
+  <button class="dark"></button>
+  <button class="light"></button>
+</div>
+  
+    <script id="rendered-js">
+/*
+ * Noel Delgado | @pixelia_me
+ */
+
+var items = [],
+point = document.querySelector('svg').createSVGPoint();
+
+function getCoordinates(e, svg) {
+  point.x = e.clientX;
+  point.y = e.clientY;
+  return point.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function changeColor(e) {
+  document.body.className = e.currentTarget.className;
+}
+
+function Item(config) {
+  Object.keys(config).forEach(function (item) {
+    this[item] = config[item];
+  }, this);
+  this.el.addEventListener('mousemove', this.mouseMoveHandler.bind(this));
+  this.el.addEventListener('touchmove', this.touchMoveHandler.bind(this));
+}
+
+Item.prototype = {
+  update: function update(c) {
+    this.clip.setAttribute('cx', c.x);
+    this.clip.setAttribute('cy', c.y);
+  },
+  mouseMoveHandler: function mouseMoveHandler(e) {
+    this.update(getCoordinates(e, this.svg));
+  },
+  touchMoveHandler: function touchMoveHandler(e) {
+    e.preventDefault();
+    var touch = e.targetTouches[0];
+    if (touch) return this.update(getCoordinates(touch, this.svg));
+  } };
+
+
+[].slice.call(document.querySelectorAll('.item'), 0).forEach(function (item, index) {
+  items.push(new Item({
+    el: item,
+    svg: item.querySelector('svg'),
+    clip: document.querySelector('#clip-' + index + ' circle') }));
+
+});
+
+[].slice.call(document.querySelectorAll('button'), 0).forEach(function (button) {
+  button.addEventListener('click', changeColor);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

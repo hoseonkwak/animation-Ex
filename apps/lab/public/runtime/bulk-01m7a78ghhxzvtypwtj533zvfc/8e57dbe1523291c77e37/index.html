@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a78ghhxzvtypwtj533zvfc/8e57dbe1523291c77e37/"><!-- Source and license: /runtime/bulk-01m7a78ghhxzvtypwtj533zvfc/8e57dbe1523291c77e37/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Fill-'er-Up Loading Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/Orangestar/pen/xGWvXv">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+/* If you're copying this pen for your project, these are the keyframes you're interested in! You'll have to prefix it yourself. */
+@keyframes grow-up {
+  0% {
+    transform: translate(0, 100%);
+  }
+  33% {
+    transform: translate(0, 0);
+  }
+  67% {
+    transform: translate(0, -100%);
+  }
+  100% {
+    transform: translate(0, -100%);
+  }
+}
+
+@keyframes toast-popup {
+  0% {
+    transform: translate(0, 100%);
+  }
+  10% {
+    transform: translate(0, 0);
+  }
+  90% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(0, 100%);
+  }
+}
+
+/* global */
+body {
+  font-family: sans-serif;
+}
+
+/* modifiers */
+
+.big {
+  font-weight: 900;
+  font-size: 20px;
+}
+
+a {
+  color: orange;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* toast styles */
+#toast {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 5px;
+  background: #22222F;
+  color: white;
+  font-size: 16px;
+  transform: translate(0, 100%);
+  z-index: 999
+}
+
+#toast.popped {
+  animation: toast-popup 6s;
+}
+
+/* button styles */
+button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #F88;
+  border: none;
+  color: white;
+  font-size: 7vw;
+  text-transform: uppercase;
+  padding: 5px;
+  box-shadow: 0 10px 0 0 #FBB;
+  font-weight: bold;
+  transition: all 0.15s;
+}
+
+button:hover {
+  transform: translate(-50%, -55%);
+  box-shadow: 0 13px 0 0 #FBB;
+}
+
+button:active {
+  transform: translate(-50%, -35%);
+  box-shadow: 0 0 0 0 #FBB;
+}
+
+button:focus {
+  outline: none;
+  background: #F44;
+}
+
+/* loading div styles. If you're copying this pen for your project, these are the styles you should be interested in!
+
+WARNING: Note it's not prefixed! You might want to check the compiled version! */
+
+#loading span {
+  position: absolute;
+  z-index: 99;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 7vw;
+}
+
+#loading {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: #F44;
+  z-index: 10;
+  transform: translate(0, 100%);
+  transition: transform 1s;
+  overflow: hidden;
+}
+
+#loading::before {
+  content: '';
+  position: absolute;
+  left: 0%;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: #FF4;
+  z-index: 20;
+  transform: translate(0, 100%);
+  animation: grow-up 4s infinite;
+}
+
+#loading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0%;
+  top: 0;
+  bottom: 0;
+  background: #44F;
+  z-index: 30;
+  transform: translate(0, 100%);
+  animation: grow-up 4s infinite;
+  animation-delay: 1.25s;
+}
+
+#loading.animate {
+  transform: translate(0, 0);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <button>Do a thing</button>
+<div id="loading"><span>Hold up...</span></div>
+<div id="toast"><span class="big">Nice.</span> <span class="info">You did a thing.</span> <a>Undo it here.</a></div>
+  
+    <script id="rendered-js">
+/* This is all just to start and stop the animation. Technically, the animation itself only uses CSS. */
+
+document.querySelector("button").addEventListener("click", function () {activateLoadAnim(false);}, false);
+
+document.querySelector("a").addEventListener("click", function () {activateLoadAnim(true);}, false);
+
+function activateLoadAnim(undo) {document.querySelector("#loading").classList.remove("animate");
+  document.querySelector("button").blur();
+  document.querySelector("#loading").classList.add("animate");document.querySelector("#toast").classList.remove("popped");
+  setTimeout(stopAnim, 5000);
+  if (undo) {
+    document.querySelector("#toast .big").textContent = 'Alright.';
+    document.querySelector("#toast .info").textContent = 'We undid that thing.';
+    document.querySelector("#toast a").style.display = "none";
+  } else
+  {
+    document.querySelector("#toast .big").textContent = 'Nice.';
+    document.querySelector("#toast .info").textContent = 'You did a thing.';
+    document.querySelector("#toast a").style.display = "inline";
+  }
+}
+
+function stopAnim() {
+  document.querySelector("#loading").classList.remove("animate");
+  document.querySelector("#toast").classList.add("popped");
+  setTimeout(cleanup, 6000);
+}
+
+function cleanup() {
+  document.querySelector("#toast").classList.remove("popped");
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

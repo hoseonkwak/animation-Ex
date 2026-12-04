@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/"><!-- Source and license: /runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Animated Continuous Sections with GSAP Observer</title>
+
+    <link rel="canonical" href="https://codepen.io/GreenSock/pen/XWzRraJ">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/a1e95f154443d9cb99c1a0b6.css">
+  
+<style>
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+a {
+  color: var(--color-surface-white);
+  text-decoration: none;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  color: var(--light);
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: clamp(1rem, 6vw, 10rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  margin-right: -0.5em;
+  width: 90vw;
+  max-width: 1200px;
+  text-transform: none;
+}
+
+header {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  width: 100%;
+  z-index: 3;
+  height: 7em;
+  font-size: clamp(0.66rem, 2vw, 1rem);
+  letter-spacing: 0.5em;
+}
+
+section {
+  height: 100%;
+  width: 100%;
+  top: 0;
+  position: fixed;
+  visibility: hidden;
+}
+section .outer,
+section .inner {
+  width: 100%;
+  height: 100%;
+  overflow-y: hidden;
+}
+section .bg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  background-size: cover;
+  background-position: center;
+}
+section .bg h2 {
+  z-index: 999;
+}
+section .bg .clip-text {
+  overflow: hidden;
+}
+
+.first .bg {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.1) 100%), url("/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/a7e2e33e43fb5f6073330283.jpg");
+}
+
+.second .bg {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.1) 100%), url("/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/ca2fd5c0184d1cd24234af75.jpg");
+}
+
+.third .bg {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.1) 100%), url("/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/b2e50b2ceec6d8aeaf2cf336.jpg");
+}
+
+.fourth .bg {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.1) 100%), url("/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/4cda63c3635f801b16553fc0.jpg");
+}
+
+.fifth .bg {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.1) 100%), url("/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/ca1cf571b3ec297b5ef30b76.jpg");
+  background-position: 50% 45%;
+}
+
+h2 * {
+  will-change: transform;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!--
+Sections animate in and out on scroll. Scroll up or down and the sections will wrap around after hitting the start or end. Uses GSAP for the animations.
+-->
+
+<header>
+  <div>Animated Sections</div>
+  <div><a href="https://codepen.io/BrianCross/pen/PoWapLP">Original Inspiration</a></div>
+</header>
+<section class="first">
+  <div class="outer">
+    <div class="inner">
+      <div class="bg one">
+        <h2 class="section-heading">Scroll down</h2>
+      </div>
+    </div>
+  </div>
+
+</section>
+<section class="second">
+  <div class="outer">
+    <div class="inner">
+      <div class="bg">
+        <h2 class="section-heading">Animated with GSAP</h2>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="third">
+  <div class="outer">
+    <div class="inner">
+      <div class="bg">
+        <h2 class="section-heading">GreenSock</h2>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="fourth">
+  <div class="outer">
+    <div class="inner">
+      <div class="bg">
+        <h2 class="section-heading">Animation platform</h2>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="fifth">
+  <div class="outer">
+    <div class="inner">
+      <div class="bg">
+        <h2 class="section-heading">Keep scrolling</h2>
+      </div>
+    </div>
+  </div>
+</section>
+  <script src="/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/1eba9997e5720a4984ceb78e.js"></script>
+<script src="/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/d536774a69d8cc08100ab2ac.js"></script>
+<script src="/runtime/bulk-01m36dg61bj039t8ymgn40emgr/d977b214b08588c56d41/__codepen_assets__/478caaac08cdd177c083f886.js"></script>
+    <script id="rendered-js">
+gsap.registerPlugin(Observer, SplitText);
+
+let sections = document.querySelectorAll("section"),
+images = document.querySelectorAll(".bg"),
+headings = gsap.utils.toArray(".section-heading"),
+outerWrappers = gsap.utils.toArray(".outer"),
+innerWrappers = gsap.utils.toArray(".inner"),
+splitHeadings = headings.map(heading => new SplitText(heading, { type: "chars,words,lines", linesClass: "clip-text" })),
+currentIndex = -1,
+wrap = gsap.utils.wrap(0, sections.length),
+animating;
+
+gsap.set(outerWrappers, { yPercent: 100 });
+gsap.set(innerWrappers, { yPercent: -100 });
+
+function gotoSection(index, direction) {
+  index = wrap(index); // make sure it's valid
+  animating = true;
+  let fromTop = direction === -1,
+  dFactor = fromTop ? -1 : 1,
+  tl = gsap.timeline({
+    defaults: { duration: 1.25, ease: "power1.inOut" },
+    onComplete: () => animating = false });
+
+  if (currentIndex >= 0) {
+    // The first time this function runs, current is -1
+    gsap.set(sections[currentIndex], { zIndex: 0 });
+    tl.to(images[currentIndex], { yPercent: -15 * dFactor }).
+    set(sections[currentIndex], { autoAlpha: 0 });
+  }
+  gsap.set(sections[index], { autoAlpha: 1, zIndex: 1 });
+  tl.fromTo([outerWrappers[index], innerWrappers[index]], {
+    yPercent: i => i ? -100 * dFactor : 100 * dFactor },
+  {
+    yPercent: 0 },
+  0).
+  fromTo(images[index], { yPercent: 15 * dFactor }, { yPercent: 0 }, 0).
+  fromTo(splitHeadings[index].chars, {
+    autoAlpha: 0,
+    yPercent: 150 * dFactor },
+  {
+    autoAlpha: 1,
+    yPercent: 0,
+    duration: 1,
+    ease: "power2",
+    stagger: {
+      each: 0.02,
+      from: "random" } },
+
+  0.2);
+
+  currentIndex = index;
+}
+
+Observer.create({
+  type: "wheel,touch,pointer",
+  wheelSpeed: -1,
+  onDown: () => !animating && gotoSection(currentIndex - 1, -1),
+  onUp: () => !animating && gotoSection(currentIndex + 1, 1),
+  tolerance: 10,
+  preventDefault: true });
+
+
+gotoSection(0, 1);
+
+// original: https://codepen.io/BrianCross/pen/PoWapLP
+// horizontal version: https://codepen.io/GreenSock/pen/xxWdeMK
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37akty4rzxmcs8t6ep4eag4/351ee13afe3c1e0dc96e/"><!-- Source and license: /runtime/bulk-01m37akty4rzxmcs8t6ep4eag4/351ee13afe3c1e0dc96e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>CSS-only directionally aware hover</title>
+
+    <link rel="canonical" href="https://codepen.io/giana/pen/YZWjQy">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Sans:300&amp;text=0123456789HIabdeghlmnorstuvwx">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Sans:400">
+  
+<style>
+/* The magic */
+.col {
+  overflow: hidden;
+  position: relative;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  /* 
+    Visibility delay gives the previously hovered element time to slide out before disappearing.
+    Remove the `visibility` transition to slide in current element without sliding out previous element
+  */
+  transition: all 0.275s ease-in-out, visibility 0s 0.275s;
+  visibility: hidden;
+  will-change: transform;
+  transform: translateY(100%);
+}
+
+.row:hover ~ .row .slide {
+  transform: translateY(-100%);
+}
+.row:hover .slide {
+  transform: translateX(100%);
+}
+.row:hover .col:hover ~ .col .slide {
+  transform: translateX(-100%);
+}
+.row:hover .col:hover .slide {
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Pen styling */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #fefefe;
+  color: #333;
+  font: 14px/1.5 "Fira Sans", sans-serif;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 300;
+  margin: 1.5em 0.5rem 1em;
+  text-align: center;
+}
+
+.container {
+  margin: 0 auto;
+  padding: 2rem;
+  max-width: 1200px;
+}
+
+.row {
+  display: flex;
+}
+
+.col {
+  color: #fff;
+  flex: 1 1 auto;
+  min-height: 260px;
+  position: relative;
+}
+.col h2 {
+  font-weight: 300;
+  font-size: 1.33333rem;
+  line-height: 1.25;
+  margin: 0;
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 0;
+}
+
+.col:nth-child(2) {
+  min-width: 20%;
+}
+
+.col:nth-child(4) {
+  min-width: 33%;
+}
+
+.col:nth-child(3) + .col:nth-child(3) {
+  min-width: 50%;
+}
+
+.photo-container {
+  background: #0f0523 50% 50%/cover;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transition: 1s;
+  transform-origin: bottom right;
+}
+.photo-container::before {
+  background: linear-gradient(transparent, rgba(67, 17, 51, 0.5), #000320);
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.col:hover .photo-container {
+  transform: scale(1.25);
+}
+
+.slide {
+  background: rgba(25, 1, 21, 0.8);
+  padding: 0 1.5rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <h1>Hover around the boxes below</h1>
+<div class="container">
+  <div class="row">
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=25);"></div>
+      <h2>Image 25 </h2>
+      <div class="slide">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=79);"></div>
+      <h2>Image 79 </h2>
+      <div class="slide">
+        <p>Autem possimus perspiciatis, eaque quos repudiandae modi labore sed repellat dolorum magnam praesentium expedita esse tempore saepe nulla.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=231);"></div>
+      <h2>Image 231 </h2>
+      <div class="slide">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=292);"></div>
+      <h2>Image 292 </h2>
+      <div class="slide">
+        <p>Quam molestiae ipsa sapiente mollitia, nobis.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=57);"></div>
+      <h2>Image 57 </h2>
+      <div class="slide">
+        <p>Autem possimus perspiciatis, eaque quos repudiandae modi labore sed repellat dolorum magnam praesentium expedita esse tempore saepe nulla.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=33);"></div>
+      <h2>Image 33 </h2>
+      <div class="slide">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=139);"></div>
+      <h2>Image 139 </h2>
+      <div class="slide">
+        <p>Autem possimus perspiciatis, eaque quos repudiandae modi labore sed repellat dolorum magnam praesentium expedita esse tempore saepe nulla.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="photo-container" style="background-image:url(https://source.unsplash.com/600x250/?sig=275);"></div>
+      <h2>Image 275 </h2>
+      <div class="slide">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+      </div>
+    </div>
+  </div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

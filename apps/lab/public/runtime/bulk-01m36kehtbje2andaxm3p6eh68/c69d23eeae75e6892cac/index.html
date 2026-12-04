@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kehtbje2andaxm3p6eh68/c69d23eeae75e6892cac/"><!-- Source and license: /runtime/bulk-01m36kehtbje2andaxm3p6eh68/c69d23eeae75e6892cac/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Direction Aware Cursor</title>
+
+    <link rel="canonical" href="https://codepen.io/dev_loop/pen/VwLaygo">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat&amp;display=swap&quot;rel=&quot;stylesheet">
+  
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100%;
+}
+
+body {
+  background: #beebe9;
+  overflow: hidden;
+}
+
+.cursor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  transition: transform 150ms ease;
+}
+.cursor svg {
+  width: 100%;
+  height: 100%;
+}
+
+.support {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 10px;
+  display: flex;
+}
+.support a {
+  margin: 0 10px;
+  color: #333333;
+  font-size: 1.8rem;
+  backface-visibility: hidden;
+  transition: all 150ms ease;
+}
+.support a:hover {
+  transform: scale3d(1.1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="cursor">
+	<svg>
+		<use xlink:href="#cursor"></use>
+	</svg>
+</div>
+
+<div class="support">
+	<a href="https://twitter.com/DevLoop01" target="_blank"><i class="fab fa-twitter-square"></i></a>
+	<a href="https://dribbble.com/devloop01" target="_blank"><i class="fab fa-dribbble"></i></a>
+</div>
+
+<svg style="display: none;">
+	<symbol viewBox="0 0 28 28" id="cursor">
+		<g transform="rotate(23.183768,14.619298,18.982449)">
+			<rect x="12.5" y="13.6" transform="matrix(0.9221,-0.3871,0.3871,0.9221,-5.7605,6.5909)" width="2" height="8"></rect>
+			<polygon points="9.2,7.3 9.2,18.5 12.2,15.6 12.6,15.5 17.4,15.5 "></polygon>
+		</g>
+	</symbol>
+</svg>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.1.1/gsap.min.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+document.body.style.cursor = "none";
+
+const cursor = document.querySelector(".cursor");
+let mouse = { x: 0, y: 0 };
+let oldPos = { x: 0, y: 0 };
+let prevAngle;
+
+window.addEventListener("mousemove", e => {
+  mouse.x = e.pageX;
+  mouse.y = e.pageY;
+  let degreesToRotate = calculateAngle(oldPos, mouse);
+  prevAngle = degreesToRotate;
+  updateCursor(mouse, degreesToRotate);
+  oldPos = { x: mouse.x, y: mouse.y };
+});
+
+function updateCursor(newPos, angle) {
+  cursor.style.left = `${newPos.x}px`;
+  cursor.style.top = `${newPos.y}px`;
+  cursor.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+}
+
+function calculateAngle(prevPos, newPos) {
+  let radians = Math.atan2(newPos.x - prevPos.x, -(newPos.y - prevPos.y));
+  let degree = radians * (180 / Math.PI);
+  if (newPos.x - prevPos.x == 0 || newPos.y - prevPos.y == 0) {
+    return prevAngle;
+  }
+  return degree;
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
