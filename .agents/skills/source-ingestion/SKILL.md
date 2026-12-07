@@ -67,3 +67,12 @@ npm run ingest:wsss:fixture --workspace @kwak-motion/lab
 - 원본 Pen ID와 제작자가 함께 있는 `codepen` 임베드만 수집한다. Pen 없는 글은 별도 제외 수로 기록하고, 구조가 잘못된 글이 5개 또는 10%를 초과하면 중지한다.
 - 글 본문은 파싱 중에만 사용하고 저장하지 않는다. 출처 글 URL·제목·원본 CodePen URL만 후보에 넣는다. Section 태그는 미확정 제안이다.
 - 공개 WordPress `tags` ID에서 Section을 추가 추론할 수 있지만 `confirmed=0`으로 둔다. 기존 후보 보강은 수동 workflow의 `refresh_tags`로만 수행하며, 기본 예약 실행은 checkpoint를 따라 완료 글을 건너뛴다.
+
+## 자체 실행 보류 항목의 재검증
+
+- 영상·JavaScript 애니메이션의 캡처 시점 차이를 코드 오류와 구분한다. 자동 반복·음소거 영상은 원본과 내부 실행 모두 2.5초·3초의 실제 영상 프레임으로 맞춘다. seek 완료·디코딩 준비·영상 길이·실제 시점을 기록하며 실패를 빈 영상으로 처리하지 않는다.
+- 프레임 생략이 비교를 왜곡하는 예제에는 양쪽 모두 `VERIFY_CLOCK_MODE=frame-stepped`로 검증한다. 항목별 120초 제한·오류 0·픽셀 차이 5%는 유지한다. 고부하로 완료하지 못하면 검증 실패로 남긴다.
+- 새 캡처 방식으로 통과한 항목은 `node apps/lab/scripts/self-hosted-catalog.mjs repeat`로 동일 버전·아티팩트·시계 방식에서 다시 검사한다. 두 실행이 모두 통과한 증거만 `repeatValidation`에 기록한다. `summarize` 후 `publish`하며 첫 통과와 재실행 실패를 섞어 성공으로 만들지 않는다.
+- `capture-font-vendors.mjs capture`는 원본 코드가 선언한 제한된 CDN 라이브러리만 대상으로 한다. 고정 버전 URL, package.json의 이름·버전·MIT, 실제 LICENSE 파일과 SHA-256을 확인한다. 내부 폰트가 있는 CSS를 같은 패키지의 선언된 경로에서 읽을 수 있다. 원본 파일 서명이 일치할 때만 스냅샷에 합친다.
+- 라이선스·패키지 메타데이터·원본 라이브러리·폰트 바이트를 보존하고 공개 패키지에 저작권 고지를 포함한다. data: 폰트, unsafe-eval, allow-same-origin을 허용해 오류를 감추지 않는다. 출처·버전·라이선스가 불확실하면 보류한다.
+- 실제 출처 요청 전에 수집 fixture를 통과시킨다. 새 403·429에서는 중지하며 인증 정보나 다른 실행 위치를 이용해 우회하지 않는다. 반복 검사 증거는 `SELF_HOSTED_CATALOG_REPEAT_VALIDATION.json`, 외부 폰트 수선 입력은 `SELF_HOSTED_FONT_VENDOR_REPAIRS.json`에 남긴다.

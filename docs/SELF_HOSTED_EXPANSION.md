@@ -41,6 +41,7 @@ node apps/lab/scripts/self-hosted-catalog.mjs stage
 node apps/lab/scripts/self-hosted-catalog.mjs serve
 # 서버가 열린 동안 실행한다.
 node apps/lab/scripts/self-hosted-catalog.mjs verify
+node apps/lab/scripts/self-hosted-catalog.mjs repeat
 node apps/lab/scripts/self-hosted-catalog.mjs publish
 ```
 
@@ -90,6 +91,7 @@ node apps/lab/scripts/self-hosted-catalog.mjs dependencies
 node apps/lab/scripts/self-hosted-catalog.mjs stage
 # 별도 터미널의 serve를 유지한 채 실행한다.
 node apps/lab/scripts/self-hosted-catalog.mjs verify
+node apps/lab/scripts/self-hosted-catalog.mjs repeat
 node apps/lab/scripts/self-hosted-catalog.mjs summarize
 node apps/lab/scripts/self-hosted-catalog.mjs publish
 ```
@@ -178,3 +180,20 @@ node apps/lab/scripts/self-hosted-catalog.mjs publish
 - [최종 운영 증거](evidence/SELF_HOSTED_CATALOG_FINAL_REPAIRS_PRODUCTION.json)는 `1840bb5`의 1,981개 전부와 실행 파일 4,735개·CSP·썸네일을 대조한다. Orion's Galaxy와 스크롤 음악 예제의 PC 1280×800·모바일 390×844 상세·모달 실행 및 닫기 후 iframe 제거를 확인했다. CodePen 실행 도메인을 차단한 상태에서 내부 실행의 CodePen 요청은 0건이다. 이 표본 검사를 모든 인터랙션의 육안 검수로 표현하지 않는다.
 - 최종 로컬 검증은 182개 단위·계약·수집 검사, format·lint와 앞선 타입·build 검사다. Firefox 연습 화면은 로컬 44개와 최종 CI에서 통과했다. 임시 수집 수신기와 패키지 검증 서버는 종료했고 원본 캐시·개별 실패 증거·기존 사용자 `.tmp/`는 보존했다.
 - 전체 전환은 미완료다. 남은 1,028개를 삭제하거나 검증 완료로 표시하지 않는다. 96개 원본 미확보, 원본의 오류·리소스 소실, 실제 원본 비교가 없는 새 편집기, sandbox와 충돌하는 기능, 픽셀 차이 및 실행 실패는 개별 증거와 다음 수선 대상으로 남긴다.
+
+## 시점 비교와 외부 폰트 수선 · 2026-12-08
+
+- 기준 커밋 `baff553`의 자체 실행 1,981개·미전환 1,028개에서 이어갔다. 원본 코드·새 공개 예제 수를 추가 확보한 작업으로 집계하지 않는다.
+- 자동 반복·음소거 배경 영상은 브라우저의 가상 시계만 고정해도 영상 프레임이 달라졌다. 원본과 내부 모두 2.5초·3초의 seek 완료, 디코딩 준비, 길이·실제 재생 시점을 대조한다. YIKES!는 두 viewport에서 영상 시점을 맞추자 픽셀 차이가 0이 됐다. 실제 서비스의 영상 재생이나 실행 코드를 정지시키는 변경은 아니다.
+- 프레임 생략에 따른 JavaScript·WebGL 위치 차이를 확인해 3D 표본과 추가 24개·159개를 프레임 단위로 평가했다. 원본과 내부에 같은 시계를 사용하며 CSS 두 시점·픽셀 차이 5%·오류 0·항목별 120초 제한은 유지한다. 고부하 시간 초과는 원본 코드가 삭제됐거나 실제 오류가 있다는 증거로 쓰지 않는다.
+- `application/font-ttf` MIME도 실제 폰트 magic을 확인해 추출한다. 외부 라이브러리가 주입하는 데이터 폰트는 선언된 CDN 패키지의 고정 버전 JS·CSS와 package.json·MIT LICENSE를 확인해 파일로 보관한다. 보안 정책에 data: 폰트를 추가하지 않는다. 원본 파일 서명과 패키지 메타데이터·파일 해시·라이선스를 보존하고 라이선스 경로를 실행 패키지에 포함한다.
+- 짧은 패키지 URL이 긴 버전별 CSS 주소의 앞부분까지 덮어쓰던 문제와, 내부에 추출한 폰트 경로를 외부 CSS의 CDN 경로로 다시 해석하던 문제를 수정했다. 새 폰트 수선 패키지에만 정확한 URL 치환·내부 폰트 경로 보존을 적용하고 버전 입력에 변환 방식을 기록한다. 기존 검증 패키지의 변환 방식을 일괄 변경하지 않는다.
+- 새 통과분은 같은 버전·아티팩트·시계 방식으로 재실행했다. [재검증 증거](evidence/SELF_HOSTED_CATALOG_REPEAT_VALIDATION.json)의 첫 묶음은 24개 중 20개가 두 번 통과했고 4개는 다시 보류됐다. 폰트 주소 수선 후 추가 1개도 두 번 통과했다. 배포기는 `repeatValidation`의 버전·해시·시계 방식이 맞아야 허용한다. 0/0 기록은 검사 대상이 없는 실행이다.
+- 최종 통과 대상은 **2,002개**, 이번 순증은 **21개**다. 미전환 **1,007개**는 미확보 96개·실행 보류 675개·실행 후 화면 비교 보류 236개다. 공개 전체 3,009개, 확보 2,913개는 그대로다. 기존 1,557개에서의 누적 전환 증가는 445개이며 전체 전환 완료는 아니다.
+- 배포 실행 파일은 4,790개다. 운영 반영 여부는 후속 CI·배포·실제 API/파일 대조를 별도로 기록한다. [외부 폰트 수선 입력](evidence/SELF_HOSTED_FONT_VENDOR_REPAIRS.json)은 라이브러리 확보와 실제 예제 검증 통과를 구분한다. 원본 비교가 없는 Viscous Liquid와 원본 이미지 404가 남은 대시보드는 라이브러리를 확보해도 보류한다.
+
+외부 폰트 원인을 확인할 때는 수집 fixture를 통과한 뒤 다음 읽기 전용 확보 명령을 사용한다. 선언한 패키지·버전·MIT를 확인할 수 없는 라이브러리는 보관 대상으로 확대하지 않는다.
+
+```powershell
+node apps/lab/scripts/capture-font-vendors.mjs capture
+```

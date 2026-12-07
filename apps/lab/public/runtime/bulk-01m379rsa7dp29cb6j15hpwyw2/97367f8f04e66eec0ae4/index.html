@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m379rsa7dp29cb6j15hpwyw2/97367f8f04e66eec0ae4/"><!-- Source and license: /runtime/bulk-01m379rsa7dp29cb6j15hpwyw2/97367f8f04e66eec0ae4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Just another star animation</title>
+
+    <link rel="canonical" href="https://codepen.io/ImBaedin/pen/byEvLQ">
+  
+  
+  
+  
+<style>
+html, body, canvas {
+  margin: 0px;
+  height: 100vh;
+  font-size: 0;
+}
+
+#punch {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: white;
+  background-color: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 30px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-weight: 300;
+  border: 1px solid transparent;
+  padding: 5px 20px;
+  transition: all 350ms;
+}
+
+#punch:hover {
+  border: 1px solid white;
+}
+
+.loading-logo {
+  position: absolute;
+  height: 100px;
+  width: 100px;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.25), rgba(10, 3, 70, 0.25));
+  background-size: 400% 400%;
+  border-radius: 360px;
+  padding: 50px;
+  -webkit-animation: loadLogoBack 41s ease infinite;
+  -moz-animation: loadLogoBack 41s ease infinite;
+  animation: loadLogoBack 41s ease infinite;
+}
+.loading-logo svg {
+  height: 100%;
+  width: 100%;
+  fill: white;
+  stroke: white;
+}
+.loading-logo svg path {
+  fill: white;
+  stroke: white;
+}
+.loading-logo svg * {
+  fill: white !important;
+  stroke: white;
+}
+.loading-logo:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 360px;
+  animation: pulse 2s ease-out infinite;
+  border: 0px solid transparent;
+}
+.loading-logo:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 360px;
+  animation: pulseBig 2s ease-out infinite;
+  border: 0px solid transparent;
+}
+
+@keyframes pulse {
+  0% {
+    border: 0px solid rgba(255, 255, 255, 0.5);
+    top: 0px;
+    left: 0px;
+  }
+  90% {
+    border: 25px solid rgba(255, 255, 255, 0);
+    top: -25px;
+    left: -25px;
+  }
+}
+@keyframes pulseBig {
+  0% {
+    border: 0px solid rgba(255, 255, 255, 0.5);
+    top: 0px;
+    left: 0px;
+  }
+  90% {
+    border: 50px solid rgba(255, 255, 255, 0);
+    top: -50px;
+    left: -50px;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="loading-logo">
+        <svg height="200" width="200" fill="#000000" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve"><g><g><g><path d="M35.6,66.5c2.2,2.2,1.4,6.4-1.8,9.6c-3.7,3.8-12.7,6.2-13.1,6.3l-1.5,0.4l0.4-1.5c0.1-0.4,2.8-9.6,6.3-13     c1.9-1.9,4.3-3,6.4-3C33.6,65.2,34.7,65.7,35.6,66.5z"></path><path d="M80.8,19.8l0,1.7c0,14.8-2.9,25.9-17,38.9c0.2,7-1.9,12.6-6.4,17.1L56,78.9l-8.7-12.8c-3,1.3-7.2,0.2-10.2-2.8     C34,60.2,33,56,34.3,53l-12.8-8.8l1.5-1.4c4.5-4.5,10.2-6.6,17.2-6.3c13.1-14,24.2-16.8,39-16.7L80.8,19.8z M66.7,40.3     c0.1-3.5-2.6-6.5-6.2-6.7c-3.5-0.2-6.5,2.6-6.7,6.2c-0.1,3.5,2.6,6.5,6.2,6.7S66.5,43.9,66.7,40.3z"></path></g></g></g></svg>
+    </div>
+<button id="punch">PUNCH IT CHEWIE</button>
+<canvas id="canvas"></canvas>
+  
+    <script id="rendered-js">
+class AstroLoad {
+  constructor(canvas) {
+    if (!canvas) {
+      console.log('Need a valid canvas element.');
+      return;
+    }
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.particles = [];
+
+    this.settings = {
+      startCount: 200,
+      starColor: '#FFFFFF',
+      spawnInterval: 15,
+      lightSpeedSpawnInterval: 0,
+      fadeInTime: 500,
+      fadeInDelay: 1750,
+      spawnRadius: 100,
+      minStarSize: 1,
+      maxStarSize: 2,
+      starTravelTime: 5000 };
+
+
+    window.addEventListener('resize', this.resize.bind(this));
+    this.resize();
+
+    this.lightSpeed = false;
+    this.lastParticle = 0;
+    this.gradientOpacity = 1;
+  }
+
+  animate() {
+    const ctx = this.ctx;
+
+    if (!this.lightSpeed) {
+      if (this.gradientOpacity < 1) {
+        this.gradientOpacity += 0.01;
+      } else
+      {
+        ctx.clearRect(0, 0, this.width, this.height);
+      }
+    } else
+    {
+      if (this.gradientOpacity > .08) {
+        this.gradientOpacity -= 0.02;
+      }
+    }
+
+    var gradient = ctx.createLinearGradient(0, 0, this.height / 2, this.width);
+
+    gradient.addColorStop(0, rgbaFromHex('#360033', this.gradientOpacity));
+    gradient.addColorStop(1, rgbaFromHex('#0b8793', this.gradientOpacity));
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+
+    this.particles.forEach((p, ind) => {
+      p.update();
+
+      if (p.percDone > 1) {
+        this.particles.splice(ind, 1);
+      } else
+      if (p.end < Date.now()) {
+        this.particles.splice(ind, 1);
+      };
+    });
+
+    this.particles.forEach(p => {
+      p.draw();
+    });
+
+
+    if (this.lightSpeed && this.lastParticle + this.settings.lightSpeedSpawnInterval < Date.now()) {
+      this.lastParticle = Date.now();
+      this.newParticle();
+    } else
+    if (this.lastParticle + this.settings.spawnInterval < Date.now()) {
+      this.lastParticle = Date.now();
+      this.newParticle();
+    }
+
+
+    requestAnimationFrame(this.animate.bind(this));
+  }
+
+  toggleLightSpeed(on) {
+    if (on == true) {
+      this.lightSpeed = true;
+    } else
+    if (on == false) {
+      this.lightSpeed = false;
+    } else
+    {
+      this.lightSpeed = !this.lightSpeed;
+    }
+
+    this.particles.forEach(p => {
+      p.lightSpeed = this.lightSpeed;
+    });
+  }
+
+  start() {
+    var particles = [];
+    for (var i = 0; i < this.settings.startCount; i++) {
+      var pSet = {
+        settings: this.settings,
+        width: this.width,
+        height: this.height,
+        ctx: this.ctx,
+        first: true };
+
+      var p = new Particle(pSet);
+      particles.push(p);
+    }
+
+    this.particles = particles;
+
+    this.animate();
+  }
+
+  newParticle() {
+    var pSet = {
+      settings: this.settings,
+      width: this.width,
+      height: this.height,
+      ctx: this.ctx,
+      lightSpeed: this.lightSpeed };
+
+    var p = new Particle(pSet);
+    this.particles.push(p);
+  }
+
+  resize() {
+    var p = this.canvas.parentElement;
+    this.canvas.width = p.clientWidth;
+    this.canvas.height = p.clientHeight;
+    this.width = p.clientWidth;
+    this.height = p.clientHeight;
+  }}
+
+
+
+class Particle {
+  constructor(pSet) {
+    this.pSet = pSet;
+    this.ctx = pSet.ctx;
+    this.settings = pSet.settings;
+    this.lightSpeed = pSet.lightSpeed;
+
+    this.x = randomBetween(this.pSet.width / 2 - this.settings.spawnRadius, this.pSet.width / 2 + this.settings.spawnRadius);
+    this.y = randomBetween(this.pSet.height / 2 - this.settings.spawnRadius, this.pSet.height / 2 + this.settings.spawnRadius);
+    this.r = randomBetween(this.settings.minStarSize, this.settings.maxStarSize);
+
+    this.ox = this.x;
+    this.oy = this.y;
+
+    var headStart = 0;
+    if (pSet.first) {
+      headStart = randomBetween(0, this.settings.starTravelTime);
+    } else
+    {
+      headStart = this.settings.starTravelTime * .1;
+    }
+
+    this.start = Date.now() - headStart;
+    this.end = Date.now() + this.settings.starTravelTime + headStart;
+    this.fadeInDelay = this.settings.fadeInDelay * randomFloatBetween(.75, 1);
+    this.acc = .5;
+    this.speed = 0;
+
+    this.lx = this.x;
+    this.ly = this.y;
+
+    this.update = this.update.bind(this);
+  }
+
+  update() {
+    if (this.end < Date.now()) {
+      return;
+    }
+    var width = this.pSet.width;
+    var height = this.pSet.height;
+
+    var travelTime = this.settings.starTravelTime;
+
+
+
+    if (this.lightSpeed) {
+      this.speed += this.acc;
+    } else
+    {
+      if (this.speed > 0) {
+        this.speed -= this.acc;
+      }
+    }
+
+    this.start -= this.speed;
+
+    var percDone = (Date.now() - this.start) / travelTime;
+    this.percDone = percDone;
+
+
+    var c = EasingFunctions.easeInCubic(percDone);
+
+    var dtc = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
+
+    var p = getPointBetweenPoints({ x: width / 2, y: height / 2 }, { x: this.ox, y: this.oy }, c * dtc);
+    this.lx = this.x;
+    this.ly = this.y;
+    this.x = p.x;
+    this.y = p.y;
+  }
+
+  draw() {
+    var rgb = hexToRgb(this.settings.starColor);
+    var opacity = 0;
+
+    opacity = (Date.now() - this.start - this.fadeInDelay) / this.settings.fadeInTime;
+
+
+    var color = getRGBA(rgb.r, rgb.g, rgb.b, opacity);
+
+    this.ctx.fillStyle = color;
+
+    var r = this.r * (this.percDone * 2);
+
+    // this.ctx.beginPath();
+    // this.ctx.arc(this.x,this.y, r, 0, Math.PI*2);
+    // this.ctx.fill();
+
+
+    this.ctx.strokeStyle = color;
+    this.ctx.lineWidth = r;
+    this.ctx.beginPath();
+    this.ctx.moveTo(this.lx, this.ly);
+    this.ctx.lineTo(this.x, this.y);
+    this.ctx.stroke();
+  }}
+
+
+function getPointBetweenPoints(p1, p2, d) {
+  var dist = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+  var t = d / dist;
+  return {
+    x: (1 - t) * p1.x + t * p2.x,
+    y: (1 - t) * p1.y + t * p2.y };
+
+}
+
+var extend = function (out) {
+  out = out || {};
+
+  for (var i = 1; i < arguments.length; i++) {
+    if (!arguments[i])
+    continue;
+
+    for (var key in arguments[i]) {
+      if (arguments[i].hasOwnProperty(key))
+      out[key] = arguments[i][key];
+    }
+  }
+
+  return out;
+};
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randomFloatBetween(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function hexToRgb(hex) {
+  var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16) } :
+  null;
+}
+
+function rgbaFromHex(hex, a) {
+  var rgb = hexToRgb(hex);
+
+  return getRGBA(rgb.r, rgb.g, rgb.b, a);
+}
+
+function getRGBA(r, g, b, a) {
+  return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a + ')';
+}
+
+EasingFunctions = {
+  // no easing, no acceleration
+  linear: function (t) {return t;},
+  // accelerating from zero velocity
+  easeInQuad: function (t) {return t * t;},
+  // decelerating to zero velocity
+  easeOutQuad: function (t) {return t * (2 - t);},
+  // acceleration until halfway, then deceleration
+  easeInOutQuad: function (t) {return t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t;},
+  // accelerating from zero velocity 
+  easeInCubic: function (t) {return t * t * t;},
+  // decelerating to zero velocity 
+  easeOutCubic: function (t) {return --t * t * t + 1;},
+  // acceleration until halfway, then deceleration 
+  easeInOutCubic: function (t) {return t < .5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;},
+  // accelerating from zero velocity 
+  easeInQuart: function (t) {return t * t * t * t;},
+  // decelerating to zero velocity 
+  easeOutQuart: function (t) {return 1 - --t * t * t * t;},
+  // acceleration until halfway, then deceleration
+  easeInOutQuart: function (t) {return t < .5 ? 8 * t * t * t * t : 1 - 8 * --t * t * t * t;},
+  // accelerating from zero velocity
+  easeInQuint: function (t) {return t * t * t * t * t;},
+  // decelerating to zero velocity
+  easeOutQuint: function (t) {return 1 + --t * t * t * t * t;},
+  // acceleration until halfway, then deceleration 
+  easeInOutQuint: function (t) {return t < .5 ? 16 * t * t * t * t * t : 1 + 16 * --t * t * t * t * t;} };
+
+
+var canvas = document.getElementById('canvas');
+var loadBoi = new AstroLoad(canvas);
+
+loadBoi.start();
+loadBoi.toggleLightSpeed();
+
+setTimeout(() => {
+  loadBoi.toggleLightSpeed();
+}, 2000);
+
+document.getElementById('punch').addEventListener('click', () => {
+  loadBoi.toggleLightSpeed();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

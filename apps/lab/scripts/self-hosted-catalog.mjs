@@ -89,6 +89,7 @@ const scripts = {
   stage: ['prepare-internal-preview.mjs'],
   serve: ['prepare-internal-preview.mjs', 'serve'],
   verify: ['verify-internal-preview.mjs'],
+  repeat: ['repeat-internal-preview.mjs'],
   publish: ['prepare-internal-preview.mjs', 'publish'],
   'acquire-legacy': ['acquire-legacy-previews.mjs'],
   dependencies: ['prepare-legacy-dependencies.mjs'],
@@ -109,5 +110,5 @@ else if (scripts[command]) {
   process.exitCode = result.status ?? 1
 } else
   throw new Error(
-    '사용법: self-hosted-catalog.mjs inventory | acquire | acquire-legacy | dependencies | audit | import-editor | runtime | stage | serve | verify | summarize | publish',
+    '사용법: self-hosted-catalog.mjs inventory | acquire | acquire-legacy | dependencies | audit | import-editor | runtime | stage | serve | verify | repeat | summarize | publish',
   )

@@ -5,12 +5,17 @@ import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { createHash } from 'node:crypto'
 import { atomicJson } from './atomic-json.mjs'
+import { synchronizeAutoplayVideos, mediaCapturesMatch } from './preview-media.mjs'
 import {
   stageDirectory as stage,
   releaseReportPath as reportPath,
   fullCatalog,
 } from './self-hosted-paths.mjs'
 const catalog = JSON.parse(await readFile(path.join(stage, 'catalog.json'), 'utf8'))
+const clockMode = process.env.VERIFY_CLOCK_MODE ?? 'fast-forward'
+if (!['fast-forward', 'frame-stepped'].includes(clockMode)) throw new Error('INVALID_CLOCK_MODE')
+const advanceClock = (page, time) =>
+  clockMode === 'frame-stepped' ? page.clock.runFor(time) : page.clock.fastForward(time)
 const browser = await chromium.launch()
 const report = {
   checkedAt: new Date().toISOString(),
@@ -84,6 +89,8 @@ try {
       const result = {
         slug,
         validator: report.validator,
+        mediaValidator: 'autoplay-loop-same-frame-v1',
+        clockMode,
         version: item.version,
         artifactSha256: createHash('sha256').update(JSON.stringify(item.hashes)).digest('hex'),
         files: item.hashes,
@@ -129,6 +136,7 @@ try {
               await page.clock.pauseAt(new Date('2026-12-03T00:00:01.000Z'))
             }
             const errors = []
+            const mediaFrames = {}
             const blocked = []
             if (!original)
               await page.route('**/*', async (route) => {
@@ -243,7 +251,7 @@ try {
             if (fullCatalog) {
               await page.waitForLoadState('networkidle', { timeout: 30000 })
               await scope.locator('body').evaluate(() => document.fonts.ready.then(() => true))
-              await page.clock.fastForward(2500)
+              await advanceClock(page, 2500)
             } else await page.waitForTimeout(2500)
             const settle = async (time) => {
               if (!fullCatalog) return
@@ -270,10 +278,13 @@ try {
               })
               for (const url of broken) errors.push('IMAGE_DECODE_FAILED: ' + url)
               await page.waitForLoadState('networkidle', { timeout: 30000 })
+              mediaFrames[time] = await scope
+                .locator('body')
+                .evaluate(synchronizeAutoplayVideos, time)
             }
             await settle(2500)
             if (fullCatalog) {
-              await page.clock.fastForward(32)
+              await advanceClock(page, 32)
               await settle(2500)
             }
             const content = await scope.locator('body').evaluate(() => ({
@@ -291,7 +302,7 @@ try {
             const first = original
               ? await originalSurface.screenshot({ timeout: 30000 })
               : await page.locator('iframe').screenshot({ timeout: 30000 })
-            if (fullCatalog) await page.clock.fastForward(500)
+            if (fullCatalog) await advanceClock(page, 500)
             else await page.waitForTimeout(500)
             await synchronizeCss(3000)
             await settle(3000)
@@ -316,7 +327,7 @@ try {
               if (horizontalPan.maximum > 2) {
                 if (horizontalPan.after <= horizontalPan.before)
                   errors.push('HORIZONTAL_PAN_NOT_WORKING')
-                if (fullCatalog) await page.clock.fastForward(32)
+                if (fullCatalog) await advanceClock(page, 32)
                 else await page.waitForTimeout(32)
                 await synchronizeCss(3000)
                 await settle(3000)
@@ -330,7 +341,7 @@ try {
               const toggle = scope.getByRole('switch')
               const before = await toggle.isChecked()
               await scope.locator('label.switch').click()
-              if (fullCatalog) await page.clock.fastForward(750)
+              if (fullCatalog) await advanceClock(page, 750)
               else await page.waitForTimeout(750)
               const after = await toggle.isChecked()
               interaction = before !== after ? 'passed' : 'failed'
@@ -352,7 +363,7 @@ try {
               ['bulk-01m6n39z35d5myxhfy1zfc0wm9', 'bulk-01m6n3a36jehzat4cv2qg3yza1'].includes(slug)
             ) {
               await scope.locator('button').first().hover()
-              if (fullCatalog) await page.clock.fastForward(600)
+              if (fullCatalog) await advanceClock(page, 600)
               else await page.waitForTimeout(600)
               const hoverImage = original
                 ? await originalSurface.screenshot()
@@ -376,6 +387,7 @@ try {
               bytes: first,
               secondBytes: second,
               horizontalPan,
+              mediaFrames,
               pannedBytes,
               motion: !first.equals(second),
               errors: [...new Set(errors)],
@@ -425,8 +437,12 @@ try {
             (!!local.pannedBytes === !!original?.pannedBytes &&
               (panRatio === null || panRatio <= 0.05))
           const ratio = original ? Math.max(firstRatio, secondRatio, panRatio ?? 0) : null
+          const mediaMatched =
+            !!original && mediaCapturesMatch(local.mediaFrames, original.mediaFrames)
           result.views.push({
             ...viewport,
+            mediaFrames: { local: local.mediaFrames, original: original?.mediaFrames ?? null },
+            mediaMatched,
             localErrors: local.errors,
             referenceErrors: original?.errors ?? [item.referenceUnavailable],
             blockedCodepen: local.blocked,
@@ -464,7 +480,12 @@ try {
               local.blocked.length === 0 &&
               contentRendered &&
               (!local.content.overflow || local.content.clippedBySource),
-            visualPassed: !!original && original.errors.length === 0 && ratio <= 0.05 && panMatches,
+            visualPassed:
+              !!original &&
+              original.errors.length === 0 &&
+              ratio <= 0.05 &&
+              panMatches &&
+              mediaMatched,
           })
         }
         result.runtime =

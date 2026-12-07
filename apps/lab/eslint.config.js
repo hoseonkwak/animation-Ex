@@ -75,6 +75,9 @@ export default tseslint.config(
       'scripts/summarize-self-hosted-catalog.mjs',
       'scripts/discover-preview-resources.mjs',
       'scripts/snapshot-assets.mjs',
+      'scripts/preview-media.mjs',
+      'scripts/capture-font-vendors.mjs',
+      'scripts/repeat-internal-preview.mjs',
     ],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser },

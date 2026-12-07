@@ -246,6 +246,8 @@ it('내장 폰트는 MIME 명칭보다 실제 형식을 확인하고 같은 바�
   expect(result.files).toHaveLength(1)
   expect(result.files[0]!.path).toMatch(/\/[a-f0-9]{64}\.woff2$/)
   expect(result.files[0]!.bytes).toEqual(bytes)
+  const applicationUri = uri.replace('font/ttf', 'application/font-ttf')
+  expect(extractEmbeddedFonts(applicationUri).files[0]!.bytes).toEqual(bytes)
   const legacyUri = uri.replace('font/ttf', 'font/x-font-woff')
   expect(extractEmbeddedFonts(legacyUri).files[0]!.bytes).toEqual(bytes)
   expect(result.replacements.get(uri)).toBe(result.files[0]!.path)
@@ -293,4 +295,47 @@ it('모바일 폭 수선은 작은 viewport에만 적용하고 콘텐츠를 감�
   expect(() => containMobileLayout(fullDocument, 'unknown')).toThrow(
     'UNSUPPORTED_RESPONSIVE_REPAIR',
   )
+})
+
+it('폰트 라이브러리의 짧은 패키지 URL이 긴 CSS 주소나 다른 버전을 덮어쓰지 않는다', () => {
+  const base = 'https://unpkg.com/phosphor-icons'
+  const css = base + '@1.4.2/src/css/icons.css'
+  const input =
+    '<script src="' +
+    base +
+    '"></script><link href="' +
+    css +
+    '"><use href="' +
+    css +
+    '#glyph">const other="' +
+    base +
+    '@2.0.0/src/other.css"'
+  const result = rewriteSnapshotAssets(
+    input,
+    [
+      { sourceUrl: base, path: '/library.js' },
+      { sourceUrl: css, path: '/icons.css' },
+    ],
+    '/runtime/test/version',
+    [],
+    true,
+  )
+  expect(result).toContain('src="/runtime/test/version/library.js"')
+  expect(result).toContain('href="/runtime/test/version/icons.css"')
+  expect(result).toContain('href="/runtime/test/version/icons.css#glyph"')
+  expect(result).toContain(base + '@2.0.0/src/other.css')
+  expect(result).not.toContain('library.js@')
+})
+
+it('외부 CSS의 상대 리소스를 정규화할 때 이미 내부로 추출한 폰트 주소는 보존한다', () => {
+  const prefix = '/runtime/test/version'
+  const css =
+    '@font-face{src:url("' +
+    prefix +
+    '/__embedded_fonts__/font.woff")}a{background:url(../image.png)}b{src:url(/runtime/test/version-other/file.woff)}'
+  const result = resolveStylesheetUrls(css, 'https://unpkg.com/package@1.0.0/css/icons.css', prefix)
+  expect(result).toContain('url("' + prefix + '/__embedded_fonts__/font.woff")')
+  expect(result).toContain('https://unpkg.com/package@1.0.0/image.png')
+  expect(result).toContain('https://unpkg.com/runtime/test/version-other/file.woff')
+  expect(result).not.toContain('https://unpkg.com/runtime/test/version/__embedded_fonts__')
 })

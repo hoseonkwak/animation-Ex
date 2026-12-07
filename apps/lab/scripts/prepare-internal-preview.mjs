@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
 import { atomicJson } from './atomic-json.mjs'
+import { validateFontVendorAssets } from './capture-font-vendors.mjs'
 import {
   dynamicAssetPath,
   rewriteSnapshotAssets,
@@ -24,6 +25,19 @@ const root = path.resolve(import.meta.dirname, '..')
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const policyVersion = 'opaque-snapshot-v1'
+let fontVendorRepairs = []
+if (fullCatalog) {
+  try {
+    fontVendorRepairs = JSON.parse(
+      await readFile(
+        path.join(root, '../../docs/evidence/SELF_HOSTED_FONT_VENDOR_REPAIRS.json'),
+        'utf8',
+      ),
+    ).items
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+}
 let responsiveRepairs = []
 if (fullCatalog) {
   try {
@@ -153,6 +167,15 @@ for (const item of manifest.items.filter(
       if (error.code !== 'ENOENT') throw error
     }
   }
+  const fontVendorRepair = fontVendorRepairs.find(
+    (repair) =>
+      repair.slug === item.slug &&
+      repair.status === 'acquired' &&
+      repair.sourceSignature === sourceSignature,
+  )
+  if (fontVendorRepair) validateFontVendorAssets(fontVendorRepair.assets)
+  if (fontVendorRepair)
+    item.codepenAssets = [...(item.codepenAssets ?? []), ...fontVendorRepair.assets]
   const files = [...item.files, ...(item.codepenAssets ?? []).filter((record) => record.path)]
   const sourceBytes = new Map()
   const embeddedFonts = new Map()
@@ -162,6 +185,20 @@ for (const item of manifest.items.filter(
     const bytes = await readFile(path.join(cache, item.slug, 'files', file.path))
     if (hash(bytes) !== file.sha256)
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
+    if (file.kind === 'font-vendor-metadata') {
+      const metadata = JSON.parse(bytes.toString('utf8'))
+      if (
+        metadata.name !== file.vendor.name ||
+        metadata.version !== file.vendor.version ||
+        metadata.license !== 'MIT'
+      )
+        throw new Error('VENDOR_LICENSE_METADATA_MISMATCH')
+    }
+    if (
+      file.kind === 'font-vendor-license' &&
+      !bytes.toString('utf8').includes('Permission is hereby granted')
+    )
+      throw new Error('VENDOR_LICENSE_TEXT_REQUIRED')
     sourceBytes.set(file.path, bytes)
     if (/\.(html|css|m?js|svg)$/.test(file.path)) {
       const embedded = extractEmbeddedFonts(bytes.toString('utf8'))
@@ -187,6 +224,7 @@ for (const item of manifest.items.filter(
   const version = hash(
     JSON.stringify({
       policyVersion,
+      ...(fontVendorRepair ? { fontVendorAssetRewrite: 'exact-url-and-owned-fonts-v2' } : {}),
       ...(transportUpgrades.length ? { transportUpgrades } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
       files: files.map(({ path, sha256 }) => ({ path, sha256 })),
@@ -218,12 +256,17 @@ for (const item of manifest.items.filter(
         file.path.endsWith('.css') &&
         (item.codepenAssets ?? []).some((asset) => asset.path === file.path)
       )
-        text = resolveStylesheetUrls(text, file.resolutionUrl ?? file.sourceUrl)
+        text = resolveStylesheetUrls(
+          text,
+          file.resolutionUrl ?? file.sourceUrl,
+          fontVendorRepair ? prefix : '',
+        )
       text = rewriteSnapshotAssets(
         text,
         item.codepenAssets ?? [],
         prefix,
         item.dynamicAssetOrigins ?? [],
+        Boolean(fontVendorRepair),
       )
       for (const local of item.files) {
         text = text.replaceAll(item.rawOrigin + local.path, prefix + local.path)
@@ -274,6 +317,21 @@ for (const item of manifest.items.filter(
           new URL(asset.sourceCanonicalUrl).pathname.split('/').at(-3) +
           '\nLicense: https://blog.codepen.io/documentation/licensing/\n',
       )
+      .join('') +
+    (item.codepenAssets ?? [])
+      .filter((asset) => asset.kind === 'font-vendor-script')
+      .map(
+        (asset) =>
+          '\nAdditional MIT library: ' +
+          asset.vendor.name +
+          '@' +
+          asset.vendor.version +
+          '\nOriginal library: ' +
+          asset.resolutionUrl +
+          '\nLicense file: ' +
+          asset.vendor.licensePath +
+          '\n',
+      )
       .join('')
   await writeImmutable(path.join(target, 'LICENSE.txt'), licenseText)
   outputs.push({
@@ -295,6 +353,7 @@ for (const item of manifest.items.filter(
       normalizationVersion: item.normalizationVersion ?? null,
       transportUpgrades,
       ...(responsiveRepair ? { responsiveRepair } : {}),
+      ...(fontVendorRepair ? { fontVendorRepair } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
       inputs: files.map((file) => ({
         path: file.path,
@@ -310,7 +369,9 @@ for (const item of manifest.items.filter(
         ...(file.derivedFrom ? { derivedFrom: file.derivedFrom, kind: file.kind } : {}),
         ...(file.sourceDocument ? { sourceDocument: file.sourceDocument } : {}),
         ...(file.sourceCanonicalUrl ? { sourceCanonicalUrl: file.sourceCanonicalUrl } : {}),
+        ...(file.vendor ? { vendor: file.vendor } : {}),
         licenseCode:
+          file.vendor?.licenseCode === 'MIT' ||
           file.sourceCanonicalUrl ||
           (item.files.includes(file) && /\.(html|css|m?js|json|svg)$/.test(file.path))
             ? 'MIT'
@@ -417,6 +478,14 @@ if (process.argv[2] === 'serve') {
     (item) => item.runtime === 'passed' && item.visual === 'passed',
   )) {
     const item = candidates[decision.slug]
+    if (
+      decision.mediaValidator &&
+      (!decision.repeatValidation?.passed ||
+        decision.repeatValidation.version !== decision.version ||
+        decision.repeatValidation.artifactSha256 !== decision.artifactSha256 ||
+        decision.repeatValidation.clockMode !== (decision.clockMode ?? 'fast-forward'))
+    )
+      throw new Error('REPEAT_RELEASE_PROOF_REQUIRED: ' + decision.slug)
     if (
       !item ||
       decision.version !== item.version ||

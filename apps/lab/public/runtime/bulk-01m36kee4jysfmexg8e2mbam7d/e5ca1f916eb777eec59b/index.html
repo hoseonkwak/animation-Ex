@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kee4jysfmexg8e2mbam7d/e5ca1f916eb777eec59b/"><!-- Source and license: /runtime/bulk-01m36kee4jysfmexg8e2mbam7d/e5ca1f916eb777eec59b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>squid of the dark side</title>
+
+    <link rel="canonical" href="https://codepen.io/p0waqqatsi/pen/mdYWXao">
+  
+  
+  
+  
+<style>
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px #d6907b);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- click on the canvas -->
+<canvas class="canvas js-canvas" width="500" height="500"></canvas>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+    <script id="rendered-js">
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const squidHeadImage = new Image();
+squidHeadImage.src = 'https://www.svgrepo.com/show/440405/darth-vader.svg';
+const PI2 = Math.PI * 2;
+
+const mouse = { x: 0, y: 0, angle: 0 };
+const gravity = 0.1;
+const friction = 0.95;
+
+let w;
+let wH;
+let h;
+let hH;
+
+const radius = 30;
+let squid;
+const tentacleWidth = 8;
+const numTentacles = 12; // Increase the number of tentacles
+const numPoints = 15; // Increase the number of points for each tentacle
+const tentacleLengthRange = { min: 20, max: 50 }; // Increase the length of each segment
+let particles = [];
+
+let tentacles;
+
+const distanceBetween = (p1, p2) => Math.sqrt((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y));
+const angleBetween = (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1);
+const randomBetween = (min, max) => ~~(Math.random() * (max - min + 1) + min);
+
+const onResize = () => {
+  w = window.innerWidth;
+  h = window.innerHeight;
+
+  wH = w >> 1;
+  hH = h >> 1;
+
+  canvas.width = w;
+  canvas.height = h;
+};
+
+const updateStage = () => {
+  onResize();
+
+  mouse.x = wH;
+  mouse.y = hH;
+
+  squid = { x: mouse.x, y: mouse.y, radius, bodyWidth: radius * 2, bodyHeight: 30, angle: 0, velocity: 0 };
+  tentacles = [];
+
+  let connectionX = squid.x - squid.radius - tentacleWidth;
+  const incX = squid.bodyWidth / (numTentacles - 1);
+
+  for (let i = 0; i < numTentacles; i++) {
+    const length = randomBetween(tentacleLengthRange.min, tentacleLengthRange.max);
+
+    const tentacle = {
+      length,
+      connections: [] };
+
+
+    let connectionY = squid.y + squid.bodyHeight;
+
+    for (let q = 0; q < numPoints; q++) {
+      tentacle.connections.push({
+        x: connectionX,
+        y: connectionY,
+        oldX: connectionX,
+        oldY: connectionY });
+
+
+      connectionY += length;
+    }
+
+    connectionX += incX;
+
+    tentacles.push(tentacle);
+  }
+};
+
+const updatePoints = () => {
+  tentacles.forEach(tentacle => {
+    const { connections } = tentacle;
+
+    connections.forEach((point, index) => {
+      const velX = point.x - point.oldX;
+      const velY = point.y - point.oldY;
+
+      point.oldX = point.x;
+      point.oldY = point.y;
+
+      // Apply explosion force if it exists
+      if (point.explosionForce) {
+        point.x += point.explosionForce.x;
+        point.y += point.explosionForce.y;
+
+        // Reduce the explosion force over time
+        point.explosionForce.x *= 0.9;
+        point.explosionForce.y *= 0.9;
+
+        // Remove explosion force when it's small enough
+        if (Math.abs(point.explosionForce.x) < 0.1 && Math.abs(point.explosionForce.y) < 0.1) {
+          point.explosionForce = null;
+        }
+      }
+
+      point.x += velX * friction;
+      point.y += velY * friction;
+
+      point.y += gravity;
+
+      // Add a wind effect
+      const wind = Math.sin((mouse.x + index * 10) / 100) * 0.5;
+      point.x += wind;
+    });
+  });
+};
+
+const updateSticks = () => {
+  tentacles.forEach(tentacle => {
+    const { length, connections } = tentacle;
+
+    for (let i = 0; i < connections.length - 1; i++) {
+      const from = connections[i];
+      const to = connections[i + 1];
+
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+
+      const distance = distanceBetween(from, to);
+      const difference = length - distance;
+      const percent = difference / distance / 2;
+      const offsetX = dx * percent;
+      const offsetY = dy * percent;
+
+      from.x -= offsetX;
+      from.y -= offsetY;
+
+      to.x += offsetX;
+      to.y += offsetY;
+    }
+  });
+};
+
+const connectTentacles = () => {
+  let x = squid.x - squid.radius + tentacleWidth / 2;
+  let y = squid.y + squid.bodyHeight;
+  const posInc = (squid.bodyWidth - tentacleWidth) / (tentacles.length - 1);
+
+  tentacles.forEach(tentacle => {
+    const connector = tentacle.connections[0];
+
+    const angleDiff = angleBetween(squid.x, squid.y, x, y);
+    const dx = squid.x - x;
+    const dy = squid.y - y;
+    const h = Math.sqrt(dx * dx + dy * dy);
+
+    connector.x = squid.x + Math.cos(angleDiff + squid.angle) * h;
+    connector.y = squid.y + Math.sin(angleDiff + squid.angle) * h;
+
+    x += posInc;
+  });
+};
+
+const drawBackground = () => {
+  ctx.save();
+  ctx.fillStyle = `rgba(0, 0, 0, 0.1)`;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+};
+
+const drawTentacles = () => {
+  tentacles.forEach(tentacle => {
+    const { connections } = tentacle;
+
+    ctx.beginPath();
+    ctx.lineWidth = tentacleWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.moveTo(connections[0].x, connections[0].y);
+
+    for (let i = 1; i < connections.length - 2; i++) {
+      const cpx = (connections[i].x + connections[i + 1].x) / 2;
+      const cpy = (connections[i].y + connections[i + 1].y) / 2;
+      ctx.quadraticCurveTo(connections[i].x, connections[i].y, cpx, cpy);
+    }
+
+    ctx.quadraticCurveTo(
+    connections[connections.length - 2].x,
+    connections[connections.length - 2].y,
+    connections[connections.length - 1].x,
+    connections[connections.length - 1].y);
+
+
+    ctx.stroke();
+    ctx.closePath();
+  });
+};
+
+const updateSquid = () => {
+  const newX = squid.x + (mouse.x - squid.x) / 50;
+  const newY = squid.y + (mouse.y - squid.y) / 50;
+  const velocity = squid.x - newX;
+
+  squid.angle = -velocity * 0.1;
+  squid.velocity = velocity;
+  squid.x = newX;
+  squid.y = newY;
+};
+
+const drawSquid = () => {
+  ctx.save();
+  ctx.translate(squid.x, squid.y);
+  ctx.rotate(squid.angle);
+
+  if (squidHeadImage.complete) {
+    const imageSize = squid.radius * 2;
+    ctx.drawImage(squidHeadImage, -squid.radius, -squid.radius, imageSize, imageSize);
+  }
+
+  ctx.restore();
+};
+
+const drawParticles = () => {
+  particles.forEach(p => {
+    p.radius *= 1.025;
+    p.life *= 0.97;
+    p.isDead = p.life <= 0.1;
+
+    p.x += Math.cos(p.angle) * p.velocity;
+    p.y += Math.sin(p.angle) * p.velocity;
+
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(${randomBetween(200, 255)}, ${randomBetween(200, 255)}, ${randomBetween(200, 255)}, ${p.life})`;
+    ctx.arc(p.x, p.y, p.radius, 0, PI2, false);
+    ctx.fill();
+    ctx.closePath();
+  });
+  particles = particles.filter(p => !p.isDead);
+};
+
+const clear = () => {
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+};
+
+const createExplosion = (x, y) => {
+  for (let i = 0; i < 30; i++) {
+    particles.push({
+      x: x,
+      y: y,
+      life: 1,
+      radius: randomBetween(2, 4),
+      isDead: false,
+      velocity: randomBetween(1, 5),
+      angle: randomBetween(0, 360) * (Math.PI / 180) });
+
+  }
+
+  tentacles.forEach(tentacle => {
+    tentacle.connections.forEach(point => {
+      point.explosionForce = {
+        x: (Math.random() - 0.5) * 20,
+        y: (Math.random() - 0.5) * 20 };
+
+    });
+  });
+};
+
+const loop = () => {
+  clear();
+
+  drawParticles();
+
+  updateSquid();
+
+  updatePoints();
+  updateSticks();
+
+  connectTentacles();
+  drawBackground();
+  drawTentacles();
+  drawSquid();
+
+  if (Math.abs(squid.velocity) > 2 && particles.length < 200) {
+    tentacles.forEach(tentacle => {
+      const pos = tentacle.connections[tentacle.connections.length - 1];
+      const angle = angleBetween(pos.x, pos.y, mouse.x, mouse.y);
+
+      particles.push({
+        x: pos.x,
+        y: pos.y,
+        life: 1,
+        radius: 1,
+        isDead: false,
+        velocity: randomBetween(1, 3) * 0.5,
+        angle: angle });
+
+    });
+  }
+
+  requestAnimationFrame(loop);
+};
+
+window.addEventListener('resize', onResize);
+updateStage();
+loop();
+
+const onPointerMove = e => {
+  const target = e.touches && e.touches.length ? e.touches[0] : e;
+  const { clientX: x, clientY: y } = target;
+
+  mouse.x = x;
+  mouse.y = y;
+  mouse.angle = angleBetween(squid.x, squid.y, mouse.x, mouse.y);
+};
+
+canvas.addEventListener('mousemove', onPointerMove);
+canvas.addEventListener('touchmove', onPointerMove);
+canvas.addEventListener('click', e => {
+  createExplosion(e.clientX, e.clientY);
+});
+
+canvas.addEventListener('touchstart', e => {
+  const target = e.touches[0];
+  createExplosion(target.clientX, target.clientY);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

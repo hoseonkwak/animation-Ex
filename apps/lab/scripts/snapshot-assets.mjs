@@ -32,7 +32,7 @@ export function extractEmbeddedFonts(text) {
   const files = new Map()
   const replacements = new Map()
   const pattern =
-    /data:(?:application\/(?:font-woff2?|x-font-woff|x-font-ttf|x-font-opentype)|font\/(?:x-font-woff2?|woff2?|ttf|truetype|otf|opentype))(?:;charset=[^;,"'\s]*)?;base64,\s*([A-Za-z0-9+/=\s]+)/gi
+    /data:(?:application\/(?:font-woff2?|font-ttf|font-truetype|font-opentype|x-font-woff|x-font-ttf|x-font-opentype)|font\/(?:x-font-woff2?|woff2?|ttf|truetype|otf|opentype))(?:;charset=[^;,"'\s]*)?;base64,\s*([A-Za-z0-9+/=\s]+)/gi
   for (const match of text.matchAll(pattern)) {
     const encoded = match[1].replace(/\s/g, '')
     const bytes = Buffer.from(encoded, 'base64')
@@ -78,9 +78,13 @@ export function dynamicAssetPath(value) {
   }
 }
 
-export function resolveStylesheetUrls(text, base) {
+export function resolveStylesheetUrls(text, base, internalPrefix = '') {
   return text.replace(/url\(\s*["']?([^"')\s]+)["']?\s*\)/gi, (whole, value) => {
-    if (/^(#|data:|blob:|var\(|env\()/i.test(value)) return whole
+    if (
+      /^(#|data:|blob:|var\(|env\()/i.test(value) ||
+      (internalPrefix && value.startsWith(internalPrefix + '/'))
+    )
+      return whole
     try {
       return 'url("' + new URL(value, base).href + '")'
     } catch {
@@ -89,14 +93,34 @@ export function resolveStylesheetUrls(text, base) {
   })
 }
 
-export function rewriteSnapshotAssets(text, assets, prefix, dynamicOrigins = []) {
-  for (const asset of assets)
+export function rewriteSnapshotAssets(
+  text,
+  assets,
+  prefix,
+  dynamicOrigins = [],
+  exactUrls = false,
+) {
+  const replace = (input, url, replacement) => {
+    if (!exactUrls) return input.replaceAll(url, replacement)
+    const endings = new Set([34, 39, 96, 32, 9, 10, 13, 12, 60, 62, 41, 93, 125, 35])
+    return input
+      .split(url)
+      .map((part, index) =>
+        index === 0
+          ? part
+          : (part.length === 0 || endings.has(part.charCodeAt(0)) ? replacement : url) + part,
+      )
+      .join('')
+  }
+  for (const asset of exactUrls
+    ? [...assets].sort((a, b) => b.sourceUrl.length - a.sourceUrl.length)
+    : assets)
     if (asset.path) {
       const replacement = prefix + asset.path + new URL(asset.sourceUrl).hash
-      text = text.replaceAll(asset.sourceUrl, replacement)
-      text = text.replaceAll(asset.sourceUrl.replaceAll('&', '&amp;'), replacement)
+      text = replace(text, asset.sourceUrl, replacement)
+      text = replace(text, asset.sourceUrl.replaceAll('&', '&amp;'), replacement)
       if (asset.sourceUrl.startsWith('https://'))
-        text = text.replaceAll(asset.sourceUrl.slice(6), replacement)
+        text = replace(text, asset.sourceUrl.slice(6), replacement)
     }
   for (const origin of dynamicOrigins) {
     const alias = dynamicAssetPath(origin + '/placeholder.png')

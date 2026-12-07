@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import catalog from '../../server/internalPreviewCatalog.json'
+import { mediaCapturesMatch } from '../../scripts/preview-media.mjs'
 
 describe('공개 자체 실행 배포물의 검증 게이트', () => {
   it('실행·화면 비교를 통과한 버전의 실제 파일 해시와 라이선스를 보존한다', () => {
@@ -35,6 +36,17 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
       const proof = ready.find((item: { slug: string }) => item.slug === slug)
       expect(record.version).toBe(proof.version)
       for (const view of proof.views) {
+        if (proof.mediaValidator) {
+          expect(proof.repeatValidation?.passed, slug).toBe(true)
+          expect(proof.repeatValidation.version).toBe(proof.version)
+          expect(proof.repeatValidation.clockMode).toBe(proof.clockMode ?? 'fast-forward')
+          expect(proof.repeatValidation.artifactSha256).toBe(proof.artifactSha256)
+          expect(view.mediaMatched, slug).toBe(true)
+          expect(Object.keys(view.mediaFrames.local).sort()).toEqual(['2500', '3000'])
+          expect(mediaCapturesMatch(view.mediaFrames.local, view.mediaFrames.original), slug).toBe(
+            true,
+          )
+        }
         if (!view.horizontalPan) continue
         expect(view.horizontalPan.passed, slug).toBe(true)
         if (view.horizontalPan.local.maximum > 2) {
