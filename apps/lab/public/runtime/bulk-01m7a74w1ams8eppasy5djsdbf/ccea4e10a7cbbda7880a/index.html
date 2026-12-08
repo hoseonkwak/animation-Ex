@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a74w1ams8eppasy5djsdbf/ccea4e10a7cbbda7880a/"><!-- Source and license: /runtime/bulk-01m7a74w1ams8eppasy5djsdbf/ccea4e10a7cbbda7880a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Stretchy Toggle</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/jqeWBr">
+  
+  
+  
+  
+<style>
+body {
+  background-color:#DCDCDE;
+  overflow: hidden;
+}
+
+body,
+html {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+
+svg{
+  width:100%;
+  height:100%;
+ 
+}
+#hitArea{
+ cursor:pointer; 
+-webkit-tap-highlight-color: rgba(0,0,0,0); 
+  
+}
+#base{
+  stroke:#FFF;
+} 
+
+#lineSelector{
+  stroke:#FF7D68;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <svg viewBox="200 150 400 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+</defs>
+<line id="base" fill="none" stroke="#BBBABB" stroke-width="100" stroke-linecap="round" stroke-miterlimit="10" x1="350" y1="300" x2="450" y2="300"></line>
+<line id="lineSelector" fill="none" stroke="#224687" stroke-width="60" stroke-linecap="round" stroke-miterlimit="10" x1="350" y1="300" x2="350" y2="300"></line>
+
+  <line id="hitArea" fill="none" stroke="transparent" stroke-width="100" stroke-linecap="round" stroke-miterlimit="10" x1="350" y1="300" x2="450" y2="300"></line>
+</svg>
+  <script src="/runtime/bulk-01m7a74w1ams8eppasy5djsdbf/ccea4e10a7cbbda7880a/__gsap_vendor__/gsap.min.js"></script>
+
+    <script id="rendered-js">
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+lineSelector = select('#lineSelector'),
+hitArea = select('#hitArea'),
+hitL = select('#hitL'),
+hitR = select('#hitR'),
+base = select('#base'),
+selectorColorArray = ['#1CD1A1', '#FF7D68'];
+
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+
+var introTl = new TimelineMax({ paused: false, onComplete: createInteraction });
+introTl.from(base, 0.4, {
+  strokeWidth: 0,
+  delay: 1 }).
+
+from(lineSelector, 0.2, {
+  strokeWidth: 0 },
+'-=0.2').
+from(base, 0.4, {
+  attr: {
+    x1: 400,
+    x2: 400 },
+
+  ease: "back.in(1.7)" }).
+
+
+from(lineSelector, 0.4, {
+  attr: {
+    x1: 400,
+    x2: 400 },
+
+  ease: "back.in(1.7)" },
+'-=0.4');
+
+var tl = new TimelineMax({ paused: true });
+function createInteraction() {
+  tl.to(lineSelector, 0.5, {
+    attr: {
+      x2: 450 },
+
+    strokeWidth: 30,
+    ease: Power1.easeIn }).
+
+
+  to(lineSelector, 1, {
+    attr: {
+      x1: 450 },
+
+    strokeWidth: 60,
+    stroke: selectorColorArray[0],
+    ease: Elastic.easeOut.config(1, 0.59) }).
+
+  to(base, 0.15, {
+    attr: {
+      x2: 460 },
+
+    repeat: 1,
+    yoyo: true },
+  '-=0.85').
+  to(base, 0.15, {
+    attr: {
+      x1: 348 },
+
+    repeat: 1,
+    yoyo: true },
+  '-=0.6').
+
+  addPause().
+  to(lineSelector, 0.5, {
+    attr: {
+      x1: 350 },
+
+    strokeWidth: 30,
+    ease: Power1.easeIn }).
+
+
+  to(lineSelector, 1, {
+    attr: {
+      x2: 350 },
+
+    strokeWidth: 60,
+    stroke: selectorColorArray[1],
+    ease: Elastic.easeOut.config(1, 0.59) }).
+
+  to(base, 0.15, {
+    attr: {
+      x1: 340 },
+
+    repeat: 1,
+    yoyo: true },
+  '-=0.85').
+  to(base, 0.15, {
+    attr: {
+      x2: 452 },
+
+    repeat: 1,
+    yoyo: true },
+  '-=0.6');
+
+  hitArea.onclick = function () {
+
+    if (tl.time() == tl.duration()) {
+      tl.play(0);
+    } else {
+      tl.play();
+    }
+  };
+
+  hitArea.ontouchstart = hitArea.onclick;
+
+  tl.timeScale(1.8);
+  tl.progress(1);
+
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

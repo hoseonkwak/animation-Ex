@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6sey7zgpanqjqw0zqvga4/ad0a3bbc19994d248478/"><!-- Source and license: /runtime/bulk-01m7a6sey7zgpanqjqw0zqvga4/ad0a3bbc19994d248478/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>012 - Tooltip</title>
+
+    <link rel="canonical" href="https://codepen.io/roydigerhund/pen/gPyzEa">
+  
+  
+
+  
+  
+<style>
+@charset "UTF-8";
+
+.frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  height: 400px;
+  margin-top: -200px;
+  margin-left: -200px;
+  border-radius: 2px;
+  box-shadow: 1px 2px 10px 0px rgba(0, 0, 0, 0.3);
+  background: #4CB6DE;
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.quote {
+  position: relative;
+  margin-top: 90px;
+  padding: 0 30px;
+}
+.quote:before {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  content: "„";
+  font-family: Arial;
+  font-size: 250px;
+  color: #6AC2E3;
+  line-height: 35px;
+  top: -100px;
+  left: 7px;
+}
+.quote p {
+  position: relative;
+  z-index: 1;
+  font-size: 24px;
+  line-height: 35px;
+  margin: 20px 0;
+}
+.quote .author {
+  font-weight: 300;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 28px;
+}
+.quote .tooltip {
+  position: relative;
+  display: inline-block;
+  background: #286F8A;
+  padding: 0px 8px 5px 8px;
+  margin: -10px 0;
+  cursor: pointer;
+}
+.quote .tooltip:hover .info, .quote .tooltip:focus .info {
+  visibility: visible;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.quote .tooltip .info {
+  box-sizing: border-box;
+  position: absolute;
+  bottom: 53px;
+  left: -85px;
+  display: block;
+  background: #286F8A;
+  width: 300px;
+  font-size: 16px;
+  line-height: 24px;
+  cursor: text;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate3d(0, -20px, 0);
+  transition: all 0.5s ease-out;
+}
+.quote .tooltip .info:before {
+  position: absolute;
+  content: "";
+  width: 100%;
+  height: 14px;
+  bottom: -14px;
+  left: 0;
+}
+.quote .tooltip .info:after {
+  position: absolute;
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  bottom: -5px;
+  left: 50%;
+  margin-left: -5px;
+  background: #286F8A;
+}
+.quote .tooltip .info .pronounce {
+  display: block;
+  background: #fff;
+  color: #286F8A;
+  padding: 8px 17px 10px 17px;
+  line-height: 16px;
+}
+.quote .tooltip .info .pronounce .fa {
+  position: relative;
+  margin-left: 10px;
+  top: 1px;
+  cursor: pointer;
+  transition: all 0.2s ease-out;
+}
+.quote .tooltip .info .pronounce .fa:hover {
+  transform: scale(1.15) translate3d(0, 0, 0);
+  backface-visibility: none;
+}
+.quote .tooltip .info .text {
+  display: block;
+  padding: 13px 17px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}.fa-volume-up:before{content:"";display:inline-block;width:1em;height:1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M3%209h4l6-5v16l-6-5H3z%22%2F%3E%3Cpath%20d%3D%22M16%207q7%205%200%2010M17%2011q2%201%200%202%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="frame">
+  <div class="quote">
+		<p>I know quite certainly that I myself have no special talent; curiosity, 
+			<span onclick="void(0);" class="tooltip">obsession
+				<span class="info">
+					<span class="pronounce">[əbˈseʃ(ə)n]<span class="fa fa-volume-up"></span></span>
+					<span class="text"><b>Obsession</b>, a persistent disturbing preoccupation with an often unreasonable idea or feeling.</span>
+				</span>
+			</span> and dogged endurance, combined with self-criticism have brought me to my ideas.</p>
+		<p class="author">Albert Einstein</p>
+	</div>
+</div>
+  
+  
+  
+
+
+
+</body></html>

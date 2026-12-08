@@ -178,3 +178,5 @@ Skill은 이름만 먼저 만들지 않는다. 다음 중 하나가 충족되면
 - 운영 장애와 복구 절차: 향후 `RUNBOOK.md`
 
 구현 중 발견한 내용은 작업 종료 전에 가장 가까운 문서에 반영한다. 문서와 구현이 다르면 구현을 그대로 정답으로 간주하지 않고 차이를 검토한다.
+
+- 자체 실행 병렬 기능 검증의 공통 행·경계·metadata·동결 규칙: [SELF_HOSTED_FEATURE_PROOF_SPEC.md](SELF_HOSTED_FEATURE_PROOF_SPEC.md)

@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n43ew1e48xywkwtq771rzs/866665c247aab12e2f5d/"><!-- Source and license: /runtime/bulk-01m3n43ew1e48xywkwtq771rzs/866665c247aab12e2f5d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Vue Password Strength </title>
+
+    <link rel="canonical" href="https://codepen.io/rauldronca/pen/OwKMGX">
+  
+  
+
+  
+  
+<style>
+/* Basic Config --------- */
+
+html { box-sizing: border-box; }
+
+*, *:before, *:after { box-sizing: inherit; }
+
+html, body {
+	height: 100%;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: 'Open Sans', sans-serif;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background: #ff6b6b;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+h2 {
+	text-align: center;
+	color: #FFF;
+	font-weight: 400;
+}
+
+ul {
+	padding-left: 20px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+li { 
+	margin-bottom: 8px;
+	color: #525f7f;
+	position: relative;
+}
+
+li:before {
+  content: "";
+	width: 0%; height: 2px;
+	background: #2ecc71;
+	position: absolute;
+	left: 0; top: 50%;
+	display: block;
+	transition: all .6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#app { width: 400px; }
+
+
+/* Password Input --------- */
+
+.input_container {
+	position: relative;
+	padding: 30px;
+	box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+	border-radius: 6px;
+	background: #FFF;
+}
+
+input[type="password"] {
+	line-height: 1.5;
+	display: block;
+	color: rgba(136, 152, 170, 1);
+	font-weight: 300;
+	width: 100%;
+	height: calc(2.75rem + 2px);
+	padding: .625rem .75rem;
+	border-radius: .25rem;
+	background-color: #fff;
+	transition: border-color .4s ease;
+	border: 1px solid #cad1d7;
+	outline: 0;
+}
+
+input[type="password"]:focus {
+	border-color: rgba(50, 151, 211, .45);
+}
+
+
+/* Checkmark & Strikethrough --------- */
+
+.is_valid { color: rgba(136, 152, 170, 0.8); }
+.is_valid:before { width: 100%; }
+
+.checkmark_container {
+	border-radius: 50%;
+	position: absolute;
+	top: -15px; right: -15px;
+	background: #2ecc71;
+	width: 50px; height: 50px;
+	visibility: hidden;
+	opacity: 0;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	transition: opacity .4s ease;
+}
+
+.show_checkmark {
+  visibility: visible;
+  opacity: 1;
+}
+
+.checkmark {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: white;
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+}
+
+.checked { animation: draw 0.5s ease forwards; }
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}#app{max-width:calc(100vw - 48px)}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v9>[hidden]{display:none!important}</style></head>
+
+<body translate="no">
+  <div id="app">
+	<h2> Password Strength</h2>
+
+	<div class="input_container">
+		<ul>
+			<li v-bind:class="{ is_valid: contains_eight_characters }">8 Characters</li>
+			<li v-bind:class="{ is_valid: contains_number }">Contains Number</li>
+			<li v-bind:class="{ is_valid: contains_uppercase }">Contains Uppercase</li>
+			<li v-bind:class="{ is_valid: contains_special_character }">Contains Special Character</li>
+		</ul>
+
+		<div class="checkmark_container" v-bind:class="{ show_checkmark: valid_password }">		
+			<svg width="50%" height="50%" viewBox="0 0 140 100">
+				<path class="checkmark" v-bind:class="{ checked: valid_password }" d="M10,50 l25,40 l95,-70"></path>
+			</svg>
+		</div>
+		
+    <input type="password" @input="checkPassword" v-model="password" autocomplete="off" placeholder="Password">
+	</div>
+</div>
+  
+    
+
+  
+
+
+
+<script>(function nativePassword() {
+  const input = document.querySelector('input[type="password"]'),
+    items = document.querySelectorAll('.input_container li'),
+    badge = document.querySelector('.checkmark_container'),
+    mark = document.querySelector('.checkmark')
+  function update() {
+    const value = input.value,
+      conditions = [
+        value.length >= 8,
+        /\d/.test(value),
+        /[A-Z]/.test(value),
+        /[ !@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(value),
+      ]
+    conditions.forEach((valid, index) => items[index].classList.toggle('is_valid', valid))
+    badge.classList.toggle('show_checkmark', conditions.every(Boolean))
+    mark.classList.toggle('checked', conditions.every(Boolean))
+  }
+  input.addEventListener('input', update)
+  update()
+})();</script><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a795n06pt07e80h5rqv57m/da49b795b0eddb000b96/"><!-- Source and license: /runtime/bulk-01m7a795n06pt07e80h5rqv57m/da49b795b0eddb000b96/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>UX trick for email input</title>
+
+    <link rel="canonical" href="https://codepen.io/mildrenben/pen/WvGEzm">
+  
+  
+
+  
+  
+<style>
+html, body {
+  width: 100%;
+  font-family: Roboto, sans-serif;
+}
+
+h1 {
+  font-size: 26px;
+  background: #2ecc71;
+  color: white;
+  padding: 40px 0 40px 20%;
+  margin-bottom: 50px;
+}
+
+h2 {
+  margin-left: 20%;
+  font-size: 22px;
+  color: #34495e;
+}
+
+label {
+  margin-left: 20%;
+  margin-top: 100px;
+  display: block;
+  font-size: 14px;
+}
+
+.email {
+  width: 260px;
+  margin-left: 20%;
+  display: block;
+  font-size: 16px;
+  padding: 10px 0;
+  border: none;
+  border-bottom: solid 1px #383838;
+  color: #383838;
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 98%, #454545 98%);
+  background-repeat: no-repeat;
+  background-size: 260px 100%;
+  background-position: -260px 0;
+  transition: background-position 0.2s cubic-bezier(0.64, 0.09, 0.08, 1);
+}
+.email:focus, .email:valid {
+  background-position: 0 0;
+  outline: none;
+}
+
+.autosuffix {
+  margin-left: 20%;
+  margin-top: 10px;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.16), 0 2px 8px 0 rgba(0, 0, 0, 0.12);
+  display: inline-block;
+  border-radius: 3px;
+  position: absolute;
+}
+.autosuffix li {
+  padding: 14px;
+  padding-right: 20px;
+  cursor: pointer;
+  color: #383838;
+}
+.autosuffix li:first-of-type {
+  border-radius: 3px 3px 0 0;
+}
+.autosuffix li:last-of-type {
+  border-radius: 0 0 3px 3px;
+}
+.autosuffix li:hover {
+  background: #ebebeb;
+}
+
+.selected {
+  background: #ebebeb;
+}
+
+.follow {
+  overflow: hidden;
+  width: 42px;
+  height: 42px;
+  border-radius: 50px;
+  background: #03A9F4;
+  display: block;
+  margin: 300px auto 0;
+  white-space: nowrap;
+  padding: 13px;
+  box-sizing: border-box;
+  color: white;
+  transition: all 0.2s ease;
+  font-family: Roboto, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 5px 6px 0 rgba(0, 0, 0, 0.2);
+}
+.follow i {
+  margin-right: 20px;
+  transition: margin-right 0.2s ease;
+}
+.follow:hover {
+  width: 134px;
+}
+.follow:hover i {
+  margin-right: 10px;
+}
+
+@media screen and (max-width: 800px) {
+  .follow {
+    margin: 400px auto 0;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}.autosuffix{list-style:none;padding:0;max-width:75vw}.autosuffix li{overflow-wrap:anywhere}h1{padding-right:10px}.email{max-width:75vw;box-sizing:border-box}</style><style data-offline-v5>.social-networks a:before{content:""!important}.social-networks a:after{font-family:system-ui,sans-serif!important}.icon-linkedin:after{content:"in"!important}.icon-facebook:after{content:"f"!important}.icon-twitch:after{content:"▣"!important}.icon-pinterest:after{content:"P"!important}.icon-vimeo:after{content:"V"!important}.icon-twitter:after{content:"↗"!important}.icon-github:after{content:"⌘"!important}.icon-instagram:after{content:"◎"!important}.fa{font-family:system-ui,sans-serif!important;font-style:normal}</style></head>
+
+<body translate="no">
+  <h1>UX trick for email inputs</h1>
+<h2>Awesome for mobile sign ups</h2>
+
+<label>Email</label>
+<input type="email" class="email" required="">
+<ul class="autosuffix"></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="follow" href="https://twitter.com/mildrenben" target="_blank"><i class="fa fa-twitter"></i>Follow Me</a>
+
+
+
+
+  
+    
+
+  
+
+
+
+<script>(function nativeEmailSuggestions() {
+  const input = document.querySelector('.email'),
+    list = document.querySelector('.autosuffix'),
+    domains = ['gmail.com', 'googlemail.com', 'hotmail.com', 'yahoo.com', 'msn.com', 'aol.com']
+  let selection = 0,
+    values = []
+  function choose(value) {
+    input.value = value
+    values = []
+    list.replaceChildren()
+    input.focus()
+  }
+  function render() {
+    list.replaceChildren()
+    values.forEach((value, index) => {
+      const item = document.createElement('li')
+      item.textContent = value
+      item.classList.toggle('selected', index === selection)
+      item.setAttribute('role', 'option')
+      item.setAttribute('aria-selected', String(index === selection))
+      item.addEventListener('click', () => choose(value))
+      list.append(item)
+    })
+  }
+  input.addEventListener('input', () => {
+    const at = input.value.indexOf('@')
+    selection = 0
+    values =
+      at < 1
+        ? []
+        : domains
+            .filter((domain) => domain.startsWith(input.value.slice(at + 1).toLowerCase()))
+            .map((domain) => input.value.slice(0, at) + '@' + domain)
+    render()
+  })
+  input.addEventListener('keydown', (event) => {
+    if (!values.length) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      selection = Math.max(
+        0,
+        Math.min(values.length - 1, selection + (event.key === 'ArrowDown' ? 1 : -1)),
+      )
+      render()
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      choose(values[selection])
+    } else if (event.key === 'Escape') {
+      values = []
+      render()
+    }
+  })
+  list.setAttribute('role', 'listbox')
+})();</script><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6zb5dd98e22zy9tt50dr0/82eafcba31d8839e795d/"><!-- Source and license: /runtime/bulk-01m7a6zb5dd98e22zy9tt50dr0/82eafcba31d8839e795d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Next Effect</title>
+
+    <link rel="canonical" href="https://codepen.io/ozgursagiroglu/pen/bGEVpP">
+  
+  <link rel="stylesheet" href="/runtime/bulk-01m7a6zb5dd98e22zy9tt50dr0/82eafcba31d8839e795d/__codepen_assets__/0559f418b7caebcc2c8bf6e6.css">
+
+  
+  
+<style>
+body {
+  background: #f1f1f1;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+section {
+  width: 500px;
+  margin: 50px auto;
+}
+
+h1 {
+  display: inline-block;
+}
+
+#next {
+  display: inline-block;
+  float: right;
+  line-height: 85px;
+  font-size: 20px;
+  color: #36c;
+  text-decoration: none;
+}
+
+article {
+  font-size: 20px;
+  color: #454545;
+  -moz-transition: opacity 1000ms;
+  -o-transition: opacity 1000ms;
+  -webkit-transition: opacity 1000ms;
+  transition: opacity 1000ms;
+}
+article:not(.current) {
+  opacity: 0;
+}
+article.ok span {
+  position: absolute;
+}
+article.mute span.mute {
+  filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=0);
+  opacity: 0;
+}
+article span {
+  display: inline-block;
+  -moz-transition-property: top, left, opacity;
+  -o-transition-property: top, left, opacity;
+  -webkit-transition-property: top, left, opacity;
+  transition-property: top, left, opacity;
+  -moz-transition-duration: 1000ms;
+  -o-transition-duration: 1000ms;
+  -webkit-transition-duration: 1000ms;
+  transition-duration: 1000ms;
+}
+article span.mute {
+  filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=30);
+  opacity: 0.3;
+}
+
+footer {
+  position: absolute;
+  top: 550px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+footer > a {
+  font-size: 12px;
+  color: #a0a0a0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  <script src="/runtime/bulk-01m7a6zb5dd98e22zy9tt50dr0/82eafcba31d8839e795d/__codepen_assets__/fc293d0435e4630febd4ad35.js"></script>
+
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <section>
+  <div>
+    <h1>Next Effect</h1><a id="next" href="#">Next »</a>
+  </div>
+  <article class="#{ ind == 0 ? 'current':'' }">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi in risus quis quam mollis egestas vitae in mi. Sed euismod ut quam eu ultricies. Curabitur id nunc rutrum, ultricies massa vel, tincidunt nisl. Maecenas ac dui ornare, fermentum orci sit amet, ultrices metus. Maecenas ac ullamcorper augue. Proin sapien nunc, condimentum eget blandit at, congue non leo. Curabitur ullamcorper mi eros, id scelerisque quam egestas et. Aliquam egestas, leo ac viverra mollis, elit ipsum egestas justo, id faucibus metus dui sed elit. Pellentesque sed libero nec nibh dignissim tincidunt a vel est. Aenean blandit augue quis turpis ultrices convallis.</article>
+  <article class="#{ ind == 0 ? 'current':'' }">Quisque tincidunt libero eros, et vulputate tortor sagittis non. Duis ullamcorper tortor ut tortor varius consequat. Vivamus suscipit consectetur fringilla. Etiam tristique porta elit id lacinia. Nam porta viverra adipiscing. Nullam gravida fermentum odio at ultrices. Cras et massa massa. Nam ligula mi, dignissim sit amet lectus eget, accumsan egestas metus. Aenean euismod id neque eget eleifend. Aliquam elementum blandit magna, a dapibus ipsum hendrerit vel. Duis ornare, lectus ut lobortis eleifend, ligula purus varius massa, a dictum tortor nulla eget massa. Sed sed augue a nunc faucibus lacinia sed vitae tortor. Curabitur non congue nisl, ac sodales erat. Morbi purus tortor, viverra vitae diam et, interdum dictum lectus. Donec at lacus est.</article>
+  <article class="#{ ind == 0 ? 'current':'' }">Suspendisse nec metus adipiscing justo vehicula suscipit. Integer et ultrices erat. Duis id mauris dapibus, vulputate libero at, condimentum urna. Maecenas sed pretium quam. In nec molestie turpis. Donec vel rhoncus diam. Quisque at vehicula eros. Cras turpis nisl, commodo nec tincidunt ac, feugiat vitae risus. Nunc sit amet gravida lectus, quis pellentesque sem.</article>
+</section>
+<footer><a href="https://twitter.com/ozgursagiroglu">@ozgursagiroglu</a></footer>
+  <script src="/runtime/bulk-01m7a6zb5dd98e22zy9tt50dr0/82eafcba31d8839e795d/__responsive_vendors__/jquery-2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+(function() {
+  $(function() {
+    var $articles;
+    $articles = $('article');$articles.first().addClass('current');
+    $articles.each(function() {
+      var $self, i, len, newText, ref, word;
+      $self = $(this);
+      newText = '';
+      ref = $self.text().split(' ');
+      for (i = 0, len = ref.length; i < len; i++) {
+        word = ref[i];
+        newText += `<span data-value='${word}'>${word}</span> `;
+      }
+      return $self.html(newText);
+    });
+    $articles.each(function() {
+      $(this).find('span').each(function() {
+        var $offset, $self;
+        $self = $(this);
+        $offset = $self.offset();
+        return $self.css({
+          top: $offset.top,
+          left: $offset.left,
+          width: $self.width(),
+          height: $self.height()
+        }).attr({
+          'data-offset-y': $offset.top,
+          'data-offset-x': $offset.left
+        });
+      });
+      return $(this).addClass('ok');
+    });
+    return $('#next').click(function(e) {
+      var $current, $nextPage;
+      $current = $articles.filter('.current');
+      $nextPage = (next = $current.next('article')).length ? next : $articles.eq(0);
+      $current.find('span').addClass('mute');
+      $nextPage.find('span').each(function() {
+        var $elem, $self, $selfOffset, $value;
+        $self = $(this);
+        $value = $self.data('value');
+        if (($elem = $current.find(`span[data-value='${$value}']:not(.set)`)).length) {
+          $selfOffset = $self.offset();
+          return $elem.eq(0).css({
+            top: $selfOffset.top,
+            left: $selfOffset.left
+          }).addClass('set').removeClass('mute');
+        }
+      });
+      $current.addClass('mute');
+      setTimeout(function() {
+        $current.removeClass('current');
+        $nextPage.addClass('current');
+        return setTimeout(function() {
+          return $current.removeClass('mute').find('span').removeClass().each(function() {
+            var $self;
+            $self = $(this);
+            return $self.css({
+              left: $self.data('offset-x'),
+              top: $self.data('offset-y')
+            });
+          });
+        }, 1000);
+      }, 1100);
+      return e.preventDefault();
+    });
+  });
+
+}).call(this);
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiPGFub255bW91cz4iXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUE7RUFBQSxDQUFBLENBQUUsUUFBQSxDQUFBLENBQUE7QUFFRixRQUFBO0lBQUksU0FBQSxHQUFZLENBQUEsQ0FBRSxTQUFGO0lBQ1osU0FBUyxDQUFDLElBQVYsQ0FBZSxRQUFBLENBQUEsQ0FBQTtBQUNuQixVQUFBLEtBQUEsRUFBQSxDQUFBLEVBQUEsR0FBQSxFQUFBLE9BQUEsRUFBQSxHQUFBLEVBQUE7TUFBUSxLQUFBLEdBQVEsQ0FBQSxDQUFFLElBQUY7TUFFUixPQUFBLEdBQVU7QUFDVjtNQUFBLEtBQUEscUNBQUE7O1FBQUEsT0FBQSxJQUFXLENBQUEsa0JBQUEsQ0FBQSxDQUFxQixJQUFyQixDQUFBLEVBQUEsQ0FBQSxDQUE4QixJQUE5QixDQUFBLFFBQUE7TUFBWDthQUNBLEtBQUssQ0FBQyxJQUFOLENBQVcsT0FBWDtJQUxXLENBQWY7SUFPQSxTQUFTLENBQUMsSUFBVixDQUFlLFFBQUEsQ0FBQSxDQUFBO01BQ1gsQ0FBQSxDQUFFLElBQUYsQ0FBTyxDQUFDLElBQVIsQ0FBYSxNQUFiLENBQW9CLENBQUMsSUFBckIsQ0FBMEIsUUFBQSxDQUFBLENBQUE7QUFDbEMsWUFBQSxPQUFBLEVBQUE7UUFBWSxLQUFBLEdBQVEsQ0FBQSxDQUFFLElBQUY7UUFDUixPQUFBLEdBQVUsS0FBSyxDQUFDLE1BQU4sQ0FBQTtlQUdWLEtBQUssQ0FBQyxHQUFOLENBQ0k7VUFBQSxHQUFBLEVBQUssT0FBTyxDQUFDLEdBQWI7VUFDQSxJQUFBLEVBQU0sT0FBTyxDQUFDLElBRGQ7VUFFQSxLQUFBLEVBQU8sS0FBSyxDQUFDLEtBQU4sQ0FBQSxDQUZQO1VBR0EsTUFBQSxFQUFRLEtBQUssQ0FBQyxNQUFOLENBQUE7UUFIUixDQURKLENBS0MsQ0FBQyxJQUxGLENBTUk7VUFBQSxlQUFBLEVBQWlCLE9BQU8sQ0FBQyxHQUF6QjtVQUNBLGVBQUEsRUFBaUIsT0FBTyxDQUFDO1FBRHpCLENBTko7TUFMc0IsQ0FBMUI7YUFjQSxDQUFBLENBQUUsSUFBRixDQUFPLENBQUMsUUFBUixDQUFpQixJQUFqQjtJQWZXLENBQWY7V0FrQkEsQ0FBQSxDQUFFLE9BQUYsQ0FBVSxDQUFDLEtBQVgsQ0FBaUIsUUFBQSxDQUFDLENBQUQsQ0FBQTtBQUNyQixVQUFBLFFBQUEsRUFBQTtNQUFRLFFBQUEsR0FBVyxTQUFTLENBQUMsTUFBVixDQUFpQixVQUFqQjtNQUNYLFNBQUEsR0FBWTtNQUVaLFFBQVEsQ0FBQyxJQUFULENBQWMsTUFBZCxDQUFxQixDQUFDLFFBQXRCLENBQStCLE1BQS9CO01BRUEsU0FBUyxDQUFDLElBQVYsQ0FBZSxNQUFmLENBQXNCLENBQUMsSUFBdkIsQ0FBNEIsUUFBQSxDQUFBLENBQUE7QUFDcEMsWUFBQSxLQUFBLEVBQUEsS0FBQSxFQUFBLFdBQUEsRUFBQTtRQUFZLEtBQUEsR0FBUSxDQUFBLENBQUUsSUFBRjtRQUNSLE1BQUEsR0FBUyxLQUFLLENBQUMsSUFBTixDQUFXLE9BQVg7UUFDVCxJQUFHLENBQUMsS0FBQSxHQUFRLFFBQVEsQ0FBQyxJQUFULENBQWUsQ0FBQSxpQkFBQSxDQUFBLENBQW9CLE1BQXBCLENBQUEsWUFBQSxDQUFmLENBQVQsQ0FBbUUsQ0FBQyxNQUF2RTtVQUNJLFdBQUEsR0FBYyxLQUFLLENBQUMsTUFBTixDQUFBO2lCQUNkLEtBQUssQ0FBQyxFQUFOLENBQVMsQ0FBVCxDQUFXLENBQUMsR0FBWixDQUNJO1lBQUEsR0FBQSxFQUFLLFdBQVcsQ0FBQyxHQUFqQjtZQUNBLElBQUEsRUFBTSxXQUFXLENBQUM7VUFEbEIsQ0FESixDQUdDLENBQUMsUUFIRixDQUdXLEtBSFgsQ0FHaUIsQ0FBQyxXQUhsQixDQUc4QixNQUg5QixFQUZKOztNQUh3QixDQUE1QjtNQVdBLFFBQVEsQ0FBQyxRQUFULENBQWtCLE1BQWxCO01BQ0EsVUFBQSxDQUFXLFFBQUEsQ0FBQSxDQUFBO1FBQ1AsUUFBUSxDQUFDLFdBQVQsQ0FBcUIsU0FBckI7UUFDQSxTQUFTLENBQUMsUUFBVixDQUFtQixTQUFuQjtlQUVBLFVBQUEsQ0FBVyxRQUFBLENBQUEsQ0FBQTtpQkFDUCxRQUFRLENBQUMsV0FBVCxDQUFxQixNQUFyQixDQUE0QixDQUFDLElBQTdCLENBQWtDLE1BQWxDLENBQXlDLENBQUMsV0FBMUMsQ0FBQSxDQUF1RCxDQUFDLElBQXhELENBQTZELFFBQUEsQ0FBQSxDQUFBO0FBQzdFLGdCQUFBO1lBQW9CLEtBQUEsR0FBUSxDQUFBLENBQUUsSUFBRjttQkFDUixLQUFLLENBQUMsR0FBTixDQUNJO2NBQUEsSUFBQSxFQUFNLEtBQUssQ0FBQyxJQUFOLENBQVcsVUFBWCxDQUFOO2NBQ0EsR0FBQSxFQUFLLEtBQUssQ0FBQyxJQUFOLENBQVcsVUFBWDtZQURMLENBREo7VUFGeUQsQ0FBN0Q7UUFETyxDQUFYLEVBTUUsSUFORjtNQUpPLENBQVgsRUFXRSxJQVhGO2FBYUEsQ0FBQyxDQUFDLGNBQUYsQ0FBQTtJQS9CYSxDQUFqQjtFQTVCRixDQUFGO0FBQUEiLCJzb3VyY2VzQ29udGVudCI6WyIkIC0+XG5cbiAgICAkYXJ0aWNsZXMgPSAkKCdhcnRpY2xlJylcbiAgICAkYXJ0aWNsZXMuZWFjaCAtPlxuICAgICAgICAkc2VsZiA9ICQgQFxuXG4gICAgICAgIG5ld1RleHQgPSAnJ1xuICAgICAgICBuZXdUZXh0ICs9IFwiPHNwYW4gZGF0YS12YWx1ZT0nI3t3b3JkfSc+I3t3b3JkfTwvc3Bhbj4gXCIgZm9yIHdvcmQgaW4gJHNlbGYudGV4dCgpLnNwbGl0ICcgJ1xuICAgICAgICAkc2VsZi5odG1sIG5ld1RleHRcblxuICAgICRhcnRpY2xlcy5lYWNoIC0+XG4gICAgICAgICQodGhpcykuZmluZCgnc3BhbicpLmVhY2ggLT5cbiAgICAgICAgICAgICRzZWxmID0gJCBAXG4gICAgICAgICAgICAkb2Zmc2V0ID0gJHNlbGYub2Zmc2V0KClcblxuXG4gICAgICAgICAgICAkc2VsZi5jc3MoXG4gICAgICAgICAgICAgICAgdG9wOiAkb2Zmc2V0LnRvcFxuICAgICAgICAgICAgICAgIGxlZnQ6ICRvZmZzZXQubGVmdFxuICAgICAgICAgICAgICAgIHdpZHRoOiAkc2VsZi53aWR0aCgpXG4gICAgICAgICAgICAgICAgaGVpZ2h0OiAkc2VsZi5oZWlnaHQoKVxuICAgICAgICAgICAgKS5hdHRyXG4gICAgICAgICAgICAgICAgJ2RhdGEtb2Zmc2V0LXknOiAkb2Zmc2V0LnRvcFxuICAgICAgICAgICAgICAgICdkYXRhLW9mZnNldC14JzogJG9mZnNldC5sZWZ0XG5cbiAgICAgICAgJCh0aGlzKS5hZGRDbGFzcyAnb2snXG5cblxuICAgICQoJyNuZXh0JykuY2xpY2sgKGUpLT5cbiAgICAgICAgJGN1cnJlbnQgPSAkYXJ0aWNsZXMuZmlsdGVyICcuY3VycmVudCdcbiAgICAgICAgJG5leHRQYWdlID0gYChuZXh0ID0gJGN1cnJlbnQubmV4dCgnYXJ0aWNsZScpKS5sZW5ndGggPyBuZXh0IDogJGFydGljbGVzLmVxKDApYFxuXG4gICAgICAgICRjdXJyZW50LmZpbmQoJ3NwYW4nKS5hZGRDbGFzcyAnbXV0ZSdcblxuICAgICAgICAkbmV4dFBhZ2UuZmluZCgnc3BhbicpLmVhY2ggLT5cbiAgICAgICAgICAgICRzZWxmID0gJCBAXG4gICAgICAgICAgICAkdmFsdWUgPSAkc2VsZi5kYXRhICd2YWx1ZSdcbiAgICAgICAgICAgIGlmICgkZWxlbSA9ICRjdXJyZW50LmZpbmQoIFwic3BhbltkYXRhLXZhbHVlPScjeyR2YWx1ZX0nXTpub3QoLnNldClcIiApKS5sZW5ndGhcbiAgICAgICAgICAgICAgICAkc2VsZk9mZnNldCA9ICRzZWxmLm9mZnNldCgpXG4gICAgICAgICAgICAgICAgJGVsZW0uZXEoMCkuY3NzKFxuICAgICAgICAgICAgICAgICAgICB0b3A6ICRzZWxmT2Zmc2V0LnRvcFxuICAgICAgICAgICAgICAgICAgICBsZWZ0OiAkc2VsZk9mZnNldC5sZWZ0XG4gICAgICAgICAgICAgICAgKS5hZGRDbGFzcygnc2V0JykucmVtb3ZlQ2xhc3MgJ211dGUnXG5cblxuICAgICAgICAkY3VycmVudC5hZGRDbGFzcygnbXV0ZScpXG4gICAgICAgIHNldFRpbWVvdXQgLT5cbiAgICAgICAgICAgICRjdXJyZW50LnJlbW92ZUNsYXNzICdjdXJyZW50J1xuICAgICAgICAgICAgJG5leHRQYWdlLmFkZENsYXNzICdjdXJyZW50J1xuXG4gICAgICAgICAgICBzZXRUaW1lb3V0IC0+XG4gICAgICAgICAgICAgICAgJGN1cnJlbnQucmVtb3ZlQ2xhc3MoJ211dGUnKS5maW5kKCdzcGFuJykucmVtb3ZlQ2xhc3MoKS5lYWNoIC0+XG4gICAgICAgICAgICAgICAgICAgICRzZWxmID0gJCBAXG4gICAgICAgICAgICAgICAgICAgICRzZWxmLmNzc1xuICAgICAgICAgICAgICAgICAgICAgICAgbGVmdDogJHNlbGYuZGF0YSAnb2Zmc2V0LXgnXG4gICAgICAgICAgICAgICAgICAgICAgICB0b3A6ICRzZWxmLmRhdGEgJ29mZnNldC15J1xuICAgICAgICAgICAgLCAxMDAwXG4gICAgICAgICwgMTEwMFxuXG4gICAgICAgIGUucHJldmVudERlZmF1bHQoKVxuIl19
+//# sourceURL=coffeescript
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

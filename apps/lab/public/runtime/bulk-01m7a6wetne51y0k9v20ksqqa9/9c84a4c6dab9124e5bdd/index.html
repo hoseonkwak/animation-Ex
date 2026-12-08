@@ -1,0 +1,562 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6wetne51y0k9v20ksqqa9/9c84a4c6dab9124e5bdd/"><!-- Source and license: /runtime/bulk-01m7a6wetne51y0k9v20ksqqa9/9c84a4c6dab9124e5bdd/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Before After 3 Layer Image Slider (Vanilla)</title>
+
+    <link rel="canonical" href="https://codepen.io/nosurprisethere/pen/JJzdoP">
+  
+  
+  
+<link rel="stylesheet" href="/runtime/bulk-01m7a6wetne51y0k9v20ksqqa9/9c84a4c6dab9124e5bdd/__codepen_assets__/b6e7a456e444b40fe6c42715.css">
+  
+<style>
+/* You can remove this page div in your website */
+#page{
+  width:100%;
+  height:100%;
+  position:absolute;
+  background:#eee;
+}
+/* Our normalize css */
+*{
+  margin:0;
+  box-sizing: border-box;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Our wrapper */
+.wrapper{
+  width: 690px;
+  height: 600px;
+  max-height:100vh;
+  position: absolute;
+  left:50%;
+  top:50%;
+  transform:translate3d(-50%,-50%,0);
+  overflow:hidden;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+}
+
+
+/* Our image information */
+.bottom,
+.middle,
+.top {
+  width:100%;
+  height:100%;
+  background-repeat:no-repeat;
+  background-color: white;
+  background-size: cover;
+  background-position: center;
+  position: absolute;
+  top:0;
+  left:0;
+  pointer-events:none;
+  overflow: hidden;
+  img {
+    height:100%;
+  }
+}
+
+.bottom{
+  background: #2196f3;
+}
+.middle {
+  background:  #bbdefb;
+}
+.top{
+  background:  #ffffff;
+}
+
+.top{
+  width:125px;
+}
+
+.scroller{
+  width: 50px;
+  height:50px;
+  position: absolute;
+  left:100px;
+  top:50%;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background-color: #fff;
+  opacity:0.9;
+  transition: opacity 0.12s ease-in-out;
+  pointer-events:auto;
+  cursor: pointer;
+  box-shadow: 3.5px 0px 7px rgba(100, 100, 100, 0.2);
+}
+.scroller-middle{
+  margin-top:25px;
+}
+.scroller-top{
+  margin-top:-25px;
+}
+
+
+.scroller:hover{
+  opacity:1;
+}
+
+.scrolling{
+  pointer-events:none;
+  opacity:1;
+  // z-index: 1;
+}
+
+.scroller__thumb{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  padding: 7px;
+}
+
+.scroller:before,
+.scroller:after{
+  content:" ";
+  display: block;
+  width: 7px;
+  height: 9999px;
+  position: absolute;
+  left: 50%;
+  margin-left: -3.5px;
+  z-index: 30;
+  transition:0.1s;
+  box-shadow: 3.5px 0px 7px rgba(100, 100, 100, 0.2);
+}
+.scroller:before{
+  top:49px;
+}
+.scroller:after{
+  bottom:49px;
+}
+
+/* If you want to cahnge the colors, make sure you change the fill in the svgs to match */
+.scroller-middle>.scroller__thumb{
+  border: 5px solid #FFCCBC;
+}
+.scroller-middle:before,
+.scroller-middle:after{
+  background: #FFCCBC;
+}
+
+.scroller-top>.scroller__thumb{
+  border: 5px solid #FFAB91;
+}
+.scroller-top:before,
+.scroller-top:after{
+  background: #FFAB91;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div id="page">
+<div class="wrapper">
+  <div class="bottom">
+    <!--   images got deleted :'(   -->
+<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" draggable="false"/>
+  </div>
+  <div class="middle">
+<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" draggable="false"/>
+  </div>
+  <div class="scroller scroller-middle">
+    <svg class="scroller__thumb" xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><polygon points="0 50 37 68 37 32 0 50" style="fill:#FFCCBC"></polygon><polygon points="100 50 64 32 64 68 100 50" style="fill:#FFCCBC"></polygon></svg>
+  </div>
+  <div class="top">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" draggable="false">
+  </div>
+  <div class="scroller scroller-top">
+    <svg class="scroller__thumb" xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><polygon points="0 50 37 68 37 32 0 50" style="fill:#FFAB91"></polygon><polygon points="100 50 64 32 64 68 100 50" style="fill:#FFAB91"></polygon></svg>
+  </div>
+</div>
+</div>
+  <script src="/runtime/bulk-01m7a6wetne51y0k9v20ksqqa9/9c84a4c6dab9124e5bdd/__codepen_assets__/755be77efc3f867e1137d90a.js"></script>
+    <script id="rendered-js">
+// I hope this over-commenting helps. Let's do this!
+// Let's use the 'active' variable to let us know when we're using it
+let active = false;
+// and define our dom elements to make it easier to read
+let scrollerMiddle = document.querySelector('.scroller-middle');
+let scrollerTop = document.querySelector('.scroller-top');
+
+
+// First we'll have to set up our event listeners
+// We want to watch for clicks on our scroller
+scrollerMiddle.addEventListener('mousedown', function () {
+  active = "middle";
+  // Add our scrolling class so the scroller has full opacity while active
+  scrollerMiddle.classList.add('scrolling');
+});
+// We also want to watch the body for changes to the state,
+// like moving around and releasing the click
+// so let's set up our event listeners
+document.body.addEventListener('mouseup', function () {
+  active = false;
+  scrollerMiddle.classList.remove('scrolling');
+});
+document.body.addEventListener('mouseleave', function () {
+  active = false;
+  scrollerMiddle.classList.remove('scrolling');
+});
+// We'll have to do the same for our top scroller
+scrollerTop.addEventListener('mousedown', function () {
+  active = "top";
+  scrollerTop.classList.add('scrolling');
+});
+document.body.addEventListener('mouseup', function () {
+  active = false;
+  scrollerTop.classList.remove('scrolling');
+});
+document.body.addEventListener('mouseleave', function () {
+  active = false;
+  scrollerTop.classList.remove('scrolling');
+});
+
+// Let's figure out where their mouse is at
+document.body.addEventListener('mousemove', function (e) {
+  if (!active) return;
+  // Their mouse is here...
+  let x = e.pageX;
+  // but we want it relative to our wrapper
+  x -= document.querySelector('.wrapper').getBoundingClientRect().left;
+  // Okay let's change our state
+  scrollIt(x);
+});
+
+// Let's use this function
+function scrollIt(x) {
+  // Calculate our transform
+  let transform = Math.max(0, Math.min(x, document.querySelector('.wrapper').offsetWidth));
+  // we show all our bottom image but how much of our middle and top,
+  // that'll depend on what we're dragging
+  // if we're dragging the middle slider
+  if (active === "middle") {
+    document.querySelector('.middle').style.width = transform + "px";
+    scrollerMiddle.style.left = transform - 25 + "px";
+    // if we're using scroller-middle, middle must always be to the right of top
+    if (scrollerTop.getBoundingClientRect().left > scrollerMiddle.getBoundingClientRect().left - 5) {
+      document.querySelector('.top').style.width = transform - 5 + "px";
+      scrollerTop.style.left = transform - 30 + "px";
+    }
+  }
+  // if we're dragging the top slider
+  if (active === "top") {
+    document.querySelector('.top').style.width = transform + "px";
+    scrollerTop.style.left = transform - 25 + "px";
+    // if we're using scroller-top, top must always be to the left
+    if (scrollerTop.getBoundingClientRect().left > scrollerMiddle.getBoundingClientRect().left - 5) {
+      document.querySelector('.middle').style.width = transform + 5 + "px";
+      scrollerMiddle.style.left = transform - 20 + "px";
+    }
+  }
+}
+
+// Let's set our opening state based off the width, 
+// we want to show a bit of both images so the user can see what's going on
+active = "middle";
+scrollIt(460);
+active = "top";
+scrollIt(230);
+active = false;
+
+
+// And finally let's repeat the process for touch events
+// first our middle scroller...
+scrollerMiddle.addEventListener('touchstart', function () {
+  active = "middle";
+  scrollerMiddle.classList.add('scrolling');
+});
+document.body.addEventListener('touchend', function () {
+  active = false;
+  scrollerMiddle.classList.remove('scrolling');
+});
+document.body.addEventListener('touchcancel', function () {
+  active = false;
+  scrollerMiddle.classList.remove('scrolling');
+});
+
+// then scroller top, our second scroller
+scrollerTop.addEventListener('touchstart', function () {
+  active = "top";
+  scrollerTop.classList.add('scrolling');
+});
+document.body.addEventListener('touchend', function () {
+  active = false;
+  scrollerTop.classList.remove('scrolling');
+});
+document.body.addEventListener('touchcancel', function () {
+  active = false;
+  scrollerTop.classList.remove('scrolling');
+});
+
+document.querySelector('.wrapper').addEventListener('touchmove', function (e) {
+  if (!active) return;
+  e.preventDefault();
+  let x = e.touches[0].pageX;
+  x -= document.querySelector('.wrapper').getBoundingClientRect().left;
+  scrollIt(x);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,19 @@
+# 자체 실행 기능 검증 증거 계약
+
+D-080 재구성의 새 검증 묶음은 아래 형태를 사용한다. 과거 동결 증거는 다시 작성하지 않는다. 준비·기능 검사·공용 발행·운영 대조 수량은 구분한다.
+
+## 묶음과 항목
+
+- 최상위에 checkedAt, complete=true, items를 기록한다. 항목마다 Desktop 1280×800과 Mobile viewport 390×844에서 독립 재시작 run=1/2의 네 행이 있어야 한다. 실제 모바일 기기/터치 검증과 viewport 검증을 혼동하지 않는다.
+- 각 행의 필수 식별자는 slug, version, sourceSignature, artifactSha256, width, height, run이다. artifactSha256은 실제 포장 파일의 hashes 배열을 JSON.stringify한 UTF-8 바이트의 SHA-256이다. 원본 저작·포장 파일도 실제로 읽어 해시를 대조한다.
+- passed, errors, blockedRequests, overflow, sandbox를 기록한다. 허용 네트워크는 해당 stage origin의 GET/HEAD이며 다른 네트워크 요청은 차단하고 0건이어야 한다. sandbox는 allow-scripts다.
+- check는 확인한 핵심 동작을 설명하는 문자열이다. assertions/observation에 실제 입력과 변경한 CSS/DOM/상태 값을 추가한다. 입력 동작을 실행했다는 사실만으로 성공을 선언하지 않는다.
+- firstCaptureSha256와 afterCaptureSha256은 실제 서로 다른 PNG 캡처의 SHA-256이다. 정적 스타일에 관련 연습 입력을 추가했다면 originalStatic/proofBasis와 sourceOnlyActivity를 기록하고, 컨트롤 자체의 변화만 성공 근거로 사용하지 않는다.
+
+## 경계와 메타데이터
+
+geometry에 documentWidth, bodyWidth와 실제 보이는 콘텐츠·입력 컨트롤 경계를 남긴다. overflow는 의도하지 않은 넘침을 뜻한다. 원본 overflow:hidden/clip 선언만으로 정상이라고 판단하지 않는다. 비활성 슬라이드가 의도적으로 viewport 밖에 놓이는 구조는 별도 artifact/source-bound 검토에서 viewport·활성 슬라이드·컨트롤의 전환 전후 경계와 실제 전환 성공을 확인한 뒤 구분한다. 단순 누락·잘림을 숨기지 않는다.
+
+RECONSTRUCTION.json은 최상위 decision=D-080, referenceStatus=not-verified, sourceCanonicalUrl=원본 canonical을 명시한다. 새 생성기는 kind/sourceSignature도 기록한다. 원문 제작자·허용 라이선스·수선 주체의 고지를 보존한다. metadata 정적 검사 → 실제 파일 해시 검사 → 기능 검사 → 부모의 같은 아티팩트 재결합/표면 검사 → 공개/운영 대조 순서로 진행한다.
+
+부모 공용 release/catalog는 한 담당자만 쓴다. 동결 코드/계획/증거를 바꿔야 하면 새 버전으로 분리한다. 같은 아티팩트의 네 행을 재사용하고, 버전이나 파일 해시가 다르면 새 최종 아티팩트에서 검증한다. Git 줄바꿈 변환 후 바이트가 달라지지 않았는지도 커밋 전 확인한다.

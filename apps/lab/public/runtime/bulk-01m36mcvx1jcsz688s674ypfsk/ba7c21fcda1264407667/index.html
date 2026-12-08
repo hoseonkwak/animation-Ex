@@ -1,0 +1,738 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36mcvx1jcsz688s674ypfsk/ba7c21fcda1264407667/"><!-- Source and license: /runtime/bulk-01m36mcvx1jcsz688s674ypfsk/ba7c21fcda1264407667/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Analog Weather App</title>
+
+    <link rel="canonical" href="https://codepen.io/birjolaxew/pen/ANyEYR">
+  
+  
+  
+  
+<style>
+::selection {background: rgba(0,0,0,.1);}
+::-moz-selection {background: rgba(0,0,0,.1);}
+* {
+  margin:0;
+  padding:0;
+  font-family:"Helvetica Neue", "Helvetica", "Arial", sans-serif;
+}
+html {
+  width:100%;
+  height:100%;
+  /* this is the checkered background */
+  background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoBAMAAAB+0KVeAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAA9QTFRFKioqKysrLCwsLS0tLi4uui0UJgAAAb1JREFUGBkFwQEBwCAIBEA0AU8CARPwJBj2z7Q7GX5VCrhdZvXCMhG+fmnuruyZhmqokDUPB1hzSW47MCGTrQ4Bk1Uua7skOYwNO11MwtaGMCsHCJycyj5wHOn32FshuzPzwVRMOmeeBVyLnM8UUKmeGMhR50tO7L1cqqrT9jJldRIIVVkRcjiXV+GwZrDEl8v5PvJuW36KNRQs2GKxCgtQkhzxcDdWPQJr6WXlEzgcfYdtAM7wmxRowIKPhG9b+WU+Ed1L2T3E2jBeBkWwTTrrtquYzOWkROwF1kc6XCJ6+gkciOGb8LWh8zFbgnwtUOCbngfZvuXeZB0/Zpm8NINDXnTcE8tWdN/whXXk+0juBUPX/TIQDmGRjC0hbHJUAAhfc7C2rySHC6KQqvpmh+nK291hcMhkNs1FV/KS2AaXqe89iAf6xb2+4EfuMFPNDcxOAjtEFpaAr4MKHO95DFE3ePbXn4sBzJmUdY6u4qu7oADnkXJUXb6aqL0U1kOmQN2tv0hGrFg1NykAsGeSvcywL3tGVGGIN3U1BCf7qxGF4/BjEfA4N3KubMBXMZOuOxBzvxR1bMviEAogo8kfp0Fqm+0AiWQAAAAASUVORK5CYII=);
+}
+.wrapper {
+  width:640px;
+  height:1136px;
+  background:#2d3034;
+  background:linear-gradient(
+      #2d3034 0%,
+      #212527 100%);
+  
+  position:absolute;
+  left:50%;
+  margin:15px -320px;
+  padding-top:50px;
+  box-shadow:0 0 25px #000;
+}
+
+.clock {
+  width:550px;
+  height:295px;
+  background:#191b1d;
+  background:linear-gradient(
+      #191b1d 0%,
+      #212527 100%);
+  
+  position:relative;
+  margin:0 auto;
+  
+  border-radius:15px;
+  box-shadow:0 1px 2px rgba(255,255,255,.1);
+}
+.flipper {
+  width:250px;
+  height:250px;
+  background:#212527;
+  background:linear-gradient(
+      #1b1d1f 0%,
+      #242629 50%,
+      #212527 100%);
+  
+  position:absolute;
+  left:15px;
+  top:15px;
+  
+  font-size:192px;
+  color:white;
+  text-align:center;
+  line-height:240px;
+  
+  border-radius:5px;
+  box-shadow:inset 0 1px rgba(255,255,255,.1), /* Top shine */
+    0 6px 5px -5px rgba(0,0,0,.5), /* Shadow 1 */
+    0 7px 0  -2px rgba(30,30,30,1), /* Flip 1 */
+    0 11px 5px -5px rgba(0,0,0,.5), /* Shadow 2 */
+    0 13px 0 -4px rgba(30,30,30,.7), /* Flip 2 */
+    0 16px 5px -5px rgba(0,0,0,.5), /* Shadow 3 */
+    0 20px 0 -8px rgba(30,30,30,.5), /* Flip 3 */
+    0 15px 0 5px #000, /* Black border */
+    0 0 0 5px #000; /* Black border */
+}
+.flipper:nth-child(2) {
+  right:15px;
+  left:auto;
+  font-size:128px;
+}
+.flipper:before, .flipper:after {
+  content:"";
+  width:5px;
+  height:40px;
+  background:rgb(30,30,30);
+  
+  position:absolute;
+  top:50%;
+  left:0;
+  margin-top:-20px;
+  
+  box-shadow:inset 0 -1px rgba(60,60,60,.4), /* Ridge 1 */
+    inset 0 -3px rgb(25,25,25), /* Gradient 1 */
+    inset 0 -4px rgba(60,60,60,.5), /* Ridge 2 */
+    inset 0 -6px rgb(30,30,30),
+    inset 0 -7px rgba(60,60,60,.6), /* Ridge 3 */
+    inset 0 -9px rgb(35,35,35),
+    inset 0 -10px rgba(60,60,60,.7), /* Ridge 4 */
+    inset 0 -12px rgb(40,40,40),
+    inset 0 -13px rgba(60,60,60,.8), /* Ridge 5 */
+    inset 0 -15px rgb(45,45,45),
+    inset 0 -16px rgba(60,60,60,.9), /* Ridge 6 */
+    inset 0 -18px rgb(50,50,50),
+    inset 0 -19px rgba(60,60,60,1), /* Ridge 7 */
+    inset 0 -21px rgb(50,50,50),
+    inset 0 -22px rgba(60,60,60,1), /* Ridge 8 */
+    inset 0 -24px rgb(50,50,50),
+    inset 0 -25px rgba(60,60,60,.9), /* Ridge 9 */
+    inset 0 -27px rgb(45,45,45),
+    inset 0 -28px rgba(60,60,60,.8), /* Ridge 10 */
+    inset 0 -30px rgb(40,40,40),
+    inset 0 -31px rgba(60,60,60,.7), /* Ridge 11 */
+    inset 0 -33px rgb(35,35,35),
+    inset 0 -34px rgba(60,60,60,.6), /* Ridge 12 */
+    inset 0 -36px rgb(30,30,30),
+    inset 0 -37px rgba(60,60,60,.5), /* Ridge 13 */
+    inset 0 -39px rgb(25,25,25),
+    0 0 0 2px #000;
+  z-index:1;
+}
+.flipper:after { right:0;left:auto; }
+
+.flipper span:before {
+  content:"";
+  width:236px;
+  height:5px;
+  position:absolute;
+  left:7px;
+  top:50%;
+  margin-top:-3px;
+  background:#000;
+  
+  box-shadow:0 0 0 1px #3b3e41;
+}
+
+
+
+.toggles {
+  width:484px;
+  height:180px;
+
+  margin:64px auto 32px;
+}
+.toggle {
+  width:80px;
+  height:80px;
+  background:#212325;
+  
+  display:inline-block;
+  position:relative;
+  margin:13px 25px;
+  
+  font-size:64px;
+  color:#787b7e;
+  text-align:center;
+  
+  border-radius:50%;
+  box-shadow:0 -5px 5px rgba(255,255,255,.15), /* Highlight */
+    0 0 0 5px #1c1e1f, /* Inner shadow */
+    0 0 0 8px #000, /* Hole */
+    0 20px 20px 5px rgba(0,0,0,.5), /* Shadow */
+    0 5px 5px 8px rgba(40,45,47,1), /* Border highlight */
+    0 0 0 13px #1a1c1e, /* Border */
+    0 1px 1px 12px rgba(255,255,255,.5); /* Sharp highlight */
+}
+.toggle:first-child { margin-left:0; }
+.toggle:last-child { margin-right:0; }
+.toggle.on {
+  box-shadow:0 -5px 20px rgba(255,255,255,.1), /* Highlight */
+    0 0 0 5px #1c1e1f, /* Inner shadow */
+    0 0 0 8px #000, /* Hole */
+    0 5px 5px 8px rgba(40,45,47,1), /* Border highlight */
+    0 0 0 13px #1a1c1e, /* Border */
+    0 1px 1px 12px rgba(255,255,255,.5); /* Sharp highlight */
+}
+.toggle:after {
+  content:"";
+  height:10px;
+  width:10px;
+  background:#878787;
+  
+  position:absolute;
+  left:50%;
+  top:50%;
+  margin:-5px;
+  
+  border-radius:50%;
+  box-shadow:0 0 0 1px #27292b, /* Border */
+    0 1px 1px rgba(255,255,255,.5), /* Highlight */
+    0 23px 45px #fff, /* Button highlight */
+    14px 18px 45px #fff, /* Button highlight */
+    -14px 18px 45px #fff, /* Button highlight */
+    0 23px 30px rgba(255,255,255,.5); /* Button highlight */
+}
+.toggle.on:after {
+  background:#fce3af;
+  
+  box-shadow:0 1px 1px rgba(255,255,255,.5), /* Highlight */
+    0 0 1px 1px #bb6119, /* Border */
+    0 0 15px #ffc000, /* Glow */
+    0 23px 45px #ffe6d2, /* Button highlight */
+    14px 18px 45px #ffe6d2, /* Button highlight */
+    -14px 18px 45px #ffe6d2; /* Button highlight */
+}
+.toggle span {
+  display:block;
+  margin-top:-92px;
+}
+
+
+
+.graph {
+  width:540px;
+  height:390px;
+  background:#181818;
+  
+  position:relative;
+  margin:0 auto;
+  
+  color:#e19646;
+  text-shadow:0 0 10px rgba(225,150,70,.5);
+  font-size:32px;
+  
+  border-radius:7px;
+  box-shadow:
+    inset 0 1px 2px 1px rgba(255,255,255,.1), /* Shine */
+    inset 0 -4px 2px -3px rgba(255,255,255,.1), /* Bot. shine */
+    0 -1px 6px 4px #1b1d1f, /* Blurred border */
+    2px 2px 0 5px #1b1d1f, /* Border right */
+    -2px 2px 0 5px #1b1d1f, /* Border left */
+    0 0 0 7px #141516, /* Border shadow */
+    0 1px 0 7px rgba(255,255,255,.1);
+  overflow:hidden;
+}
+.graph:after {
+  content:"";
+  width:400px;
+  height:600px;
+  
+  position:absolute;
+  left:-150px;
+  top:-125px;
+  
+  background:rgba(255,255,255,.2);
+  background:linear-gradient(-25deg,
+      rgba(255,255,255,0) 25%,
+      rgba(255,255,255,.1) 100%);
+  
+  -webkit-transform:rotate(25deg);
+  -ms-transform:rotate(25deg);
+  transform:rotate(25deg);
+}
+.graph h1 {
+  text-align:center;
+  padding:20px 0;
+  border-bottom:2px solid #27292d;
+  font-weight:100;
+}
+.days {
+  text-align:center;
+  margin-top:20px;
+}
+.days span {
+  display:inline-block;
+  text-align:center;
+  font-size:16px;
+  font-weight:900;
+  
+  margin-left:50px;
+  
+  position:relative;
+}
+.days span:first-child {
+  margin:0;
+}
+.days span:before {
+  content:attr(data-icon);
+  
+  font-family: 'Artill_Weather';
+  font-size:64px;
+  font-weight:100;
+	speak: none;
+	-webkit-font-smoothing: antialiased;
+  
+  position:absolute;
+  left:-16px;
+  top:32px;
+}
+.days span:after {
+  content:attr(data-degrees);
+  font-size:32px;
+  font-weight:100;
+  
+  position:absolute;
+  left:-16px;
+  top:128px;
+}
+.days span[data-icon="1"]:before, .days span[data-icon="2"]:before {
+  top:40px;
+}
+.days span[data-icon="7"]:before {
+  top:36px;
+}
+.days span:last-child:before {
+  left:-10px;
+}
+
+
+
+nav {
+  height:80px;
+  width:100%;
+  
+  position:absolute;
+  bottom:0;
+  
+  box-shadow:0 -1px rgba(255,255,255,.1),
+    0 -5px #181818;
+}
+nav button {
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  appearance:none;
+  
+  width:118px;
+  height:59px;
+  background:#212121;
+  
+  position:absolute;
+  left:50%;
+  bottom:0;
+  margin:0 -60px;
+  
+  color:#81888b;
+  font-size:48px;
+  line-height:64px;
+  
+  cursor:pointer;
+  border:1px solid #000;
+  border-bottom:none;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow:inset 0 25px 25px rgba(0,0,0,.1);
+}
+
+
+
+/* Weather font by Artill, 
+   menu icon from Entypo by Daniel Bruce */
+@font-face {
+	font-family: 'Artill_Weather';
+	src: url(/runtime/bulk-01m36mcvx1jcsz688s674ypfsk/ba7c21fcda1264407667/__embedded_fonts__/61a1a05a18f340543898305491966db34320cffabd7b9d7f9f581d793b0744d3.woff) format('woff'),
+		 url(/runtime/bulk-01m36mcvx1jcsz688s674ypfsk/ba7c21fcda1264407667/__embedded_fonts__/5be01523e8f605dec1b1debcf4b26cc5a62223f8d6e647a122ea8c8bb58d68cf.ttf) format('truetype');
+	font-weight: normal;
+	font-style: normal;
+}
+
+
+.icon {
+	font-family: 'Artill_Weather';
+	speak: none;
+	-webkit-font-smoothing: antialiased;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style><style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script><script data-motion-practice="authored-static-style-input-v3">(function initializeResponsivePracticeV3(configuration) {
+  const initialize = () => {
+    const targets = [...document.querySelectorAll(configuration.selector)]
+    if (!targets.length) throw new Error('RESPONSIVE_PRACTICE_TARGET_MISSING')
+    const control = document.createElement('aside')
+    control.dataset.motionPracticeControls = 'true'
+    control.setAttribute('aria-label', '재구성 연습 입력')
+    control.style.cssText =
+      'all:initial;position:fixed!important;display:block!important;left:12px!important;bottom:12px!important;max-width:calc(100vw - 24px)!important;padding:9px 12px!important;background:#fffffff0!important;color:#17212e!important;font:12px system-ui!important;border:1px solid #cbd5e1!important;border-radius:8px!important;z-index:2147483647!important;box-sizing:border-box!important'
+    const label = document.createElement('label')
+    label.style.cssText =
+      'all:initial;display:block!important;font:12px system-ui!important;color:#17212e!important'
+    if (configuration.kind === 'typography-text') {
+      label.textContent = configuration.label ?? '문구를 눌러 편집하세요 · 정적 CSS 연습 입력 추가'
+      for (const target of targets) {
+        const initial = target.textContent
+        const aliases = [...target.attributes]
+          .filter((a) => a.name.startsWith('data-') && a.value === initial)
+          .map((a) => a.name)
+        target.contentEditable = 'true'
+        target.spellcheck = false
+        target.setAttribute('aria-label', 'CSS 효과 문구 편집')
+        target.dataset.motionPracticeTarget = 'typography'
+        target.addEventListener('input', () => {
+          for (const name of aliases) target.setAttribute(name, target.textContent)
+        })
+      }
+    } else if (['book-rotation', 'style-hue'].includes(configuration.kind)) {
+      label.textContent =
+        configuration.label ??
+        (configuration.kind === 'style-hue'
+          ? '색조 조절 · 정적 CSS 연습 입력 추가 '
+          : '표지 기울기 · 정적 CSS 연습 입력 추가 ')
+      const input = document.createElement('input')
+      input.type = 'range'
+      input.min = configuration.kind === 'style-hue' ? '-180' : '-40'
+      input.max = configuration.kind === 'style-hue' ? '180' : '40'
+      input.step = '1'
+      input.value = '0'
+      input.setAttribute(
+        'aria-label',
+        configuration.kind === 'style-hue' ? 'CSS 색조 조절' : '책 표지 기울기',
+      )
+      input.style.cssText =
+        'all:revert;display:inline-block!important;width:150px!important;height:20px!important;vertical-align:middle!important;position:static!important;opacity:1!important;visibility:visible!important'
+      input.addEventListener('input', () => {
+        for (const target of targets) {
+          if (configuration.kind === 'style-hue')
+            target.style.filter = 'hue-rotate(' + Number(input.value) + 'deg)'
+          else target.style.rotate = 'y ' + Number(input.value) + 'deg'
+        }
+      })
+      label.append(input)
+    } else throw new Error('UNSUPPORTED_RESPONSIVE_PRACTICE')
+    control.append(label)
+    document.body.append(control)
+  }
+  if (document.readyState === 'loading')
+    addEventListener('DOMContentLoaded', initialize, { once: true })
+  else initialize()
+})({"kind":"typography-text","selector":".graph h1","label":"도시 이름을 눌러 편집하세요 · 정적 날씨 카드 연습 입력 추가"})</script></head>
+
+<body translate="no">
+  <section class="wrapper">
+  <section class="clock">
+    <figure class="flipper">
+      <span class="icon">1</span>
+    </figure>
+    <figure class="flipper">
+      <span>17</span>
+    </figure>
+  </section>
+
+  <section class="toggles">
+    <figure class="toggle on">
+      <span class="icon">2</span>
+    </figure>
+    <figure class="toggle">
+      <span class="icon">3</span>
+    </figure>
+    <figure class="toggle">
+      <span class="icon">4</span>
+    </figure>
+    <figure class="toggle">
+      <span class="icon">5</span>
+    </figure>
+  </section>
+  
+  <section class="graph">
+    <h1>Amsterdam</h1>
+    
+    <div class="days">
+      <span data-icon="6" data-degrees="19°">T</span>
+      <span data-icon="6" data-degrees="16°">W</span>
+      <span data-icon="1" data-degrees="20°">TH</span>
+      <span data-icon="2" data-degrees="25°">F</span>
+      <span data-icon="7" data-degrees="21°">S</span>
+      <span data-icon="6" data-degrees="18°">SU</span>
+    </div>
+  </section>
+  
+  <nav>
+    <button>
+      <span class="icon">-</span>
+    </button>
+  </nav>
+</section>
+  
+    <script id="rendered-js">
+// Source:
+// http://dribbble.com/shots/1235592-Analog-Weather-App/
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

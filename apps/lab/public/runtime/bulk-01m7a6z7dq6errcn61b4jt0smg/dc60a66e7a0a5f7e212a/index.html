@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6z7dq6errcn61b4jt0smg/dc60a66e7a0a5f7e212a/"><!-- Source and license: /runtime/bulk-01m7a6z7dq6errcn61b4jt0smg/dc60a66e7a0a5f7e212a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Proof of Concept Grid/List Surveys</title>
+
+    <link rel="canonical" href="https://codepen.io/mshwery/pen/wvgqyR">
+  <meta name="viewport" content="width=device-width">
+  
+
+  
+  
+<style>
+@charset "UTF-8";
+
+
+/* entypo */
+[class*=entypo-]:before {
+  font-family: "entypo", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #f5f5f5;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px;
+  font-family: "Lato", sans-serif;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.004);
+  font-size: 100%;
+  font-weight: 400;
+}
+
+.toggler {
+  color: #A1A1A4;
+  font-size: 1.25em;
+  margin-left: 8px;
+  text-align: center;
+  cursor: pointer;
+}
+.toggler.active {
+  color: #000;
+}
+
+.surveys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.survey-item {
+  display: block;
+  margin-top: 10px;
+  padding: 20px;
+  border-radius: 2px;
+  background: white;
+  box-shadow: 0 2px 1px rgba(170, 170, 170, 0.25);
+}
+
+.survey-name {
+  font-weight: 400;
+}
+
+.list .survey-item {
+  position: relative;
+  padding: 0;
+  font-size: 14px;
+  line-height: 40px;
+}
+.list .survey-item .pull-right {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+@media screen and (max-width: 800px) {
+  .list .survey-item .stage:not(.active) {
+    display: none;
+  }
+}
+@media screen and (max-width: 700px) {
+  .list .survey-item .survey-progress-bg {
+    display: none;
+  }
+}
+@media screen and (max-width: 600px) {
+  .list .survey-item .pull-right {
+    position: static;
+    line-height: 20px;
+    padding-bottom: 10px;
+  }
+}
+.list .survey-country,
+.list .survey-progress,
+.list .survey-completes,
+.list .survey-end-date {
+  color: #A1A1A4;
+}
+.list .survey-country,
+.list .survey-completes,
+.list .survey-end-date,
+.list .survey-name,
+.list .survey-stage {
+  margin: 0 10px;
+}
+.list .survey-country {
+  margin-right: 0;
+}
+.list .survey-end-date,
+.list .survey-completes,
+.list .survey-country,
+.list .survey-name {
+  vertical-align: middle;
+}
+.list .survey-end-date {
+  display: inline-block;
+  width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.survey-stage .stage {
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0 2px;
+  background: #f2f2f2;
+  text-indent: -9999px;
+  color: transparent;
+  line-height: 16px;
+}
+.survey-stage .stage.active {
+  background: #A1A1A4;
+}
+
+.list .list-only {
+  display: auto;
+}
+.list .grid-only {
+  display: none !important;
+}
+
+.grid .grid-only {
+  display: auto;
+}
+.grid .list-only {
+  display: none !important;
+}
+
+.grid .survey-item {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  height: 200px;
+  width: 250px;
+  margin: 10px;
+}
+@media screen and (max-width: 600px) {
+  .grid .survey-item {
+    display: block;
+    width: auto;
+    height: 150px;
+    margin: 10px auto;
+  }
+}
+.grid .survey-name {
+  display: block;
+  max-width: 80%;
+  font-size: 16px;
+  line-height: 20px;
+}
+.grid .survey-country {
+  font-size: 11px;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.grid .survey-country,
+.grid .survey-end-date {
+  color: #A1A1A4;
+}
+.grid .survey-end-date:before {
+  content: "Ends ";
+}
+.grid .survey-end-date.ended:before {
+  content: "Ended ";
+}
+.grid .survey-progress {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 20px;
+  border-top: 1px solid #eee;
+  font-size: 13px;
+}
+.grid .survey-progress-bg {
+  width: 40%;
+  display: block;
+}
+@media screen and (max-width: 200px) {
+  .grid .survey-progress-bg {
+    display: none;
+  }
+}
+.grid .survey-progress-labels {
+  position: absolute;
+  right: 20px;
+  top: 0;
+  line-height: 40px;
+}
+@media screen and (max-width: 200px) {
+  .grid .survey-progress-labels {
+    right: auto;
+    left: 10px;
+  }
+}
+.grid .survey-progress-label {
+  line-height: 21px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.grid .survey-completes {
+  line-height: 21px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.grid .survey-stage {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+.grid .survey-stage .stage {
+  display: none;
+}
+.grid .survey-stage .active {
+  display: block;
+}
+.grid .survey-end-date {
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.survey-progress-label {
+  vertical-align: middle;
+  margin: 0 10px;
+  color: #8DC63F;
+}
+
+.survey-progress-bg {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  width: 100px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.survey-progress-fg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  left: 0;
+  margin: 0;
+  background: #8DC63F;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style></head>
+
+<body translate="no">
+  <span class="toggler active" data-toggle="grid"><span class="entypo-layout"></span></span>
+<span class="toggler" data-toggle="list"><span class="entypo-list"></span></span>
+
+<ul class="surveys grid">
+  <li class="survey-item">
+    
+    <span class="survey-country list-only">
+      UK
+    </span>
+    
+    <span class="survey-name">
+      UK Beer May 2014
+    </span>
+    
+    <span class="survey-country grid-only">
+      UK
+    </span>
+    
+    <div class="pull-right">
+      
+      <span class="survey-progress">
+        <span class="survey-progress-bg">
+          <span class="survey-progress-fg" style="width: 88%;"></span>
+        </span>
+        
+        <span class="survey-progress-labels">
+          <span class="survey-progress-label">
+            88%
+          </span>
+
+          <span class="survey-completes">
+            490 / 500
+          </span>
+        </span>
+      </span>
+      
+       <span class="survey-end-date ended">
+        2014 - May 10
+      </span>
+      <span class="survey-stage">
+        <span class="stage draft">Draft</span>
+        <span class="stage awarded">Awarded</span>
+        <span class="stage live">Live</span>
+        <span class="stage ended active">Ended</span>        
+      </span>
+    </div>
+  </li>
+  <li class="survey-item">    
+    <span class="survey-country list-only">
+      US
+    </span>
+    
+    <span class="survey-name">
+      Pepsi Tracker New Orleans
+    </span>
+    
+    <span class="survey-country grid-only">
+      US
+    </span>
+    
+    <div class="pull-right">
+      
+      <span class="survey-progress">
+        <span class="survey-progress-bg">
+          <span class="survey-progress-fg" style="width: 25%;"></span>
+        </span>
+        
+        <span class="survey-progress-labels">
+          <span class="survey-progress-label">
+            25%
+          </span>
+
+          <span class="survey-completes">
+            150 / 500
+          </span>
+        </span>
+      </span>
+      
+       <span class="survey-end-date">
+        2014 - July 12
+      </span>
+      <span class="survey-stage">
+        <span class="stage draft">Draft</span>
+        <span class="stage awarded">Awarded</span>
+        <span class="stage live active">Live</span>
+        <span class="stage ended">Ended</span>        
+      </span>
+    </div>
+  </li>
+  <li class="survey-item">
+    <span class="survey-country list-only">
+      US
+    </span>
+    
+    <span class="survey-name">
+      Global Music Brand Tracker
+    </span>
+    
+    <span class="survey-country grid-only">
+      US
+    </span>
+    
+    <div class="pull-right">
+      <span class="survey-end-date">
+        2014 - Oct 1
+      </span>
+      <span class="survey-stage">
+        <span class="stage draft">Draft</span>
+        <span class="stage awarded active">Awarded</span>
+        <span class="stage live">Live</span>
+        <span class="stage ended">Ended</span>        
+      </span>
+    </div>
+  </li>
+</ul>
+  <script src="/runtime/bulk-01m7a6z7dq6errcn61b4jt0smg/dc60a66e7a0a5f7e212a/__offline_controls_v4__/jquery-2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+(function() {
+  $(function() {
+    return $('[data-toggle]').on('click', function() {
+      var toggle;
+      toggle = $(this).addClass('active').attr('data-toggle');
+      $(this).siblings('[data-toggle]').removeClass('active');
+      return $('.surveys').removeClass('grid list').addClass(toggle);
+    });
+  });
+
+}).call(this);
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiPGFub255bW91cz4iXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUE7RUFBQSxDQUFBLENBQUUsUUFBQSxDQUFBLENBQUE7V0FDQSxDQUFBLENBQUUsZUFBRixDQUFrQixDQUFDLEVBQW5CLENBQXNCLE9BQXRCLEVBQStCLFFBQUEsQ0FBQSxDQUFBO0FBQ2pDLFVBQUE7TUFBSSxNQUFBLEdBQVMsQ0FBQSxDQUFFLElBQUYsQ0FBTyxDQUFDLFFBQVIsQ0FBaUIsUUFBakIsQ0FBMEIsQ0FBQyxJQUEzQixDQUFnQyxhQUFoQztNQUNULENBQUEsQ0FBRSxJQUFGLENBQU8sQ0FBQyxRQUFSLENBQWlCLGVBQWpCLENBQWlDLENBQUMsV0FBbEMsQ0FBOEMsUUFBOUM7YUFDQSxDQUFBLENBQUUsVUFBRixDQUFhLENBQUMsV0FBZCxDQUEwQixXQUExQixDQUFzQyxDQUFDLFFBQXZDLENBQWdELE1BQWhEO0lBSDZCLENBQS9CO0VBREEsQ0FBRjtBQUFBIiwic291cmNlc0NvbnRlbnQiOlsiJCAtPlxuICAkKCdbZGF0YS10b2dnbGVdJykub24oJ2NsaWNrJywgLT5cbiAgICB0b2dnbGUgPSAkKHRoaXMpLmFkZENsYXNzKCdhY3RpdmUnKS5hdHRyKCdkYXRhLXRvZ2dsZScpXG4gICAgJCh0aGlzKS5zaWJsaW5ncygnW2RhdGEtdG9nZ2xlXScpLnJlbW92ZUNsYXNzKCdhY3RpdmUnKVxuICAgICQoJy5zdXJ2ZXlzJykucmVtb3ZlQ2xhc3MoJ2dyaWQgbGlzdCcpLmFkZENsYXNzKHRvZ2dsZSlcbiAgKSJdfQ==
+//# sourceURL=coffeescript
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

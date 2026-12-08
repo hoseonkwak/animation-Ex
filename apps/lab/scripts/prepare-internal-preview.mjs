@@ -1,3 +1,12 @@
+import { prepareOfflineControlsV11 } from './offline-controls-v11.mjs'
+import { prepareOfflineControlsV8 } from './offline-controls-v8.mjs'
+import { prepareOfflineControlsV9 } from './offline-controls-v9.mjs'
+import { prepareOfflineControlsV7 } from './offline-controls-v7.mjs'
+import { prepareOfflineControlsV6 } from './offline-controls-v6.mjs'
+import { prepareOfflineControlsV5 } from './offline-controls-v5.mjs'
+import { prepareLocalExistingVisualsV3 } from './repair-existing-visuals-local-v3.mjs'
+import { prepareOfflineControlsV4 } from './offline-controls-v4.mjs'
+import { packageResponsiveV3Prototypes } from './package-responsive-v3.mjs'
 import { prepareOfflineControlsV3 } from './offline-controls-v3.mjs'
 import { prepareOfflineControlsV21 } from './offline-controls-v21.mjs'
 import { prepareExistingVisualRepairs as prepareVue2SourceRepairs } from './repair-vue2-source-frozen-v1.mjs'
@@ -141,7 +150,15 @@ for (const item of manifest.items.filter(
     reconstruction?.existingVisualRepair ||
     reconstruction?.offlineControlsRepair ||
     reconstruction?.offlineControlsRepairV21 ||
-    reconstruction?.offlineControlsRepairV3
+    reconstruction?.offlineControlsRepairV3 ||
+    reconstruction?.offlineControlsRepairV4 ||
+    reconstruction?.offlineControlsRepairV5 ||
+    reconstruction?.offlineControlsRepairV6 ||
+    reconstruction?.offlineControlsRepairV7 ||
+    reconstruction?.offlineControlsRepairV8 ||
+    reconstruction?.offlineControlsRepairV9 ||
+    reconstruction?.offlineControlsRepairV11 ||
+    reconstruction?.responsiveRepairV3
   )
     continue
   if (reconstruction?.layoutRepair && reconstruction.layoutRepair.moduleSha256 !== layoutModuleHash)
@@ -561,6 +578,114 @@ Object.assign(
   await prepareAuthoredReconstructions({ root, stage, plans: reconstructions }),
 )
 if (reconstructionMode) {
+  Object.assign(
+    candidates,
+    await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV4({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV4),
+      baseStage: path.join(root, '.wrangler/controls-v4-base'),
+    }),
+  )
+  for (const key of [
+    'FIFTH',
+    'JQUERY_FIRST',
+    'JQUERY_SECOND',
+    'JQUERY_TREE',
+    'IMAGES_FIRST',
+    'IMAGES_SECOND',
+    'PERSPECTIVE',
+    'IMAGES_THIRD',
+  ]) {
+    const repairPlan = JSON.parse(
+      await readFile(
+        path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_V3_' + key + '_REPAIRS.json'),
+        'utf8',
+      ),
+    )
+    Object.assign(
+      candidates,
+      await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage, repairPlan }),
+    )
+  }
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV8({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV8),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV9({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV9),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV11({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV11),
+    }),
+  )
+  const responsiveSecond = JSON.parse(
+    await readFile(
+      path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_V3_SECOND_REPAIRS.json'),
+      'utf8',
+    ),
+  )
+  Object.assign(
+    candidates,
+    await packageResponsiveV3Prototypes({
+      appRoot: root,
+      stageDirectory: stage,
+      repairPlan: responsiveSecond,
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareLocalExistingVisualsV3({
+      root,
+      stage,
+      plans: reconstructions.filter(
+        (plan) =>
+          plan.existingVisualRepair?.localExecution?.strategy ===
+          'source-visual-local-dependencies-v3',
+      ),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV5({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV5),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV6({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV6),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV7({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV7),
+    }),
+  )
   const frozen = JSON.parse(
     await readFile(
       path.join(root, '../../docs/evidence/SELF_HOSTED_EXISTING_VISUALS_FROZEN_26.json'),
@@ -601,7 +726,11 @@ if (reconstructionMode) {
     await prepareVue2SourceRepairs({
       root,
       stage,
-      plans: reconstructions.filter((plan) => plan.existingVisualRepair?.vue2OfflineTemplate),
+      plans: reconstructions.filter(
+        (plan) =>
+          plan.existingVisualRepair?.vue2OfflineTemplate &&
+          !plan.existingVisualRepair.localExecution,
+      ),
     }),
   )
   Object.assign(candidates, await prepareExistingVisualRepairs({ root, stage, plans }))
@@ -610,7 +739,11 @@ if (reconstructionMode) {
     await prepareLocalExistingVisuals({
       root,
       stage,
-      plans: reconstructions.filter((plan) => plan.existingVisualRepair?.localExecution),
+      plans: reconstructions.filter(
+        (plan) =>
+          plan.existingVisualRepair?.localExecution?.strategy ===
+          'frozen-visual-local-dependencies-v2',
+      ),
     }),
   )
   Object.assign(

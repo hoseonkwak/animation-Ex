@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,992 |
-| 확보 코드 조정 재구성 | 264 |
+| 확보 코드 조정 재구성 | 417 |
 | 독립 제작 재구성 | 100 |
-| 로컬 공개 패키지 합계 | 2,356 |
-| 미전환 | 653 |
+| 로컬 공개 패키지 합계 | 2,509 |
+| 미전환 | 500 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -37,12 +37,12 @@
 - [시험판 격리](evidence/SELF_HOSTED_TRIAL_QUARANTINE.json) 12개에서 원본 목록 10개와 재구성 목록 2개를 제외했다. 배포 제한 JS 파일도 제거했다. GSAP는 정식 무료 3.15.0 원본 바이트·별도 라이선스로 교체하고 실제 동작을 재검사한 버전만 다시 발행한다. 원본 비교 2,002개라는 과거 사실과 현재 활성 자격을 구분한다.
 - [기능 검수](evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json), [릴리스](evidence/SELF_HOSTED_RECONSTRUCTION_RELEASE.json), [반복 검수](evidence/SELF_HOSTED_RECONSTRUCTION_REPEAT_VALIDATION.json)에 원본 미검증과 실제 실패를 남긴다. 버튼을 누른 뒤 발생한 이미지·외부 API 오류와 pointer 접근 불가 사례는 실제 입력 검수 결과에 따라 보류했다. [이전 판정 보존](evidence/SELF_HOSTED_RECONSTRUCTION_SUPERSEDED_2026-12-08.json)은 최신 통과 목록이 아니다.
 - 자동차 로더의 모바일 전체 궤도 넘침은 실제 크기와 궤도를 조정해 수선했다. [전 구간 경계 검수](evidence/SELF_HOSTED_DRIFT_FULL_ORBIT_BOUNDARY.json)를 통과했다. overflow 숨김으로 덮지 않았다.
-- 이전 배포 b15a8d5는 [자동 배포 48025164711](https://github.com/hoseonkwak/animation-Ex/actions/runs/48025164711) 성공과 [78개 API·488개 파일 및 실제 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_2026-12-08.json)를 완료했다. 이후 증가분의 운영 여부는 후속 배포·대조로 기록한다.
+- 이전 배포 b15a8d5는 [자동 배포 48025164711](https://github.com/hoseonkwak/animation-Ex/actions/runs/48025164711) 성공과 [78개 API·488개 파일 및 실제 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_SECOND_2026-12-08.json)를 완료했다. 이후 증가분의 운영 여부는 후속 배포·대조로 기록한다.
 
 ### 병렬 첫 묶음 운영 확인
 
-- master와 작업 브랜치에 6f74324를 푸시했고 [CI·Preview·Production 자동 배포 48046182172](https://github.com/hoseonkwak/animation-Ex/actions/runs/48046182172)가 성공했다. [운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_2026-12-08.json)는 재구성 API 310개·파일 1,470개·CSP·썸네일과 PC/모바일 상세·모달·닫기·실제 입력 12개 시나리오를 확인했다. 운영 전체 공개 수는 3,009개이고 이 배포의 자체 실행은 2,302개다.
-- 다음 묶음은 로컬 2,356개를 준비했다. 원본 비교 활성 1,992개 + 재구성 364개(독립 제작 100개)로 구성하며 운영 배포 전 수량이다. GSAP 시험판 12개는 정식 배포본과 자체 샘플 리소스의 검증 버전으로 전환했다. cut-paper는 확인 가능한 외부 자료의 메타볼/종이층 움직임을 독립 shader로 재구성했으며 원본 코드 복구로 세지 않는다.
+- master와 작업 브랜치에 6f74324를 푸시했고 [CI·Preview·Production 자동 배포 48046182172](https://github.com/hoseonkwak/animation-Ex/actions/runs/48046182172)가 성공했다. [310개 운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_THIRD_2026-12-08.json)는 재구성 API 310개·파일 1,470개·CSP·썸네일과 PC/모바일 상세·모달·닫기·실제 입력 12개 시나리오를 확인했다. 운영 전체 공개 수는 3,009개이고 이 배포의 자체 실행은 2,302개다.
+- 다음 묶음은 로컬 2,356개를 준비했다. 원본 비교 활성 1,992개 + 재구성 364개(독립 제작 100개)로 구성하며 당시 로컬 수량이다. GSAP 시험판 12개는 정식 배포본과 자체 샘플 리소스의 검증 버전으로 전환했다. cut-paper는 확인 가능한 외부 자료의 메타볼/종이층 움직임을 독립 shader로 재구성했으며 원본 코드 복구로 세지 않는다.
 - 새 패키지는 RECONSTRUCTION.json의 최상위 decision/referenceStatus/sourceCanonicalUrl 계약을 브라우저 검사·발행 전에 확인한다. 저장소의 새 저작·정식 vendor는 Git 줄바꿈 변환에서 제외해 검증한 원본 바이트를 보존한다. 출처 메타데이터 결함을 고친 버전은 별도 버전/해시와 실제 반복 검사를 다시 거쳤다.
 
 ### 첫 재구성 묶음 이력
@@ -240,3 +240,8 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 - [운영 증거](evidence/SELF_HOSTED_CATALOG_TIMING_PRODUCTION_2026-12-08.json)는 전체 2,002개 API의 내부 실행 URL·버전·canonical, 실행 파일 4,790개 SHA-256·sandbox CSP와 썸네일 해시를 대조한다. 첫 대조는 공개 엔드포인트 읽기 시간 초과로 중단됐고 완료로 기록하지 않았다. 요청 URL을 남기는 제한된 재시도·항목별 체크포인트를 갖춘 검사로 전체를 다시 확인했다.
 - YIKES!, 3D Dancing Bugs, 뮤직 버튼 예제의 Chromium PC 1280×800·모바일 390×844에서 상세·모달 실행과 닫기 후 iframe 제거를 확인했다. CodePen 실행 도메인을 차단한 상태에서 내부 실행의 CodePen 요청은 0건이다. 3D 회전 버튼·음악 예제의 테마 체크박스와 버튼 활성 상태 전환도 두 viewport에서 실제 클릭으로 확인했다. iframe의 실제 문서 로드와 바깥 프레임 스크롤을 기다린 뒤 검사했으며, 이를 모든 브라우저·모든 예제의 모든 상호작용 검수로 표현하지 않는다.
 - 운영 공개 전체는 3,009개로 유지된다. 추가 21개 전환 후 자체 실행은 2,002개이고 미전환 1,007개는 개별 실패 기록과 기존 CodePen 연결을 유지한다. 전체 전환은 여전히 미완료다. 임시 패키지 검증 서버는 종료했고 원본 캐시와 기존 사용자 `.tmp/`는 보존했다.
+
+### 병렬 추가 묶음 및 운영 기준점
+
+- `56dcecc`의 [자동 배포 48059708297](https://github.com/hoseonkwak/animation-Ex/actions/runs/48059708297)가 성공했다. [운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_FOURTH_2026-12-08.json)는 재구성 364개 API·실제 파일 1,873개·CSP·썸네일·PC/모바일 12개 UI 시나리오를 확인했다. 해당 시점 운영 자체 실행은 2,356개다.
+- 이후 로컬 증가는 위 표를 따른다. 원본 문서의 누락된 CSS reset, 라이브러리 버전, SVG fragment 참조, 끊어진 이미지, 폼 입력 및 반응형 경계를 사례별로 수선하고 네 번의 실제 기능 증거와 부모의 동일 아티팩트 표면 검사를 결합했다. 초기 화면이 실제로 비어 있던 Perspective는 별도 수선 전까지 보류한다.

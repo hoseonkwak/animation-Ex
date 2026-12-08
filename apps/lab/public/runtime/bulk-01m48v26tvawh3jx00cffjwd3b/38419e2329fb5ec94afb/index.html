@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v26tvawh3jx00cffjwd3b/38419e2329fb5ec94afb/index.html"><!-- Source and license: /runtime/bulk-01m48v26tvawh3jx00cffjwd3b/38419e2329fb5ec94afb/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Material Design Button Overlay</title>
+
+    <link rel="canonical" href="https://codepen.io/jscottsmith/pen/LJRYQz">
+  
+  
+  
+  
+<style>
+
+
+html { height: 100%;}
+body
+{
+  background:#2c3e50;
+}
+
+button:focus { outline: none; }
+
+button:hover { opacity: .8; }
+
+.fa { 
+    font-size: 20px;
+}
+
+.fa-plus { 
+    color: white;
+    transition: 1s all ease 1s;
+ }
+
+#pool {
+  width: 100vw;
+  height: 100vh;
+  background: none;
+  position: absolute;
+  overflow: hidden;
+}
+
+.button-wrapper {
+  width: 54px;
+  height: 100%;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-transform-origin: 50% 50%;
+  -ms-transform-origin: 50% 50%;
+  transform-origin: 50% 50%;
+  right: 20px;
+  bottom: 20px;
+  transition: 1.25s all ease .9s;
+}
+
+button {
+  width: 54px;
+  height: 54px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 4;
+  position: relative;
+  transition: 1.25s all ease .1s;
+
+}
+
+.main-button {
+  background: #ff2670;
+  -webkit-align-self: flex-end;
+  -ms-flex-item-align: end;
+  align-self: flex-end;
+}
+
+.layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 54px;
+  height: 54px;
+  background: #ff2670;
+  border-radius: 50%;
+  z-index: -99;
+  pointer-events: none;
+  transition: 1.25s all ease .5s;
+}
+
+    /*déplacement btn i*/
+.button-wrapper.clicked {
+  -webkit-transform: rotate(90deg) translateY(-96px);
+  -ms-transform: rotate(90deg) translateY(-96px);
+  transform: rotate(180deg) translateY(-20px) translateX(20px);
+  right: 0;
+  bottom: 0;
+  -webkit-transition: .3s all ease .6s;
+  transition: .3s all ease .6s;
+}
+
+.button-wrapper.clicked .main-button {
+  opacity: 0;
+  -webkit-transition: .3s all ease .3s;
+  transition: .3s all ease .3s;
+}
+
+/*déclencheur layer*/
+.button-wrapper.clicked .layer {
+  -webkit-transform: scale(100);
+  -ms-transform: scale(100);
+  transform: scale(100);
+  -webkit-transition: 2.25s all ease .9s;
+  transition: 1.25s all ease .9s;
+}
+    
+.layered-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  opacity: 0;
+  transition: 0.7s all ease .3s;
+}
+
+.layered-content.active { opacity: 1; }
+
+.close-button {
+  background: white;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  color: #ff2670;
+}
+
+.layered-content.active .close-button {
+  -webkit-animation: .2s bounceIn;
+  animation: .2s bounceIn;
+}
+
+.content p {
+  color: white;
+  font-weight: 300;
+  text-align: center;
+  line-height: 1.5;
+  font-family: 'Roboto', sans-serif;
+}
+
+.content p a {
+  font-size: 12px;
+  background: white;
+  padding: 2.5px 5px;
+  color: #ff2670;
+  text-decoration: none;
+  border-radius: 50px;
+  display: inline-block;
+  margin-left: 1.5px;
+}
+
+.content p {
+  opacity: 0;
+  position: relative;
+  top: -7.5px;
+  -webkit-transition: .5s all ease .5s;
+  transition: .5s all ease .5s;
+}
+
+.layered-content.active .content p {
+  opacity: 1;
+  top: 0;
+  -webkit-transition: .5s all ease 1s;
+  transition: .5s all ease 1s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}</style></head>
+
+<body translate="no">
+  
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+
+
+
+
+ <div id="pool">
+  <div class="button-wrapper">
+    <div class="layer"></div>
+    <button class="main-button fa fa-plus">
+    <div class="ripple"></div>
+    </button>
+  </div>
+  <div class="layered-content">
+    <button class="close-button close-button1 fa fa-times"></button>
+    <div class="content">
+      <p>Risum Teneatis</p>
+      <h1>Otters rule</h1>
+      <p>Minor edits from <a href="https://www.jqueryscript.net/animation/Material-Inspired-Morphing-Overlay-with-jQuery-CSS3.html">here</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="/runtime/bulk-01m48v26tvawh3jx00cffjwd3b/38419e2329fb5ec94afb/__offline_controls_v4__/jquery-2.1.4/jquery.min.js"></script> 
+
+
+  
+    <script id="rendered-js">
+(function () {
+  'use strict';
+
+  var $mainButton = $(".main-button"),
+  $closeButton = $(".close-button"),
+  $buttonWrapper = $(".button-wrapper"),
+  $ripple = $(".ripple"),
+  $layer = $(".layered-content");
+
+  $mainButton.on("click", function () {
+    $buttonWrapper.addClass("clicked").delay(900).queue(function (next) {
+      $layer.addClass("active");
+      next();
+    });
+  });
+
+  $closeButton.on("click", function () {
+    $layer.removeClass("active");
+    $buttonWrapper.removeClass("clicked");
+  });
+
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

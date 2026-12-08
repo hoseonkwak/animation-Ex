@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n4kgy51kc5at5dp97bz63x/b81e58f81423ae3628c9/"><!-- Source and license: /runtime/bulk-01m3n4kgy51kc5at5dp97bz63x/b81e58f81423ae3628c9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Super Mario Bros. Wonder Button</title>
+
+    <link rel="canonical" href="https://codepen.io/nicolasjesenberger/pen/XWOpQMw">
+  
+  
+  
+  
+<style>
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #1c1c1c;
+}
+
+.button {
+  --bevel: 3px;
+  --border-width: 3px;
+  font-family: 'DIN 2014';
+  font-weight: 600;
+  color: #1d2119;
+  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.95));
+  min-width: 10em;
+}
+
+.button-outline {
+  --bevel-1: calc((var(--bevel) + (var(--border-width)) * 2) - ((var(--border-width) * 0.41421)) * 2);
+  --bevel-2: calc(var(--bevel-1) + var(--border-width));
+  --bevel-3: calc(var(--bevel-2) + var(--border-width));
+  display: block;
+  margin-top: calc(var(--border-width) * -1);
+  margin-left: calc(var(--border-width) * -1);
+  padding: var(--border-width);
+  background-color: #fff;
+  clip-path: polygon(var(--bevel-2) var(--border-width), calc(100% - var(--bevel-2)) var(--border-width), 100% var(--bevel-3), 100% calc(100% - var(--bevel-1)), calc(100% - var(--bevel-1)) 100%, var(--bevel-3) 100%, var(--border-width) calc(100% - var(--bevel-2)), var(--border-width) var(--bevel-2));
+  transition-property: clip-path;
+  transition-duration: .2s;
+}
+.button:hover:not(:active) .button-outline, .button:focus-visible:not(:active) .button-outline {
+  clip-path: polygon(var(--bevel-1) 0, calc(100% - var(--bevel-3)) 0, 100% var(--bevel-3), 100% calc(100% - var(--bevel-1)), calc(100% - var(--bevel-1)) 100%, var(--bevel-3) 100%, 0 calc(100% - var(--bevel-3)), 0 var(--bevel-1));
+}
+
+.button-shadow {
+  --padding: calc(var(--border-width) * 2);
+  --bevel-1: calc((var(--bevel) + var(--border-width)) - (var(--border-width) * 0.41421));
+  --bevel-2: calc(var(--bevel-1) + var(--border-width));
+  --bevel-3: calc(var(--bevel-2) + var(--border-width));
+  display: block;
+  padding: calc(var(--border-width) * 2) var(--padding) var(--padding) calc(var(--border-width) * 2);
+  background-color: #1d2119;
+  clip-path: polygon(var(--bevel-2) var(--border-width), calc(100% - var(--bevel-2)) var(--border-width), 100% var(--bevel-3), 100% calc(100% - var(--bevel-1)), calc(100% - var(--bevel-1)) 100%, var(--bevel-3) 100%, var(--border-width) calc(100% - var(--bevel-2)), var(--border-width) var(--bevel-2));
+  transition-property: clip-path;
+  transition-duration: .2s;
+}
+.button:hover:not(:active) .button-shadow, .button:focus-visible:not(:active) .button-shadow {
+  clip-path: polygon(var(--bevel-1) 0, calc(100% - var(--bevel-3)) 0, 100% var(--bevel-3), 100% calc(100% - var(--bevel-1)), calc(100% - var(--bevel-1)) 100%, var(--bevel-3) 100%, 0 calc(100% - var(--bevel-3)), 0 var(--bevel-1));
+}
+
+.button-inside {
+  --padding-vertical: 6px;
+  display: block;
+  padding: var(--padding-vertical) 24px calc(var(--padding-vertical) - .125em);
+  background-color: #fff;
+  clip-path: polygon(var(--bevel) 0, calc(100% - var(--bevel)) 0, 100% var(--bevel), 100% calc(100% - var(--bevel)), calc(100% - var(--bevel)) 100%, var(--bevel) 100%, 0 calc(100% - var(--bevel)), 0 var(--bevel));
+  text-align: center;
+  transition-property: transform;
+  transition-duration: .2s;
+}
+.button:hover:not(:active) .button-inside, .button:focus-visible:not(:active) .button-inside {
+  transform: translate(calc(var(--border-width) * -1), calc(var(--border-width) * -1));
+}
+.button:hover .button-inside, .button:focus-visible .button-inside {
+  background-color: #fcd200;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(252, 210, 0, 0.9)), radial-gradient(#fff60d 1px, rgba(0, 0, 0, 0) 0%), radial-gradient(#fff60d 1px, rgba(0, 0, 0, 0) 0%);
+  background-size: auto, 6px 6px, 6px 6px;
+  background-position: 0 0, 0 0, 3px 3px;
+  animation: scroll-background 1s linear infinite;
+}
+
+@keyframes scroll-background {
+  to {
+    background-position-x: 0, -6px, -3px;
+  }
+}
+.button-text-characters-container {
+  display: inline-block;
+  transform: skewX(-6deg);
+}
+
+.button-text-character {
+  display: inline-block;
+}
+.button:hover:not(:active) .button-text-character, .button:focus-visible:not(:active) .button-text-character {
+  animation: jump 4s cubic-bezier(0.75, 0.25, 1, 2) var(--delay) infinite;
+}
+
+@keyframes jump {
+  5% {
+    transform: translateY(-0.125em);
+  }
+  10% {
+    transform: translateY(0);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}.button{font-family:system-ui,sans-serif;background:none;border:0;padding:0;cursor:pointer;max-width:90vw}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.button-inside{box-sizing:border-box}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style></head>
+
+<body translate="no">
+  <button class="button" type="button">
+  <span class="button-outline">    
+    <span class="button-shadow">
+      <span class="button-inside">
+        <span class="button-text visually-hidden">Super Mario Bros. Wonder</span>
+        <span class="button-text-characters-container" aria-hidden="true"></span>
+      </span>
+    </span>
+  </span>
+</button>
+  
+    <script id="rendered-js">
+const buttonText = document.querySelector('.button-text');
+const buttonTextCharactersContainer = document.querySelector('.button-text-characters-container');
+
+const buttonTextCharacters = buttonText.textContent.split('');
+
+const characterCountWithoutWhitespaces = buttonTextCharacters.filter(character => !/\s/.test(character)).length;
+
+const buttonTextCharactersFragment = document.createDocumentFragment();
+
+let characterIndex = 1;
+
+buttonTextCharacters.forEach(character => {
+  const span = document.createElement('span');
+  span.textContent = character;
+
+  if (!/\s/.test(character)) {
+    span.classList.add('button-text-character');
+    const delay = `calc(2s / ${characterCountWithoutWhitespaces} * ${characterIndex} + 1s)`;
+    span.style.setProperty('--delay', delay);
+
+    characterIndex++;
+  }
+
+  buttonTextCharactersFragment.appendChild(span);
+});
+
+buttonTextCharactersContainer.appendChild(buttonTextCharactersFragment);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

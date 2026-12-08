@@ -1,0 +1,918 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq5sg0bw5rbte4qkf974yd/80f04a746531b126a954/"><!-- Source and license: /runtime/bulk-01m4wq5sg0bw5rbte4qkf974yd/80f04a746531b126a954/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Printer Pull Down To Refresh</title>
+
+    <link rel="canonical" href="https://codepen.io/suez/pen/YpProB">
+  
+  
+  
+  
+<style>
+*, *:before, *:after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #ffce4c;
+}
+
+.demo {
+  position: relative;
+  width: 500px;
+  height: 800px;
+  margin: 70px auto;
+  border-radius: 10px;
+  background-color: #5b399e;
+  box-shadow: 0 0 5px 5px rgba(0, 0, 0, 0.2);
+  perspective: 1000px;
+}
+.demo__header {
+  position: relative;
+  height: 90px;
+  text-align: center;
+  font-size: 30px;
+  line-height: 95px;
+  color: #fff;
+}
+.demo__cont {
+  overflow: hidden;
+  position: relative;
+  padding-top: 5px;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+.demo__line {
+  z-index: 2;
+  position: absolute;
+  left: 1px;
+  top: 0;
+  width: 498px;
+  height: 3px;
+  background: #ffbd00;
+  transform: scaleX(0);
+}
+.demo.s--printing .demo__line {
+  transition: transform 0.3s;
+  transform: scaleX(1) !important;
+}
+.demo.s--printing-step-3 .demo__line {
+  transition: transform 0.275s;
+  transform: scaleX(0) !important;
+}
+.demo.s--reset .demo__line {
+  transition: transform 0.3s;
+  transform: scaleX(0) !important;
+}
+.demo__items {
+  overflow: hidden;
+  z-index: 3;
+  position: relative;
+  height: 705px;
+  cursor: grab;
+}
+.demo.s--printing .demo__items {
+  transition: transform 0.3s;
+  transform: translate3d(0, 150px, 0) !important;
+}
+.demo.s--printing-step-3 .demo__items {
+  transition: padding 0.33s 0.22s cubic-bezier(0.56, 0.33, 0.32, 1.45);
+  padding-top: 75px;
+}
+.demo.s--reset .demo__items {
+  transition: transform 0.3s;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+.printer {
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 290px;
+  margin-left: -145px;
+  margin-top: -90px;
+  transform: translate3d(0, 0, 0);
+}
+.demo.s--printing .printer {
+  transition: transform 0.3s;
+  transform: translate3d(0, 90px, 0) !important;
+}
+.demo.s--printing-step-3 .printer {
+  transition: transform 0.275s;
+  transform: translate3d(0, 0, 0) !important;
+}
+.demo.s--reset .printer {
+  transition: transform 0.3s;
+  transform: translate3d(0, 0, 0) !important;
+}
+.printer__main-part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+.printer__top {
+  z-index: 1;
+  height: 15px;
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+  background: #5f45ac;
+}
+.printer__btm {
+  height: 50px;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  background: #4e2f96;
+  box-shadow: 0 0 3px 3px rgba(0, 0, 0, 0.25);
+}
+.printer__circle {
+  position: absolute;
+  right: 32px;
+  bottom: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #edab26;
+}
+.printer__yellow {
+  overflow: hidden;
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  width: 170px;
+  height: 100px;
+  margin-left: -85px;
+}
+.printer__yellow-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 38px;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  background-color: #feba2a;
+}
+.printer__yellow-part {
+  position: absolute;
+  top: 100%;
+  width: 78px;
+  height: 8px;
+  background-color: inherit;
+}
+.printer__yellow-part:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 40px;
+  height: 16px;
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+  background-color: inherit;
+}
+.printer__yellow-part:nth-child(1) {
+  left: 0;
+  border-bottom-right-radius: 4px;
+}
+.printer__yellow-part:nth-child(1):after {
+  left: 0;
+}
+.printer__yellow-part:nth-child(2) {
+  right: 0;
+  border-bottom-left-radius: 4px;
+}
+.printer__yellow-part:nth-child(2):after {
+  right: 0;
+}
+.printer__head {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  width: 20px;
+  height: 10px;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  background-color: #e73388;
+}
+.demo.s--printing .printer__head {
+  animation: printerHeadAnimation 0.45s 0.4s 3;
+}
+.printer__item-cont {
+  position: relative;
+  height: 100%;
+}
+
+.item {
+  position: relative;
+  width: 450px;
+  height: 210px;
+  margin: 0 auto 20px;
+  border-radius: 3px;
+  box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
+  background: #fff;
+  transform-style: preserve-3d;
+}
+.item--in-printer {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  margin-left: -225px;
+  margin-top: -140px;
+  transform: rotateX(-180deg) scale(0.3333333333);
+}
+.demo.s--printing .item--in-printer {
+  transition: margin-top 1.8s 0.4s ease-out;
+  margin-top: -55px;
+}
+.demo.s--printing-step-3 .item--in-printer {
+  display: none;
+}
+.item--boilerplate {
+  display: none;
+}
+.item.s--cloned {
+  position: absolute;
+  margin-left: -150px;
+  margin-top: -70px;
+  transform: rotateX(-180deg) scale(0.3333333333);
+}
+.demo.s--printing-step-3 .item.s--cloned {
+  transition: transform 0.55s cubic-bezier(0.67, 0.28, 0.39, 1.22);
+  transform: rotateX(0) scale(1) translateY(30px);
+}
+.item__side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  backface-visibility: hidden;
+}
+.item__front {
+  z-index: 2;
+}
+.item__top {
+  position: relative;
+  height: 150px;
+  padding: 25px 30px 10px;
+}
+.item__heading {
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: bold;
+  color: #bebebe;
+}
+.item__amount {
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: bold;
+}
+.item__info {
+  max-width: 340px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.item__img {
+  position: absolute;
+  right: 30px;
+  top: 60px;
+  width: 70px;
+  height: 70px;
+}
+.item__btm {
+  position: relative;
+  height: 60px;
+  border-top: 2px solid #dedede;
+  line-height: 58px;
+}
+.item__btm p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  padding-top: 2px;
+}
+.item__details {
+  padding-left: 30px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #9589b1;
+}
+.item__when {
+  padding-right: 20px;
+  text-align: right;
+  font-size: 14px;
+  color: #cccccc;
+}
+.item__back {
+  transform: rotateX(180deg) scaleY(-1);
+}
+.item__back .item__heading {
+  height: 18px;
+  width: 90px;
+  background: #f1f1f1;
+}
+.item__back .item__amount {
+  width: 60px;
+  height: 30px;
+  background: #cfcfcf;
+}
+.item__back .item__info {
+  width: 160px;
+  height: 20px;
+  background: #cfcfcf;
+}
+.item__back .item__img {
+  background-color: orange;
+  border-radius: 50%;
+}
+.item__back .item__details {
+  position: absolute;
+  left: 30px;
+  top: 20px;
+  width: 80px;
+  height: 20px;
+  background: #b1a8c5;
+}
+.item__back .item__when {
+  position: absolute;
+  right: 20px;
+  top: 22px;
+  width: 50px;
+  height: 16px;
+  background: #e5e5e5;
+}
+
+@keyframes printerHeadAnimation {
+  50% {
+    transform: translateX(60px);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no"><script>document.addEventListener('click',event=>{if(event.target.closest('a[href="#"]'))event.preventDefault()})</script>
+  <div class="demo">
+  <div class="demo__header">
+    Pull Down Content Part
+  </div>
+  <div class="demo__cont">
+    <div class="demo__line"></div>
+    <div class="printer">
+      <div class="printer__main-part printer__top"></div>
+      <div class="printer__main-part printer__btm">
+        <div class="printer__circle"></div>
+        <div class="printer__yellow">
+          <div class="printer__yellow-inner">
+            <div class="printer__yellow-part"></div>
+            <div class="printer__yellow-part"></div>
+            <div class="printer__item-cont"></div>
+            <div class="printer__head"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="demo__items">
+      <div class="item">
+        <div class="item__top">
+          <h2 class="item__heading">Payment receipt</h2>
+          <p class="item__amount">$ 666</p>
+          <p class="item__info">Something whatever</p>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23916eaa%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="item__img">
+        </div>
+        <div class="item__btm">
+          <p class="item__details">View details</p>
+          <p class="item__when">15 min</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item__top">
+          <h2 class="item__heading">Payment receipt</h2>
+          <p class="item__amount">$ 666</p>
+          <p class="item__info">Something whatever</p>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23916eaa%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="item__img">
+        </div>
+        <div class="item__btm">
+          <p class="item__details">View details</p>
+          <p class="item__when">15 min</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item__top">
+          <h2 class="item__heading">Payment receipt</h2>
+          <p class="item__amount">$ 666</p>
+          <p class="item__info">Something whatever</p>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23916eaa%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="item__img">
+        </div>
+        <div class="item__btm">
+          <p class="item__details">View details</p>
+          <p class="item__when">15 min</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item__top">
+          <h2 class="item__heading">Payment receipt</h2>
+          <p class="item__amount">$ 666</p>
+          <p class="item__info">Something whatever</p>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23916eaa%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="item__img">
+        </div>
+        <div class="item__btm">
+          <p class="item__details">View details</p>
+          <p class="item__when">15 min</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item__top">
+          <h2 class="item__heading">Payment receipt</h2>
+          <p class="item__amount">$ 666</p>
+          <p class="item__info">Something whatever</p>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23916eaa%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="item__img">
+        </div>
+        <div class="item__btm">
+          <p class="item__details">View details</p>
+          <p class="item__when">15 min</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- instead of template engine -->
+
+<div class="item item--in-printer item--boilerplate">
+  <div class="item__side item__front">
+    <div class="item__top">
+      <h2 class="item__heading"></h2>
+      <a href="#" class="item__amountLink" target="_blank">
+        <p class="item__amount"></p>
+      </a>
+      <p class="item__info"></p>
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23916eaa%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" class="item__img">
+    </div>
+    <div class="item__btm">
+      <p class="item__details"></p>
+      <p class="item__when"></p>
+    </div>
+  </div>
+  <div class="item__side item__back">
+    <div class="item__top">
+      <div class="item__heading"></div>
+      <div class="item__amount"></div>
+      <div class="item__info"></div>
+      <div class="item__img"></div>
+    </div>
+    <div class="item__btm">
+      <div class="item__details"></div>
+      <div class="item__when"></div>
+    </div>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m4wq5sg0bw5rbte4qkf974yd/80f04a746531b126a954/__responsive_vendors__/jquery-3.1.0/jquery.min.js"></script>
+    <script id="rendered-js">
+$(document).ready(function () {
+
+  var $demo = $('.demo');
+  var $items = $('.demo__items');
+  var $line = $('.demo__line');
+  var $printer = $('.printer');
+  var $printerItemCont = $('.printer__item-cont');
+
+  var maxDragY = 150;
+  var minDragY = 60;
+  var printerInitY = -90;
+  var dragResistance = 0.6;
+  var deltaY = 0;
+  var printing = false;
+
+  var printStep1AT = 0.3;
+  var printStep2Delay = printStep1AT + 0.1;
+  var printStep2AT = 1.8;
+  var printStep3Delay = printStep2Delay + printStep2AT;
+  var printStep3AT = 0.55;
+  var printFullAT = printStep3Delay + printStep3AT;
+
+  var itemsInfo = [
+  {
+    heading: 'My Twitter',
+    amount: '@NikolayTalanov',
+    amountLink: 'https://twitter.com/NikolayTalanov',
+    info: 'Follow me on Twitter!',
+    img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23b76b63%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2025%3C%2Ftext%3E%3C%2Fsvg%3E',
+    details: 'How is your day?',
+    when: 'Just now',
+    imgBackColor: '#1DA1F2' },
+
+  {
+    heading: 'Dribbble Shot',
+    amount: 'Shot by Saptarshi Prakash',
+    amountLink: 'https://dribbble.com/shots/3031884-Pull-to-Refresh-Printer',
+    info: 'Thanks to this guy for cool gif!',
+    img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23497c70%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2038%3C%2Ftext%3E%3C%2Fsvg%3E',
+    details: 'Hi!',
+    when: 'It\'s been a while',
+    imgBackColor: '#ea4c89' },
+
+  {
+    heading: 'Other demos',
+    amount: 'My codepen',
+    amountLink: 'https://codepen.io/suez/',
+    info: 'Check out my other demos',
+    img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23476b9a%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2014%3C%2Ftext%3E%3C%2Fsvg%3E',
+    details: 'Hola',
+    when: '666 min',
+    imgBackColor: '#000' }];
+
+
+
+  var itemCounter = 0;
+  var $itemBoilerplate = $('.item--boilerplate');
+
+  function generateNewItem() {
+    var $item = $itemBoilerplate.clone();
+    var $itemFront = $('.item__front', $item);
+    var data = itemsInfo[itemCounter];
+    itemCounter++;
+    if (itemCounter > 2) itemCounter = 0;
+
+    $item.removeClass('item--boilerplate');
+
+    Object.keys(data).forEach(function (prop) {
+      var $el = $('.item__' + prop, $itemFront);
+      var val = data[prop];
+
+      if (prop === 'imgBackColor') return;
+      if (prop === 'img') {
+        $el.attr('src', val);
+      } else if (prop === 'amountLink') {
+        $el.attr('href', val);
+      } else {
+        $el.text(val);
+      }
+    });
+
+    $('.item__back .item__img', $item).css('background', data.imgBackColor);
+
+    return $item;
+  };
+
+  function insertNewItem() {
+    var $newItem = generateNewItem();
+
+    $printerItemCont.empty();
+    $printerItemCont.append($newItem);
+  };
+
+  insertNewItem();
+
+  function cloneAndPlacePrintedItem() {
+    var $printedItem = $('.item--in-printer');
+    var $clone = $printedItem.clone();
+    var itemOffsets = $printedItem.offset();
+    var demoOffsets = $demo.offset();
+    var left = itemOffsets.left - demoOffsets.left;
+    var top = itemOffsets.top - demoOffsets.top;
+
+    $clone.removeClass('item--in-printer').addClass('s--cloned');
+    $clone.css({ left: left, top: top });
+
+    $demo.append($clone);
+
+    setTimeout(function () {
+      var $finalClone = $clone.clone();
+      $finalClone.attr('style', '');
+      $finalClone.removeClass('s--cloned');
+
+      $items.prepend($finalClone);
+      insertNewItem();
+
+      setTimeout(function () {
+        $clone.remove();
+      }, 50);
+    }, printStep3AT * 1000);
+  };
+
+  function runPrintAnimation() {
+    $demo.addClass('s--printing');
+
+    setTimeout(function () {
+      cloneAndPlacePrintedItem();
+      $demo.css('top');
+      $demo.addClass('s--printing-step-3');
+    }, printStep3Delay * 1000);
+  };
+
+  $(document).on('mousedown touchstart', '.demo__items', function (e) {
+    if (printing) return;
+    console.log('click touch');
+    var startY = e.pageY || e.originalEvent.touches[0].pageY;
+
+    $items.addClass('s--no-select');
+
+    $(document).on('mousemove touchmove', function (e) {
+      e.preventDefault();
+      var y = e.pageY || e.originalEvent.touches[0].pageY;
+      deltaY = (y - startY) * dragResistance;
+
+      if (deltaY < 0) deltaY = 0;
+      if (deltaY > maxDragY) deltaY = maxDragY;
+
+      var progress = deltaY / maxDragY;
+      var printerY = printerInitY * progress * -1;
+
+      $items.css('transform', 'translate3d(0,' + deltaY + 'px,0)');
+      $line.css('transform', 'scaleX(' + Math.sqrt(progress) + ')');
+      $printer.css('transform', 'translate3d(0,' + printerY + 'px,0)');
+    });
+
+    $(document).on('mouseup touchend', function () {
+      $(document).off('mousemove touchmove mouseup touchend');
+      $items.removeClass('s--no-select');
+      if (!deltaY) return;
+
+      printing = true;
+      var _printAT = printFullAT;
+
+      if (deltaY >= minDragY) {
+        runPrintAnimation();
+      } else {
+        $demo.addClass('s--reset');
+        _printAT = printStep1AT;
+      }
+
+      setTimeout(function () {
+        $demo.removeClass('s--printing s--printing-step-3 s--reset');
+        $items.attr('style', '');
+        $line.attr('style', '');
+        $printer.attr('style', '');
+
+        printing = false;
+        deltaY = 0;
+      }, _printAT * 1000);
+    });
+  });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

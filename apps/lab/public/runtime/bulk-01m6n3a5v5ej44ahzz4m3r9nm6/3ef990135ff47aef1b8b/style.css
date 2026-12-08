@@ -1,0 +1,745 @@
+
+
+@layer normalize, base, demo;
+
+@property --tab-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 84px;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light only;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark only;
+  }
+
+  *,
+  *:after,
+  *:before {
+    box-sizing: border-box;
+  }
+
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    font-family: 'SF Pro Text', 'SF Pro Icons', 'AOS Icons', 'Helvetica Neue',
+      Helvetica, Arial, sans-serif, system-ui;
+  }
+
+  body::before {
+    --size: 45px;
+    --line: color-mix(in hsl, canvasText, transparent 80%);
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+          90deg,
+          var(--line) 1px,
+          transparent 1px var(--size)
+        )
+        calc(var(--size) * 0.36) 50% / var(--size) var(--size),
+      linear-gradient(var(--line) 1px, transparent 1px var(--size)) 0%
+        calc(var(--size) * 0.32) / var(--size) var(--size);
+    mask: linear-gradient(-20deg, transparent 50%, white);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .bear-link {
+    color: canvasText;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    width: 48px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    opacity: 0.8;
+  }
+
+  .bear-link:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+
+  .bear-link svg {
+    width: 75%;
+  }
+
+  /* Utilities */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+@layer demo {
+  :root {
+    /* ── theme ───────────────────────────────────────────────── */
+    --surface: light-dark(#fff, hsla(240, 6.2391%, 14.094%)); /* page AND panel — the hole trick */
+    --bezel: light-dark(#d9d9d9, hsla(228.78, 4.6321%, 28.604%));
+    --ink: light-dark(#2e2e2e, hsl(230, 7%, 75%));
+
+    /* ── geometry ─────────────────────────────────────────────── */
+    --size: 480px; /* card width, 4/3 aspect       */
+    --gap: 4px; /* frame thickness */
+    --radius: 12px; /* outer corner radius · the one token that drives
+                       every arc: cut + panel radius derive from it */
+    --tab: 48px; /* collapsed tab, a square      */
+    --tab-open: 126px; /* expanded notch width */
+    --icon: 20px;
+    /* the glyph can never outgrow the button */
+    --icon-fit: min(var(--icon), calc(var(--tab) - 14px));
+    --pad: calc((var(--tab) - var(--icon-fit)) / 2); /* centres the lock */
+
+    /* exploded view */
+    --depth: 56px;
+    --rx: 50deg;
+    --ry: -10deg;
+
+    /* the faint 1px rims — alphas are configurable, split outer/inner */
+    --edge-frame-alpha: 0.4;
+    --edge-panel-alpha: 0.4;
+    --edge-frame: light-dark(
+      rgb(0 0 0 / var(--edge-frame-alpha)),
+      rgb(255 255 255 / var(--edge-frame-alpha))
+    );
+    --edge-panel: light-dark(
+      rgb(0 0 0 / var(--edge-panel-alpha)),
+      rgb(255 255 255 / var(--edge-panel-alpha))
+    );
+
+    /* motion timing */
+    --duration-reveal: 0.2s;
+    --duration-swap: 0.28s;
+    --duration-filter: 0.4s;
+    --duration-lock: 0.45s;
+    --duration-motion: 0.4s;
+    --duration-scene: 0.6s;
+    --delay-reveal: 0.16s;
+    --delay-explode: 0.75s;
+    --delay-explode-pieces: 0.7s;
+
+    --out: cubic-bezier(0.19, 1, 0.22, 1);
+
+    --explode-ink: light-dark(#000, #fff);
+    --pop: cubic-bezier(0.34, 1.36, 0.4, 1);
+    --glide: cubic-bezier(0.32, 0.72, 0, 1); /* fast in, long clinical settle */
+    --calm: cubic-bezier(
+      0.45,
+      0.05,
+      0.15,
+      1
+    ); /* articulated in-out, no bounce */
+    --settle: linear(
+      0,
+      0.5261 7.4%,
+      0.8562 14.4%,
+      1.0359 22%,
+      1.0722 28.6%,
+      1.0489 36.5%,
+      1.0121 45.9%,
+      0.9992 55%,
+      1
+    );
+  }
+
+
+
+  main {
+    display: grid;
+    place-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    /* pointer orbit rotates main (JS-lerped) — the frame tilt lives below */
+    transform-style: preserve-3d;
+  }
+
+  /* ── the bezel ─────────────────────────────────────────────── */
+  .frame {
+    --tab-w: var(--tab);
+    --panel-radius: max(0px, calc(var(--radius) - var(--gap))); /* concentric */
+    --cut: min(var(--radius), calc(var(--tab) / 2)); /* notch arcs ≡ radius */
+    --notch-w: var(--tab-w);
+    --notch-h: var(--tab);
+
+    position: relative;
+    margin: 0;
+    inline-size: min(var(--size), 92vw, calc(84svh * 4 / 3));
+    aspect-ratio: 4 / 3;
+    background: var(--bezel);
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 1px var(--edge-frame);
+    transform-style: preserve-3d;
+  }
+
+  .frame:has(.tab:is(:hover, :focus-visible)) {
+    --tab-w: var(--tab-open);
+  }
+
+  /*
+    ── the notched panel ──────────────────────────────────────
+    Three constructions, one identical 7-corner outline. corner-shape uses
+    three real slices; clip-path and mask each use .panel alone. The notch
+    is a real hole in every version — nothing is painted over the top.
+  */
+  .shape {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    /*
+      The rim: a fake 1px border that hugs the real silhouette in every
+      technique. It has to be a drop-shadow (a border can't follow the
+      clip/mask), and it lives on this wrapper because on .panel itself
+      the clip would eat it. It is permanent — the real panel never
+      lifts, so this filter never needs to move or transition.
+    */
+    filter: drop-shadow(0 0 1px var(--edge-panel));
+  }
+
+  .panel {
+    position: absolute;
+    background: var(--surface);
+  }
+
+  .corner-slice {
+    display: none;
+  }
+
+  /*
+    ① corner-shape — compose the outline from corner geometry.
+    Slice the notched panel into an L: the slab right of the notch (.panel)
+    and the column below it (.corner-slice--edge). Their top-left
+    corners ARE the two concave junctions — plain round border-radius,
+    because those arcs curve around centres that sit inside the
+    material. That leaves exactly one impossible piece: the pocket
+    behind the tab's convex corner (.corner-slice--pocket) — a cut×cut
+    square minus a quarter-disc centred on its own top-left vertex. That subtraction
+    is corner-shape: superellipse(-1) (a.k.a. scoop) — the one corner
+    CSS could not draw before, and the only corner-shape declaration
+    in this file.
+
+    The large edge slice stays at its open size behind .panel, which reveals
+    it without resizing it. The pocket still butts the other slices exactly.
+  */
+  :root[data-tech='corner-shape'] .panel {
+    inset: var(--gap) var(--gap) var(--gap) calc(var(--gap) + var(--notch-w));
+    border-radius: var(--cut) var(--panel-radius) var(--panel-radius) 0;
+  }
+
+  :root[data-tech='corner-shape'] .corner-slice {
+    position: absolute;
+    display: block;
+    background: var(--surface);
+  }
+
+  /* the column below the notch — its top-left corner is the left junction */
+  :root[data-tech='corner-shape'] .corner-slice--edge {
+    top: calc(var(--gap) + var(--notch-h));
+    bottom: var(--gap);
+    left: var(--gap);
+    inline-size: max(var(--tab), var(--tab-open));
+    border-radius: var(--cut) 0 0 var(--panel-radius);
+  }
+
+  /* the pocket — square minus quarter-disc */
+  :root[data-tech='corner-shape'] .corner-slice--pocket {
+    top: calc(var(--gap) + var(--notch-h) - var(--cut));
+    left: calc(var(--gap) + var(--notch-w) - var(--cut));
+    inline-size: var(--cut);
+    block-size: var(--cut);
+    border-radius: var(--cut) 0 0 0;
+    corner-shape: superellipse(-1); /* = scoop */
+  }
+
+  /*
+    Same shape, alternative slicing: a full-width sheet below the notch
+    (.panel) + a thin horizontal bar beside it (.corner-slice--edge) — the
+    kind you'd put a title in. The pocket is identical in both slicings.
+  */
+  :root[data-slice='horizontal'][data-tech='corner-shape'] .panel {
+    inset: calc(var(--gap) + var(--notch-h)) var(--gap) var(--gap) var(--gap);
+    border-radius: var(--cut) 0 var(--panel-radius) var(--panel-radius);
+  }
+
+  :root[data-slice='horizontal'][data-tech='corner-shape']
+    .corner-slice--edge {
+    top: var(--gap);
+    right: var(--gap);
+    bottom: auto;
+    left: calc(var(--gap) + var(--notch-w));
+    inline-size: auto;
+    block-size: var(--notch-h); /* butts the sheet exactly */
+    border-radius: var(--cut) var(--panel-radius) 0 0;
+  }
+
+  /* ── the tab — interaction over the notch ────────────────── */
+  .tab {
+    position: absolute;
+    top: calc(var(--gap) / 2);
+    left: calc(var(--gap) / 2);
+    inline-size: var(--tab-open);
+    user-select: none;
+    block-size: var(--tab);
+    padding-block: 0;
+    padding-inline: var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Inter', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial,
+      sans-serif;
+  }
+
+  /* Complete the hit target across the bezel surrounding the notch. */
+  .tab::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--gap) / -2);
+    border-radius: 0 0 var(--cut) 0;
+  }
+
+  .tab:focus-visible {
+    outline: none;
+  }
+
+  .tab:focus-visible::before {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+  }
+
+  /* ── the lock ──────────────────────────────────────────────── */
+  .lock {
+    flex: none;
+    inline-size: var(--icon-fit);
+    aspect-ratio: 1;
+    overflow: visible; /* the open shackle swings above the viewBox */
+  }
+
+  .lock .case {
+    fill: var(--ink);
+  }
+
+  .lock .shackle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    d: path('M8 11 V7.5 A4 4 0 0 1 16 7.5 V11');
+    transform-box: fill-box;
+    transform-origin: 15% 100%;
+    transition: translate var(--duration-lock) var(--settle),
+      rotate var(--duration-lock) var(--settle),
+      d var(--duration-lock) var(--settle);
+  }
+
+  /* the right leg lets go + the whole shackle swings up on its hinge */
+  :root:not([data-locked]) .shackle {
+    d: path('M8 11 V7.5 A4 4 0 0 1 16 7.5 V8.75');
+    translate: 0 -3px;
+    rotate: -12deg;
+  }
+
+  /* Wait for the first interaction so the initial locked state stays quiet. */
+  :root[data-anim]:not([data-locked]) .lock {
+    animation: pop var(--duration-motion) cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  :root[data-anim][data-locked] .lock {
+    animation: clunk var(--duration-motion)
+      cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  @keyframes pop {
+    30% {
+      transform: translateY(-1.75px) scale(1.05, 0.96);
+    }
+    60% {
+      transform: translateY(0.25px) scale(0.985, 1.02);
+    }
+  }
+
+  @keyframes clunk {
+    30% {
+      transform: translateY(1px) scale(1.05, 0.93);
+    }
+    60% {
+      transform: translateY(-0.5px) scale(0.98, 1.02);
+    }
+  }
+
+  /* ── the label — always laid out, then softly introduced ── */
+  .label {
+    display: inline-grid;
+    justify-items: start;
+    text-align: start;
+    font-family: monospace;
+    text-transform: lowercase;
+    opacity: 0;
+    filter: blur(3px);
+    translate: -4px 0;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity var(--duration-reveal) var(--out),
+      filter var(--duration-reveal) var(--out),
+      translate var(--duration-reveal) var(--out);
+  }
+
+  .frame:has(.tab:is(:hover, :focus-visible)) .label {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+    transition-delay: var(--delay-reveal), var(--delay-reveal), 0s;
+  }
+
+  .label span {
+    grid-area: 1 / 1;
+    transition: translate var(--duration-motion) var(--out),
+      opacity var(--duration-swap) var(--out),
+      filter var(--duration-filter) var(--out);
+  }
+
+  :root[data-locked] .label span:last-child,
+  :root:not([data-locked]) .label span:first-child {
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  :root[data-locked] .label span:last-child {
+    translate: 0 0.45em;
+  }
+
+  :root:not([data-locked]) .label span:first-child {
+    translate: 0 -0.45em;
+  }
+
+  /*
+    ② clip-path: shape() — write the outline as one path.
+    Same seven corners, spelled out arc by arc. The clip is the only
+    outline: no border-radius, nothing composed. The registered notch width
+    updates this one declaration without invoking shape-to-shape interpolation.
+  */
+  :root[data-tech='clip'] .panel {
+    inset: var(--gap);
+    clip-path: shape(
+      from calc(var(--notch-w) + var(--cut)) 0,
+      hline to calc(100% - var(--panel-radius)),
+      arc to 100% var(--panel-radius) of var(--panel-radius) cw,
+      vline to calc(100% - var(--panel-radius)),
+      arc to calc(100% - var(--panel-radius)) 100% of var(--panel-radius) cw,
+      hline to var(--panel-radius),
+      arc to 0 calc(100% - var(--panel-radius)) of var(--panel-radius) cw,
+      vline to calc(var(--notch-h) + var(--cut)),
+      /* concave junctions sweep WITH the path (cw); only the pocket opposes */
+        arc to var(--cut) var(--notch-h) of var(--cut) cw,
+      hline to calc(var(--notch-w) - var(--cut)),
+      arc to var(--notch-w) calc(var(--notch-h) - var(--cut)) of var(--cut) ccw,
+      vline to var(--cut),
+      arc to calc(var(--notch-w) + var(--cut)) 0 of var(--cut) cw,
+      close
+    );
+  }
+
+  /*
+    ③ mask — how you had to do it before 2025: five composited
+    gradient layers. Subtract the notch rectangle, XOR the pocket back
+    in, add a quarter-disc complement for each junction, then subtract
+    the lot from a full plate. It works — count the layers.
+  */
+  :root[data-tech='mask'] .panel {
+    inset: var(--gap);
+    border-radius: 0 var(--panel-radius) var(--panel-radius) var(--panel-radius);
+    /* prettier-ignore */
+    mask:
+      /* the plate — everything beneath gets subtracted from it */
+      linear-gradient(#fff 0 0) 0 0 / 100% 100% no-repeat subtract,
+      /* left junction fillet: corner square minus its quarter-disc */
+      radial-gradient(var(--cut) at 100% 100%, #0000 99%, #fff 100%)
+        0 var(--notch-h) / var(--cut) var(--cut) no-repeat add,
+      /* top junction fillet */
+      radial-gradient(var(--cut) at 100% 100%, #0000 99%, #fff 100%)
+        var(--notch-w) 0 / var(--cut) var(--cut) no-repeat add,
+      /* the pocket, XOR'd back out of the notch rectangle */
+      radial-gradient(var(--cut) at 0 0, #0000 99%, #fff 100%)
+        calc(var(--notch-w) - var(--cut)) calc(var(--notch-h) - var(--cut))
+        / var(--cut) var(--cut) no-repeat exclude,
+      /* the notch rectangle */
+      linear-gradient(#fff 0 0) 0 0 / var(--notch-w) var(--notch-h)
+        no-repeat add;
+  }
+
+  /* ── exploded view ─────────────────────────────────────────── */
+  .panel, .corner-slice, .tab, .frame {
+    transform-style: preserve-3d;
+    outline: 2px dashed #0000;
+    outline-offset: 2px;
+  }
+
+  .frame {
+    outline-offset: 4px;
+  }
+
+  main {
+    pointer-events: none;
+  }
+  figure {
+    pointer-events: auto;
+  }
+
+  .shape {
+    transform-style: preserve-3d;
+  }
+
+  .shape--debug {
+    opacity: 1;
+
+    * {
+      outline: none;
+      background: var(--bezel) !important;
+    }
+  }
+
+  .shape:not(.shape--debug) {
+    filter: none;
+  }
+
+  [data-exploded=true] .shape {
+    pointer-events: none;
+  }
+
+  :root[data-exploded='true'] .frame,
+  :root[data-exploded='true'] .panel,
+  :root[data-exploded='true'] .corner-slice,
+  :root[data-exploded='true'] .tab {
+    outline-color: var(--explode-ink);
+  }
+
+  .frame {
+    transition: --tab-w var(--duration-motion) var(--glide),
+      transform var(--duration-scene) var(--calm) var(--delay-explode),
+      outline-color var(--duration-motion) var(--calm);
+  }
+
+  .tab, .panel, .corner-slice {
+    transition: translate var(--duration-motion) var(--calm),
+      outline-color var(--duration-motion) var(--calm),
+      opacity var(--duration-motion) var(--calm);
+  }
+  .shape--debug {
+    transition: opacity var(--duration-motion) var(--pop) var(--delay-explode);
+  }
+
+  :root[data-exploded='true'] .frame {
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) rotate(-28deg) translateZ(calc(var(--depth) * var(--d, -1)));
+    transition: --tab-w var(--duration-motion) var(--glide),
+      transform var(--duration-scene) var(--calm),
+      outline-color var(--duration-motion) var(--calm) var(--delay-explode);
+  }
+
+  :root[data-exploded=true][data-tech=corner-shape] .frame {
+    --d: -2;
+    transition: --tab-w var(--duration-motion) var(--glide),
+      transform var(--duration-scene) var(--calm),
+      outline-color var(--duration-motion) var(--calm)
+        var(--delay-explode-pieces);
+  }
+
+  :root[data-exploded=true] .shape--debug {
+    opacity: 0;
+    transition: opacity var(--duration-motion) var(--pop);
+  }
+
+  .shadows {
+    pointer-events: none;
+  }
+
+  .panel.panel--outline {
+    opacity: 0;
+  }
+
+  :root[data-tech='clip'] .panel.panel--outline {
+    background: repeating-linear-gradient(45deg, red 0 1px, #0000 1px 10px), #0000;
+    border-radius: var(--panel-radius);
+    clip-path: unset;
+    z-index: -1;
+  }
+
+  [data-exploded=true] .panel.panel--outline {
+    transition-delay: var(--delay-explode-pieces);
+    opacity: 1;
+  }
+
+  :root[data-exploded=true] .panel,
+  :root[data-exploded=true] .corner-slice,
+  :root[data-exploded=true] .tab {
+    translate: 0 0 calc(var(--depth) * var(--d, 0));
+    transition: translate var(--duration-motion) var(--pop)
+        var(--delay-explode-pieces),
+      outline-color var(--duration-motion) var(--pop)
+        var(--delay-explode-pieces),
+      opacity var(--duration-motion) var(--pop) var(--delay-explode-pieces);
+  }
+  :root[data-exploded="true"][data-tech="corner-shape"] .tab {
+    --d: 1;
+  }
+  :root[data-exploded="true"][data-tech="corner-shape"] .panel {
+    --d: 4;
+  }
+  :root[data-exploded="true"][data-tech="corner-shape"] .corner-slice--edge {
+    --d: 2;
+  }
+  :root[data-exploded="true"][data-tech="corner-shape"] .corner-slice--pocket {
+    --d: 3;
+  }
+
+  :root[data-exploded='true'][data-tech='clip'] .tab,
+  :root[data-exploded='true'][data-tech='mask'] .tab {
+    --d: 1;
+    /* transition-delay: var(--delay-explode); */
+  }
+  :root[data-exploded='true'][data-tech='clip'] .panel,
+  :root[data-exploded='true'][data-tech='mask'] .panel {
+    --d: 2;
+    /* transition-delay: var(--delay-explode); */
+  }
+
+  /* shadows stuff */
+  .shadows {
+    --bezel: #000;
+    height: 100%;
+    width: 100%;
+  }
+  .shadows * {
+    outline: none !important;
+  }
+  .shadows .shape--debug {
+    filter: none;
+    opacity: 1 !important;
+    * {
+      background: #111;
+    }
+  }
+  .shadows .tab rect {
+    fill: #111;
+	}
+  .shadows .tab path {
+    stroke: #111;
+  }
+  .shadows .tab .label {
+    color: #111;
+  }
+
+  .shadows {
+    overflow: hidden;
+  }
+
+  [data-tech=corner-shape] .shadows .shape--debug:not(.shape--debug-panel) .panel {
+    clip-path: inset(0 calc(100% - (var(--tab-open) + var(--radius))) calc(100% - var(--tab)) 0);
+  }
+  [data-tech=corner-shape] .shadows .shape--debug:not(.shape--debug-panel) {
+		clip-path: inset(0 calc(100% - (var(--tab-open) + var(--radius))) 0 0);
+	}
+
+	[data-tech=clip] .shape--debug-panel {
+	  display: none;
+	}
+
+
+  .shadows .shape--debug {
+    :is(.panel, .corder-slice--pocket, .corner-slice--edge) {
+      opacity: 1;
+      transition: filter var(--duration-motion) var(--calm),
+        opacity var(--duration-motion) var(--calm);
+    }
+  }
+
+
+  .shadows .shape--debug-panel {
+    clip-path: inset(0 0 0 var(--tab-open));
+    .panel {
+      background: #111 !important;
+      filter: blur(0px);
+      opacity: 1;
+    }
+  }
+  [data-exploded=true] .shadows .shape--debug {
+    .corner-slice--edge {
+      opacity: .5;
+      filter: blur(4px);
+      transition: filter var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces),
+        opacity var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces);
+    }
+    .corner-slice--pocket {
+      opacity: .4;
+      filter: blur(4px);
+      transition: filter var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces),
+        opacity var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces);
+    }
+    .panel {
+      opacity: .2;
+      filter: blur(4px);
+      transition: filter var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces),
+        opacity var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces);
+    }
+  }
+  [data-exploded=true] .shadows .shape--debug-panel {
+    .panel {
+      opacity: .2;
+      filter: blur(4px);
+      transition: filter var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces),
+        opacity var(--duration-motion) var(--pop)
+          var(--delay-explode-pieces);
+    }
+  }
+}
+
+div.tp-dfwv {
+  --bs-br: 8px;
+  width: 280px;
+  position: fixed;
+  border-radius: var(--bs-br);
+
+  .tp-rotv {
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    border-radius: var(--bs-br);
+
+    & > .tp-rotv_b {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: hsla(228.66, 4.5956%, 28.542%);
+    }
+  }
+}

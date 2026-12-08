@@ -1,0 +1,413 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a767z0m9es2v544hs4vxa9/153d28156788496f4e1a/"><!-- Source and license: /runtime/bulk-01m7a767z0m9es2v544hs4vxa9/153d28156788496f4e1a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>WYSIWYG Editor</title>
+
+    <link rel="canonical" href="https://codepen.io/phenax/pen/KdxZZe">
+  
+  
+  
+  
+<style>
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #222;
+}
+
+* {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #888;
+  box-sizing: border-box;
+}
+
+.title {
+  text-align: center;
+  color: #fff;
+}
+
+#textarea {
+  width: 900px;
+  margin: 30px auto;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.3);
+  background-color: #555;
+  padding: 5px 20px 20px;
+}
+#textarea .controls {
+  width: 100%;
+  padding: 15px 0 10px;
+  display: flex;
+  flex-direction: row;
+}
+#textarea .controls button {
+  flex-grow: 1;
+  outline: none;
+  border: none;
+  background-color: #F44336;
+  color: #fff;
+  padding: 10px 10px;
+  margin: 0 1px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  box-shadow: 0 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+#textarea .controls button:hover {
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.7);
+}
+#textarea .rich_text {
+  background-color: #fff;
+  border: none;
+  width: 100%;
+  min-height: 200px;
+  padding: 20px;
+  cursor: text;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}.rich_text{display:block;min-height:220px;overflow:auto}.rich_text img{max-width:100%;height:auto}.rich_text_options{font:13px system-ui;max-width:100%;box-sizing:border-box}.rich_text_options input{max-width:10em;box-sizing:border-box}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <h1 class="title">WYSIWYG Editor</h1>
+
+<div id="textarea">
+  <div id="control_p" class="controls">
+    <button class="boldify">B</button>
+    <button class="italify">I</button>
+    <button class="underline">U</button>
+    <button class="font_size">Size</button>
+    <button class="font_color">Color</button>
+    <button class="create_link">Link</button>
+    <button class="add_image">Image</button>
+    <button class="insert_ul">UL</button>
+    <button class="insert_ol">OL</button>
+    <button class="insert_horizontal">Line</button>
+  </div>
+  <div class="rich_text_options" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><label>크기 <input data-wysiwyg-font-size type="number" min="1" max="7" value="3" aria-label="글자 크기" style="width:4em"></label><label>색상 <input data-wysiwyg-font-color type="color" value="#443388" aria-label="글자 색상"></label><label>링크 <input data-wysiwyg-link type="text" value="#sample" aria-label="링크 주소" style="width:10em"></label></div><div class="rich_text" contenteditable="true" role="textbox" aria-label="문서 편집"></div>
+</div>
+  <script src="/runtime/bulk-01m7a767z0m9es2v544hs4vxa9/153d28156788496f4e1a/__observed_assets__/0831867c2b6257d06be05ca4f919e60f0e2ded3913de8ec6d4dd347999ea4b44.js"></script>
+    <script id="rendered-js">
+(function () {
+  var rich_text = document.querySelector('.rich_text'), savedRange; document.addEventListener('selectionchange', function(){var selection=getSelection();if(selection.rangeCount&&rich_text.contains(selection.anchorNode))savedRange=selection.getRangeAt(0).cloneRange()});var textarea_elem={execCommand:function(command,showUI,value){rich_text.focus();if(savedRange){var selection=getSelection();selection.removeAllRanges();selection.addRange(savedRange)}return document.execCommand(command,showUI,value)}};document.querySelector('.controls').addEventListener('mousedown',function(event){event.preventDefault()});
+
+  var boldify = function () {
+    textarea_elem.execCommand('bold', false, null);
+  };
+
+  var italify = function () {
+    textarea_elem.execCommand('italic', false, null);
+  };
+
+  var underline = function () {
+    textarea_elem.execCommand('underline', false, null);
+  };
+
+  var font_size = function () {
+    var size = document.querySelector('[data-wysiwyg-font-size]').value;
+    textarea_elem.execCommand('FontSize', false, size);
+  };
+
+  var font_color = function () {
+    var color = document.querySelector('[data-wysiwyg-font-color]').value;
+    textarea_elem.execCommand('ForeColor', false, color);
+  };
+
+  var create_link = function () {
+    var linkURL = document.querySelector('[data-wysiwyg-link]').value;
+    textarea_elem.execCommand("CreateLink", false, linkURL);
+  };
+
+  var add_image = function () {
+    var imgSrc = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22160%22%20viewBox%3D%220%200%20300%20160%22%3E%3Crect%20width%3D%22300%22%20height%3D%22160%22%20fill%3D%22%23d7e9f2%22%2F%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%2245%22%20r%3D%2222%22%20fill%3D%22%23ffd777%22%2F%3E%3Cpath%20d%3D%22m0%20160%2090-100%2080%2075%2055-55%2075%2080%22%20fill%3D%22%23527d76%22%2F%3E%3C%2Fsvg%3E";
+    if (imgSrc !== null) {
+      textarea_elem.execCommand('insertimage', false, imgSrc);
+    }
+  };
+
+  var insert_horizontal = function () {
+    textarea_elem.execCommand('inserthorizontalrule', false, null);
+  };
+
+  var insert_ol = function () {
+    textarea_elem.execCommand("InsertOrderedList", false, "newOL");
+  };
+
+  var insert_ul = function () {
+    textarea_elem.execCommand("InsertUnorderedList", false, "newUL");
+  };
+
+  window.onload = function () {
+    rich_text.contentEditable = 'true';
+    document.querySelector('.boldify').addEventListener('click', boldify);
+    document.querySelector('.italify').addEventListener('click', italify);
+    document.querySelector('.underline').addEventListener('click', underline);
+    document.querySelector('.font_size').addEventListener('click', font_size);
+    document.querySelector('.font_color').addEventListener('click', font_color);
+    document.querySelector('.create_link').addEventListener('click', create_link);
+    document.querySelector('.add_image').addEventListener('click', add_image);
+    document.querySelector('.insert_horizontal').addEventListener('click', insert_horizontal);
+    document.querySelector('.insert_ol').addEventListener('click', insert_ol);
+    document.querySelector('.insert_ul').addEventListener('click', insert_ul);
+  };
+})();
+
+
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

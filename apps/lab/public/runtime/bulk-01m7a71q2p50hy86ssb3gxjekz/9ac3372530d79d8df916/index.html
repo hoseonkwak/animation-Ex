@@ -1,0 +1,930 @@
+<!DOCTYPE html><html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head><base href="/runtime/bulk-01m7a71q2p50hy86ssb3gxjekz/9ac3372530d79d8df916/"><!-- Source and license: /runtime/bulk-01m7a71q2p50hy86ssb3gxjekz/9ac3372530d79d8df916/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Xmas email test</title>
+
+    <link rel="canonical" href="https://codepen.io/M_J_Robbins/pen/kBOWNM">
+  
+  
+  
+  
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no" bgcolor="#FFFFFF" style="margin-top:0;margin-bottom:0;margin-right:0;margin-left:0;">
+  
+
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>The Learning People | effective learning solutions</title>
+
+<meta name="robots" content="noindex,nofollow">
+<meta content="telephone=no" name="format-detection">
+
+
+
+<style type="text/css">
+	.ExternalClass * {
+		line-height: 100%;
+	} 
+	table {
+		border-collapse: collapse;
+	}
+	table.outer{
+		width:600px;
+	}
+	.head-img{
+		display:block;
+	}		
+	.cta{
+		border-radius:10px;	
+		width:198px;
+		background:#ff6e00;
+		display:block;
+		transition: all 0.5s ease;
+		-webkit-transition: all 0.5s ease;
+	}
+	.cta:hover{	
+		width:210px;
+		border-radius:0;
+		box-shadow: 0px 2px 0px #ff6e00, 0px -2px 0px #ff6e00;
+	}
+	.hover:hover{
+		color:#d0d5db;
+	}		
+	.lg-numbers:hover{
+		opacity:0.8;
+		filter:alpha(opacity=80);
+	}		
+	.lg-numbers {
+		display:block;	
+	}
+	.sm-numbers {
+		display:none;	
+	}
+	.apple-link a{
+		color:#000;
+		text-decoration:none;
+		cursor:default;
+	}
+	table.snowing{
+        background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%20viewBox%3D%220%200%20400%20400%22%3E%3Ccircle%20cx%3D%22317%22%20cy%3D%22317%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22390%22%20cy%3D%2254%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%22191%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22328%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22209%22%20cy%3D%2265%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22282%22%20cy%3D%22202%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22355%22%20cy%3D%22339%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22101%22%20cy%3D%22213%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%22350%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%2287%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%22224%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22393%22%20cy%3D%22361%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2298%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22139%22%20cy%3D%22235%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22212%22%20cy%3D%22372%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22285%22%20cy%3D%22109%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22358%22%20cy%3D%22246%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%22383%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22120%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22177%22%20cy%3D%22257%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22394%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22323%22%20cy%3D%22131%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22396%22%20cy%3D%22268%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%2269%22%20cy%3D%225%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%22142%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22279%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22288%22%20cy%3D%2216%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3C%2Fsvg%3E'), url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%20viewBox%3D%220%200%20400%20400%22%3E%3Ccircle%20cx%3D%22294%22%20cy%3D%22294%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22367%22%20cy%3D%2231%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22168%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%22305%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22186%22%20cy%3D%2242%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22259%22%20cy%3D%22179%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22332%22%20cy%3D%22316%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2253%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%22190%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22151%22%20cy%3D%22327%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22224%22%20cy%3D%2264%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22297%22%20cy%3D%22201%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%22338%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2275%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%22212%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22189%22%20cy%3D%22349%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22262%22%20cy%3D%2286%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22223%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%22360%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%2297%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22154%22%20cy%3D%22234%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%22371%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22108%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22373%22%20cy%3D%22245%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%22382%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22119%22%20cy%3D%22119%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%22256%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22265%22%20cy%3D%22393%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3C%2Fsvg%3E'), url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%20viewBox%3D%220%200%20400%20400%22%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22147%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%22284%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22293%22%20cy%3D%2221%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22366%22%20cy%3D%22158%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%22295%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%2232%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22169%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22258%22%20cy%3D%22306%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%2243%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%22180%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%2277%22%20cy%3D%22317%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2254%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22223%22%20cy%3D%22191%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22328%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22369%22%20cy%3D%2265%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%22202%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22339%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22188%22%20cy%3D%2276%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22261%22%20cy%3D%22213%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%22350%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2287%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22224%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22153%22%20cy%3D%22361%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22226%22%20cy%3D%2298%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22299%22%20cy%3D%22235%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22372%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%22109%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%22246%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3C%2Fsvg%3E');
+        animation: snow 20s linear infinite;
+			-webkit-animation: snow 20s linear infinite;		
+        background-color:#002b67;
+        background-repeat: repeat;
+        text-shadow:2px 2px 0 #002b67, -2px -2px 0 #002b67, 2px -2px 0 #002b67, -2px 2px 0 #002b67,  2px 0px 0 #002b67, 0px 2px 0 #002b67, -2px 0px 0 #002b67, 0px -2px 0 #002b67;
+        background-attachment: fixed;
+	}
+
+@keyframes snow { 
+    0% { background-position: 0px 0px, 0px 0px, 0px 0px }
+
+    100% { background-position: 500px 1000px, 400px 400px, 300px 300px }
+}
+
+@-webkit-keyframes snow { 
+    0% { background-position: 0px 0px, 0px 0px, 0px 0px }
+
+    100% {
+        background-position: 500px 1000px, 400px 400px, 300px 300px;
+    }
+}
+
+
+@media screen and (max-width: 600px) {	
+	table[class="outer"]{
+		width:96%;!important;
+		padding:0 2%;!important;
+	}	
+	[class="head-img"]{
+		width:168px;!important;
+		height:auto;!important;
+	}	
+	[class="num-column"] {
+		width:33%;!important;
+	}	
+	[class="testomonial-column"] {
+		width:50%;!important;
+	}
+	[class="logo-box"] {
+		width:94%;!important;
+		padding-left:3%;!important;
+		padding-right:3%;!important;
+	}
+	[class="rounded"] {
+		height:10px;!important;
+		width:100%;!important;
+	}
+	[class="sm-links"] {
+		width:33%;!important;	
+	}
+	[class="sm-img"] {
+		width:100%;!important;	
+		height:auto;!important;
+	}
+	[class="img-100"] {
+		width:100%;!important;	
+		height:auto;!important;
+	}		
+}
+
+@media screen and (max-width: 550px) {
+	[class="head-img"]{
+		display:none;!important;
+	}	
+	[class="lg-numbers"]{
+		width:80%;!important;
+		height:auto;!important;
+	}
+}
+
+@media screen and (max-width: 500px) {
+	[class="lg-numbers"] {
+		display:none;!important;
+	}
+	[class="sm-numbers"] {
+		display:block;!important;	
+		margin:0px 5px;!important;
+		width:70%;
+		height:auto;
+	}
+	[class="num-column"] {
+		width:100%;!important;
+		padding-top:10px;!important;
+		padding-bottom:10px;!important;
+		clear:both;!important;
+	}
+	[class="three-points"] {
+		width:85%;!important;
+		text-align:left;!important;
+	}
+	[class="left-nums"] {
+		width:15%;!important;
+	}
+	[class="testomonial-column"] {
+		width:90%;!important;
+		padding-left:5%;!important;
+		padding-right:5%;!important;
+		clear:both;!important;
+	}
+	[class="preheader"]{
+		display:none;!important;
+	}
+}	
+
+@media screen and (max-width: 400px) {
+	[class="sm-links"] {
+		width:100%;!important;	
+		text-align:center;!important;
+		padding:6px 0px;!important;
+		clear:both;!important;
+	}
+	[class="sm-img"] {
+		width:200px;!important;	
+		height:36px;!important;
+		margin:0 auto;!important;
+	}
+	[class="tag-line"] {
+		display:none;!important;
+	}	
+	[class="dream-job"] {
+		width:280px;!important;
+		height:auto;!important;
+	}		
+}
+@media screen and (max-width: 320px) {
+	table[class="outer"]{
+		width:300px;!important;
+		padding:0 5px;!important;
+	}
+}
+</style>
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#ffffff">
+ <tbody><tr>
+  <td>
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0">        
+        <tbody><tr valign="middle" class="preheader">
+        	<td>
+            	<p style="text-align:center; font-family:Helvetica Neue, Helvetica, Arial, sans-serif;font-size:13px;color:#000000;margin-top:10px;margin-bottom:10px;margin-right:0;margin-left:0px;padding-top:0;padding-bottom:0;padding-right:0;padding-left:0;">
+                	World class training from The Learning People
+                </p>
+            </td>
+        </tr> 
+		<tr>	
+        	<td>
+				<table width="100%" border="0" cellspacing="0" cellpadding="0">
+                	<tbody><tr>
+                        <td valign="bottom">
+                            <a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=banner-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                                <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="The Learning People" height="237" width="246" border="0" style="outline:none; padding:0px; margin:0px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:25px; font-weight:bold; text-align:left; color:#002b67; text-decoration:none;" class="head-img">
+                            </a>         
+                        </td>
+                        <td align="center">
+                        	<table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            	<tbody><tr>
+                                	<td align="center">
+                                        <span style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:40px; letter-spacing:-0.6px; color:#002b67; display:block;">
+                                            <strong style="color:#e82f2f;">25% off all courses</strong><br>
+                                            in December
+                                        </span>  
+                                    </td>
+                                </tr>
+                                <tr>
+                                	<td align="center">
+                                        <div>
+                                            <!--[if mso]>
+                                              <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&utm_medium=email&utm_content=head-cta&utm_campaign=DATE-CAMPAIGN" style="height:40px;v-text-anchor:middle;width:198px;" arcsize="25%" stroke="f" fillcolor="#ff6e00">
+                                                <w:anchorlock/>
+                                                <center>
+                                              <![endif]-->
+                                                  <a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=head-cta&amp;utm_campaign=DATE-CAMPAIGN" style="color:#ffffff; line-height:40px; height:40px; text-align:center; -webkit-text-size-adjust:none; margin-top:10px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:16px; font-weight:bold; text-decoration:none; text-transform:uppercase; text-shadow:none;" class="cta">
+                                            
+                                            <span style="text-decoration:none; color:#ffffff; width:198px; border-radius:10px; display:inline-block; background-color:#ff6e00;">Find out more</span></a>
+                                              <!--[if mso]>
+                                                </center>
+                                              </v:roundrect>
+                                            <![endif]-->
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                	<td align="center">
+                                    	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="National Business Awards" height="48" width="180" border="0" style="outline:none; padding:0px; margin-top:10px; margin-bottom:20px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:15px; font-weight:bold; text-align:right; color:#000000; text-decoration:none;">
+                                    </td>
+                                </tr>
+                            </tbody></table>
+                            
+                        </td>
+            		</tr>
+            	</tbody></table>  
+            </td>
+		</tr>   
+	</tbody></table>  
+  </td>
+ </tr>
+</tbody></table>
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#e82f2f">
+ <tbody><tr>
+  <td valign="middle">
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0" bgcolor="#e82f2f">                     
+        <tbody><tr>
+        	<td valign="middle" align="center" style="padding-top:20px; padding-bottom:10px;">
+				<a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=red-banner&amp;utm_campaign=DATE-CAMPAIGN" target="_blank" style="color:#ffffff; text-decoration:none; outline:none; border:none;">       
+					<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="43" width="215" alt="+ free courses with" style="display:inline; color:#ffffff; text-decoration:none; outline:none; border:none;">
+				</a>&nbsp;
+                <a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=red-banner&amp;utm_campaign=DATE-CAMPAIGN" target="_blank" style="color:#ffffff; text-decoration:none; outline:none; border:none;">                       
+                    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="43" width="292" alt="every package purchased" style="display:inline; color:#ffffff; text-decoration:none; outline:none; border:none;">
+                </a>
+            </td>
+        </tr>       
+	</tbody></table>
+  </td>
+ </tr>
+</tbody></table> 
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#002b67" background="https://www.learningpeople.co.uk/imgs/mailers/12-december/xmas/snow-animate.gif" class="snowing" style="background:url ('https://www.learningpeople.co.uk/imgs/mailers/12-december/xmas/snow-animate.gif') repeat #002b67; ">
+ <tbody><tr>
+  <td style="padding:20px 0">
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0">                     
+        <tbody><tr>
+        	<td>
+            	<table width="100%" align="left" border="0" cellspacing="0" cellpadding="0">  
+                	<tbody><tr>
+                    	<td width="33%" align="center">
+          		        	<a href="https://www.learningpeople.co.uk/entry-it-package?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=IT-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                        		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="IT" height="63" width="154" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:100px; padding:0px; color:#ffffff; text-align:center; outline:none; text-decoration:none; border:none;" class="lg-numbers">
+                            </a>
+                        </td>
+                    	<td width="33%" align="center">
+                        	<a href="https://www.learningpeople.co.uk/project-management-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=pm-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                        		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="PMI" height="63" width="154" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:100px; padding:0px; color:#ffffff; text-align:center; outline:none; text-decoration:none; border:none;" class="lg-numbers">
+                            </a>
+                        </td>
+                    	<td width="33%" align="center">
+                        	<a href="https://www.learningpeople.co.uk/cisco-training-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=cisco-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                        		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="Cisco" height="63" width="154" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:100px; padding:0px; color:#ffffff; text-align:center; outline:none; text-decoration:none; border:none;" class="lg-numbers">
+                            </a>
+                        </td>
+                    </tr>                    
+                </tbody></table>
+            </td>
+        </tr>
+        <tr>
+        	<td>
+            	<table width="100%" align="center" border="0" cellspacing="0" cellpadding="0">  
+                	<tbody><tr>
+                    	<td>
+                            <table align="left" border="0" cellspacing="0" cellpadding="0" width="198" class="num-column" style="border:1px solid #002b67 transparent">  
+                                <tbody><tr>                        
+            <!--[if gte mso 9]>
+                <span style="display:none;">
+            <![endif]-->                                  
+                                    <td width="0" valign="top" align="center" class="left-nums" style="padding-top:20px;"> 
+                                    <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">             
+                                        <a href="https://www.learningpeople.co.uk/entry-it-package?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=IT-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+	                                        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="IT" height="0" width="0" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:50px; letter-spacing:-0.6px; padding:0px; color:#ffffff; text-align:center" class="sm-numbers">
+                                        </a>
+                                    </p>    
+                                    </td>
+            <!--[if gte mso 9]>
+                </span>
+            <![endif]-->                                     
+                                    <td align="center" valign="middle" class="three-points" style="padding-top:20px;">
+                                        <a href="https://www.learningpeople.co.uk/entry-it-package?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=IT-txt&amp;utm_campaign=DATE-CAMPAIGN" target="_blank" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; letter-spacing:-0.6px; color:#ffffff; text-decoration:none;">
+                                            <span style="color:#ffffff; text-decoration:none;">
+                                            <span class="hover">
+                                                <strong>Free IT starter courses</strong>
+                                                <br>
+                                                with every starting out in IT training package*
+                                            </span>
+                                            </span>
+                                        </a>
+                                    </td>
+                    	        </tr>
+                            </tbody></table>
+							<table align="left" border="0" cellspacing="0" cellpadding="0" width="198" class="num-column" style="border:1px solid #002b67 transparent"> 
+                                <tbody><tr>                                     
+            <!--[if gte mso 9]>
+                <span style="display:none;">
+            <![endif]-->                                         
+                                    <td width="0" valign="top" align="center" class="left-nums" style="padding-top:20px;"> 
+                                    <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">     
+                                        <a href="https://www.learningpeople.co.uk/project-management-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=pm-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="PMI" height="0" width="0" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:50px; letter-spacing:-0.6px; padding:0px; color:#ffffff; text-align:center" class="sm-numbers"> 
+                                        </a>
+                                    </p>    
+                                    </td>
+            <!--[if gte mso 9]>
+                </span>
+            <![endif]-->                                     
+                                    <td align="center" valign="middle" class="three-points" style="padding-top:20px;">
+                                        <a href="https://www.learningpeople.co.uk/project-management-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=pm-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; letter-spacing:-0.6px; color:#ffffff; text-decoration:none;">
+                                            <span style="color:#ffffff; text-decoration:none;">
+                                            <span class="hover">
+                                                <strong>Free project management courses</strong>
+                                                <br>
+                                                with every project management training package**
+                                            </span>
+                                            </span>
+                                        </a>
+                                    </td>
+                    	        </tr>
+                            </tbody></table>
+							<table align="left" border="0" cellspacing="0" cellpadding="0" width="198" class="num-column" style="border:1px solid #002b67 transparent"> 
+                                <tbody><tr>                                    
+            <!--[if gte mso 9]>
+                <span style="display:none;">
+            <![endif]-->                                         
+                                    <td width="0" valign="top" align="center" class="left-nums" style="padding-top:20px;"> 
+                                    <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">      
+                                        <a href="https://www.learningpeople.co.uk/cisco-training-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=cisco-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+	                                        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="Cisco" height="0" width="0" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:50px; letter-spacing:-0.6px; padding:0px; color:#ffffff; text-align:center" class="sm-numbers">
+                                        </a>
+                                    </p>    
+                                    </td>
+            <!--[if gte mso 9]>
+                </span>
+            <![endif]-->                                     
+                                    <td align="center" valign="middle" class="three-points" style="padding-top:20px;">
+                                        <a href="https://www.learningpeople.co.uk/cisco-training-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=cisco-img&amp;utm_campaign=DATE-CAMPAIGN" target="_blank" style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; letter-spacing:-0.6px; color:#ffffff; text-decoration:none;">
+                                            <span style="color:#ffffff; text-decoration:none;">
+                                            <span class="hover">
+                                                <strong>Free CCNA</strong>
+                                                <br>
+                                                with any other Cisco certification*** <span style="font-size:14px; white-space:nowrap;">- excluding CCENT</span>
+                                            </span>
+                                            </span>
+                                        </a>
+                                    </td>
+            			        </tr>
+    		                </tbody></table>
+	                    </td>
+                    </tr>                    
+                </tbody></table>
+            </td>
+        </tr>
+        <tr>
+        	<td align="center" style="padding-top:10px; padding-bottom:20px;">                
+            	<div>
+                    <!--[if mso]>
+                      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&utm_medium=email&utm_content=easy-as-cta&utm_campaign=DATE-CAMPAIGN" style="height:40px;v-text-anchor:middle;width:198px;" arcsize="25%" stroke="f" fillcolor="#ff6e00">
+                        <w:anchorlock/>
+                        <center>
+                      <![endif]-->
+                          <a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=easy-as-cta&amp;utm_campaign=DATE-CAMPAIGN" style="color:#ffffff; line-height:40px; height:40px; text-align:center; -webkit-text-size-adjust:none; margin-top:10px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:16px; font-weight:bold; text-decoration:none; text-transform:uppercase; text-shadow:none;" class="cta">
+                    
+                    <span style="text-decoration:none; color:#ffffff; width:198px; border-radius:10px; display:inline-block; background-color:#ff6e00;">Find out more</span></a>
+                      <!--[if mso]>
+                        </center>
+                      </v:roundrect>
+                    <![endif]-->
+                </div>                 
+            </td>
+        </tr>  
+        <tr>
+        	<td align="center">
+            	<span style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:30px; letter-spacing:-0.6px; color:#ffffff;">
+                    Join the UK's fastest growing <br> eLearning community
+                </span>
+            </td>
+        </tr>                       
+	</tbody></table>
+  </td>
+ </tr>
+</tbody></table>     
+
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#e2e2e2" background="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%20viewBox%3D%220%200%20400%20400%22%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%22142%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22279%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22288%22%20cy%3D%2216%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22361%22%20cy%3D%22153%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22290%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22107%22%20cy%3D%2227%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22164%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22253%22%20cy%3D%22301%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22326%22%20cy%3D%2238%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22399%22%20cy%3D%22175%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%22312%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22145%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22186%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22291%22%20cy%3D%22323%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22364%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%22197%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22334%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22183%22%20cy%3D%2271%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22208%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22329%22%20cy%3D%22345%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%222%22%20cy%3D%2282%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22219%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%22356%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22221%22%20cy%3D%2293%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22294%22%20cy%3D%22230%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22367%22%20cy%3D%22367%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22104%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%22241%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3C%2Fsvg%3E" style="background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%20viewBox%3D%220%200%20400%20400%22%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%22142%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22279%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22288%22%20cy%3D%2216%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22361%22%20cy%3D%22153%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22290%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22107%22%20cy%3D%2227%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22164%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22253%22%20cy%3D%22301%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22326%22%20cy%3D%2238%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22399%22%20cy%3D%22175%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%22312%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22145%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%22186%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22291%22%20cy%3D%22323%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22364%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%22197%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22334%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22183%22%20cy%3D%2271%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22208%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22329%22%20cy%3D%22345%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%222%22%20cy%3D%2282%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22219%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%22356%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22221%22%20cy%3D%2293%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22294%22%20cy%3D%22230%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22367%22%20cy%3D%22367%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22104%22%20r%3D%223%22%20fill%3D%22white%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%22241%22%20r%3D%224%22%20fill%3D%22white%22%20opacity%3D%220.64%22%2F%3E%3C%2Fsvg%3E); background-position:center; background-repeat:no-repeat; background-attachment:fixed;">
+ <tbody><tr>
+  <td>
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0" style="padding-top:10px;">                     
+        <tbody><tr>
+        	<td valign="middle">
+            	<table align="left" border="0" cellspacing="0" cellpadding="0" width="298" class="testomonial-column" style="border:1px solid #e2e2e2 transparent;"> 
+                	<tbody><tr>
+                    	<td valign="top" align="center" width="90" style="padding-top:20px;">
+                        <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">
+                        	<a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=testomonial-img1&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                            	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="Gary McAdam" width="75" height="75" style="outline:none; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:14px; padding:0px; color:#000000; text-align:center; text-decoration:none; border:0;">
+                        	</a>
+                        </p>    
+                        </td>
+                        <td style="padding-top:20px; padding-right:5px;">
+                        	<p style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:18px; letter-spacing:-0.6px; color:#000000;">
+                            	"The course helped me find my first job in two years."
+                            <br><br>
+	                            Gary McAdam, Student
+                            </p>
+                        </td>
+                    </tr>
+                </tbody></table>
+            	<table align="left" border="0" cellspacing="0" cellpadding="0" width="298" class="testomonial-column" style="border:1px solid #e2e2e2 transparent;"> 
+                	<tbody><tr>
+                    	<td valign="top" align="center" width="90" style="padding-top:20px;">
+                        <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">
+                        	<a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=testomonial-img2&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+	                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="Jonathan Dramand" width="75" height="75" style="outline:none; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:14px; padding:0px; color:#000000; text-align:center; text-decoration:none; border:0;">
+                            </a>
+                        </p>
+                        </td>                    
+                    	<td style="padding-top:20px;">
+                        	<p style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:18px; letter-spacing:-0.6px; color:#000000;">
+                        		"Before passing, I was just applying for jobs with no particular direction and little success."
+                            <br><br>
+	                            Jonathan Dramand, Student
+                            </p>
+                        </td>
+                    </tr>
+                </tbody></table>                
+            </td>
+        </tr>
+        <tr>
+        	<td align="center" style="padding-top:10px; padding-bottom:20px;">
+            	<div>
+                    <!--[if mso]>
+                      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&utm_medium=email&utm_content=testomonial-cta&utm_campaign=DATE-CAMPAIGN" style="height:40px;v-text-anchor:middle;width:198px;" arcsize="25%" stroke="f" fillcolor="#ff6e00">
+                        <w:anchorlock/>
+                        <center>
+                      <![endif]-->
+                          <a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=testomonial-cta&amp;utm_campaign=DATE-CAMPAIGN" style="color:#ffffff; line-height:40px; height:40px; text-align:center; -webkit-text-size-adjust:none; margin-top:10px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:16px; font-weight:bold; text-decoration:none; text-transform:uppercase; text-shadow:none;" class="cta">
+                    
+                    <span style="text-decoration:none; color:#ffffff; width:198px; border-radius:10px; display:inline-block; background-color:#ff6e00;">Find out more</span></a>
+                      <!--[if mso]>
+                        </center>
+                      </v:roundrect>
+                    <![endif]-->
+                </div>                   
+            </td>
+        </tr> 
+	</tbody></table>
+  </td>
+ </tr>
+</tbody></table> 
+
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#002b67" background="https://www.learningpeople.co.uk/imgs/mailers/12-december/xmas/snow-animate.gif" class="snowing">
+ <tbody><tr>
+  <td>
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0">                     
+        <tbody><tr>
+        	<td valign="middle" align="center" style="padding-top:20px;">
+            	<span style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; letter-spacing:-0.6px; color:#ffffff;">
+                	The Learning People are uniquely authorised by
+            	</span>
+            </td>
+        </tr>
+        <tr>
+        	<td valign="middle" align="center" style="padding-top:10px; padding-bottom:20px;">
+				<table border="0" cellspacing="0" cellpadding="0" width="569" class="logo-box"> 
+                	<tbody><tr>
+                    	<td bgcolor="#ffffff" valign="top" height="11" style="height:11px; padding:0; margin:0px; line-height:1px; font-size:1px; mso-line-height-alt:0; mso-margin-top-alt:1px;">
+                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" width="569" height="11" border="0" style="outline:none; padding:0; margin-top:0px; display:block;" class="rounded">
+                        </td>
+                    </tr>                
+                    <tr>
+                    	<td align="center" bgcolor="#ffffff" style="padding:20px 0;">
+                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="147" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:10px; margin-right:10px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="104" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:10px; margin-right:10px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="89" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:10px; margin-right:10px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="104" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:10px; margin-right:10px;">
+                        </td>
+                    </tr>
+                	<tr>
+                    	<td bgcolor="#ffffff" valign="bottom" height="11">
+                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" width="569" height="11" border="0" style="outline:none; padding:0; margin-top:0px; display:block; line-height:11px;" class="rounded">
+                        </td>
+                    </tr>                                      
+                </tbody></table>
+            </td>
+        </tr>        
+        <tr>
+        	<td valign="middle" align="center">
+            	<span style="font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; letter-spacing:-0.6px; color:#ffffff;">
+                	Our Skillsoft training is trusted by
+            	</span>
+            </td>
+		</tr>
+<tr>
+        	<td valign="middle" align="center" style="padding-top:10px; padding-bottom:20px;">
+				<table border="0" cellspacing="0" cellpadding="0" width="569" class="logo-box"> 
+                	<tbody><tr>
+                    	<td bgcolor="#ffffff" valign="top" height="11" style="height:11px; padding:0; margin:0px; line-height:1px; font-size:1px; mso-line-height-alt:0; mso-margin-top-alt:1px;">
+                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" width="569" height="11" border="0" style="outline:none; padding:0; margin-top:0px; display:block;" class="rounded">
+                        </td>
+                    </tr>
+					<tr>
+                    	<td align="center" bgcolor="#ffffff" style="padding:20px 0;">
+                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="69" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:8px; margin-right:8px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="56" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:8px; margin-right:8px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="60" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:8px; margin-right:8px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="63" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:8px; margin-right:8px;">
+							<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="86" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:8px; margin-right:8px;">
+                            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="46" width="103" border="0" style="outline:none; padding:0px; margin-top:0px; margin-left:8px; margin-right:8px;">                            
+                        </td>
+                    </tr>             
+                	<tr>
+                    	<td bgcolor="#ffffff" valign="bottom" height="11">
+                        	<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" width="569" height="11" border="0" style="outline:none; padding:0; margin-top:0px; display:block; line-height:11px;" class="rounded">
+                        </td>
+                    </tr>                           
+                </tbody></table>
+            </td>
+        </tr>                      
+        <tr>
+        	<td valign="middle" align="center" style="padding-bottom:20px;">                
+            	<div>
+                    <!--[if mso]>
+                      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&utm_medium=email&utm_content=authorised-cta&utm_campaign=DATE-CAMPAIGN" style="height:40px;v-text-anchor:middle;width:198px;" arcsize="25%" stroke="f" fillcolor="#ff6e00">
+                        <w:anchorlock/>
+                        <center>
+                      <![endif]-->
+                          <a href="https://www.learningpeople.co.uk/christmas-special-offer?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=authorised-cta&amp;utm_campaign=DATE-CAMPAIGN" style="color:#ffffff; line-height:40px; height:40px; text-align:center; -webkit-text-size-adjust:none; margin-top:10px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:16px; font-weight:bold; text-decoration:none; text-transform:uppercase; text-shadow:none;" class="cta">
+                    
+                    <span style="text-decoration:none; color:#ffffff; width:198px; border-radius:10px; display:inline-block; background-color:#ff6e00;">Find out more</span></a>
+                      <!--[if mso]>
+                        </center>
+                      </v:roundrect>
+                    <![endif]-->
+                </div>                   
+            </td>
+        </tr>        
+	</tbody></table>
+  </td>
+ </tr>
+</tbody></table>      
+
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#666666">
+ <tbody><tr>
+  <td valign="middle">
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0" bgcolor="#666666">                     
+        <tbody><tr>
+        	<td valign="middle">
+            	<table align="left" border="1" cellspacing="0" cellpadding="0" width="198" class="sm-links" bgcolor="#4c6fa6" style="border:1px solid #4c6fa6">
+                	<tbody><tr>
+                        <td valign="middle" align="center">
+                        <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">
+                            <a href="https://www.facebook.com/thelearningpeople" target="_blank" style="width:100%; display:block;">
+                                <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="facebook" height="36" width="196" border="0" style="outline:none; padding:0px; margin-top:0px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; font-weight:bold; text-align:left; color:#ffffff; background:#4c6fa6; text-decoration:none; display:block;" class="sm-img">
+                            </a>    
+                        </p>    
+                 		</td>
+                 	</tr>
+                 </tbody></table>
+            	<table align="left" border="1" cellspacing="0" cellpadding="0" width="198" class="sm-links" bgcolor="#ffffff" style="border:1px solid #ffffff">
+                	<tbody><tr>
+                    	<td valign="middle" align="center">
+                        <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">
+	                        <a href="https://www.linkedin.com/company/the-learning-people" target="_blank" style="width:100%; display:block;">                 
+                 				<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="linkedin" height="36" width="196" border="0" style="outline:none; padding:0px; margin-top:0px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; font-weight:bold; text-align:left; color:#111111; background:#ffffff; text-decoration:none; display:block;" class="sm-img">
+                            </a>
+                        </p>    
+                 		</td>
+                 	</tr>
+                 </tbody></table>
+            	<table align="left" border="1" cellspacing="0" cellpadding="0" width="198" class="sm-links" bgcolor="#49d6fe" style="border:1px solid #49d6fe">
+                	<tbody><tr>
+                    	<td valign="middle" align="center"> 
+                        <p style="mso-table-lspace:0;mso-table-rspace:0;margin:0;padding:0;">
+                        	<a href="https://twitter.com/tlp_tweets" target="_blank" style="width:100%; display:block;">                 
+	                 			<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" alt="twitter" height="36" width="196" border="0" style="outline:none; padding:0px; margin-top:0px; font-family:Helvetica Neue, Helvetica, Arial, sans-serif; font-size:20px; font-weight:bold; text-align:left; color:#ffffff; background:#49d6fe; text-decoration:none; display:block;" class="sm-img">
+                            </a>
+                        </p>    
+                 		</td>
+                 	</tr>
+                 </tbody></table>                 
+            </td>
+        </tr>       
+	</tbody></table>
+  </td>
+ </tr>
+</tbody></table>      
+
+
+
+<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#444444">
+ <tbody><tr>
+  <td>
+	<table align="center" width="600" class="outer" border="0" cellspacing="0" cellpadding="0" bgcolor="#444444">                     
+        <tbody><tr>
+        	<td valign="middle">
+                <a href="https://www.learningpeople.co.uk?utm_source=SOURCE&amp;utm_medium=email&amp;utm_content=footer-logo&amp;utm_campaign=DATE-CAMPAIGN" target="_blank">
+                   <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E" height="100" width="187" alt="The Learning People" style="outline:none; text-decoration:none; border:0;">
+               </a>
+            </td>
+        	<td valign="middle" align="right" class="tag-line">
+                <p style="line-height:28px;font-family:Helvetica Neue, Helvetica, Arial, sans-serif;font-size:18px;letter-spacing:-0.6px;color:#ffffff;">
+                        <span style="white-space:nowrap;">We listen. We help</span>. 
+                        <span style="white-space:nowrap;">We engage. We provide.</span>
+                </p>
+            </td>            
+        </tr>       
+	</tbody></table>
+  </td>
+ </tr> 
+
+</tbody></table> 
+
+
+
+  
+  
+  
+
+
+
+</body></html>

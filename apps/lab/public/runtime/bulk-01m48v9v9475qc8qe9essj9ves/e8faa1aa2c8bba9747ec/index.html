@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v9v9475qc8qe9essj9ves/e8faa1aa2c8bba9747ec/"><!-- Source and license: /runtime/bulk-01m48v9v9475qc8qe9essj9ves/e8faa1aa2c8bba9747ec/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Awesome Context Menu</title>
+
+    <link rel="canonical" href="https://codepen.io/simeydotme/pen/EKRpam">
+  
+  
+
+  
+  
+<style>
+
+body, html {
+  min-height: 100%;
+  background-color: #24262D;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 300;
+}
+
+h1 {
+  margin: 30px 30px 0.2em;
+  font-weight: 300;
+  color: #7E84B8;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+h1 strong {
+  font-weight: 700;
+  color: #ACB3EA;
+}
+
+p {
+  margin: 0 32px;
+  color: #9aa1d6;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+.context {
+  font-size: 14px;
+  color: #D0C7FF;
+  list-style: none;
+  margin: 0;
+  padding: 0.05em 0.25em;
+  border: 1px solid transparent;
+  border-right-color: #5062c2;
+  border-bottom-color: #5062c2;
+  border-radius: 3px;
+  position: absolute;
+  min-width: 16em;
+  z-index: 1;
+  background: linear-gradient(145deg, #673AB7, #3F51B5);
+  box-shadow: 0 4px 14px -5px #141321;
+  will-change: transform, opacity;
+  transition: transform, opacity, visibility;
+  transition-duration: 0.35s, 0.2s, 0s;
+  transition-delay: 0.08s, 0s, 0.4s;
+  transition-timing-function: ease;
+  transform: rotate3d(-1, -1, 0, 25deg) scale(1);
+  transform-origin: 0 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.context, .context * {
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  cursor: default;
+}
+.context.is-visible {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s, 0s, 0s;
+  visibility: visible;
+}
+.context--sub {
+  background: #4b4ab6;
+  width: auto;
+  min-width: 10em;
+  left: 100%;
+  top: -0.4em;
+  transform: translateX(-0.7em);
+  transition: transform, opacity, width, min-width, visibility;
+  transition-timing-function: ease;
+  transition-duration: 0.3s, 0.25s, 0.15s, 0.15s, 0.01s;
+  transition-delay: 0.3s, 0.25s, 0.3s, 0.3s, 0.35s;
+  overflow: hidden;
+}
+.context--sub .context__item {
+  padding-left: 2em;
+}
+.context--sub i[class*=entypo-] {
+  transform: translateX(-2.25em);
+}
+.context--sub.oppositeX {
+  right: 100%;
+  left: auto;
+  transform: translateX(0.7em);
+}
+.context--sub.oppositeY {
+  top: auto;
+  bottom: -0.4em;
+}
+.context__header, .context__item {
+  padding-left: 2.5em;
+  padding-right: 1.5em;
+  padding-top: 0.3em;
+  padding-bottom: 0.35em;
+}
+.context__header, .context__divider {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+  border-bottom: 1px solid rgba(208, 199, 255, 0.3);
+}
+.context__header {
+  font-weight: 700;
+  padding-bottom: 0.5em;
+}
+.context__item {
+  border-radius: 3px;
+  position: relative;
+}
+.context__item:not(.context__item--nope):hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: white;
+}
+.context__item:not(.context__item--nope):hover .context--sub {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.2s, 0.25s, 0.2s, 0.2s, 0s;
+  border-radius: 0 3px 3px 3px;
+  visibility: visible;
+}
+.context__item:last-child {
+  margin-bottom: 0.25em;
+}
+.context__item:first-child {
+  margin-top: 0.25em;
+}
+.context__item--nope {
+  color: rgba(255, 255, 255, 0.3);
+}
+.context__item--active {
+  animation: flash 0.5s ease 1;
+}
+.context a {
+  cursor: default;
+  color: inherit;
+  text-decoration: none;
+  display: block;
+}
+.context [class*=entypo-] {
+  font-style: normal;
+  position: absolute;
+  transform: translateX(-2em);
+  width: 2em;
+  text-align: right;
+}
+.context [class*=entypo-].post {
+  transform: translateY(-55%);
+  right: 0;
+  top: 50%;
+}
+.context [class*=entypo-]:before {
+  font-family: "entypo", sans-serif;
+  margin-right: 0.5em;
+}
+
+@keyframes flash {
+  0% {
+    background: rgba(255, 255, 255, 0);
+  }
+  20% {
+    background: rgba(255, 255, 255, 0.4);
+  }
+}
+font-face {
+  font-family: "entypo";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/runtime/bulk-01m48v9v9475qc8qe9essj9ves/e8faa1aa2c8bba9747ec/__embedded_fonts__/0c2a6404a5589c87dd51227054ddd711d43b5ec6e7f3c6579df949c6bc1dede6.woff");
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <h1>Right click <strong>anywhere</strong> for <strong>sharezies</strong>!</h1>
+<p>Now with updated collision detection, and more friends!!</p>
+<ul class="context">
+  <li class="context__header">Share</li>
+  <li class="context__item context__item--twitter"><a href="#"><i class="pre entypo-twitter"> </i>Tweet this</a></li>
+  <li class="context__item context__item--facebook"><a href="#"><i class="pre entypo-facebook-squared"> </i>Post to Facebook</a></li>
+  <li class="context__item context__item--google context__item--nope"><a href="#" title="lol, not likely">Post to Google+</a></li>
+  <li class="context__item context__item--pinterest"><a href="#"><i class="pre entypo-pinterest"> </i>Pin this</a></li>
+  <li class="context__divider"></li>
+  <li class="context__item context__item--email"><a href="#">Email to a friend</a><i class="post entypo-right-open"></i>
+    <ul class="context context--sub">
+      <li class="context__item"><a href="#">Anita</a></li>
+      <li class="context__item"><a href="#"><i class="pre entypo-check"> </i>Jennifer</a></li>
+      <li class="context__item"><a href="#">Dave</a></li>
+      <li class="context__item"><a href="#">Hiro</a></li>
+      <li class="context__item"><a href="#">Yoona</a></li>
+    </ul>
+  </li>
+  <li class="context__item context__item--email"><a href="#">Save for later</a></li>
+</ul>
+  <script src="/runtime/bulk-01m48v9v9475qc8qe9essj9ves/e8faa1aa2c8bba9747ec/__responsive_vendors__/jquery-2.2.2/jquery.min.js"></script>
+    <script id="rendered-js">
+$(function () {
+
+  var $doc = $(document),
+  $context = $(".context:not(.context--sub)");
+
+  $doc.on("contextmenu", function (e) {
+
+    var $window = $(window),
+    $sub = $context.find(".context--sub");
+
+    $sub.removeClass("oppositeX oppositeY");
+
+    e.preventDefault();
+
+    var w = $context.width();
+    var h = $context.height();
+    var x = e.clientX;
+    var y = e.clientY;
+    var ww = $window.width();
+    var wh = $window.height();
+    var padx = 30;
+    var pady = 20;
+    var fx = x;
+    var fy = y;
+    var hitsRight = x + w >= ww - padx;
+    var hitsBottom = y + h >= wh - pady;
+
+    if (hitsRight) {
+      fx = ww - w - padx;
+    }
+
+    if (hitsBottom) {
+      fy = wh - h - pady;
+    }
+
+    $context.
+    css({
+      left: fx - 1,
+      top: fy - 1 });
+
+
+    var sw = $sub.width();
+    var sh = $sub.height();
+    var sx = $sub.offset().left;
+    var sy = $sub.offset().top;
+    var subHitsRight = sx + sw - padx >= ww - padx;
+    var subHitsBottom = sy + sh - pady >= wh - pady;
+
+    if (subHitsRight) {
+      $sub.addClass("oppositeX");
+    }
+
+    if (subHitsBottom) {
+      $sub.addClass("oppositeY");
+    }
+
+    $context.addClass("is-visible");
+
+    $doc.on("mousedown", function (e) {
+
+      var $tar = $(e.target);
+
+      if (!$tar.is($context) && !$tar.closest(".context").length) {
+
+        $context.removeClass("is-visible");
+        $doc.off(e);
+
+      }
+
+    });
+
+  });
+
+  $context.on("mousedown touchstart", ".context__item:not(.context__item--nope)", function (e) {
+
+    if (e.which === 1) {
+
+      var $item = $(this);
+
+      $item.removeClass("context__item--active");
+
+      setTimeout(function () {
+        $item.addClass("context__item--active");
+      }, 10);
+
+    }
+
+  });
+
+
+
+  // hack the preview for codepenzies
+
+  setTimeout(function () {
+
+    $doc.trigger("contextmenu");
+
+    $context.
+    css({
+      top: 120,
+      left: 32 }).
+    addClass("is-visible");
+
+  }, 1000);
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

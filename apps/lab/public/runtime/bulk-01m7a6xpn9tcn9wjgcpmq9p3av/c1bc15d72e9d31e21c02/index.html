@@ -1,0 +1,577 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6xpn9tcn9wjgcpmq9p3av/c1bc15d72e9d31e21c02/"><!-- Source and license: /runtime/bulk-01m7a6xpn9tcn9wjgcpmq9p3av/c1bc15d72e9d31e21c02/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>CSS-Only Nested Dropdown Navigation</title>
+
+    <link rel="canonical" href="https://codepen.io/gabriellewee/pen/ybKxgB">
+  
+  
+
+  <link rel="stylesheet" href="/runtime/bulk-01m7a6xpn9tcn9wjgcpmq9p3av/c1bc15d72e9d31e21c02/__external_styles__/050733fefdec2e76e7f2bea9.css">
+  
+<style>
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+* {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  transform-style: preserve-3d;
+}
+
+*:focus {
+  outline: none !important;
+}
+
+body, html {
+  height: 100%;
+}
+
+a {
+  cursor: pointer;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  background: #fbeae7;
+  color: #A6ADA7;
+  font-family: system-ui, sans-serif;
+  font-feature-settings: "liga", "ss05" on, "ss07" on;
+}
+
+nav {
+  position: relative;
+  opacity: 0;
+  animation: bounceInUp 1000ms linear 500ms forwards;
+}
+nav label, nav a {
+  transition: all 150ms ease-out;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  align-content: center;
+  height: 48px;
+  width: 216px;
+  padding: 0 12px;
+  background: white;
+  border: 2px solid #A6ADA7;
+  border-radius: 2px;
+  font-size: 16px;
+  font-weight: 500;
+}
+nav a:hover, nav a:focus {
+  border-color: #d0ddd1;
+}
+nav a:active {
+  border-color: #F5C8BF;
+}
+nav label {
+  position: relative;
+}
+nav label:before, nav label:after {
+  transition: all 150ms ease-out;
+  content: "";
+  display: block;
+  position: absolute;
+  width: 2px;
+  height: 12px;
+  background: #A6ADA7;
+  border-radius: 2px;
+}
+nav label:before {
+  transform: rotate(-45deg);
+}
+nav label:after {
+  transform: rotate(45deg);
+}
+nav label.down:before, nav label.down:after {
+  transform-origin: center 11px;
+  top: 50%;
+  margin-top: -6px;
+  right: 20px;
+}
+nav label.right:before, nav label.right:after {
+  transform-origin: left center;
+  top: 50%;
+  right: 20px;
+}
+nav label.right:before {
+  margin-top: -9px;
+}
+nav label.right:after {
+  margin-top: -3px;
+}
+nav > label {
+  transform: translateZ(1px);
+  z-index: 1;
+}
+nav ul {
+  will-change: visibility;
+  transition: visibility 0ms ease-out 600ms;
+  visibility: hidden;
+  z-index: 1;
+}
+nav ul li {
+  will-change: transform, opacity;
+  padding: 4px 0;
+  opacity: 0;
+}
+nav ul li:nth-child(1) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 500ms, opacity 100ms ease-out 500ms;
+}
+nav ul li:nth-child(2) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 400ms, opacity 100ms ease-out 400ms;
+}
+nav ul li:nth-child(3) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 300ms, opacity 100ms ease-out 300ms;
+}
+nav ul li:nth-child(4) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 200ms, opacity 100ms ease-out 200ms;
+}
+nav ul li:nth-child(5) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 100ms, opacity 100ms ease-out 100ms;
+}
+nav > ul {
+  position: relative;
+  padding-top: 4px;
+}
+nav > ul > li {
+  transform: translateY(-100%);
+}
+nav > ul > li > label {
+  transform: translateZ(0.5px);
+}
+nav > ul ul {
+  position: absolute;
+  top: 0;
+  right: -224px;
+}
+nav > ul ul > li {
+  transform: translateX(-100%);
+}
+nav input {
+  cursor: pointer;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  opacity: 0;
+  position: absolute;
+  width: 216px;
+  height: 48px;
+  margin: 0;
+}
+nav input:hover ~ label, nav input:focus ~ label {
+  border-color: #d0ddd1;
+}
+nav input:active ~ label {
+  border-color: #F5C8BF;
+}
+nav input:checked ~ label {
+  border-color: #AEBFAF;
+}
+nav input:checked ~ label.down:before, nav input:checked ~ label.down:after {
+  margin-top: -16px;
+}
+nav input:checked ~ label.down:before {
+  transform: rotate(-135deg);
+}
+nav input:checked ~ label.down:after {
+  transform: rotate(135deg);
+}
+nav input:checked ~ label.right:before {
+  transform: rotate(45deg);
+  margin-top: -11px;
+}
+nav input:checked ~ label.right:after {
+  transform: rotate(-45deg);
+  margin-top: -2px;
+}
+nav input:checked ~ ul {
+  visibility: visible;
+  transition: visibility 0ms ease-out 0ms;
+}
+nav input:checked ~ ul > li {
+  opacity: 1;
+  transform: none;
+}
+nav input:checked ~ ul > li:nth-child(1) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 100ms, opacity 100ms ease-out 100ms;
+}
+nav input:checked ~ ul > li:nth-child(2) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 200ms, opacity 100ms ease-out 200ms;
+}
+nav input:checked ~ ul > li:nth-child(3) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 300ms, opacity 100ms ease-out 300ms;
+}
+nav input:checked ~ ul > li:nth-child(4) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 400ms, opacity 100ms ease-out 400ms;
+}
+nav input:checked ~ ul > li:nth-child(5) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 500ms, opacity 100ms ease-out 500ms;
+}
+nav > input {
+  z-index: 2;
+  top: 0;
+  left: 0;
+}
+nav > input:not(:checked) ~ ul > li input:checked ~ ul li {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+nav > input:not(:checked) ~ ul > li input:checked ~ ul li:nth-child(1) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 500ms, opacity 100ms ease-out 500ms;
+}
+nav > input:not(:checked) ~ ul > li input:checked ~ ul li:nth-child(2) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 400ms, opacity 100ms ease-out 400ms;
+}
+nav > input:not(:checked) ~ ul > li input:checked ~ ul li:nth-child(3) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 300ms, opacity 100ms ease-out 300ms;
+}
+nav > input:not(:checked) ~ ul > li input:checked ~ ul li:nth-child(4) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 200ms, opacity 100ms ease-out 200ms;
+}
+nav > input:not(:checked) ~ ul > li input:checked ~ ul li:nth-child(5) {
+  transition: transform 150ms cubic-bezier(0, 0.5, 0.5, 1.1) 100ms, opacity 100ms ease-out 100ms;
+}
+
+/* https://goo.gl/1h4kf5 */
+@keyframes bounceInUp {
+  0% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 200, 0, 1);
+    opacity: 0;
+  }
+  5.51% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 95.356, 0, 1);
+  }
+  11.01% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 23.691, 0, 1);
+  }
+  16.52% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -9.467, 0, 1);
+  }
+  21.92% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -16.994, 0, 1);
+  }
+  36.24% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -3.682, 0, 1);
+    opacity: 1;
+  }
+  50.55% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.004, 0, 1);
+  }
+  79.08% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.059, 0, 1);
+  }
+  100% {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    opacity: 1;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <main ontouchstart="">
+  <nav>
+    <input id="link-top" type="checkbox">
+    <label class="down" for="link-top">
+      <h2>Menu</h2>
+    </label>
+    <ul>
+      <li>
+        <input id="link-shop" type="checkbox">
+        <label class="right" for="link-shop">Shop</label>
+        <ul>
+          <li>
+            <a>Tops</a>
+          </li>
+          <li>
+            <a>Bottoms</a>
+          </li>
+          <li>
+            <a>Shoes</a>
+          </li>
+          <li>
+            <a>Accessories</a>
+          </li>
+          <li>
+            <a>Sale</a>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <a>Blog</a>
+      </li>
+      <li>
+        <a>About</a>
+      </li>
+      <li>
+        <a>Contact</a>
+      </li>
+    </ul>
+  </nav>
+</main>
+  
+    <script id="rendered-js">
+// ⟁ \\
+// ARIA-accessible fork: https://codepen.io/gabriellewee/pen/oWyObX
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

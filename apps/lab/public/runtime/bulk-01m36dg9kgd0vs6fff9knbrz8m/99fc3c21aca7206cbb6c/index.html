@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}button,input,optgroup,select,textarea{font:inherit}html,body{font-family:Arial,system-ui,sans-serif}</style><base href="/runtime/bulk-01m36dg9kgd0vs6fff9knbrz8m/99fc3c21aca7206cbb6c/"><!-- Source and license: /runtime/bulk-01m36dg9kgd0vs6fff9knbrz8m/99fc3c21aca7206cbb6c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>wobbles and bubbles</title>
+
+    <link rel="canonical" href="https://codepen.io/cassie-codes/pen/GRmrogP">
+  
+  
+  
+  
+<style>
+body {
+	padding: 0;
+	margin: 0;
+	height: 150vh;
+	font-family: vortice-concept, sans-serif;
+	font-weight: 400;
+	font-style: normal;
+}
+
+#bubblezSVG {
+	position: fixed;
+	height: 100%;
+	width: 110%;
+	top: 0;
+	left: -5%;
+	overflow: visible;
+	z-index: -1;
+}
+
+#top {
+	z-index: 2;
+	pointer-events: none;
+}
+
+svg {
+	font-size: 35px;
+	fill: #313639;
+}
+
+#textSVG {
+	position: fixed;
+	width: 110%;
+	top: 40vh;
+	left: -5%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body,input,button,select,textarea{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <svg id="bubblezSVG" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+
+	<mask id="maskBubblez">
+
+	</mask>
+	<image mask="url(#maskBubblez)" preserveAspectRatio="xMidYMid slice" href="/runtime/bulk-01m36dg9kgd0vs6fff9knbrz8m/99fc3c21aca7206cbb6c/__sample_visual_images__/491f267269342e8df354.svg" height="150" width="100"></image>
+</svg>
+
+<svg id="textSVG" viewBox="0 0 1000 200">
+	<path fill="none" id="curve" d="M0,100S269.931,186.612,520,100C770.069,13.388,1000,100,1000,100"></path>
+	<text x="-50" font-size="45">
+		<textPath id="text" xlink:href="#curve" startOffset="1200">
+			Wobbly text and gradient bubbles....
+		</textPath>
+	</text>
+</svg>
+  <script src="/runtime/bulk-01m36dg9kgd0vs6fff9knbrz8m/99fc3c21aca7206cbb6c/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m36dg9kgd0vs6fff9knbrz8m/99fc3c21aca7206cbb6c/__gsap_vendor__/ScrollTrigger.min.js"></script>
+
+<script src="/runtime/bulk-01m36dg9kgd0vs6fff9knbrz8m/99fc3c21aca7206cbb6c/__local_visual_dependencies__/-svgdotjs-svg-js-3.1.1-80dedf956c.js"></script>
+    <script id="rendered-js">
+let bubblez = SVG("#maskBubblez");
+let numOfBubblez = 20;
+
+let circles = [{ x: 0, y: 0, radius: 0 }];
+
+for (let i = 0; i < numOfBubblez; i++) {if (window.CP.shouldStopExecution(0)) break;
+  function drawCircleWithoutOverlap() {
+    let newX = gsap.utils.random(0, 100);
+    let newY = gsap.utils.random(0, 100);
+    let newRadius = gsap.utils.random(4, 20);
+    let newCircle = { x: newX, y: newY, radius: newRadius };
+    let isOverlapping = false;
+
+    circles.forEach((circle, i) => {
+      let deltaX = newCircle.x - circles[i].x;
+      let deltaY = newCircle.y - circles[i].y;
+      let dist = Math.hypot(deltaX, deltaY);
+      let radiiiis = circles[i].radius + newCircle.radius;
+
+      if (dist < radiiiis) {
+        isOverlapping = true;
+      }
+    });
+
+    if (isOverlapping) {
+      drawCircleWithoutOverlap();
+    } else {
+      bubblez.
+      circle(newCircle.radius).
+      x(newCircle.x).
+      y(newCircle.y).
+      fill("#fff").
+      opacity(newCircle.radius / 20);
+
+      circles.push(newCircle);
+    }
+  }
+
+  drawCircleWithoutOverlap();
+}window.CP.exitedLoop(0);
+
+gsap.registerPlugin(ScrollTrigger);
+
+gsap.to("circle", {
+  y: () => 1 - gsap.utils.random(0.1, 0.4) * ScrollTrigger.maxScroll(window),
+  ease: "none",
+  scrollTrigger: {
+    start: 0,
+    end: "max",
+    invalidateOnRefresh: true,
+    scrub: 2 } });
+
+
+
+gsap.to("#text", {
+  attr: {
+    startOffset: -2500 },
+
+  scrollTrigger: {
+    start: 0,
+    end: "20%",
+    scrub: 2 } });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

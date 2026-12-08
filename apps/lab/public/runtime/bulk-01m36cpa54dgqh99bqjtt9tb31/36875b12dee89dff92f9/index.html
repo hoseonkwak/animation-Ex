@@ -1,0 +1,976 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}button,input,optgroup,select,textarea{font:inherit}html,body{font-family:Arial,system-ui,sans-serif}</style><base href="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/"><!-- Source and license: /runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Horizontal scroll, drag, transition, bounce</title>
+
+    <link rel="canonical" href="https://codepen.io/ReGGae/pen/QZxdVX">
+  
+  
+
+  
+  
+<style>
+
+html, body {
+  height: 100%;
+  font-family: "helvetica neue";
+}
+
+body {
+  height: 100%;
+  overflow-y: scroll;
+  padding: 0;
+  margin: 0;
+  background-color: #111;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+h1, h2 {
+  font-weight: normal;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+figure {
+  padding: 0;
+  margin: 0;
+}
+
+.scroll {
+  cursor: grab;
+}
+
+.scroll-content {
+  display: flex;
+  white-space: nowrap;
+  position: relative;
+  height: 100vh;
+}
+.scroll-content--last {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.hi {
+  position: fixed;
+  bottom: 2vw;
+  left: 2vw;
+  color: #fff;
+  font-size: 1vw;
+  z-index: 999;
+  text-decoration: none;
+}
+
+.logo {
+  position: relative;
+}
+.logo--top {
+  position: fixed;
+  top: 2vw;
+  left: 2vw;
+  z-index: 10;
+}
+.logo--top img {
+  height: 1vw;
+  width: auto;
+}
+.logo--resize {
+  margin-bottom: 1rem;
+}
+.logo--resize img {
+  width: 10rem;
+  margin: 0 auto;
+}
+.logo--mask {
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+.logo--mask img {
+  width: 15rem;
+  height: auto;
+  margin: 0 auto;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.menu-btn {
+  position: fixed;
+  top: 2vw;
+  right: 2vw;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  z-index: 999;
+}
+.menu-btn__circles {
+  position: relative;
+  height: 0.45vw;
+  width: 0.45vw;
+  margin-right: 0.75vw;
+}
+.menu-btn__circle {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  border-radius: 50%;
+}
+.menu-btn__circle--top {
+  visiblity: hidden;
+  opacity: 0;
+}
+.menu-btn__text {
+  color: #fff;
+  font-size: 1vw;
+}
+
+.filter {
+  position: absolute;
+  top: 7.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+.filter__list {
+  display: flex;
+}
+.filter__item {
+  display: block;
+}
+.filter__link {
+  position: relative;
+  display: block;
+  color: rgba(255, 255, 255, 0.5);
+  text-decoration: none;
+  padding: 0 1.5vw;
+  font-size: 1.15vw;
+  overflow: hidden;
+}
+.filter__link-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #111;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.75s ease;
+  z-index: 2;
+}
+.filter__link-mask span {
+  display: block;
+  padding: 0 1.5vw;
+  font-size: 1.15vw;
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.75s ease;
+  color: #fff;
+}
+.filter__link:hover .filter__link-mask span, .filter__link.is-active .filter__link-mask span {
+  transform: translate3d(0, 0, 0);
+}
+.filter__link:hover .filter__link-mask, .filter__link.is-active .filter__link-mask {
+  transform: translate3d(0, 0, 0);
+}
+
+.slide {
+  display: flex;
+  width: 50vw;
+  height: 100%;
+  padding: 20vh 0;
+}
+.slide--1 {
+  align-items: flex-start;
+}
+.slide--2 {
+  align-items: flex-end;
+}
+.slide--3 {
+  align-items: center;
+}
+.slide:last-child {
+  width: 65vw;
+  padding-right: 15vw;
+}
+.slide__inner {
+  position: relative;
+  padding-left: 15vw;
+  width: 100%;
+}
+.slide__sub-title {
+  position: absolute;
+  top: 15%;
+  left: 5vw;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1vw;
+}
+.slide__title {
+  position: absolute;
+  top: 7.5%;
+  left: 7.5vw;
+  color: #fff;
+  font-size: 4vw;
+  z-index: 2;
+  overflow: hidden;
+}
+.slide__project {
+  color: #fff;
+  position: absolute;
+  top: 100%;
+  right: 5%;
+  font-size: 1.15vw;
+  padding-top: 1.5vw;
+}
+.slide__img {
+  position: relative;
+  overflow: hidden;
+  padding-top: 65%;
+  width: 100%;
+}
+.slide__img figure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.slide__img figure img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scrollbar {
+  position: absolute;
+  bottom: 7.5%;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.25);
+}
+.scrollbar__handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background-color: #fff;
+}
+
+.mask {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  visibility: hidden;
+  opacity: 0;
+}
+.mask__slice {
+  flex: 1;
+  background-color: #000;
+}
+.mask__inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+}
+.mask-line {
+  position: relative;
+  transform-origin: left;
+  width: 20rem;
+  height: 2px;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.25);
+  visibility: hidden;
+  opacity: 0;
+}
+.mask-line__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  transform-origin: left;
+}
+
+.resize {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  z-index: 9999;
+}
+.resize__inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+}
+.resize span {
+  color: rgba(255, 255, 255, 0.5);
+}
+@media (max-width: 800px) {
+  .resize {
+    display: block;
+  }
+}
+@media (max-height: 600px) {
+  .resize {
+    display: block;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body,input,button,select,textarea{font-family:Arial,system-ui,sans-serif}.mask__inner:after{content:"예제를 준비하고 있어요";position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font:14px Arial,system-ui,sans-serif}@media(max-width:800px){.resize{display:none}.logo--top img{height:14px}.hi,.menu-btn__text{font-size:12px}.hi{bottom:16px;left:16px}.menu-btn{top:16px;right:16px}.menu-btn__circles{width:5px;height:5px;margin-right:6px}.filter{width:100%;top:11%}.filter__list{padding:0;margin:0;justify-content:center;list-style:none}.filter__link,.filter__link-mask span{font-size:10px;padding:0 6px}.slide{width:85vw}.slide:last-child{width:100vw}.slide__title{font-size:24px}.slide__sub-title,.slide__project{font-size:12px}}</style></head>
+
+<body translate="no">
+  <figure class="logo logo--top js-trigger">
+  <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/2fe914f2eb0c72acac9d.svg">
+</figure>
+
+<a href="https://codepen.io/ReGGae/full/QZxdVX/" target="_blank" class="resize">
+  <div class="resize__inner">
+    <figure class="logo logo--resize">
+      <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/2fe914f2eb0c72acac9d.svg">
+    </figure>
+    <p>Please view in <span>full page</span> mode</p>
+  </div>
+</a>
+
+<a href="https://twitter.com/Jesper_Landberg?lang=en" target="_blank" class="hi">
+  Hi
+</a>
+
+<a href="https://dribbble.com/shots/5321013-Habital-Showcase-Alternative" target="_blank" rel="nofollow" class="menu-btn js-menu-btn">
+  <div class="menu-btn__circles">
+    <span class="menu-btn__circle menu-btn__circle--top js-menu-btn__circle--top"></span>
+    <span class="menu-btn__circle menu-btn__circle--bottom js-menu-btn__circle--bottom"></span>
+  </div>
+  <div class="menu-btn__text">See shot</div>
+</a>
+
+<div class="scroll" data-scroll="">
+  
+  <nav class="filter">
+    <ul class="filter__list">
+      <li class="filter__item">
+        <a href="#" class="filter__link is-active js-trigger">
+          <div class="filter__link-mask" area-hidden=""><span>Interiors</span></div>
+          Interiors
+        </a>   
+      </li>
+      <li class="filter__item">
+        <a href="#" class="filter__link js-trigger">
+          <div class="filter__link-mask" area-hidden=""><span>Residential</span></div>
+          Residential
+        </a>   
+      </li>
+      <li class="filter__item">
+        <a href="#" class="filter__link js-trigger">
+          <div class="filter__link-mask" area-hidden=""><span>Commercial</span></div>
+          Commercial
+        </a>   
+      </li>
+       <li class="filter__item">
+        <a href="#" class="filter__link js-trigger">
+          <div class="filter__link-mask" area-hidden=""><span>Installation</span></div>
+          Installation
+         </a>   
+      </li>
+    </ul>
+  </nav>
+  
+  <div class="scroll-content" data-scroll-content="">
+    
+    <article class="slide slide--1 js-slide">
+      <div class="slide__inner">
+        <div class="slide__img js-transition-img">
+          <figure class="js-transition-img__inner">
+            <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/e53fe9a4d89d28900df0.svg" draggable="false">
+          </figure>
+        </div>
+      </div>
+    </article>
+    
+    <article class="slide slide--2 js-slide">
+      <div class="slide__inner">
+        <div class="slide__img js-transition-img">
+          <figure class="js-transition-img__inner">
+            <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/d6648e15cd404848ba85.svg" draggable="false">
+          </figure>
+        </div>
+      </div>
+    </article>
+    
+    <article class="slide slide--3 js-slide">
+      <div class="slide__inner">
+        <div class="slide__img">
+          <figure>
+            <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/6d061f359f5c75c4776b.svg" draggable="false">
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="slide slide--1 js-slide">
+      <div class="slide__inner">
+        <div class="slide__img">
+          <figure>
+            <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/e53fe9a4d89d28900df0.svg" draggable="false">
+          </figure>
+        </div>
+      </div>
+    </article>
+    
+    <article class="slide slide--2 js-slide">
+      <div class="slide__inner">
+        <div class="slide__img">
+          <figure>
+            <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/d6648e15cd404848ba85.svg" draggable="false">
+          </figure>
+        </div>
+      </div>
+    </article>
+    
+    <article class="slide slide--3 js-slide">
+      <div class="slide__inner">
+        <div class="slide__img">
+          <figure>
+            <img src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/6d061f359f5c75c4776b.svg" draggable="false">
+          </figure>
+        </div>
+      </div>
+    </article>
+    
+  </div>  
+  
+  <div class="scroll-content scroll-content--last" data-scroll-content="">
+    
+    <article class="slide slide--1 js-slide">
+      <div class="slide__inner">
+        <div class="slide__sub-title"><span>Project</span></div>
+        <h1 class="slide__title"><div class="js-transition-title">Oak Refuge</div></h1>
+        <div class="slide__img slide__img--proxy"></div>
+        <div class="slide__project">Corpus Studio</div>
+      </div>
+    </article>
+    
+    <article class="slide slide--2 js-slide">
+      <div class="slide__inner">
+        <div class="slide__sub-title"><span>Project</span></div>
+        <h1 class="slide__title"><div class="js-transition-title">Teton Residence</div></h1>
+        <div class="slide__img slide__img--proxy"></div>
+        <div class="slide__project">Ro Rocket Design</div>
+      </div>
+    </article>
+    
+    <article class="slide slide--3 js-slide">
+      <div class="slide__inner">
+        <div class="slide__sub-title"><span>Project</span></div>
+        <h1 class="slide__title">Oak Refuge</h1>
+        <div class="slide__img slide__img--proxy"></div>
+        <div class="slide__project">Corpus Studio</div>
+      </div>
+    </article>
+
+    <article class="slide slide--1 js-slide">
+      <div class="slide__inner">
+        <div class="slide__sub-title"><span>Project</span></div>
+        <h1 class="slide__title">Teton Residence</h1>
+        <div class="slide__img slide__img--proxy"></div>
+        <div class="slide__project">Ro Rocket Design</div>
+      </div>
+    </article>
+    
+    <article class="slide slide--2 js-slide">
+      <div class="slide__inner">
+        <div class="slide__sub-title"><span>Project</span></div>
+        <h1 class="slide__title">Oak Refuge</h1>
+        <div class="slide__img slide__img--proxy"></div>
+        <div class="slide__project">Corpus Studio</div>
+      </div>
+    </article>
+    
+    <article class="slide slide--3 js-slide">
+      <div class="slide__inner">
+        <div class="slide__sub-title"><span>Project</span></div>
+        <h1 class="slide__title">Teton Residence</h1>
+        <div class="slide__img slide__img--proxy"></div>
+        <div class="slide__project">Ro Rocket Design</div>
+      </div>
+    </article>
+    
+  </div>
+  
+  <div class="scrollbar" data-scrollbar="">
+    <div class="scrollbar__handle js-scrollbar__handle"></div>
+  </div>
+  
+</div>
+
+<div class="mask js-mask">
+  <div class="mask__slice js-mask__slice"></div>
+  <div class="mask__slice js-mask__slice"></div>
+  <div class="mask__slice js-mask__slice"></div>
+  <div class="mask__inner">
+    <figure class="logo logo--mask">
+      <img class="js-logo" src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__sample_visual_images__/2fe914f2eb0c72acac9d.svg">
+    </figure>
+    <div class="mask-line js-mask-line">
+      <div class="mask-line__inner js-mask-line"></div>
+    </div>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__gsap_vendor__/gsap.min.js"></script>
+<script src="/runtime/bulk-01m36cpa54dgqh99bqjtt9tb31/36875b12dee89dff92f9/__local_visual_dependencies__/imagesloaded-4.1.4-a0ca994469.js"></script>
+    <script id="rendered-js">
+const math = {
+  lerp: (a, b, n) => {
+    return (1 - n) * a + n * b;
+  },
+  norm: (value, min, max) => {
+    return (value - min) / (max - min);
+  } };
+
+
+const config = {
+  height: window.innerHeight,
+  width: window.innerWidth };
+
+
+class Smooth {
+  constructor() {
+    this.bindAll();
+
+    this.el = document.querySelector('[data-scroll]');
+    this.content = [...document.querySelectorAll('[data-scroll-content]')];
+
+    this.dom = {
+      el: this.el,
+      content: this.content,
+      elems: [[...this.content[0].querySelectorAll('.js-slide')], [...this.content[1].querySelectorAll('.js-slide')]],
+      handle: this.el.querySelector('.js-scrollbar__handle') };
+
+
+    this.data = {
+      total: this.dom.elems[0].length - 1,
+      current: 0,
+      last: {
+        one: 0,
+        two: 0 },
+
+      on: 0,
+      off: 0 };
+
+
+    this.bounds = {
+      elem: 0,
+      content: 0,
+      width: 0,
+      max: 0,
+      min: 0 };
+
+
+    this.state = {
+      dragging: false };
+
+
+    this.rAF = null;
+    this.parallax = null;
+
+    this.init();
+  }
+
+  bindAll() {
+    ['scroll', 'run', 'resize'].
+    forEach(fn => this[fn] = this[fn].bind(this));
+  }
+
+  setStyles() {
+    this.dom.el.style.position = 'fixed';
+    this.dom.el.style.top = 0;
+    this.dom.el.style.left = 0;
+    this.dom.el.style.height = '100%';
+    this.dom.el.style.width = '100%';
+    this.dom.el.style.overflow = 'hidden';
+  }
+
+  setBounds(elems) {
+    let w = 0;
+
+    elems.forEach((el, index) => {
+      const bounds = el.getBoundingClientRect();
+
+      el.style.position = 'absolute';
+      el.style.top = 0;
+      el.style.left = `${w}px`;
+
+      w = w + bounds.width;
+
+      this.bounds.width = w;
+      this.bounds.max = this.bounds.width - config.width;
+
+      if (this.data.total === index && elems === this.dom.elems[0]) {
+        this.dom.content[0].style.width = `${w}px`;
+        this.dom.content[1].style.width = `${w}px`;
+        document.body.style.height = `${w}px`;
+      }
+    });
+  }
+
+  resize() {
+    this.setBounds(this.dom.elems[0]);
+    this.setBounds(this.dom.elems[1]);
+    this.scroll();
+  }
+
+  preload() {
+    imagesLoaded(this.dom.content, instance => {
+      this.setBounds(this.dom.elems[0]);
+      this.setBounds(this.dom.elems[1]);
+    });
+  }
+
+  scroll() {
+    if (this.state.dragging) return;
+
+    this.data.current = window.scrollY;
+    this.clamp();
+  }
+
+  drag(e) {
+    this.data.current = window.scrollY - (e.clientX - this.data.on);
+    this.clamp();
+  }
+
+  clamp() {
+    this.data.current = Math.min(Math.max(this.data.current, 0), this.bounds.max);
+  }
+
+  run() {
+    this.data.last.one = math.lerp(this.data.last.one, this.data.current, 0.085);
+    this.data.last.one = Math.floor(this.data.last.one * 100) / 100;
+
+    this.data.last.two = math.lerp(this.data.last.two, this.data.current, 0.08);
+    this.data.last.two = Math.floor(this.data.last.two * 100) / 100;
+
+    const diff = this.data.current - this.data.last.one;
+    const acc = diff / config.width;
+    const velo = +acc;
+    const bounce = 1 - Math.abs(velo * 0.25);
+    const skew = velo * 7.5;
+
+    this.dom.content[0].style.transform = `translate3d(-${this.data.last.one.toFixed(2)}px, 0, 0) scaleY(${bounce}) skewX(${skew}deg)`;
+    this.dom.content[1].style.transform = `translate3d(-${this.data.last.two.toFixed(2)}px, 0, 0) scaleY(${bounce})`;
+
+    const scale = math.norm(this.data.last.two, 0, this.bounds.max);
+
+    this.dom.handle.style.transform = `scaleX(${scale})`;
+
+    this.requestAnimationFrame();
+  }
+
+  on() {
+    this.setStyles();
+    this.setBounds(this.dom.elems[0]);
+    this.setBounds(this.dom.elems[1]);
+    this.addEvents();
+
+    this.requestAnimationFrame();
+  }
+
+  requestAnimationFrame() {
+    this.rAF = requestAnimationFrame(this.run);
+  }
+
+  resize() {
+    this.setBounds();
+  }
+
+  addEvents() {
+    window.addEventListener('scroll', this.scroll, { passive: true });
+
+    this.dom.el.addEventListener('mousemove', e => {
+      if (!this.state.dragging) return;
+
+      this.drag(e);
+    }, { passive: true });
+
+    this.dom.el.addEventListener('mousedown', e => {
+      this.state.dragging = true;
+      this.data.on = e.clientX;
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.state.dragging = false;
+      window.scrollTo(0, this.data.current);
+    });
+  }
+
+  init() {
+    this.preload();
+    this.on();
+  }}
+
+
+
+class Transition {
+  constructor() {
+    this.dom = {
+      mask: document.querySelector('.js-mask'),
+      slices: [...document.querySelectorAll('.js-mask__slice')],
+      triggers: [...document.querySelectorAll('.js-trigger')],
+      lines: [...document.querySelectorAll('.js-mask-line')],
+      logo: document.querySelector('.js-logo'),
+      images: [...document.querySelectorAll('.js-transition-img')],
+      imagesInner: [...document.querySelectorAll('.js-transition-img__inner')],
+      titles: [...document.querySelectorAll('.js-transition-title')] };
+
+
+    this.tl = null;
+
+    this.state = false;
+
+    this.init();
+  }
+
+  resetScroll() {
+    window.scrollTo(0, 0);
+  }
+
+  createTimeline() {
+    this.tl = new TimelineMax({
+      paused: true,
+      onComplete: () => {
+        this.state = false;
+      } });
+
+
+    this.tl.
+    set([this.dom.images, this.dom.imagesInner], {
+      xPercent: 0,
+      scale: 1 }).
+
+    set(this.dom.titles, {
+      yPercent: 0 }).
+
+    set(this.dom.mask, {
+      autoAlpha: 1 }).
+
+    staggerFromTo(this.dom.slices, 1.5, {
+      xPercent: 100 },
+    {
+      xPercent: 0,
+      ease: Expo.easeInOut },
+    -0.075).
+
+    call(this.resetScroll.bind(this)).
+    addLabel('loaderStart').
+
+    set(this.dom.images, {
+      xPercent: -100 }).
+
+    set(this.dom.imagesInner, {
+      xPercent: 100 }).
+
+    set(this.dom.titles, {
+      yPercent: -100 }).
+
+    set([this.dom.lines[0], this.dom.logo], {
+      autoAlpha: 1 }).
+
+    fromTo(this.dom.logo, 1, {
+      yPercent: -100,
+      rotation: 10 },
+    {
+      yPercent: 0,
+      rotation: 0,
+      ease: Expo.easeOut }).
+
+    staggerFromTo(this.dom.lines, 1, {
+      scaleX: 0 },
+    {
+      scaleX: 1,
+      ease: Expo.easeInOut },
+    0.75, "-=1").
+    set(this.dom.lines, {
+      transformOrigin: 'right' }).
+
+    fromTo(this.dom.lines[0], 1, {
+      scaleX: 1 },
+    {
+      scaleX: 0,
+      ease: Expo.easeInOut }).
+
+    fromTo(this.dom.logo, 1, {
+      yPercent: 0 },
+    {
+      yPercent: 105,
+      ease: Expo.easeOut },
+    "-=1").
+    staggerFromTo(this.dom.slices, 1.5, {
+      xPercent: 0 },
+    {
+      xPercent: 100,
+      ease: Expo.easeInOut },
+    0.075).
+    set(this.dom.mask, {
+      autoAlpha: 0 }).
+
+
+    addLabel('imagesStart', "-=0.85").
+
+    staggerFromTo(this.dom.titles, 1.5, {
+      yPercent: 100 },
+    {
+      yPercent: 0,
+      ease: Expo.easeInOut },
+    0.05, 'imagesStart').
+    staggerFromTo(this.dom.images, 1.25, {
+      xPercent: -100 },
+    {
+      xPercent: 0,
+      ease: Expo.easeInOut },
+    0.05, 'imagesStart').
+    staggerFromTo(this.dom.imagesInner, 1.25, {
+      xPercent: 100 },
+    {
+      xPercent: 0,
+      ease: Expo.easeInOut },
+    0.05, 'imagesStart').
+
+    addLabel('loaderEnd');
+  }
+
+  addEvents() {
+    this.dom.triggers.forEach(trigger => {
+      trigger.addEventListener('click', e => {
+        e.preventDefault();
+
+        if (this.state) return;
+
+        this.dom.triggers.forEach(el => {el.classList.remove('is-active');});
+        trigger.classList.add('is-active');
+
+        this.state = true;
+        this.tl.restart();
+      });
+    });
+  }
+
+  loader() {
+    this.resetScroll();
+    this.tl.tweenFromTo('loaderStart', 'loaderEnd');
+  }
+
+  init() {
+    this.createTimeline();
+    this.addEvents();
+    this.loader();
+  }}
+
+
+// Init classes
+const smooth = new Smooth();
+const transition = new Transition();
+
+// See shot - hover
+const btn = document.querySelector('.js-menu-btn');
+
+btn.addEventListener('mouseenter', () => {
+  TweenMax.to('.js-menu-btn__circle--bottom', 0.5, {
+    y: 15,
+    alpha: 0,
+    ease: Expo.easeOut });
+
+
+  TweenMax.set('.js-menu-btn__circle--top', {
+    autoAlpha: 1 });
+
+  TweenMax.fromTo('.js-menu-btn__circle--top', 0.75, {
+    y: -60 },
+  {
+    y: 0,
+    ease: Bounce.easeOut });
+
+});
+
+btn.addEventListener('mouseleave', () => {
+  TweenMax.to('.js-menu-btn__circle--top', 0.5, {
+    y: 15,
+    alpha: 0,
+    ease: Expo.easeOut });
+
+
+  TweenMax.set('.js-menu-btn__circle--bottom', {
+    autoAlpha: 1 });
+
+  TweenMax.fromTo('.js-menu-btn__circle--bottom', 0.75, {
+    y: -60 },
+  {
+    y: 0,
+    ease: Bounce.easeOut });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
