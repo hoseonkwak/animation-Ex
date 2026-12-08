@@ -4869,16 +4869,137 @@
       "title": "Sequence.js &#8211; Basic Parallax Theme",
       "kind": "adapted-original",
       "sourceSignature": "d7fc94d26e7745026a506a8f7738ebd17f32490ca6a74c0309039386a927bad4",
-      "reason": [
-        "sequence is not a function",
-        "IMAGE_DECODE_FAILED: https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png"
-      ],
+      "baseVersion": "a064c1a14762d2a37487",
+      "baseArtifactSha256": "a7e9f278c954ec9b40d05fafcc058c92e1587db8f705b7f4c03edb9cc081739d",
+      "sourceCanonicalUrl": "https://codepen.io/IanLunn/pen/KdpBgq",
       "referenceStatus": "not-verified",
       "label": "재구성 예제",
-      "sampleImages": [
-        "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png"
-      ],
-      "notice": "원본 애니메이션 코드에 샘플 이미지를 적용한 재구성 예제입니다. 원본 화면과의 일치는 확인하지 못했습니다."
+      "notice": "확보된 원래3단계 테마 DOM/title·description의 순차CSS등장/퇴장·배경패럴랙스위치·prev/next/pager를 유지한 재구성 예제이며 원본 화면 동일성 미검증입니다. 원래 Sequence.js2.1 실행패키지는 확보하지 못해 전부 제외하고 독립 제작 MIT native step controller로 대체했습니다(Sequence.js소스/동일API/성능재현으로 주장하지 않음). 뒤로가기 방향·wrap·pager·Arrow키·수평swipe를 새코드로 연결하며 URL문서재탐색이 없습니다. 원래pattern/logo는 자체CC0 청색기하패턴/화살표로 전체 대체, 원본테마/제작자/패턴참고 링크와원문MIT는 유지하고 실제런타임은 자체컨트롤러라고 표시합니다. 외부font는 시스템서체로대체합니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [
+          "https://assets.codepen.io/154/imagesloaded.pkgd.min.js",
+          "https://assets.codepen.io/154/hammer.min.js",
+          "https://assets.codepen.io/154/sequence.min.2.1.0.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "var mySequence = sequence(sequenceElement, options);",
+            "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Independently authored native controller. Sequence.js library is not included.\n;(() => {\n  const root = document.getElementById('sequence')\n  const steps = [...root.querySelectorAll('.seq-canvas>li')]\n  const pages = [...root.querySelectorAll('.seq-pagination a')]\n  let index = 0,\n    busy = false,\n    down = null\n  const settle = () => {\n    steps.forEach((s, i) => {\n      s.hidden = i !== index\n      s.classList.remove('seq-out')\n      s.setAttribute('aria-hidden', String(i !== index))\n    })\n    root.dataset.transition = 'idle'\n    busy = false\n  }\n  const mark = () => {\n    root.classList.remove('seq-step1', 'seq-step2', 'seq-step3')\n    root.classList.add('seq-step' + (index + 1))\n    root.dataset.activeStep = String(index + 1)\n    pages.forEach((p, i) => {\n      p.parentElement.classList.toggle('seq-current', i === index)\n      if (i === index) p.setAttribute('aria-current', 'step')\n      else p.removeAttribute('aria-current')\n    })\n  }\n  const go = (target, direction) => {\n    target = (target + steps.length) % steps.length\n    if (busy || target === index) return\n    busy = true\n    const old = steps[index],\n      next = steps[target]\n    root.classList.toggle('seq-reversed', direction < 0)\n    root.dataset.direction = direction < 0 ? 'backward' : 'forward'\n    root.dataset.transition = 'running'\n    next.classList.remove('seq-in', 'seq-out')\n    next.hidden = false\n    next.setAttribute('aria-hidden', 'false')\n    // Force only the real layout's initial position before allowing native CSS transition.\n    next.getBoundingClientRect()\n    index = target\n    mark()\n    old.classList.remove('seq-in')\n    old.classList.add('seq-out')\n    requestAnimationFrame(() => {\n      next.classList.add('seq-in')\n      setTimeout(settle, 1050)\n    })\n  }\n  root.querySelector('.seq-next').addEventListener('click', () => go(index + 1, 1))\n  root.querySelector('.seq-prev').addEventListener('click', () => go(index - 1, -1))\n  pages.forEach((p, i) =>\n    p.addEventListener('click', (e) => {\n      e.preventDefault()\n      go(i, i < index ? -1 : 1)\n    }),\n  )\n  root.addEventListener('keydown', (e) => {\n    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {\n      e.preventDefault()\n      go(index + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1)\n    }\n  })\n  root.querySelector('.seq-screen').addEventListener('pointerdown', (e) => {\n    down = { x: e.clientX, y: e.clientY, id: e.pointerId }\n  })\n  root.querySelector('.seq-screen').addEventListener('pointerup', (e) => {\n    if (!down || e.pointerId !== down.id) return\n    const x = e.clientX - down.x,\n      y = e.clientY - down.y\n    down = null\n    if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.4)\n      go(index + (x < 0 ? 1 : -1), x < 0 ? 1 : -1)\n  })\n  mark()\n  settle()\n})()\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "@import url(https://fonts.googleapis.com/css?family=Droid+Sans:400,700|Cabin);",
+            "after": "/* Original externalfonts omitted: system sans-serif. */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Powered by Sequence.js</span>",
+            "after": "원본 테마: Sequence.js · 자체 컨트롤러</span>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Dark Sharp Edges</a> background pattern by",
+            "after": "원본 참고: Dark Sharp Edges</a> background pattern by",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div id=\"sequence\" class=\"seq\">",
+            "after": "<div id=\"sequence\" class=\"seq\" tabindex=\"0\" aria-label=\"3단계 패럴랙스 테마 재구성\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"native-sequence-v69\">html,body{margin:0;max-width:100%;font-family:Arial,sans-serif}.seq,.seq p{font-family:Arial,sans-serif}.seq [hidden]{display:none!important}.seq .seq-canvas>li{pointer-events:none}.seq .seq-canvas>li.seq-in{pointer-events:auto}.seq.seq-reversed .seq-canvas>li:not(.seq-in):not(.seq-out) .seq-title,.seq.seq-reversed .seq-canvas>li:not(.seq-in):not(.seq-out) .seq-description{transform:translateX(-100%) translateZ(0)}.seq.seq-reversed .seq-out .seq-title,.seq.seq-reversed .seq-out .seq-description{transform:translateX(100%) translateZ(0)}.seq .seq-nav{box-sizing:border-box;left:0}.seq .seq-screen{touch-action:pan-y}.seq-banner{font:13px Arial,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px}.seq-banner img{width:24px;height:24px;vertical-align:middle}.seq-banner a{display:inline-block;max-width:100%;overflow-wrap:anywhere}small{font-size:12px;line-height:1.5}a:focus-visible,button:focus-visible{outline:2px solid #e5ba59;outline-offset:3px}</style></head>",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png",
+              "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/pattern.svg",
+              "sha256": "7043b4e4fc7f80eb9f4ea14c2ff94d471f5a60c464b0925f269a653a38a21963",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independent-geometric-blue-repeat-pattern"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png",
+              "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/icon.svg",
+              "sha256": "a1012c1f77bac2dfdd4c655b2861d7b0ff14f1bca438fbada3c7eab8883aac29",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independent-arrow-icon"
+            }
+          ]
+        },
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png",
+            "role": "pattern",
+            "aliases": [
+              "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png"
+            ],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredSupport": {
+        "kind": "independent-native-step-controller-not-Sequence-library",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-sequence-controller-v69/controller.js",
+        "sha256": "9373458296a7cfdf62f4b78472ff4d509d149de83e0cd0362351ddecba9ab0b9",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-sequence-controller-v69/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      },
+      "authoredTextureSamples": {
+        "author": "Kwak Motion Lab",
+        "licenseCode": "CC0-1.0",
+        "sourceImagesCopied": false,
+        "assets": [
+          {
+            "sourceUrl": "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png",
+            "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/pattern.svg",
+            "sha256": "7043b4e4fc7f80eb9f4ea14c2ff94d471f5a60c464b0925f269a653a38a21963",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "independent-geometric-blue-repeat-pattern"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png",
+            "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/icon.svg",
+            "sha256": "a1012c1f77bac2dfdd4c655b2861d7b0ff14f1bca438fbada3c7eab8883aac29",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "independent-arrow-icon"
+          }
+        ]
+      }
     },
     {
       "slug": "bulk-01m7a78jh86ammcj08p2a267j2",
@@ -6600,17 +6721,202 @@
       "title": "뉴스 페이퍼 레이아웃 UI 코딩",
       "kind": "adapted-original",
       "sourceSignature": "25eddfef0d8f49af57c0f52cfea21b122fa3c7a56ffc03a295e45ea8303bc6d5",
-      "reason": [
-        "IMAGE_DECODE_FAILED: https://assets.codepen.io/285131/author-2.png",
-        "IMAGE_DECODE_FAILED: https://assets.codepen.io/285131/author-3.png"
-      ],
+      "baseVersion": "d4bd06e1cec146f31344",
+      "baseArtifactSha256": "4ed1c957304f5f882e190d0f0300b528ee8cc76b48f0178e291f3a0a69b8ceec",
+      "sourceCanonicalUrl": "https://codepen.io/havardob/pen/GRjPywY",
       "referenceStatus": "not-verified",
       "label": "재구성 예제",
-      "sampleImages": [
-        "https://assets.codepen.io/285131/author-3.png",
-        "https://assets.codepen.io/285131/author-2.png"
-      ],
-      "notice": "원본 애니메이션 코드에 샘플 이미지를 적용한 재구성 예제입니다. 원본 화면과의 일치는 확인하지 못했습니다."
+      "runtimeOrigins": [],
+      "sourceStatic": true,
+      "notice": "원래 정적 신문4컬럼(그리드5트랙/두번째열2칸)·1200px모바일단일열·타이포/강조색 구조를 보존합니다. 원래 구현되지 않은 로그인·구독·메뉴·팟캐스트는 시각 샘플로 표시하고 동작 복구로 세지 않습니다. 브랜드SVG/제목과 기사본문은 새 샘플문구, 인물은 자체CC0portrait, 기사사진은 자체CC0풍경으로 교체합니다. 시스템글꼴이며 원본 시각 동일성 미검증입니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "@import url(\"https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Fraunces:ital,wght@0,500;0,600;0,700;1,600&display=swap\");",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://public.codepenassets.com/css/reset-2.0.min.css\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"233.445\" height=\"52.805\" viewBox=\"0 0 233.445 52.805\">\n\t\t\t<defs>\n\t\t\t\t<clipPath id=\"clip-fox-news-logo\">\n\t\t\t\t\t<rect width=\"233.445\" height=\"52.805\"></rect>\n\t\t\t\t</clipPath>\n\t\t\t</defs>\n\t\t\t<g id=\"fox-news-logo\" clip-path=\"url(#clip-fox-news-logo)\">\n\t\t\t\t<g id=\"Group_1\" data-name=\"Group 1\" transform=\"translate(-2179.585 601.093)\">\n\t\t\t\t\t<path id=\"Path_5\" data-name=\"Path 5\" d=\"M4.185-29.205H22.59v4.59H9.5v7.7h11.97v4.545H9.5V0H4.185Zm27.675,6.75a12.117,12.117,0,0,1,4.14.7,8.656,8.656,0,0,1,3.33,2.138q3.105,3.15,3.105,8.73,0,5.49-3.105,8.64A9.921,9.921,0,0,1,31.86.63,10.222,10.222,0,0,1,24.3-2.25Q21.2-5.355,21.2-10.89q0-5.625,3.105-8.73A10.217,10.217,0,0,1,31.86-22.455Zm5.265,11.52a8.372,8.372,0,0,0-1.35-5.2,4.5,4.5,0,0,0-3.757-1.733,5.013,5.013,0,0,0-3.937,1.733,7.654,7.654,0,0,0-1.53,5.2,8.27,8.27,0,0,0,1.372,5.2A4.534,4.534,0,0,0,31.68-4.005,4.989,4.989,0,0,0,35.6-5.738,7.654,7.654,0,0,0,37.125-10.935ZM64.62,0H58.14l-5.4-7.02L47.7,0H41.175l8.5-10.89-8.5-11.025H47.7l5.355,7.02,5.085-7.02h6.48L56.16-10.89ZM78.48-29.205l12.87,20.7v-20.7h5.31V0h-5.4L77.985-21.42V0h-5.31V-29.205Zm37.71,9.945a9.966,9.966,0,0,1,1.688,3.33,12.23,12.23,0,0,1,.563,3.465,20.182,20.182,0,0,1-.18,2.835H104.13a7.606,7.606,0,0,0,1.305,4.32,4.268,4.268,0,0,0,3.69,1.665q3.285,0,3.915-2.88H118.4A7.849,7.849,0,0,1,115.38-1.35,9.93,9.93,0,0,1,109.125.63a9.489,9.489,0,0,1-7.245-3.15,11.96,11.96,0,0,1-3.015-8.415,11.822,11.822,0,0,1,3.015-8.46,9.529,9.529,0,0,1,7.245-3.06A8.486,8.486,0,0,1,116.19-19.26Zm-7.02,1.035a4.385,4.385,0,0,0-3.51,1.463,6.578,6.578,0,0,0-1.485,3.758h9.315q0-3.555-2.25-4.77A4.4,4.4,0,0,0,109.17-18.225Zm13.455-3.645,4.41,15.615,4.185-14.4h4.815L140.22-6.21l4.455-15.66h5.31L142.785,0h-5.22l-4.05-13.1L129.555,0H124.29l-7.245-21.87Zm31.05,15.21q.09,3.105,4.545,3.1a4.934,4.934,0,0,0,2.813-.743,2.1,2.1,0,0,0,1.1-1.733,1.847,1.847,0,0,0-.675-1.53,6.639,6.639,0,0,0-2.115-.99l-4.77-1.71q-5.31-1.845-5.31-6.03a5.172,5.172,0,0,1,2.5-4.477,11.8,11.8,0,0,1,6.7-1.687,10.044,10.044,0,0,1,6.48,1.845,6,6,0,0,1,2.362,4.635h-4.995a2.191,2.191,0,0,0-1.035-1.71,4.856,4.856,0,0,0-2.7-.63,4.6,4.6,0,0,0-2.723.7,1.974,1.974,0,0,0-.967,1.6q0,1.575,2.655,2.34l5.175,1.935a10.264,10.264,0,0,1,3.938,2.182A4.576,4.576,0,0,1,168.03-6.12a5.8,5.8,0,0,1-2.565,4.68,11.1,11.1,0,0,1-7.02,2.07,11.753,11.753,0,0,1-7.02-1.913,6.353,6.353,0,0,1-2.7-5.377Z\" transform=\"translate(2245 -561)\"></path>\n\t\t\t\t\t<path id=\"Path_1\" data-name=\"Path 1\" d=\"M2207.653-46.775c-.029,5.98,9.656-7.959,11.9-8.762a45.226,45.226,0,0,1,9.4-2.275,19.066,19.066,0,0,1,2.663-.116c4.366.13-3.9-18.154-3.9-18.154l-8.853.386s-6.824,3.109-7.306,9.208,1.265,4.691-.822,10.951c-1.45,4.351-2.432,3.276-3.084,5.217A25.988,25.988,0,0,0,2207.653-46.775Z\" transform=\"translate(-0.475 -503)\"></path>\n\t\t\t\t\t<path id=\"Path_2\" data-name=\"Path 2\" d=\"M2232.822-46.775c.029,5.98-9.656-7.959-11.9-8.762a45.226,45.226,0,0,0-9.4-2.275,19.066,19.066,0,0,0-2.663-.116c-4.366.13,3.9-18.154,3.9-18.154l8.853.386s6.824,3.109,7.306,9.208-1.265,4.691.822,10.951c1.45,4.351,2.432,3.276,3.084,5.217A25.988,25.988,0,0,1,2232.822-46.775Z\" transform=\"translate(-28 -503)\"></path>\n\t\t\t\t\t<circle id=\"Ellipse_1\" data-name=\"Ellipse 1\" cx=\"1\" cy=\"1\" r=\"1\" transform=\"translate(2205 -559)\"></circle>\n\t\t\t\t\t<path id=\"Path_3\" data-name=\"Path 3\" d=\"M2216.209-91.186c.2,1.456,9.045,4.389,11.518,8.66s3.761-15.174,2.68-16.427S2216.012-92.642,2216.209-91.186Z\" transform=\"translate(0 -502)\"></path>\n\t\t\t\t\t<path id=\"Path_4\" data-name=\"Path 4\" d=\"M2230.791-91.186c-.2,1.456-9.045,4.389-11.518,8.66s-3.761-15.174-2.68-16.427S2230.988-92.642,2230.791-91.186Z\" transform=\"translate(-34 -502)\"></path>\n\t\t\t\t</g>\n\t\t\t</g>\n\t\t</svg>",
+            "after": "<strong style=\"font:700 26px Georgia,serif\">MOTION JOURNAL</strong>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<title>🦊 Fox News | Dribbble shot recreation</title>",
+            "after": "<title>Motion Journal · 재구성 신문 레이아웃</title>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div class=\"page-title\">",
+            "after": "<p style=\"font:12px/1.7 Arial,sans-serif\">재구성 예제 · 원래 정적 신문 레이아웃입니다. 기사·사진·로고·인물은 샘플로 교체했습니다. 메뉴·로그인·구독·오디오 재생은 원본에서도 구현되지 않은 시각 샘플입니다.</p><div class=\"page-title\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "The First Signs of <mark class=\"mark mark--primary\">Alcoholic Liver</mark> Damage Are Not in the Liver",
+            "after": "A small garden becomes a shared neighborhood space",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "The Founder's Guide to Actually Understanding Users Nowadays",
+            "after": "Design notes from a quiet afternoon",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "How 7 Lines of Code Turned Into a $36 Billion Empire",
+            "after": "How a simple layout helps readers focus",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "To Become <mark class=\"mark mark--secondary\">Happier</mark>, Ask Yourself These Two Questions Every Night",
+            "after": "Three colors for a calmer workspace",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "10 Things I Stole From People Smarter Than Me",
+            "after": "An illustrated guide to daily observation",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Traveller Visiting Ice Cave With Amazing Eye-Catching Scenes",
+            "after": "Walking beside a mountain lake",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Things to Do After 6 P.M Will Enrich <mark class=\"mark mark--tertiary\">Your Life</mark>",
+            "after": "A new collection of creative field notes",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "The combination of my father's death and my personal back ground lit a fire in me to know more",
+            "after": "A sample editorial note about everyday design, small discoveries, and the practice of observing the world with curiosity.",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "He was admitted to the hospital on June 24, 2016.\n\t\t\t\t",
+            "after": "A sample editorial note about everyday design, small discoveries, and the practice of observing the world with curiosity.",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "By Johnathan O'Connell, Andrew Van Dam, Aaron Gregg and Alyssa Fowers",
+            "after": "A sample editorial note about everyday design, small discoveries, and the practice of observing the world with curiosity.",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Yeah, it's safe to say these guys have a great sense of humor, which isn't really suprising for us considering their seemingly absurd solution to online payments. Instead of chasing 1000-hour programming contracts to build clunky payments solutions for each individual client, the Collison...",
+            "after": "A sample editorial note about everyday design, small discoveries, and the practice of observing the world with curiosity.",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "By Jonathan O'Connell",
+            "after": "A sample editorial note about everyday design, small discoveries, and the practice of observing the world with curiosity.",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "Slack has become indispensible for many businesses operation remotely during the pandemic. Here's what the acquisition could mean for users...",
+            "after": "A sample editorial note about everyday design, small discoveries, and the practice of observing the world with curiosity.",
+            "expectedCount": 1
+          }
+        ],
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://assets.codepen.io/285131/author-3.png",
+            "role": "portrait",
+            "aliases": [
+              "https://assets.codepen.io/285131/author-3.png",
+              "https://assets.codepen.io/285131/author-3.png"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://images.unsplash.com/photo-1484807352052-23338990c6c6?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=1350&amp;q=80",
+            "role": "landscape",
+            "aliases": [
+              "https://images.unsplash.com/photo-1484807352052-23338990c6c6?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=1350&amp;q=80",
+              "https://images.unsplash.com/photo-1484807352052-23338990c6c6?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/285131/author-2.png",
+            "role": "portrait",
+            "aliases": [
+              "https://assets.codepen.io/285131/author-2.png",
+              "https://assets.codepen.io/285131/author-2.png"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://images.unsplash.com/photo-1512521743077-a42eeaaa963c?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=1351&amp;q=80",
+            "role": "landscape",
+            "aliases": [
+              "https://images.unsplash.com/photo-1512521743077-a42eeaaa963c?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=1351&amp;q=80",
+              "https://images.unsplash.com/photo-1512521743077-a42eeaaa963c?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=1351&q=80"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://images.unsplash.com/photo-1569234817121-a2552baf4fd4?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=1350&amp;q=80",
+            "role": "landscape",
+            "aliases": [
+              "https://images.unsplash.com/photo-1569234817121-a2552baf4fd4?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=1350&amp;q=80",
+              "https://images.unsplash.com/photo-1569234817121-a2552baf4fd4?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+            ],
+            "assetPaths": []
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://assets.codepen.io/285131/author-3.png",
+              "file": "content/reconstruction-dependencies/authored-root-portfolio-v1/portrait.svg",
+              "sha256": "c3fbc20ad684d84ac445c3a0563f417bbeba03b72638635518e11f39ca9babf8",
+              "licenseCode": "CC0-1.0"
+            },
+            {
+              "sourceUrl": "https://assets.codepen.io/285131/author-2.png",
+              "file": "content/reconstruction-dependencies/authored-root-portfolio-v1/portrait.svg",
+              "sha256": "c3fbc20ad684d84ac445c3a0563f417bbeba03b72638635518e11f39ca9babf8",
+              "licenseCode": "CC0-1.0"
+            }
+          ],
+          "prependCss": "html,body{margin:0}a{color:inherit}button{font:inherit}h1,h2,p,dl,figure{margin:0}a[href=\"#\"]{cursor:default}",
+          "baselineCss": "body{font-family:Arial,system-ui,sans-serif}.article-title{font-family:Georgia,serif}.header-left{min-width:0}.header-left strong{font-size:clamp(16px,4.6vw,26px)!important;white-space:nowrap}@media(max-width:600px){.header{gap:8px;padding-left:16px;padding-right:16px}}.header{gap:16px}.article-author-info{min-width:0}"
+        }
+      }
     },
     {
       "slug": "bulk-01m4wq14nktfqayh35mzyqn9ws",
@@ -41710,6 +42016,1158 @@
             "sampleRole": "independent-human-portrait"
           }
         ]
+      }
+    },
+    {
+      "slug": "bulk-01m7a6nx215sf75kxre0bdny8c",
+      "title": "Load Multiple Videos from an Unordered List",
+      "kind": "adapted-original",
+      "sourceSignature": "708c0f1b6c8b1fd77209a560287a215c714d931c0373fd71e21f81932f3259aa",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
+    },
+    {
+      "slug": "bulk-01m7a6jvgaxz0z3hmtwzqdxrh4",
+      "title": "Angled Video Embed With Background Glow",
+      "kind": "adapted-original",
+      "sourceSignature": "b412359e98fd0c0038268680520d8dfc2e290353f42f6298c0cf231ca4d13a2e",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
+    },
+    {
+      "slug": "bulk-01m36eamfs0n0ekcdf2enf2g6b",
+      "title": "드래그되는 포폴용 이미지 슬라이드",
+      "kind": "adapted-original",
+      "bundle": "controls-offline-131",
+      "sourceSignature": "a1332ecd5abb42d62cb789dd110da943666ce3047f8f9096e35e3bb5d1202cd1",
+      "sourceCanonicalUrl": "https://codepen.io/lmgonzalves/pen/djEgmv",
+      "baseVersion": "1c7b9e22c5b8f5d4f00a",
+      "baseArtifactSha256": "a930839c340f5cdca83d0d69ae716ae4dac286babcfdeab3aedb73272be69a45",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 이미지·번호·제목·링크 네 슬라이더의 동기화, 방향별 이동·크기·투명도 보간과 페이지 선택을 유지했습니다. 버전 없는 중단된 RawGit 링크는 호환되는 공식 MIT MomentumSlider0.0.8로 명시해 연결했습니다. 사진 4종과 로고 문구는 자체 샘플이며 키보드도 같은 선택 API를 호출합니다. 화면 밖 트랙은 예제 안에서 제한하고 작은 화면 제목은 온전히 읽을 수 있게 보강했습니다. 실제 케이스 페이지나 원본 사진 복구를 주장하지 않습니다.",
+      "basis": "Original4MomentumSlider instances numbers240horizontal/titles170verticalreverse/links60vertical/images700horizontal with sync3/styleimage1point5→1/number0point4→1/opacity interpolation andnativepagination retained. DeadunversionedRawGitmaster replacedofficialMIT008explicitcompatibilitypin, originalversionnotrecovered. Own4SVG/unbrandedtext; nativekeyboard selects samepublicAPI/ariaCurrent. Fullviewportlocalclip gianttrack/decoronly andphone title width358 ensuresfulltext. Actualpointer andtouch momentumdrag+4pagination synchronization required; placeholdercase/menu links remainUI samples.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "var msNumbers = new MomentumSlider",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [
+          {
+            "package": "momentum-slider",
+            "version": "0.0.8",
+            "directory": "controls-momentum-slider-0.0.8",
+            "filename": "momentum-slider.min.js",
+            "runtimePath": "/__offline_controls_v4__/controls-momentum-slider-0.0.8/momentum-slider.min.js",
+            "sourceUrls": [
+              "https://rawgit.com/lmgonzalves/momentum-slider/master/dist/momentum-slider.min.js"
+            ],
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "2313b0a11b7f1fdfc389cd65b12d0d9bf1e10551a9820b6ea86acfc30b00cb2c",
+            "licenseSha256": "ca8091cca512daf6b57061bb6d3afc241bb23398739d6eaf24c0a08006674c09",
+            "licenseCode": "MIT",
+            "officialSourceUrl": "https://registry.npmjs.org/momentum-slider/-/momentum-slider-0.0.8.tgz",
+            "provenancePath": "content/reconstruction-dependencies/controls-momentum-slider-0.0.8/SOURCE.json",
+            "provenanceSha256": "6b28d83153f0aaef94ebbe0ce2663e65efdf5d0a298c89d8b322c3fc99517325"
+          }
+        ],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": [
+          ".container",
+          ".header",
+          ".pagination",
+          ".ms--titles",
+          ".ms--links",
+          ".ms--numbers"
+        ],
+        "layoutCss": "html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}.container{height:100vh;overflow:clip;contain:paint}.sliders-container{min-height:0}.ms--images{touch-action:pan-y}.pagination__button:focus-visible,.ms--images:focus-visible{outline:3px solid #f4d299;outline-offset:3px}@media(max-width:860px){.ms--titles.ms-container--vertical{left:50%;width:min(400px,calc(100vw - 32px));transform:translateX(-50%)}.ms--titles .ms-slide{width:min(400px,calc(100vw - 32px));font-size:clamp(32px,8vw,52px);transform:none}.ms--titles .ms-slide h3{max-width:100%;overflow-wrap:normal}.pagination{max-width:100%}}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "f08b7ac1eeeb41f04ff038dfeabd8a0a74f12156159416646dc8c11624fdaae5",
+        "exactControllerRepairs": [
+          {
+            "before": "paginationItems[newIndex].classList.add('pagination__item--active');",
+            "after": "paginationItems[newIndex].classList.add('pagination__item--active');paginationItems.forEach((item,i)=>item.querySelector('a').setAttribute('aria-current',String(i===newIndex)));",
+            "expectedMatches": 1
+          },
+          {
+            "before": "  // Select corresponding slider item when a pagination button is clicked",
+            "after": "paginationItems.forEach((item,index)=>{const button=item.querySelector('.pagination__button');button.setAttribute('aria-label','슬라이드 '+(index+1));button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();msImages.select(index)}})});const imageSlider=document.querySelector('.ms--images');imageSlider.tabIndex=0;imageSlider.setAttribute('role','group');imageSlider.setAttribute('aria-label','이미지 슬라이더, 좌우 방향키로 이동');imageSlider.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();msImages.select(Math.max(0,Math.min(3,msImages.getCurrentIndex()+(e.key==='ArrowRight'?1:-1))))}});\n  // Select corresponding slider item when a pagination button is clicked",
+            "expectedMatches": 1
+          }
+        ],
+        "exactMarkupRepairs": [
+          {
+            "before": "<link rel=\"stylesheet\" href=\"https://public.codepenassets.com/css/normalize-5.0.0.min.css\">",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "mir<span>r</span>or",
+            "after": "motion<span>+</span>study",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<a class=\"pagination__button\">",
+            "after": "<a class=\"pagination__button\" role=\"button\" tabindex=\"0\">",
+            "expectedMatches": 4
+          },
+          {
+            "before": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/harvey-gibson-498362-unsplash.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMjUgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNzUgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyMjUgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMjUgNDAlIDIyJSkiLz48L3N2Zz4=",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/andre-hunter-461305-unsplash.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMjUgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNzUgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyMjUgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMjUgNDAlIDIyJSkiLz48L3N2Zz4=",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/joanna-nix-389128-unsplash.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNDUgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgxOTUgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNDUgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNDUgNDAlIDIyJSkiLz48L3N2Zz4=",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/jurica-koletic-321003-unsplash.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyOTAgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgzNDAgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyOTAgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyOTAgNDAlIDIyJSkiLz48L3N2Zz4=",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [],
+        "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430"
+      },
+      "ownSampleImages": [
+        {
+          "reference": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/harvey-gibson-498362-unsplash.jpg",
+          "sha256": "81f3e3f13fa2319f96b09674f00802caa96af2db2748341112271db33ad992b0",
+          "sourceCodeCopied": false
+        },
+        {
+          "reference": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/andre-hunter-461305-unsplash.jpg",
+          "sha256": "81f3e3f13fa2319f96b09674f00802caa96af2db2748341112271db33ad992b0",
+          "sourceCodeCopied": false
+        },
+        {
+          "reference": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/joanna-nix-389128-unsplash.jpg",
+          "sha256": "4eea8fefab1ef5cadfb066e7fbfd299c211830fb08653ae0c0177a01f93b24a5",
+          "sourceCodeCopied": false
+        },
+        {
+          "reference": "https://cdn.jsdelivr.net/gh/lmgonzalves/momentum-slider@3b3037f7f1bab402fe3c75cd20ab18e04e1cbe0b/portfolio-carousel/img/jurica-koletic-321003-unsplash.jpg",
+          "sha256": "ba5bdd5d38e957caf3ef421e2b00aed3460a2c3d1532b10c60150da9aff11ced",
+          "sourceCodeCopied": false
+        }
+      ]
+    },
+    {
+      "slug": "bulk-01m36en4za4xkn6ezx1gpx47jj",
+      "title": "디자인이 깔끔한 이미지 슬라이드 스크립트",
+      "kind": "adapted-original",
+      "sourceSignature": "4640b690ff402314cc8e7f8aca10280d5afafe1d22c37973df96baf5c244773a",
+      "baseVersion": "51f9f226f5186843e8b9",
+      "baseArtifactSha256": "0c78a051a438516a490857a0abf0232c713448de08641615072e544765c0d27b",
+      "sourceCanonicalUrl": "https://codepen.io/ig_design/pen/MRbJWW",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래6주제 hover slider의 active/show 전환·outline/fill文字·배경scale/fade·desktop cursor follower/hover 확대·light/dark switch JS/CSS를 보존한 재구성 예제이며 원본 화면 동일성 미검증입니다. 공식 동일 jQuery3.3.1 MIT를 로컬로 사용하고 Bootstrap 사용 grid만 자체 CSS로 대체하며 외부iconfont는 제외하고 theme moon/sun아이콘은 시스템 Unicode로 대체합니다. stock6사진/제작자로고는 직접 제작 CC0 주제별 그림(자연산림/여행버스/패션코트인물/고양이/업무차트/회화)과 화살표로 전체 대체하고 원래 제작자 링크는 유지합니다. 원래 사진·로고 동일성을 주장하지 않으며 모바일 글자크기는 반응형으로 조절하며 원래#0자리표시 링크만 preventDefault해 package base로 문서가 이탈하지 않게 합니다(원래mouseenter주제전환은 보존).",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "@import url('https://fonts.googleapis.com/css?family=Poppins:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&subset=devanagari,latin-ext');",
+            "after": "/* System font fallback; original external font omitted. */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"local-used-grid-v70\">*,*::before,*::after{box-sizing:border-box}.container{width:100%;padding:0 15px;margin:0 auto;max-width:1140px}.row{display:flex;flex-wrap:wrap;margin:0 -15px}.justify-content-center{justify-content:center}.col-md-8{position:relative;width:100%;padding:0 15px}@media(min-width:768px){.col-md-8{flex:0 0 66.666667%;max-width:66.666667%}}html,body{margin:0;max-width:100%;font-family:Arial,sans-serif}.hero-center-section .img-wrap img{aspect-ratio:3/2;object-fit:cover}.slide-buttons li a,.slide-buttons li a::before{font-family:Arial,sans-serif}@media(max-width:575px){.slide-buttons li a,.slide-buttons li a::before{font-size:clamp(30px,11vw,50px)}}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "/* Hero Case study images */",
+            "after": "document.querySelectorAll('.slide-buttons a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));\n/* Hero Case study images */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"theme-icon-v70\">.switch .circle::before{font-family:Arial,\"Segoe UI Symbol\",sans-serif;content:\"☾\"}.switch.switched .circle::before{content:\"☀\"}</style></head>",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.3/css/bootstrap.min.css",
+            "https://assets.codepen.io/1462889/unicons.css"
+          ],
+          "vendors": [
+            {
+              "packageName": "jquery",
+              "version": "3.3.1",
+              "file": "content/reconstruction-dependencies/jquery-3.3.1/jquery.min.js",
+              "licenseFile": "content/reconstruction-dependencies/jquery-3.3.1/LICENSE.txt",
+              "sha256": "160a426ff2894252cd7cebbdd6d6b7da8fcd319c65b70468f10b6690c45d02ef",
+              "licenseSha256": "2b3ed8ba424423a50b023e728530d94bc385cfc7c328ad65a3dfee9c7c0531c5",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js",
+              "evidenceUrl": "https://registry.npmjs.org/jquery/-/jquery-3.3.1.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/nature.jpg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/nature.svg",
+              "sha256": "387d79f38a28c5435dd5214451237db8cf3b1e0dc8c7fe9c5e01cc0b8d2a4c0a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "nature-thematic-illustration"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/travel.jpg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/travel.svg",
+              "sha256": "f69e145c6ec1b4d42032d5d7799a297cb2770859d694d6c9303a978f7a0e4c5a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "travel-thematic-illustration"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/fashion.jpg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/fashion.svg",
+              "sha256": "18a207510184a74491fb0bbe36d3687edfbe22aa84a9c5dbfd85a5f3a92b7e79",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "person-in-coat"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/animals.jpg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/animals.svg",
+              "sha256": "d31c40d23f1db69ba935ef10ea8619926f2521be845287c6488d58293cebe0e2",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "cat"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/business.jpg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/business.svg",
+              "sha256": "a23da78fa14f50e48d5074b3af0728f81349c6e6e0f81548d3797bd5b6887474",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "business-thematic-illustration"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/art.jpg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/art.svg",
+              "sha256": "8a42eeb8b57514d882bf1b4c8843e5863f0c8a18347f9ca19623270f7ba48fe5",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "art-thematic-illustration"
+            },
+            {
+              "sourceUrl": "https://assets.codepen.io/1462889/fcy.png",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/link.svg",
+              "sha256": "f0447882e883b75ccbd3ffc43112470a6c851ccb3b9395dd86ec7a68b1a93395",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "sample-arrow-icon"
+            }
+          ]
+        },
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/nature.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/nature.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/travel.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/travel.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/fashion.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/fashion.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/animals.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/animals.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/business.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/business.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/art.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/art.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/1462889/fcy.png",
+            "role": "pattern",
+            "aliases": ["https://assets.codepen.io/1462889/fcy.png"],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredAnchorGuard": {
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "sourceCodeCopied": false,
+        "sha256": "e7a59d59fa9da0305148da3695914f58bff36531a20f209de89505ee1ca74b4e",
+        "basis": "Only prevent placeholder#0 anchor from resolving against package base; native mouseenter original6state logic remains unchanged."
+      },
+      "authoredTextureSamples": {
+        "author": "Kwak Motion Lab",
+        "licenseCode": "CC0-1.0",
+        "sourceImagesCopied": false,
+        "assets": [
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/nature.jpg",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/nature.svg",
+            "sha256": "387d79f38a28c5435dd5214451237db8cf3b1e0dc8c7fe9c5e01cc0b8d2a4c0a",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "nature-thematic-illustration"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/travel.jpg",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/travel.svg",
+            "sha256": "f69e145c6ec1b4d42032d5d7799a297cb2770859d694d6c9303a978f7a0e4c5a",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "travel-thematic-illustration"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/fashion.jpg",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/fashion.svg",
+            "sha256": "18a207510184a74491fb0bbe36d3687edfbe22aa84a9c5dbfd85a5f3a92b7e79",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "person-in-coat"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/animals.jpg",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/animals.svg",
+            "sha256": "d31c40d23f1db69ba935ef10ea8619926f2521be845287c6488d58293cebe0e2",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "cat"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/business.jpg",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/business.svg",
+            "sha256": "a23da78fa14f50e48d5074b3af0728f81349c6e6e0f81548d3797bd5b6887474",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "business-thematic-illustration"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1462889/art.jpg",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/art.svg",
+            "sha256": "8a42eeb8b57514d882bf1b4c8843e5863f0c8a18347f9ca19623270f7ba48fe5",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "art-thematic-illustration"
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/1462889/fcy.png",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/link.svg",
+            "sha256": "f0447882e883b75ccbd3ffc43112470a6c851ccb3b9395dd86ec7a68b1a93395",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "sample-arrow-icon"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bulk-01m48w7992wz10bqx5aex669nm",
+      "title": "색감이나 그림자 효과가 괜찮은 텍스트",
+      "kind": "adapted-original",
+      "sourceSignature": "aae8d77f78cd99879d3951c75a2d9a5c4fdbd12f8be70c43243e77cfe03a7b11",
+      "baseVersion": "0a3e9cb1d3ed61a6b968",
+      "baseArtifactSha256": "746ec3d28aa096b4f97b0c702a2647b8dfe3bd34374c68ca31e7ca3761530f10",
+      "sourceCanonicalUrl": "https://codepen.io/sonjastrieder/pen/LWxzYR",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "runtimeOrigins": [],
+      "notice": "원래 Daily Note/feelings/부제 DOM만 유지합니다. __TOOLS__/__BASE__ 외부CSS는 미확보여서 새 타이포그래피·색상·다중그림자와 hover/focus 전환을 독립 CSS로 제작했습니다. 원래 정적 화면·글꼴·그림자 동일성 미검증이며 새 hover를 원래 동작 복구로 세지 않습니다. 미사용 제작자 프로필/분석추적 JS는 제거하고 제작자·라이선스 고지를 유지합니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [
+          "/__observed_assets__/705610d67cc3879f2d9590fda654cf982542c17e8c5164df3765f8d065136dfb.js"
+        ],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://public.codepenassets.com/css/normalize-5.0.0.min.css\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://codepen.io#__TOOLS__/sonjastrieder/pen/abf169df77e0bc560c3d98672426fa26\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://codepen.io#__BASE__/sonjastrieder/pen/xe9a828d8e47cd73a24b9bc110e7d41fa\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<h1 class=\"Title\">",
+            "after": "<h1 class=\"Title\" tabindex=\"0\" aria-label=\"타이포그래피: 마우스 또는 키보드 포커스로 새 그림자 효과 비교\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</header>",
+            "after": "<p class=\"motion-note\">재구성 예제 · 원본 외부 스타일은 확보되지 않았습니다. 제목 구조를 유지하고 색상·다중 그림자와 hover/focus 전환은 새 CSS로 제작했습니다. 원본의 정적 시각 효과와 동일하다고 검증하지 않았습니다.</p></header>",
+            "expectedCount": 1
+          }
+        ],
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Georgia,serif}body{background:#f4d8cf;color:#503b54;display:grid;place-items:center;min-height:100vh;padding:30px}.Header{text-align:center;width:100%;max-width:960px}.Title{margin:0;cursor:default;font-size:clamp(44px,11vw,142px);line-height:1.1;font-weight:900;letter-spacing:-.045em;color:#503b54;text-shadow:3px 3px #ed9c8e,6px 6px #f8ede7;transition:color .35s,text-shadow .35s,letter-spacing .35s}.Title-sub{font-size:.52em;letter-spacing:.06em;line-height:1.7;font-style:italic}.SubHead{margin-top:22px;font:14px/1.7 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}.Title:hover,.Title:focus{color:#ae554c;text-shadow:5px 5px #f9ece5,10px 10px #d3919b;letter-spacing:.015em;outline:2px dashed currentColor;outline-offset:12px}.motion-note{font:12px/1.8 Arial,sans-serif;max-width:560px;margin:50px auto 0;color:#604653}",
+          "baselineCss": ""
+        }
+      }
+    },
+    {
+      "slug": "bulk-01m7a6xc6d486v89mbzhxr3rey",
+      "title": "Header Video Move to Side on Scroll & Reveal Content",
+      "kind": "adapted-original",
+      "sourceSignature": "265d381487da37cd2364b577a40e4a5d003573d1dbd36cf18c3dbc034bb52b08",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
+    },
+    {
+      "slug": "bulk-01m48w7zfdcjjxzndqbyh6r470",
+      "title": "[Text] 귀여운 별들이 애니메이션 배경이 되는 Canvas 소스",
+      "kind": "adapted-original",
+      "sourceSignature": "a297aaecf14e5c59e9aa62f43aff7d7c44f5633c0fed52b26aaa05b4fb8a6c5d",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
+    },
+    {
+      "slug": "bulk-01m7a6fqxmrse404apwekyrsw5",
+      "title": "Responsive Modern Book Store UI",
+      "kind": "adapted-original",
+      "bundle": "controls-offline-132",
+      "sourceSignature": "61df1c0f75cf9455a40b01fefcc48773859e9d38d686729c6a11095825caf3ec",
+      "sourceCanonicalUrl": "https://codepen.io/TurkAysenur/pen/JjGKKrP",
+      "baseVersion": "1ddaf61ff6c3aa621706",
+      "baseArtifactSha256": "192c3e1938453389ae45adf9e93fce723a5713d6b95017b3df222fad5e37dd39",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 BookStore의 다섯 책 카드·화면별 너비·250px 높이·순환 옵션과 나머지 서점 레이아웃을 유지했습니다. Flickity1 라이선스를 추정해 배포하지 않고 확인 가능한 prev/next·drag·wrap만 독립 네이티브 코드로 재구성했습니다. 이동은 자체 40px 드래그 기준·420ms 전환이며 원래 라이브러리 물리 동등성을 주장하지 않습니다. 표지·아바타는 자체 CC0 SVG입니다. 원래 검색·장르·See Book은 연결 없는 UI 샘플이며 실제 조회·주문 기능을 추가하지 않았습니다.",
+      "basis": "OriginalBookStore HTML/CSS5book-cell40/60/80/100percent responsive widths250height/wrapAroundtrue/data noapplicationJS retained, author/avatar/popularbook roles preserved with ownCC0covers/avatars. Do notmirrorFlickity1 uncertainlicense: independently authored5cell ringcarousel measuredwidth+1 gap, nativeprevnext/keyboard/actualpointerwrap; own40px threshold/420ms transition explicitlynotoriginalFlickityphysics. Clonefree5DOMcells/uniqueoriginalratingIDs, native sourcecheckbox starUI preserved; all library/font requests excluded. Search/SeeBook/menu/genres originalunimplemented design remainsno-newbackendfeatures.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "book-cell",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": [
+          ".header",
+          ".native-book-carousel",
+          ".native-book-prev",
+          ".native-book-next",
+          ".book-cell.is-selected",
+          ".book-cell.is-selected .book-content",
+          ".main-wrapper"
+        ],
+        "layoutCss": ":root{--body-font:system-ui,sans-serif}html,body{margin:0;width:100%;font-family:system-ui,sans-serif}.book-slide{flex-shrink:0;overflow:clip;contain:paint;padding-bottom:50px}.native-book-carousel{position:relative;height:250px;overflow:visible;touch-action:pan-y}.native-book-carousel .book-cell{position:absolute;left:50%;top:0;margin:0}.native-book-carousel.native-book-dragging{user-select:none;cursor:grabbing}.native-book-prev,.native-book-next{position:absolute;top:105px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#6a7281;font:32px/1 system-ui,sans-serif;z-index:20;cursor:pointer}.native-book-prev{left:12px}.native-book-next{right:12px}.native-book-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.native-book-carousel:focus-visible,.native-book-prev:focus-visible,.native-book-next:focus-visible,.rating label:focus-visible{outline:3px solid #5a79a6;outline-offset:-3px}.rating>label:before{content:\"★\";font-family:system-ui,sans-serif}.book-photo{display:block;width:180px;height:270px;object-fit:cover}.book-card-img{aspect-ratio:2/3;object-fit:cover}.year-book-img{aspect-ratio:2/3;object-fit:cover}.like-img{height:28px}.book-store{min-width:0}.popular-books,.card-content,.book-content{min-width:0}@media(max-width:575px){.book-cell{padding:16px}.book-photo{width:110px;height:165px}.book-content{padding:0 0 0 12px}.book-title{white-space:normal;font-size:16px;line-height:1.2}.book-author{font-size:12px}.book-sum{margin-top:10px;-webkit-line-clamp:2;font-size:13px;line-height:1.3}.book-see{margin-top:12px;width:120px;font-size:12px}.rating>label:before{margin-right:3px;margin-top:6px;font-size:12px}.header{padding:0 16px}.profile-menu{font-size:12px}.book-voters{display:none}.popular-books{padding-left:16px;padding-right:16px}.book-card-img{width:120px}.card-content{padding:20px 16px}.main-wrapper{margin-top:30px}}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "8334da34dcef04476de0878985931460067e53da56914b523ab7ccbe87760afd",
+        "exactControllerRepairs": [
+          {
+            "before": "\n  window.console = window.console || function(t) {};\n",
+            "after": "\n  window.console = window.console || function(t) {};\n\ndocument.addEventListener(\"DOMContentLoaded\",function(){(function mountBookStoreCarouselV132() {\n  const host = document.querySelector('.native-book-carousel')\n  const cells = Array.from(host.querySelectorAll('.book-cell'))\n  if (cells.length !== 5) throw Error('BOOKSTORE_EXPECTED_FIVE_CELLS')\n  let selected = 0\n  let pointer = null\n  let offset = 0\n  const previous = document.createElement('button')\n  const next = document.createElement('button')\n  const status = document.createElement('span')\n  previous.className = 'native-book-prev'\n  next.className = 'native-book-next'\n  previous.type = next.type = 'button'\n  previous.textContent = '‹'\n  next.textContent = '›'\n  previous.setAttribute('aria-label', '이전 책')\n  next.setAttribute('aria-label', '다음 책')\n  status.className = 'native-book-status'\n  status.setAttribute('aria-live', 'polite')\n  host.append(previous, next, status)\n  host.tabIndex = 0\n  host.setAttribute('role', 'region')\n  host.setAttribute('aria-label', '책 다섯 권 순환 슬라이더, 좌우 방향키로 이동')\n  host.querySelectorAll('img').forEach((image) => (image.draggable = false))\n  function render(animate = true) {\n    const width = parseFloat(getComputedStyle(cells[0]).width)\n    const step = width + 1\n    cells.forEach((cell, index) => {\n      let distance = (index - selected + cells.length) % cells.length\n      if (distance > 2) distance -= cells.length\n      const old = Number(cell.dataset.carouselDistance)\n      const wrapsOutside = Number.isFinite(old) && Math.abs(old - distance) > 1\n      cell.style.transition =\n        !animate || wrapsOutside ? 'none' : 'transform 420ms cubic-bezier(.22,.8,.2,1)'\n      cell.style.transform = 'translateX(' + (distance * step - width / 2 + offset) + 'px)'\n      cell.dataset.carouselDistance = String(distance)\n      cell.classList.toggle('is-selected', index === selected)\n      cell.setAttribute('aria-current', String(index === selected))\n      cell.setAttribute('role', 'group')\n      cell.setAttribute('aria-label', '책 ' + (index + 1) + ' / 5')\n      cell.inert = Math.abs(distance) > 1\n    })\n    host.dataset.selectedIndex = String(selected)\n    status.textContent = '책 ' + (selected + 1) + ' / 5'\n  }\n  function select(index) {\n    selected = (index + cells.length) % cells.length\n    offset = 0\n    render(true)\n  }\n  previous.addEventListener('click', () => select(selected - 1))\n  next.addEventListener('click', () => select(selected + 1))\n  host.addEventListener('keydown', (event) => {\n    if (event.target !== host) return\n    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {\n      event.preventDefault()\n      select(selected + (event.key === 'ArrowRight' ? 1 : -1))\n    } else if (event.key === 'Home' || event.key === 'End') {\n      event.preventDefault()\n      select(event.key === 'Home' ? 0 : 4)\n    }\n  })\n  host.addEventListener('pointerdown', (event) => {\n    if (event.button !== 0 || event.target.closest('button,input,label,a')) return\n    pointer = { id: event.pointerId, x: event.clientX }\n    host.setPointerCapture(event.pointerId)\n    host.classList.add('native-book-dragging')\n  })\n  host.addEventListener('pointermove', (event) => {\n    if (!pointer || pointer.id !== event.pointerId) return\n    offset = event.clientX - pointer.x\n    render(false)\n  })\n  function finish(event, canceled = false) {\n    if (!pointer || (event && event.pointerId !== pointer.id)) return\n    const delta = offset\n    pointer = null\n    host.classList.remove('native-book-dragging')\n    if (!canceled && Math.abs(delta) > 40) select(selected + (delta < 0 ? 1 : -1))\n    else {\n      offset = 0\n      render(true)\n    }\n  }\n  host.addEventListener('pointerup', (event) => finish(event))\n  host.addEventListener('pointercancel', (event) => finish(event, true))\n  host.addEventListener('lostpointercapture', (event) => finish(event, true))\n  window.addEventListener('blur', () => finish(null, true))\n  window.addEventListener('resize', () => {\n    pointer = null\n    offset = 0\n    host.classList.remove('native-book-dragging')\n    render(false)\n  })\n  document.querySelectorAll('.rating label').forEach((label) => {\n    const control = document.getElementById(label.htmlFor)\n    if (!control) return\n    label.tabIndex = 0\n    label.setAttribute('role', 'checkbox')\n    label.setAttribute('aria-label', '별점 ' + control.value)\n    const sync = () => label.setAttribute('aria-checked', String(control.checked))\n    control.addEventListener('change', sync)\n    label.addEventListener('keydown', (event) => {\n      if (event.key === 'Enter' || event.key === ' ') {\n        event.preventDefault()\n        control.click()\n      }\n    })\n    sync()\n  })\n  document\n    .querySelectorAll('.book-type')\n    .forEach((link) => link.addEventListener('click', (event) => event.preventDefault()))\n  render(false)\n})();});\n",
+            "expectedMatches": 1
+          }
+        ],
+        "exactMarkupRepairs": [
+          {
+            "before": "<div class=\"book js-flickity\" data-flickity-options=\"{ &quot;wrapAround&quot;: true }\">",
+            "after": "<div class=\"book native-book-carousel\">",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/flickity/1.0.0/flickity.css\">",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/flickity/1.0.0/flickity.pkgd.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "@import url(https://netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css);",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://randomuser.me/api/portraits/women/63.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iIzU1N2Q4ZSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 8
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/81WcnNQ-TBL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNhNjZlOGIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMDI8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://i.pinimg.com/originals/a8/b9/ff/a8b9ff74ed0f3efd97e09a7a0447f892.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM2NThiNzAiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMDM8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://www.abebooks.com/blog/wp-content/uploads/2016/08/10.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNiMjhlNWIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMDQ8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/81af+MCATTL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM4MDY2OWEiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMDU8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/81UWB7oUZ0L.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM1NTdkOGUiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMDY8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=1400&amp;q=80",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iI2E2NmU4YiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 7
+          },
+          {
+            "before": "https://images.unsplash.com/photo-1586297098710-0382a496c814?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=1650&amp;q=80",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iIzY1OGI3MCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=500&amp;q=60",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iI2IyOGU1YiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://pbs.twimg.com/profile_images/737221709267374081/sdwta9Oh.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iIzgwNjY5YSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://pbs.twimg.com/profile_images/2452384114/noplz47r59v1uxvyg8ku.png",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iIzU1N2Q4ZSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 7
+          },
+          {
+            "before": "https://images.unsplash.com/photo-1546961329-78bef0414d7c?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=500&amp;q=60",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI1MCIgZmlsbD0iI2E2NmU4YiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE5IiBmaWxsPSIjZjBkMmFlIi8+PHBhdGggZD0iTTE2IDEwMFY4NFEyMiA1OCA1MCA1OFE3OCA1OCA4NCA4NFYxMDBaIiBmaWxsPSIjZTFlOWU4Ii8+PHBhdGggZD0iTTMwIDMyUTMzIDEyIDUzIDE2UTc1IDE4IDcxIDM3TDYwIDI3TDQ0IDM0WiIgZmlsbD0iIzM1NDg1NSIvPjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/A1kNdYXw0GL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM2NThiNzAiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTM8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/81eI0ExR+VL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNiMjhlNWIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTQ8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/81OF9eJDA4L.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM4MDY2OWEiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTU8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://m.media-amazon.com/images/I/515FWPyZ-5L.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM1NTdkOGUiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTY8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/91dBtgERNUL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNhNjZlOGIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTc8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://imagesvc.meredithcorp.io/v3/mm/image?url=https%3A%2F%2Fstatic.onecms.io%2Fwp-content%2Fuploads%2Fsites%2F6%2F2019%2F07%2Fchances-are-1-2000.jpg&amp;q=85",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM2NThiNzAiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTg8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/7167iiDUeAL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNiMjhlNWIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMTk8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://assets.fontsinuse.com/static/use-media-items/95/94294/full-2000x3056/5d56c6b1/cg%201.jpeg?resolution=0",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM4MDY2OWEiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMjA8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/91M4E+SURUL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM1NTdkOGUiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMjE8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/61OTY2-4anL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNhNjZlOGIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMjI8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/61Vc+xM23GL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM2NThiNzAiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMjM8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://prodimage.images-bn.com/pimages/9780525655633_p0_v5_s1200x630.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiNiMjhlNWIiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMjQ8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://images-na.ssl-images-amazon.com/images/I/71PL7BiZ5NL.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgMTgwIDI3MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9IiM4MDY2OWEiLz48cGF0aCBkPSJNOSAwVjI3MCIgc3Ryb2tlPSIjMTcyZDNkIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9Ii4zIi8+PGNpcmNsZSBjeD0iMTMwIiBjeT0iNzYiIHI9IjQwIiBmaWxsPSIjZWZkMzlhIi8+PHBhdGggZD0iTTIwIDE3NEw3NSA4NEwxNjcgMTk2VjIxNUgyMFoiIGZpbGw9IiNkZmViZTMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTIwIDIwNUwxMzYgMTI5TDE3MCAxNzhWMjE1SDIwWiIgZmlsbD0iIzE3M2E0YyIgb3BhY2l0eT0iLjYiLz48dGV4dCB4PSIyNSIgeT0iMjQwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2ZmZiI+U0FNUExFIEJPT0sgMjU8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI1NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iI2ZmZiI+TU9USU9OIExBQiBTVFVEWSBFRElUSU9OPC90ZXh0Pjwvc3ZnPg==",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [],
+        "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430",
+        "authoredRuntimeSource": {
+          "modulePath": "scripts/reconstruction-controls-bookstore-v132-runtime.mjs",
+          "moduleSha256": "29d9a0e9b3b499b1951a2da641c858354596eafb607a7b2808db3f52fbdc7321",
+          "serializedFunctionSha256": "8b4e0c46729e13f518f4fd89b77313f55967fb9972109932cb3a516f7a3025b0",
+          "sourceCodeCopied": false,
+          "author": "Kwak Motion Lab",
+          "licenseCode": "MIT",
+          "originalApplicationControllerPresent": false,
+          "originalAutoInitialization": {
+            "library": "Flickity1.0.0",
+            "wrapAround": true
+          },
+          "independentImplementation": "five cell measured width+1px gap native ring; own40px threshold and420ms transition, notFlickityphysicsrestoration",
+          "rootProvidedSnapshotSha256": "12b27d1fb953730443e6777ee09620e7923a2837325a230d73bd6ac6af46f879",
+          "rootProvidedSnapshotMatchesBaseline": true
+        }
+      },
+      "ownSampleImages": [
+        {
+          "reference": "https://randomuser.me/api/portraits/women/63.jpg",
+          "role": "avatar",
+          "sha256": "cb42d4d4bc12e3ade19423d3bc12ff47ec972e70ee6c48a05c8248bd81c81423",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/81WcnNQ-TBL.jpg",
+          "role": "book-cover",
+          "sha256": "b7b6889e9843938abbf1114d7cd15817f69c08b34f608fb972bb83ad1b40cead",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://i.pinimg.com/originals/a8/b9/ff/a8b9ff74ed0f3efd97e09a7a0447f892.jpg",
+          "role": "book-cover",
+          "sha256": "acc8c6771f4eb3464579da3efbc4101fa791510fb784587d803b3bd5848fc536",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://www.abebooks.com/blog/wp-content/uploads/2016/08/10.jpg",
+          "role": "book-cover",
+          "sha256": "9417eaf69b4277c6f2f29446b0728960bf56f497bb71ff9ab8396b3c3f1b8765",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/81af+MCATTL.jpg",
+          "role": "book-cover",
+          "sha256": "423d54a416af0591af2778143b26637cccf951707d224c0f6203f6a4cefb2ef5",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/81UWB7oUZ0L.jpg",
+          "role": "book-cover",
+          "sha256": "409285c4570b8f61bfe1045313036a9b40003e08ba376b2f0f0531848b0fcffd",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=1400&amp;q=80",
+          "role": "avatar",
+          "sha256": "5b4b395e2361cedd3a414bcd66a953e481621237f74e4003016435a104a2018a",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images.unsplash.com/photo-1586297098710-0382a496c814?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=1650&amp;q=80",
+          "role": "avatar",
+          "sha256": "261c35a0ea4b3d67f494d2928c5cb4796c4bae440c110e26992ae3f8cfa1b3d9",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=500&amp;q=60",
+          "role": "avatar",
+          "sha256": "703a3b956a871dd71f86fa0d3583d607afbe93c07b1ed210ee9620080388f898",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://pbs.twimg.com/profile_images/737221709267374081/sdwta9Oh.jpg",
+          "role": "avatar",
+          "sha256": "1143a39d2313e0e92d76b00af5560ee50b4db649b9c439f0fd71d040c44598ef",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://pbs.twimg.com/profile_images/2452384114/noplz47r59v1uxvyg8ku.png",
+          "role": "avatar",
+          "sha256": "cb42d4d4bc12e3ade19423d3bc12ff47ec972e70ee6c48a05c8248bd81c81423",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images.unsplash.com/photo-1546961329-78bef0414d7c?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=500&amp;q=60",
+          "role": "avatar",
+          "sha256": "5b4b395e2361cedd3a414bcd66a953e481621237f74e4003016435a104a2018a",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/A1kNdYXw0GL.jpg",
+          "role": "book-cover",
+          "sha256": "95e818b8698835fce42cf7a07d84313670920056a4891b548053e5fb4c8616fa",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/81eI0ExR+VL.jpg",
+          "role": "book-cover",
+          "sha256": "5fcd04e3ebbbe9f4f978db3371123d9f30862ff7bb3bafa64c623f1829a4b6fa",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/81OF9eJDA4L.jpg",
+          "role": "book-cover",
+          "sha256": "1b94ebc22bd507bc511cdacdf7200fb7537b9b4814babe94cd7b9c3b4320a155",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://m.media-amazon.com/images/I/515FWPyZ-5L.jpg",
+          "role": "book-cover",
+          "sha256": "bae3a2b59ccda0a7b745c33aa282cfa2ac5519ae4d9205cd5cd6773d6ce5c578",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/91dBtgERNUL.jpg",
+          "role": "book-cover",
+          "sha256": "0d4b3ce5f9d1f59ca0d57125df7514f9667e5332c6bdb340a4f9de6f6b35af40",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://imagesvc.meredithcorp.io/v3/mm/image?url=https%3A%2F%2Fstatic.onecms.io%2Fwp-content%2Fuploads%2Fsites%2F6%2F2019%2F07%2Fchances-are-1-2000.jpg&amp;q=85",
+          "role": "book-cover",
+          "sha256": "48fed21476777df1e08aef7823dfdd6f5a65ee1dab2f37d5716a0d5e4f236d01",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/7167iiDUeAL.jpg",
+          "role": "book-cover",
+          "sha256": "809f9e28301c5a2f55f3c3d259a6ff6b747ff9be16253e1d597839cbd81760ac",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://assets.fontsinuse.com/static/use-media-items/95/94294/full-2000x3056/5d56c6b1/cg%201.jpeg?resolution=0",
+          "role": "book-cover",
+          "sha256": "e62fb6df305df8f115f471911a900ff614b1d5e24f47afc38ade7fd94295e741",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/91M4E+SURUL.jpg",
+          "role": "book-cover",
+          "sha256": "9e59d2e3de0376bdc0eb7839d3e388f393d6c4f6e118ca1ab5dc94fc09220323",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/61OTY2-4anL.jpg",
+          "role": "book-cover",
+          "sha256": "0709ba0481710923ac3e84faafba5713985c970e5a0bc0066f601d112b7e4b46",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/61Vc+xM23GL.jpg",
+          "role": "book-cover",
+          "sha256": "41324ce9cdcb6dcc4d461d537b4a75506cf3f380258e7a8c05b795cf31ef2380",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://prodimage.images-bn.com/pimages/9780525655633_p0_v5_s1200x630.jpg",
+          "role": "book-cover",
+          "sha256": "8cd33890f83995719531a4e9aab3d62e2fafa675322d6ecfa47e41b50b6c7e4e",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        },
+        {
+          "reference": "https://images-na.ssl-images-amazon.com/images/I/71PL7BiZ5NL.jpg",
+          "role": "book-cover",
+          "sha256": "db01e6ebd127af6270ecc811e2ce20d16208b4993e3ef301dffbab700d6119b4",
+          "sourceCodeCopied": false,
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0"
+        }
+      ]
+    },
+    {
+      "slug": "bulk-01m7a56qaz8t3bhgqj5apxpt9s",
+      "title": "Fiery Hot Flames of Fiery Flaming Fire",
+      "kind": "adapted-original",
+      "sourceSignature": "614ad1574b44b4970dc38ccd12652771170cded72de6fcb34d8afa9ea56d336e",
+      "baseVersion": "8ac559168b3c62ae0e9b",
+      "baseArtifactSha256": "2546d060f1a117660a74cb7914243a4d4baa57e6064299591cc5e98a1046d746",
+      "sourceCanonicalUrl": "https://codepen.io/ste-vg/pen/MReVYj",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래 Fire/Ember 클래스의4색불꽃·원형blob생성/수명·cutout·매50ms불꽃/매300ms불씨·6제어점경로·40~60개clickstoke/3하위불꽃늘림과resize를 보존한 재구성 예제이며 원본 화면 동일성 미검증입니다. Pixi4/필터/구GSAP 및 플러그인은 통째로 제외하고 독립제작MIT Canvas displaytree/원형texture/불꽃별cutout+blurredscreen합성과공식GSAP3.15/MotionPath·전문라이선스로대체합니다. Canvas blur/screen과destinationout는 Pixi AdvancedBloom/필터의 독립근사이며 Pixi/Bezier renderer·정확한곡률/API동일성은주장하지않습니다. 기존경로좌표는현재MotionPath curviness1로연결하고미사용원래false배경옵션의stockasset분기를전부제외합니다. 원래false pixelate기능을구현했다고집계하지않습니다.",
+      "existingVisualRepair": {
+        "method": "current-gsap-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [
+          "/__codepen_assets__/9837722adc108e9f404cc7fb.js",
+          "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+        ],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "\"use strict\";",
+            "after": "\"use strict\";\n/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Independent limited Canvas backend for this acquired Fire/Ember demo only.\n// Not PIXI source or general PIXI/filter compatibility.\nconst NativeFire = (() => {\n  const point = (x = 0, y = x) => ({\n    x,\n    y,\n    set(a, b = a) {\n      this.x = a\n      this.y = b\n    },\n  })\n  class Display {\n    constructor() {\n      this.position = point()\n      this.scale = point(1)\n      this.pivot = point()\n      this.alpha = 1\n      this.filters = []\n    }\n    get x() {\n      return this.position.x\n    }\n    set x(v) {\n      this.position.x = v\n    }\n    get y() {\n      return this.position.y\n    }\n    set y(v) {\n      this.position.y = v\n    }\n    get scaleX() {\n      return this.scale.x\n    }\n    set scaleX(v) {\n      this.scale.x = v\n    }\n    get scaleY() {\n      return this.scale.y\n    }\n    set scaleY(v) {\n      this.scale.y = v\n    }\n  }\n  class Container extends Display {\n    constructor() {\n      super()\n      this.children = []\n    }\n    addChild(o) {\n      this.children.push(o)\n      return o\n    }\n    removeChild(o) {\n      const i = this.children.indexOf(o)\n      if (i >= 0) this.children.splice(i, 1)\n      return o\n    }\n  }\n  class Graphics {\n    lineStyle() {}\n    beginFill(color) {\n      this.color = '#' + color.toString(16).padStart(6, '0')\n    }\n    drawCircle(x, y, r) {\n      this.radius = r\n    }\n    endFill() {}\n  }\n  class Sprite extends Display {\n    constructor(texture) {\n      super()\n      this.texture = texture\n      this.anchor = point()\n    }\n  }\n  class Profile {\n    constructor(...args) {\n      this.args = args\n    }\n  }\n  function draw(ctx, o) {\n    ctx.save()\n    ctx.translate(o.x, o.y)\n    ctx.scale(o.scale.x, o.scale.y)\n    ctx.translate(-o.pivot.x, -o.pivot.y)\n    ctx.globalAlpha *= o.alpha\n    if (o.texture) {\n      const t = o.texture\n      ctx.fillStyle = t.color\n      ctx.beginPath()\n      ctx.arc(\n        (0.5 - o.anchor.x) * t.radius * 2,\n        (0.5 - o.anchor.y) * t.radius * 2,\n        t.radius,\n        0,\n        Math.PI * 2,\n      )\n      ctx.fill()\n    } else for (const c of o.children || []) draw(ctx, c)\n    ctx.restore()\n  }\n  class Application {\n    constructor(w, h, options) {\n      this.view = document.createElement('canvas')\n      this.stage = new Container()\n      this.frame = 0\n      const canvas = this.view,\n        ctx = canvas.getContext('2d'),\n        layer = document.createElement('canvas'),\n        lc = layer.getContext('2d')\n      this.renderer = {\n        generateTexture: (g) => ({ color: g.color, radius: g.radius }),\n        resize: (w, h) => {\n          canvas.width = w\n          canvas.height = h\n          layer.width = w\n          layer.height = h\n        },\n        kind: 'independent-native-canvas-source-specific',\n      }\n      this.renderer.resize(w, h)\n      const color = '#' + options.backgroundColor.toString(16).padStart(6, '0')\n      const render = () => {\n        this.frame++\n        ctx.globalAlpha = 1\n        ctx.globalCompositeOperation = 'source-over'\n        ctx.fillStyle = color\n        ctx.fillRect(0, 0, canvas.width, canvas.height)\n        const origin = this.stage.children[0],\n          flames = origin?.children.find((c) => c.children?.some((f) => f.filters.length === 3))\n        if (origin && flames) {\n          for (const child of flames.children) {\n            if (child.filters.length === 3 && child.children.length === 2) {\n              lc.setTransform(1, 0, 0, 1, 0, 0)\n              lc.clearRect(0, 0, layer.width, layer.height)\n              lc.save()\n              lc.translate(origin.x, origin.y)\n              lc.scale(origin.scale.x, origin.scale.y)\n              lc.translate(flames.x, flames.y)\n              lc.scale(flames.scale.x, flames.scale.y)\n              lc.translate(child.x, child.y)\n              lc.scale(child.scale.x, child.scale.y)\n              lc.translate(-child.pivot.x, -child.pivot.y)\n              draw(lc, child.children[0])\n              lc.globalCompositeOperation = 'destination-out'\n              draw(lc, child.children[1])\n              lc.restore()\n              ctx.save()\n              ctx.globalCompositeOperation = 'screen'\n              ctx.filter = 'blur(8px)'\n              ctx.globalAlpha = 0.55\n              ctx.drawImage(layer, 0, 0)\n              ctx.filter = 'none'\n              ctx.globalAlpha = 1\n              ctx.drawImage(layer, 0, 0)\n              ctx.restore()\n            } else {\n              ctx.save()\n              ctx.translate(origin.x, origin.y)\n              ctx.scale(flames.scale.x, flames.scale.y)\n              draw(ctx, child)\n              ctx.restore()\n            }\n          }\n        } else draw(ctx, this.stage)\n        requestAnimationFrame(render)\n      }\n      requestAnimationFrame(render)\n    }\n  }\n  return {\n    Application,\n    Container,\n    Graphics,\n    Sprite,\n    filters: { AdvancedBloomFilter: Profile, PixelateFilter: Profile, VoidFilter: Profile },\n    BLEND_MODES: { SCREEN: 'screen' },\n  }\n})()\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "PIXI.",
+            "after": "NativeFire.",
+            "expectedCount": 20
+          },
+          {
+            "path": "/index.html",
+            "before": "bezier: bezier",
+            "after": "motionPath: {path:bezier,curviness:1}",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "pixi: { x: targetX, y: -270, scaleX: scale[1], scaleY: scale[1] }",
+            "after": " x: targetX, y: -270, scaleX: scale[1], scaleY: scale[1] ",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "pixi: { scaleX: scale[1], scaleY: scale[1] }",
+            "after": " scaleX: scale[1], scaleY: scale[1] ",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "pixi: { scaleY: 1.2, scaleX: 1.15 }",
+            "after": " scaleY: 1.2, scaleX: 1.15 ",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "pixi: { scaleY: 1, scaleX: 1 }",
+            "after": " scaleY: 1, scaleX: 1 ",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "        if (background) {\n            var background = NativeFire.Sprite.fromImage('https://assets.ste.vg/codepen/fire-background.png');\n            var light = NativeFire.Sprite.fromImage('https://assets.ste.vg/codepen/light.png');\n            this.add(background);\n            this.add(light, this.flamesContainer);\n            background.anchor.set(0.5);\n            background.scale.set(0.8);\n            background.position.y = -150;\n            light.anchor.set(0.5);\n            light.scale.set(1);\n            light.position.y = 20;\n            setInterval(() => {\n                light.alpha = 0.3 + Math.random() * 0.2;\n            }, 50);\n        }\n",
+            "after": "        /* Original false optional background branch omitted: no stockassets. */\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.stokeAnimation.stop();",
+            "after": "this.stokeAnimation.pause(0);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"native-fire-v71\">html,body{margin:0;width:100%;height:100%;overflow:hidden}#canvas,canvas{display:block;width:100vw;height:100vh}</style></head>",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            },
+            {
+              "filename": "MotionPathPlugin.min.js",
+              "sha256": "ace44a07c6c179f5347d9b46a152d468e4c9f272ee0d68bf0354e00d60000693"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/pixi.js/4.4.3/pixi.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.2/TweenMax.min.js",
+            "https://cdn.jsdelivr.net/npm/pixi-filters@2.6.1/dist/pixi-filters.js"
+          ],
+          "managedAssetPaths": [
+            "/__codepen_assets__/9837722adc108e9f404cc7fb.js",
+            "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+          ]
+        },
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "independent-source-specific-canvas-displaytree-and-fire-compositor-not-Pixi",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-fire-canvas-v71/backend.js",
+        "sha256": "2b9dee273a5e5dd4cd1e017ae4ab5426834857266cfdd3e9006b7548a3753010",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-fire-canvas-v71/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      }
+    },
+    {
+      "slug": "bulk-01m7a73rsazvzq9bnjmfvc442y",
+      "title": "Flying Birds Animation Using Three.js",
+      "kind": "adapted-original",
+      "sourceSignature": "abaf88fc45310f06b56a9b6389c6cc71a9f4caa716e16baf2bba2f171bcb89ef",
+      "baseVersion": "7f8062fd92cf93b3d78e",
+      "baseArtifactSha256": "c525b11f7142c6540b5c3bd435df91310994cc0120d6f3490c4df8084fa2c080",
+      "sourceCanonicalUrl": "https://codepen.io/akhil_001/pen/jAxmJa",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래190Boid 회피/정렬/응집/분리·월드경계힘·속도/방향·phase sin날갯짓(정점4/5)·depth색·native mouse200반경반발·resize를 보존한 재구성 예제이며 원본 화면 동일성 미검증입니다. 원래Three75 CanvasRenderer/Projector/Bird.js는 전체 제외하고 공식Three0.147 WebGL MIT·전문라이선스와 독립 제작MIT 낮은다각형 부리/꼬리/몸통/두날개 BufferGeometry로 대체했습니다. 원본mesh·Canvasrenderer/API동일성을 주장하지 않으며 기존vertices4/5 y쓰기만 자체buffer accessor에연결합니다. 모바일좁은frustum의camera거리와resize시pointer기준5분할값을반응형으로보정하고원래boid물리/190개수를변경하지않습니다. 검사대상실제native입력전후의가속도를읽는관찰자만추가하며시간/물리/핸들러를검사에서직접바꾸지않습니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [
+          "https://threejs.org/examples/obj/Bird.js",
+          "https://threejs.org/examples/js/renderers/Projector.js",
+          "https://threejs.org/examples/js/renderers/CanvasRenderer.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r75/three.min.js",
+            "after": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var Boid = function () {",
+            "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Own low-poly bird body, beak/tail axis and two articulated wings.\n// Missing original Bird geometry is not represented as recovered.\nclass Bird extends THREE.BufferGeometry {\n  constructor() {\n    super()\n    const coordinates = [\n      [9, 0, 0],\n      [-8, 0, 0],\n      [0, -2, 1],\n      [0, 2, -1],\n      [0, 0, 12],\n      [0, 0, -12],\n    ]\n    const positions = new THREE.Float32BufferAttribute(coordinates.flat(), 3)\n    this.setAttribute('position', positions)\n    this.setIndex([0, 1, 2, 0, 3, 1, 1, 4, 0, 1, 0, 5])\n    this.vertices = coordinates.map((v, i) => {\n      const p = {}\n      for (const [axis, n] of [\n        ['x', 0],\n        ['y', 1],\n        ['z', 2],\n      ])\n        Object.defineProperty(p, axis, {\n          get: () => positions.array[i * 3 + n],\n          set: (value) => {\n            positions.array[i * 3 + n] = value\n            positions.needsUpdate = true\n          },\n        })\n      return p\n    })\n    this.computeBoundingSphere()\n    this.boundingSphere.radius = 20\n  }\n}\n\nvar Boid = function () {",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.CanvasRenderer()",
+            "after": "new THREE.WebGLRenderer({antialias:true})",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  this.setGoal = function (target) {",
+            "after": "  this.readAcceleration=()=>({x:_acceleration.x,y:_acceleration.y,z:_acceleration.z});\n  this.setGoal = function (target) {",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.position.z = 450;",
+            "after": "  camera.position.z = 450*Math.max(1,.7/(SCREEN_WIDTH/SCREEN_HEIGHT));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.aspect = window.innerWidth / window.innerHeight;",
+            "after": "  SCREEN_WIDTH=innerWidth;SCREEN_HEIGHT=innerHeight;SCREEN_WIDTH_HALF=innerWidth/5;SCREEN_HEIGHT_HALF=innerHeight/5;camera.position.z=450*Math.max(1,.7/(innerWidth/innerHeight));\n  camera.aspect = window.innerWidth / window.innerHeight;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function onDocumentMouseMove(event) {",
+            "after": "function onDocumentMouseMove(event) {\n  globalThis.__birdLastInput={x:event.clientX,y:event.clientY,items:[]};",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "    boid.repulse(vector);",
+            "after": "    const before=boid.readAcceleration();boid.repulse(vector);globalThis.__birdLastInput.items.push({position:{x:boid.position.x,y:boid.position.y,z:boid.position.z},target:{x:vector.x,y:vector.y,z:vector.z},before,after:boid.readAcceleration()});",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "three",
+              "version": "0.147.0",
+              "file": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/three.min.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/LICENSE.txt",
+              "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95",
+              "licenseSha256": "fbf3943930dacbf56aabb8dc5d816440bd16aa6f4cc78ddbdf12106ee1807832",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.147.0.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "independent-lowpoly-bird-buffer-mesh-missing-original-geometry",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-bird-buffer-v72/bird.js",
+        "sha256": "216f09089ba62ed0770827dda3ff9c63d94126ffef1c3fed8bdf42d0c95c820e",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-bird-buffer-v72/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      },
+      "readOnlyInputProbe": {
+        "author": "Kwak Motion Lab",
+        "kind": "post-native-event-acceleration-readonly-observer-no-boid-mutation",
+        "basis": "Read closure acceleration before/after original repulse withoutchangingphysics/time/eventhandlerinvocation."
       }
     }
   ]

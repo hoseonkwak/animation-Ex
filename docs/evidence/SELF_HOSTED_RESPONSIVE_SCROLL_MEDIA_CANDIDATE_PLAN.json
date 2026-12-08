@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "inspectionOnly": true,
+  "checkedAt": "2026-12-08T23:40:13.139Z",
+  "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+  "items": [
+    {
+      "slug": "bulk-01m7a6xc6d486v89mbzhxr3rey",
+      "title": "Header Video Move to Side on Scroll & Reveal Content",
+      "kind": "adapted-original",
+      "sourceSignature": "265d381487da37cd2364b577a40e4a5d003573d1dbd36cf18c3dbc034bb52b08",
+      "canonicalUrl": "https://codepen.io/carpenumidium/pen/dYYwQp",
+      "baseVersion": "519347c6f3241b22ef00",
+      "baseArtifactSha256": "bee13eacaeb05d3cc7eea1f41fc1f4618e1e546753624c60224a85cbc6aa3cbc",
+      "strategy": "fit-root-canvas-v3",
+      "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+      "moduleHashFormat": "utf8-lf",
+      "patches": [
+        {
+          "file": "/index.html",
+          "before": "@import url(https://fonts.googleapis.com/css?family=Tinos);",
+          "after": "",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "font-family: 'Tinos', serif",
+          "after": "font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<!DOCTYPE html><html lang=\"en\"><head>",
+          "after": "<!DOCTYPE html><html lang=\"en\"><head><style data-motion-local-baseline=\"before-source\">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<iframe src=\"https://www.youtube.com/embed/wp43OdtAAkM\" frameborder=\"0\" allowfullscreen=\"\"></iframe>",
+          "after": "<iframe title=\"자체 코드 샘플 · 원본영상 미복구\" sandbox=\"allow-scripts\" srcdoc=\"<!doctype html><html lang=&quot;ko&quot;><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#1e303b;color:#edf4f5;font:12px system-ui}body{display:flex;flex-direction:column;padding:6px;gap:4px}p{margin:0;font-size:clamp(6px,1.8vw,11px)}video{display:block;width:100%;flex:1;min-height:0;object-fit:contain;background:#1e303b}footer{display:flex;align-items:center;gap:8px}button{font:inherit;background:#eef5ef;color:#234451;border:0;border-radius:6px;padding:4px 8px}output{font-size:10px}footer{flex-wrap:wrap;gap:4px}button{font-size:clamp(8px,4vw,12px)}output{font-size:clamp(6px,3vw,10px)}</style><p>재제작 · 원본 영상 미복구 · 자체 코드 샘플 2</p><video muted playsinline controls></video><footer><button type=&quot;button&quot;>샘플 준비 중</button><output></output></footer><script>(function installResponsiveCodeVideoSampleV1(settings) {\n  const video = document.querySelector('video'),\n    button = document.querySelector('button'),\n    status = document.querySelector('output'),\n    canvas = document.createElement('canvas')\n  canvas.width = 320\n  canvas.height = 180\n  const ctx = canvas.getContext('2d'),\n    stream = canvas.captureStream(0),\n    track = stream.getVideoTracks()[0]\n  video.muted = true\n  video.playsInline = true\n  video.srcObject = stream\n  let frame = 0,\n    phase = 0,\n    last = 0,\n    raf = 0,\n    initial = true\n  const palette = ['#86b9b0', '#dbb47d', '#98abd7', '#c49fbb', '#b5bd84', '#8ab9cf']\n  const draw = () => {\n    ctx.fillStyle = palette[settings.index % palette.length]\n    ctx.fillRect(0, 0, 320, 180)\n    ctx.fillStyle = '#f4e8ba'\n    ctx.beginPath()\n    ctx.arc(250, 42, 20, 0, Math.PI * 2)\n    ctx.fill()\n    ctx.fillStyle = '#355d68'\n    ctx.beginPath()\n    ctx.moveTo(0, 150)\n    for (let x = 0; x <= 320; x += 8) ctx.lineTo(x, 125 + 20 * Math.sin(x / 60 + phase))\n    ctx.lineTo(320, 180)\n    ctx.lineTo(0, 180)\n    ctx.fill()\n    ctx.fillStyle = '#f7f5e9'\n    ctx.beginPath()\n    ctx.arc(40 + ((phase * 35) % 240), 80, 12, 0, Math.PI * 2)\n    ctx.fill()\n    ctx.font = '14px system-ui'\n    ctx.fillText('CODE SAMPLE ' + (settings.index + 1), 12, 24)\n    track.requestFrame()\n    document.body.dataset.frames = String(++frame)\n    document.body.dataset.phase = phase.toFixed(3)\n  }\n  const render = (now) => {\n    if (video.paused || initial) return\n    phase += last ? Math.min(0.1, (now - last) / 1000) : 0\n    last = now\n    draw()\n    raf = requestAnimationFrame(render)\n  }\n  const notify = () => {\n    button.textContent = video.paused ? '샘플 재생' : '샘플 일시정지'\n    status.textContent = video.paused ? '코드 생성 샘플 · 정지' : '코드 생성 샘플 · 재생 중'\n    parent.postMessage(\n      {\n        channel: 'motion-lab-cc0-code-sample-v1',\n        kind: 'playing',\n        index: settings.index,\n        playing: !video.paused,\n      },\n      '*',\n    )\n  }\n  video.addEventListener('play', () => {\n    notify()\n    if (!initial) {\n      cancelAnimationFrame(raf)\n      last = 0\n      raf = requestAnimationFrame(render)\n    }\n  })\n  video.addEventListener('pause', () => {\n    cancelAnimationFrame(raf)\n    last = 0\n    notify()\n  })\n  video.addEventListener(\n    'loadeddata',\n    () => {\n      if (initial) {\n        initial = false\n        video.pause()\n        document.body.dataset.ready = 'true'\n        notify()\n      }\n    },\n    { once: true },\n  )\n  button.addEventListener('click', () => {\n    if (initial) return\n    if (video.paused)\n      video.play().catch((e) => {\n        status.textContent = e.name\n      })\n    else video.pause()\n  })\n  addEventListener('message', (e) => {\n    if (\n      e.source !== parent ||\n      e.origin !== 'null' ||\n      e.data?.channel !== 'motion-lab-cc0-code-sample-v1' ||\n      e.data?.kind !== 'selection'\n    )\n      return\n    if (!e.data.active) video.pause()\n  })\n  addEventListener(\n    'pagehide',\n    () => {\n      cancelAnimationFrame(raf)\n      stream.getTracks().forEach((t) => t.stop())\n    },\n    { once: true },\n  )\n  draw()\n  video.play().catch((e) => {\n    status.textContent = e.name\n  })\n})({&quot;index&quot;:1});</script></html>\" style=\"border:0\"></iframe>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://public.codepenassets.com/js/prefixfree-1.0.7.min.js\"></script>",
+          "after": "",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js\"></script>",
+          "after": "<script src=\"__MOTION_RUNTIME_PREFIX__/__responsive_vendors__/jquery-2.1.3/jquery.min.js\"></script>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "if (y >= top) {",
+          "after": "if (y > top) {",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "Scroll Down for lyrics",
+          "after": "Scroll Down for sample notes",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<section class=\"post\">\n\t<!--http://www.azlyrics.com/lyrics/katebush/runningupthathill.html-->\n\t<p>\"If I only could, I'd be running up that hill.\nIf I only could, I'd be running up that hill.\"</p>\n\t<p>It doesn't hurt me.\nDo you want to feel how it feels?\nDo you want to know that it doesn't hurt me?\nDo you want to hear about the deal that I'm making?\nYou, it's you and me.</p>\n\t<p>And if I only could,\nI'd make a deal with God,\nAnd I'd get him to swap our places,\nBe running up that road,\nBe running up that hill,\nBe running up that building.\nIf I only could, oh...</p>\n\t<p>You don't want to hurt me,\nBut see how deep the bullet lies.\nUnaware I'm tearing you asunder.\nOoh, there is thunder in our hearts.</p>\n\t<p>Is there so much hate for the ones we love?\nTell me, we both matter, don't we?\nYou, it's you and me.\nIt's you and me won't be unhappy.</p>\n\t<p>And if I only could,\nI'd make a deal with God,\nAnd I'd get him to swap our places,\nBe running up that road,\nBe running up that hill,\nBe running up that building,\nSay, if I only could, oh...</p>\n\t<p>You,\nIt's you and me,\nIt's you and me won't be unhappy.</p>\n\t<p>\"C'mon, baby, c'mon darling,\nLet me steal this moment from you now.\nC'mon, angel, c'mon, c'mon, darling,\nLet's exchange the experience, oh...\"</p>\n\t<p>And if I only could,\nI'd make a deal with God,\nAnd I'd get him to swap our places,\nBe running up that road,\nBe running up that hill,\nWith no problems.</p>\n\t<p>And if I only could,\nI'd make a deal with God,\nAnd I'd get him to swap our places,\nBe running up that road,\nBe running up that hill,\nWith no problems.</p>\n\t<p>And if I only could,\nI'd make a deal with God,\nAnd I'd get him to swap our places,\nBe running up that road,\nBe running up that hill,\nWith no problems.</p>\n\t<p>If I only could\nBe running up that hill\nWith no problems...</p>\n\t<p>\"If I only could, I'd be running up that hill.\nIf I only could, I'd be running up that hill.\"</p>\n</section>",
+          "after": "<section class=\"post\">\n\t\n\t<p>A motion study begins with a clear layout and a small, observable transition. This page uses independently written sample notes instead of original song lyrics.</p>\n\t<p>Scroll down to watch the original full-width player become a fixed sidebar. The scrolling document stays readable while the executable code sample remains available.</p>\n\t<p>The scene inside the player is created by JavaScript and Canvas. It is not a recovered recording or a screenshot of the original video.</p>\n\t<p>Use the sample play button to advance the actual media element. Pause it to compare the current layout without a changing background.</p>\n\t<p>Spacing gives the text a stable reading rhythm. The original paragraph hover treatment is preserved so the CSS response can be inspected directly.</p>\n\t<p>The canvas scene is small and only draws while playback is active. This keeps the example useful without starting a collection of hidden animations.</p>\n\t<p>A fixed element and a scrolling article share the viewport. Their relationship changes through the original width and height transitions.</p>\n\t<p>Return to the top of the document to restore the larger player. The comparison at the zero scroll threshold is made reversible in this reconstruction.</p>\n\t<p>This paragraph is a newly written layout sample. No song, recording, original photograph, or lyric excerpt is being reconstructed here.</p>\n\t<p>Try hovering a paragraph while the media is paused. Then resume the sample to observe the same document with live frame updates.</p>\n\t<p>The example remains code-driven in an isolated document. External player APIs and external media origins are not required.</p>\n\t<p>Each section uses the original article styling and the same number of paragraphs. The new content makes the scrolling behavior possible to inspect offline.</p>\n\t<p>End of the independent sample notes. Scroll back to the beginning and compare the full-size and sidebar states once more.</p>\n</section>",
+          "expectedCount": 1
+        }
+      ],
+      "baselineCss": "html,body{width:100%;margin:0;font-family:system-ui,sans-serif}body .post{font-family:system-ui,sans-serif}@media(max-width:600px){h1{font-size:24px}body .post{font-size:16px;padding:.6em}body .post>p{padding:.6em}}",
+      "probe": {
+        "selector": ".video",
+        "action": "native-scroll-code-media",
+        "initialWaitMs": 3500,
+        "settleMs": 600
+      },
+      "notice": "확보한 원본 DOM·CSS 그림·입력 코드를 유지하며 외부 글꼴/reset을 시스템 글꼴과 로컬 baseline으로 바꾸고 콘텐츠 루트만 화면에 맞춰 축소한 재구성 예제입니다. 원본 화면 동일성은 확인하지 못했으며 overflow 숨김이나 콘텐츠 삭제로 통과하지 않습니다. 로컬 기본 margin/padding baseline은 원문 CSS 앞에 배치해 원문에서 선언한 실제 여백과 레이아웃을 보존했습니다. 원문jQuery scroll감지/.aside추가·고정오른쪽40%/player높이480→240/제목opacity/문단hover CSS를 보존하고 공식jQuery2.1.3 MIT 동일bytes를자체보관했습니다. 원래y>=top(0) 비교로맨위에서도축소상태가남던동작은y>top으로보강해복귀가능하게했습니다. 독점YouTube영상은새CC0 Canvas생성stream을실제video로실행하는명시적샘플로대체하며 원래노래가사13문단은새독립샘플노트13문단으로바꿨습니다. 원본영상/가사복구를주장하지않고원래제작자/license는보존합니다. 영상샘플은동일allow-scripts nested격리·320x180/실제재생중수동requestFrame만사용하고 좁은sidebar에서자체control만줄바꿈해보이게합니다. 외부origin/권한추가없으며전체Preview를녹화영상으로바꾸지않습니다. 원본시각동일성미검증입니다.",
+      "authoredSupport": {
+        "kind": "source-scroll-sidebar-with-explicit-code-media-and-independent-notes",
+        "sampleModuleSha256": "565e519252eb3438a01025da182738cb9d7a53115d1935c6b31b0127ea6bd7fb",
+        "baseSampleSha256": "41f94c6984882908753a6a1a0c9e3c53b563f66069df99897b81c510992c0a3f",
+        "sampleDocumentSha256": "af88151404feea548c8978cb05210702e365cdbb7afd639f04affeeeda607c67",
+        "sampleLicense": "CC0-1.0",
+        "originalVideoRecovered": false,
+        "originalLyricsRendered": false,
+        "paragraphCount": 13,
+        "scrollThresholdComparatorRepair": "y>=top to y>top restores full player at zero"
+      },
+      "runtimeOrigins": [],
+      "vendorAssets": [
+        {
+          "name": "jquery",
+          "localPath": "content/reconstruction-dependencies/jquery-2.1.3/jquery.min.js",
+          "sha256": "2051d61446d4dbffb03727031022a08c84528ab44d203a7669c101e5fbdd5515",
+          "byteLength": 84355,
+          "version": "2.1.3",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/jquery/-/jquery-2.1.3.tgz",
+          "path": "/__responsive_vendors__/jquery-2.1.3/jquery.min.js"
+        },
+        {
+          "name": "jquery",
+          "localPath": "content/reconstruction-dependencies/jquery-2.1.3/LICENSE.txt",
+          "sha256": "44254c9a91a4647b9192584f17b2d27bf43696ba1ea16b0e88ac7bd6bf0780f1",
+          "byteLength": 1099,
+          "version": "2.1.3",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/jquery/-/jquery-2.1.3.tgz",
+          "path": "/__responsive_vendors__/jquery-2.1.3/LICENSE.txt"
+        }
+      ]
+    }
+  ]
+}

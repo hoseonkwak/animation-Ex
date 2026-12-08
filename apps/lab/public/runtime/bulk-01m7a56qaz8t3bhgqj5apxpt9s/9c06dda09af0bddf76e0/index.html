@@ -1,0 +1,525 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m7a56qaz8t3bhgqj5apxpt9s/9c06dda09af0bddf76e0/"><!-- Source and license: /runtime/bulk-01m7a56qaz8t3bhgqj5apxpt9s/9c06dda09af0bddf76e0/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>🔥Fiery Hot Flames of Fiery Flaming Fire 🔥</title>
+
+    <link rel="canonical" href="https://codepen.io/ste-vg/pen/MReVYj">
+  
+  
+  
+  
+<style>
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+* {
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
+}
+
+body {
+  background-color: lightgray;
+}
+
+#canvas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  cursor: pointer;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="native-fire-v71">html,body{margin:0;width:100%;height:100%;overflow:hidden}#canvas,canvas{display:block;width:100vw;height:100vh}</style><style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <div id="canvas"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 01101110 01010000 01010011 00110010 -->
+  <script src="/runtime/bulk-01m7a56qaz8t3bhgqj5apxpt9s/9c06dda09af0bddf76e0/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m7a56qaz8t3bhgqj5apxpt9s/9c06dda09af0bddf76e0/__gsap_vendor__/MotionPathPlugin.min.js"></script>
+
+
+
+
+    <script id="rendered-js">
+"use strict";
+/*
+MIT License
+
+Copyright (c) 2026 Kwak Motion Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+// Independent limited Canvas backend for this acquired Fire/Ember demo only.
+// Not PIXI source or general PIXI/filter compatibility.
+const NativeFire = (() => {
+  const point = (x = 0, y = x) => ({
+    x,
+    y,
+    set(a, b = a) {
+      this.x = a
+      this.y = b
+    },
+  })
+  class Display {
+    constructor() {
+      this.position = point()
+      this.scale = point(1)
+      this.pivot = point()
+      this.alpha = 1
+      this.filters = []
+    }
+    get x() {
+      return this.position.x
+    }
+    set x(v) {
+      this.position.x = v
+    }
+    get y() {
+      return this.position.y
+    }
+    set y(v) {
+      this.position.y = v
+    }
+    get scaleX() {
+      return this.scale.x
+    }
+    set scaleX(v) {
+      this.scale.x = v
+    }
+    get scaleY() {
+      return this.scale.y
+    }
+    set scaleY(v) {
+      this.scale.y = v
+    }
+  }
+  class Container extends Display {
+    constructor() {
+      super()
+      this.children = []
+    }
+    addChild(o) {
+      this.children.push(o)
+      return o
+    }
+    removeChild(o) {
+      const i = this.children.indexOf(o)
+      if (i >= 0) this.children.splice(i, 1)
+      return o
+    }
+  }
+  class Graphics {
+    lineStyle() {}
+    beginFill(color) {
+      this.color = '#' + color.toString(16).padStart(6, '0')
+    }
+    drawCircle(x, y, r) {
+      this.radius = r
+    }
+    endFill() {}
+  }
+  class Sprite extends Display {
+    constructor(texture) {
+      super()
+      this.texture = texture
+      this.anchor = point()
+    }
+  }
+  class Profile {
+    constructor(...args) {
+      this.args = args
+    }
+  }
+  function draw(ctx, o) {
+    ctx.save()
+    ctx.translate(o.x, o.y)
+    ctx.scale(o.scale.x, o.scale.y)
+    ctx.translate(-o.pivot.x, -o.pivot.y)
+    ctx.globalAlpha *= o.alpha
+    if (o.texture) {
+      const t = o.texture
+      ctx.fillStyle = t.color
+      ctx.beginPath()
+      ctx.arc(
+        (0.5 - o.anchor.x) * t.radius * 2,
+        (0.5 - o.anchor.y) * t.radius * 2,
+        t.radius,
+        0,
+        Math.PI * 2,
+      )
+      ctx.fill()
+    } else for (const c of o.children || []) draw(ctx, c)
+    ctx.restore()
+  }
+  class Application {
+    constructor(w, h, options) {
+      this.view = document.createElement('canvas')
+      this.stage = new Container()
+      this.frame = 0
+      const canvas = this.view,
+        ctx = canvas.getContext('2d'),
+        layer = document.createElement('canvas'),
+        lc = layer.getContext('2d')
+      this.renderer = {
+        generateTexture: (g) => ({ color: g.color, radius: g.radius }),
+        resize: (w, h) => {
+          canvas.width = w
+          canvas.height = h
+          layer.width = w
+          layer.height = h
+        },
+        kind: 'independent-native-canvas-source-specific',
+      }
+      this.renderer.resize(w, h)
+      const color = '#' + options.backgroundColor.toString(16).padStart(6, '0')
+      const render = () => {
+        this.frame++
+        ctx.globalAlpha = 1
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        const origin = this.stage.children[0],
+          flames = origin?.children.find((c) => c.children?.some((f) => f.filters.length === 3))
+        if (origin && flames) {
+          for (const child of flames.children) {
+            if (child.filters.length === 3 && child.children.length === 2) {
+              lc.setTransform(1, 0, 0, 1, 0, 0)
+              lc.clearRect(0, 0, layer.width, layer.height)
+              lc.save()
+              lc.translate(origin.x, origin.y)
+              lc.scale(origin.scale.x, origin.scale.y)
+              lc.translate(flames.x, flames.y)
+              lc.scale(flames.scale.x, flames.scale.y)
+              lc.translate(child.x, child.y)
+              lc.scale(child.scale.x, child.scale.y)
+              lc.translate(-child.pivot.x, -child.pivot.y)
+              draw(lc, child.children[0])
+              lc.globalCompositeOperation = 'destination-out'
+              draw(lc, child.children[1])
+              lc.restore()
+              ctx.save()
+              ctx.globalCompositeOperation = 'screen'
+              ctx.filter = 'blur(8px)'
+              ctx.globalAlpha = 0.55
+              ctx.drawImage(layer, 0, 0)
+              ctx.filter = 'none'
+              ctx.globalAlpha = 1
+              ctx.drawImage(layer, 0, 0)
+              ctx.restore()
+            } else {
+              ctx.save()
+              ctx.translate(origin.x, origin.y)
+              ctx.scale(flames.scale.x, flames.scale.y)
+              draw(ctx, child)
+              ctx.restore()
+            }
+          }
+        } else draw(ctx, this.stage)
+        requestAnimationFrame(render)
+      }
+      requestAnimationFrame(render)
+    }
+  }
+  return {
+    Application,
+    Container,
+    Graphics,
+    Sprite,
+    filters: { AdvancedBloomFilter: Profile, PixelateFilter: Profile, VoidFilter: Profile },
+    BLEND_MODES: { SCREEN: 'screen' },
+  }
+})()
+
+let pixelate = false;
+let background = false;
+class Ember {
+    constructor(colors, app, pixelate = false) {
+        this.emberBlobs = [];
+        this.embers = new NativeFire.Container();
+        if (pixelate) {
+            this.embers.filters = [new NativeFire.filters.PixelateFilter()];
+        }
+        colors.map(color => {
+            var circle = new NativeFire.Graphics();
+            circle.lineStyle(0);
+            circle.beginFill(color, 1);
+            circle.drawCircle(0, 0, 10);
+            circle.endFill();
+            this.emberBlobs.push(app.renderer.generateTexture(circle));
+        });
+        setInterval(() => {
+            this.addEmber();
+        }, 300);
+    }
+    stoke() {
+        let amount = 40 + Math.round(Math.random() * 20);
+        for (let i = 0; i < amount; i++) {
+            this.addEmber();
+        }
+    }
+    makeBlob() {
+        let texture = this.emberBlobs[Math.floor(Math.random() * this.emberBlobs.length)];
+        let blob = new NativeFire.Sprite(texture);
+        blob.anchor.set(0.5);
+        let scaleScale = Math.random();
+        blob.scale.set(0.4 * scaleScale, .5 * scaleScale);
+        return blob;
+    }
+    addEmber() {
+        let time = this.time * (0.3 + (Math.random() * 0.6));
+        let blob = this.makeBlob();
+        this.embers.addChild(blob);
+        let bezier = [
+            {
+                x: (Math.random() * 100) - 50,
+                y: -100
+            },
+            {
+                x: Math.random() * 200 - 100,
+                y: -100 + Math.random() * -20
+            },
+            {
+                x: Math.random() * 200 - 100,
+                y: -100 + (Math.random() * -50)
+            },
+            {
+                x: Math.random() * 200 - 100,
+                y: -200 + (Math.random() * -50)
+            },
+            {
+                x: Math.random() * 300 - 150,
+                y: -250 + (Math.random() * -100)
+            },
+            { x: Math.random() * 500 - 250,
+                y: -500 + (Math.random() * -150)
+            }
+        ];
+        TweenMax.to(blob, time / 2, { delay: time / 2, ease: Power1.easeOut, alpha: 0 });
+        TweenMax.to(blob.position, time, {
+            ease: Power1.easeOut,
+            motionPath: {path:bezier,curviness:1},
+            onComplete: () => {
+                this.embers.removeChild(blob);
+                blob = null;
+            }
+        });
+    }
+    get time() {
+        return 2 + Math.random() * 1.5;
+    }
+}
+class Fire {
+    constructor(color, app, pixelate = false) {
+        this.flame = new NativeFire.Container();
+        this.cutout = new NativeFire.Container();
+        this.fire = new NativeFire.Container();
+        this.flame.addChild(this.fire);
+        this.flame.addChild(this.cutout);
+        this.fire.alpha = 0.7;
+        var circle = new NativeFire.Graphics();
+        circle.lineStyle(0);
+        circle.beginFill(color, 1);
+        circle.drawCircle(0, 0, 35);
+        circle.endFill();
+        this.fireBlob = app.renderer.generateTexture(circle);
+        var cutoutCircle = new NativeFire.Graphics();
+        cutoutCircle.lineStyle(0);
+        cutoutCircle.beginFill(0x000000, 1);
+        cutoutCircle.drawCircle(0, 0, 40);
+        cutoutCircle.endFill();
+        this.cutoutBlob = app.renderer.generateTexture(cutoutCircle);
+        let filters = {
+            bloom: new NativeFire.filters.AdvancedBloomFilter(0.45, 0.5, 0.5),
+            pixel: pixelate ? new NativeFire.filters.PixelateFilter() : new NativeFire.filters.VoidFilter(),
+            void: new NativeFire.filters.VoidFilter()
+        };
+        this.flame.filters = [filters.bloom, filters.pixel, filters.void];
+        this.flame.filters[this.flame.filters.length - 1].blendMode = NativeFire.BLEND_MODES.SCREEN;
+        setInterval(() => {
+            this.addFlame();
+            this.addCutout(Math.random() > .5 ? true : false);
+        }, 50);
+    }
+    makeBlob(texture) {
+        let blob = new NativeFire.Sprite(texture);
+        blob.anchor.set(0.5);
+        return blob;
+    }
+    addCutout(left) {
+        let time = this.time * (0.7 + (Math.random() * 0.2));
+        let blob = this.makeBlob(this.cutoutBlob);
+        this.cutout.addChild(blob);
+        let scale = [
+            1,
+            0.75 + (Math.random() * 1)
+        ];
+        blob.position.x = (130 + (Math.random() * 50)) * (left ? -1 : 1);
+        let targetX = (5 + (Math.random() * 60)) * (left ? -1 : 1);
+        blob.scale.set(scale[0]);
+        TweenMax.to(blob, time, { ease: Power1.easeIn,  x: targetX, y: -270, scaleX: scale[1], scaleY: scale[1] , onComplete: () => {
+                this.cutout.removeChild(blob);
+                blob = null;
+            } });
+    }
+    addFlame() {
+        let time = this.time;
+        let blob = this.makeBlob(this.fireBlob);
+        this.fire.addChild(blob);
+        let scale = [
+            1.2 + Math.random(),
+            0.5 + Math.random()
+        ];
+        let bezier = [
+            {
+                x: 0,
+                y: 0
+            },
+            {
+                x: Math.random() * 100 - 50,
+                y: Math.random() * -20
+            },
+            {
+                x: Math.random() * 100 - 50,
+                y: Math.random() * -50 + -50
+            },
+            { x: 0,
+                y: -150 + Math.random() * -100
+            }
+        ];
+        blob.scale.set(scale[0]);
+        TweenMax.to(blob, time, { ease: Power1.easeIn, motionPath: {path:bezier,curviness:1}, ease: Power0.easeOut });
+        TweenMax.to(blob, time, {  scaleX: scale[1], scaleY: scale[1] , onComplete: () => {
+                this.fire.removeChild(blob);
+                blob = null;
+            } });
+    }
+    get time() {
+        return 1 + Math.random() * .4;
+    }
+    set y(y) { this.flame.position.y = y; }
+    ;
+    set x(x) { this.flame.position.x = x; }
+    ;
+    set scale(s) { this.flame.scale.set(s); }
+    ;
+}
+class Stage {
+    constructor(canvas, pixelate = false, background = false) {
+        this.flames = [];
+        this.onResize = function () {
+            this.app.renderer.resize(window.innerWidth, window.innerHeight);
+            this.stage.position.x = window.innerWidth / 2;
+            this.stage.position.y = window.innerHeight * 0.75;
+        };
+        this.add = function (element, container = this.stage) {
+            container.addChild(element);
+        };
+        this.remove = function (element, container = this.stage) {
+            container.removeChild(element);
+        };
+        this.app = new NativeFire.Application(window.innerWidth, window.innerHeight, { antialias: true, backgroundColor: background ? 0x0f0f0f : 0x11111D });
+        canvas.appendChild(this.app.view);
+        this.stage = new NativeFire.Container();
+        this.flamesContainer = new NativeFire.Container();
+        /* Original false optional background branch omitted: no stockassets. */
+        this.add(this.stage, this.app.stage);
+        this.add(this.flamesContainer);
+        this.flamesContainer.scale.set(0.75);
+        let flames = [
+            { color: 0xE23B00, scale: 1, offset: -30 },
+            { color: 0xFE8200, scale: 1, offset: -10 },
+            { color: 0xFBE416, scale: 0.9, offset: 10 },
+            { color: 0xFDFDB4, scale: 0.7, offset: 30 }
+        ];
+        let ember = new Ember([0xFE9C00, 0xFEA600, 0xE27100], this.app, pixelate);
+        this.add(ember.embers, this.flamesContainer);
+        flames.map((settings) => {
+            let fire = new Fire(settings.color, this.app, pixelate);
+            this.flames.push(fire);
+            fire.y = settings.offset;
+            fire.scale = settings.scale;
+            fire.flame.pivot.set(0, 10);
+            this.add(fire.flame, this.flamesContainer);
+        });
+        this.onResize();
+        let f = this.flames.map(fire => fire.flame);
+        f.pop();
+        this.stokeAnimation = new TimelineMax();
+        this.stokeAnimation.to(f, 0.3, { ease: Power2.easeOut,  scaleY: 1.2, scaleX: 1.15  });
+        this.stokeAnimation.to(f, 1.4, { ease: Bounce.easeOut,  scaleY: 1, scaleX: 1  });
+        this.stokeAnimation.pause(0);
+        window.addEventListener('resize', e => { this.onResize(); });
+        window.addEventListener('click', e => {
+            ember.stoke();
+            this.stokeAnimation.restart();
+        });
+    }
+}
+let stage = new Stage(document.getElementById('canvas'), pixelate, background);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

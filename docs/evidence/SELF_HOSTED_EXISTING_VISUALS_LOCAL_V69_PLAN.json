@@ -1,0 +1,150 @@
+{
+  "checkedAt": "2026-12-08T23:34:48.664Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m7a77srek24h4acnwnjs12ke",
+      "title": "Sequence.js &#8211; Basic Parallax Theme",
+      "kind": "adapted-original",
+      "sourceSignature": "d7fc94d26e7745026a506a8f7738ebd17f32490ca6a74c0309039386a927bad4",
+      "baseVersion": "a064c1a14762d2a37487",
+      "baseArtifactSha256": "a7e9f278c954ec9b40d05fafcc058c92e1587db8f705b7f4c03edb9cc081739d",
+      "sourceCanonicalUrl": "https://codepen.io/IanLunn/pen/KdpBgq",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래3단계 테마 DOM/title·description의 순차CSS등장/퇴장·배경패럴랙스위치·prev/next/pager를 유지한 재구성 예제이며 원본 화면 동일성 미검증입니다. 원래 Sequence.js2.1 실행패키지는 확보하지 못해 전부 제외하고 독립 제작 MIT native step controller로 대체했습니다(Sequence.js소스/동일API/성능재현으로 주장하지 않음). 뒤로가기 방향·wrap·pager·Arrow키·수평swipe를 새코드로 연결하며 URL문서재탐색이 없습니다. 원래pattern/logo는 자체CC0 청색기하패턴/화살표로 전체 대체, 원본테마/제작자/패턴참고 링크와원문MIT는 유지하고 실제런타임은 자체컨트롤러라고 표시합니다. 외부font는 시스템서체로대체합니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [
+          "https://assets.codepen.io/154/imagesloaded.pkgd.min.js",
+          "https://assets.codepen.io/154/hammer.min.js",
+          "https://assets.codepen.io/154/sequence.min.2.1.0.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "var mySequence = sequence(sequenceElement, options);",
+            "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Independently authored native controller. Sequence.js library is not included.\n;(() => {\n  const root = document.getElementById('sequence')\n  const steps = [...root.querySelectorAll('.seq-canvas>li')]\n  const pages = [...root.querySelectorAll('.seq-pagination a')]\n  let index = 0,\n    busy = false,\n    down = null\n  const settle = () => {\n    steps.forEach((s, i) => {\n      s.hidden = i !== index\n      s.classList.remove('seq-out')\n      s.setAttribute('aria-hidden', String(i !== index))\n    })\n    root.dataset.transition = 'idle'\n    busy = false\n  }\n  const mark = () => {\n    root.classList.remove('seq-step1', 'seq-step2', 'seq-step3')\n    root.classList.add('seq-step' + (index + 1))\n    root.dataset.activeStep = String(index + 1)\n    pages.forEach((p, i) => {\n      p.parentElement.classList.toggle('seq-current', i === index)\n      if (i === index) p.setAttribute('aria-current', 'step')\n      else p.removeAttribute('aria-current')\n    })\n  }\n  const go = (target, direction) => {\n    target = (target + steps.length) % steps.length\n    if (busy || target === index) return\n    busy = true\n    const old = steps[index],\n      next = steps[target]\n    root.classList.toggle('seq-reversed', direction < 0)\n    root.dataset.direction = direction < 0 ? 'backward' : 'forward'\n    root.dataset.transition = 'running'\n    next.classList.remove('seq-in', 'seq-out')\n    next.hidden = false\n    next.setAttribute('aria-hidden', 'false')\n    // Force only the real layout's initial position before allowing native CSS transition.\n    next.getBoundingClientRect()\n    index = target\n    mark()\n    old.classList.remove('seq-in')\n    old.classList.add('seq-out')\n    requestAnimationFrame(() => {\n      next.classList.add('seq-in')\n      setTimeout(settle, 1050)\n    })\n  }\n  root.querySelector('.seq-next').addEventListener('click', () => go(index + 1, 1))\n  root.querySelector('.seq-prev').addEventListener('click', () => go(index - 1, -1))\n  pages.forEach((p, i) =>\n    p.addEventListener('click', (e) => {\n      e.preventDefault()\n      go(i, i < index ? -1 : 1)\n    }),\n  )\n  root.addEventListener('keydown', (e) => {\n    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {\n      e.preventDefault()\n      go(index + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1)\n    }\n  })\n  root.querySelector('.seq-screen').addEventListener('pointerdown', (e) => {\n    down = { x: e.clientX, y: e.clientY, id: e.pointerId }\n  })\n  root.querySelector('.seq-screen').addEventListener('pointerup', (e) => {\n    if (!down || e.pointerId !== down.id) return\n    const x = e.clientX - down.x,\n      y = e.clientY - down.y\n    down = null\n    if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.4)\n      go(index + (x < 0 ? 1 : -1), x < 0 ? 1 : -1)\n  })\n  mark()\n  settle()\n})()\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "@import url(https://fonts.googleapis.com/css?family=Droid+Sans:400,700|Cabin);",
+            "after": "/* Original externalfonts omitted: system sans-serif. */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Powered by Sequence.js</span>",
+            "after": "원본 테마: Sequence.js · 자체 컨트롤러</span>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Dark Sharp Edges</a> background pattern by",
+            "after": "원본 참고: Dark Sharp Edges</a> background pattern by",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div id=\"sequence\" class=\"seq\">",
+            "after": "<div id=\"sequence\" class=\"seq\" tabindex=\"0\" aria-label=\"3단계 패럴랙스 테마 재구성\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"native-sequence-v69\">html,body{margin:0;max-width:100%;font-family:Arial,sans-serif}.seq,.seq p{font-family:Arial,sans-serif}.seq [hidden]{display:none!important}.seq .seq-canvas>li{pointer-events:none}.seq .seq-canvas>li.seq-in{pointer-events:auto}.seq.seq-reversed .seq-canvas>li:not(.seq-in):not(.seq-out) .seq-title,.seq.seq-reversed .seq-canvas>li:not(.seq-in):not(.seq-out) .seq-description{transform:translateX(-100%) translateZ(0)}.seq.seq-reversed .seq-out .seq-title,.seq.seq-reversed .seq-out .seq-description{transform:translateX(100%) translateZ(0)}.seq .seq-nav{box-sizing:border-box;left:0}.seq .seq-screen{touch-action:pan-y}.seq-banner{font:13px Arial,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px}.seq-banner img{width:24px;height:24px;vertical-align:middle}.seq-banner a{display:inline-block;max-width:100%;overflow-wrap:anywhere}small{font-size:12px;line-height:1.5}a:focus-visible,button:focus-visible{outline:2px solid #e5ba59;outline-offset:3px}</style></head>",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png",
+              "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/pattern.svg",
+              "sha256": "7043b4e4fc7f80eb9f4ea14c2ff94d471f5a60c464b0925f269a653a38a21963",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independent-geometric-blue-repeat-pattern"
+            },
+            {
+              "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png",
+              "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/icon.svg",
+              "sha256": "a1012c1f77bac2dfdd4c655b2861d7b0ff14f1bca438fbada3c7eab8883aac29",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independent-arrow-icon"
+            }
+          ]
+        },
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png",
+            "role": "pattern",
+            "aliases": [
+              "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png",
+            "role": "pattern",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png"
+            ],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredSupport": {
+        "kind": "independent-native-step-controller-not-Sequence-library",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-sequence-controller-v69/controller.js",
+        "sha256": "9373458296a7cfdf62f4b78472ff4d509d149de83e0cd0362351ddecba9ab0b9",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-sequence-controller-v69/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      },
+      "authoredTextureSamples": {
+        "author": "Kwak Motion Lab",
+        "licenseCode": "CC0-1.0",
+        "sourceImagesCopied": false,
+        "assets": [
+          {
+            "sourceUrl": "https://raw.githubusercontent.com/SequenceJS/parallax-basic/581c100405482a7212b476d08b184c11ac0b204e/images/footer_lodyas-blue.png",
+            "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/pattern.svg",
+            "sha256": "7043b4e4fc7f80eb9f4ea14c2ff94d471f5a60c464b0925f269a653a38a21963",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "independent-geometric-blue-repeat-pattern"
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/154/logo-sequence-small.png",
+            "file": "content/reconstruction-dependencies/authored-sequence-controller-v69/icon.svg",
+            "sha256": "a1012c1f77bac2dfdd4c655b2861d7b0ff14f1bca438fbada3c7eab8883aac29",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "independent-arrow-icon"
+          }
+        ]
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-08T23:36:41.652Z"
+}

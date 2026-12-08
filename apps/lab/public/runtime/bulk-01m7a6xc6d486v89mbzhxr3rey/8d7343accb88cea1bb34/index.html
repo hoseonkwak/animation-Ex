@@ -1,0 +1,516 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a6xc6d486v89mbzhxr3rey/8d7343accb88cea1bb34/"><!-- Source and license: /runtime/bulk-01m7a6xc6d486v89mbzhxr3rey/8d7343accb88cea1bb34/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Unobtrusive Video</title>
+
+    <link rel="canonical" href="https://codepen.io/carpenumidium/pen/dYYwQp">
+  
+  
+  
+  
+<style>
+
+
+html {
+	box-sizing: border-box;
+	font-family: "droid sans", sans-serif;
+	}
+* {
+	box-sizing: inherit;
+	margin: 0;
+	padding: 0;
+	position: relative;
+	}
+
+section + section {
+	margin-top: 1em;
+	}
+
+.video {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 100%;
+	transition: .5s;
+	z-index: 5;
+	}
+.aside {
+	position: fixed;
+	width: 40%;
+	}
+h1 {
+	padding: 1em;
+	transition: opacity .5s;
+	}
+.vid-wrap {
+	height: 480px;
+	background-color: hsl(0,0%,10%);
+	transition: .5s;
+	}
+.vid-wrap > iframe {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+	width: 100%;
+	height: 100%;
+	max-width: 854px;
+	}
+.aside .vid-wrap {
+	height: 240px;
+	}
+.aside h1 {
+	opacity: 0;
+	}
+
+.post {
+	top: calc(480px + 6em);
+	padding: 1em;
+	width: 60%;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 1.2em;
+	}
+.post > p + p {
+	margin-top: 1em;
+	}
+.post > p {
+	line-height: 1.5;
+	transition: background-color .5s;
+	padding: 1em;
+	}
+.post > p:hover {
+	background-color: hsla(18,100%,70%,.5)
+	}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%;margin:0;font-family:system-ui,sans-serif}body .post{font-family:system-ui,sans-serif}@media(max-width:600px){h1{font-size:24px}body .post{font-size:16px;padding:.6em}body .post>p{padding:.6em}}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <section class="video">
+	<h1>Scroll Down for sample notes</h1>
+	<div class="vid-wrap">
+	<iframe title="자체 코드 샘플 · 원본영상 미복구" sandbox="allow-scripts" srcdoc="<!doctype html><html lang=&quot;ko&quot;><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#1e303b;color:#edf4f5;font:12px system-ui}body{display:flex;flex-direction:column;padding:6px;gap:4px}p{margin:0;font-size:clamp(6px,1.8vw,11px)}video{display:block;width:100%;flex:1;min-height:0;object-fit:contain;background:#1e303b}footer{display:flex;align-items:center;gap:8px}button{font:inherit;background:#eef5ef;color:#234451;border:0;border-radius:6px;padding:4px 8px}output{font-size:10px}footer{flex-wrap:wrap;gap:4px}button{font-size:clamp(8px,4vw,12px)}output{font-size:clamp(6px,3vw,10px)}</style><p>재제작 · 원본 영상 미복구 · 자체 코드 샘플 2</p><video muted playsinline controls></video><footer><button type=&quot;button&quot;>샘플 준비 중</button><output></output></footer><script>(function installResponsiveCodeVideoSampleV1(settings) {
+  const video = document.querySelector('video'),
+    button = document.querySelector('button'),
+    status = document.querySelector('output'),
+    canvas = document.createElement('canvas')
+  canvas.width = 320
+  canvas.height = 180
+  const ctx = canvas.getContext('2d'),
+    stream = canvas.captureStream(0),
+    track = stream.getVideoTracks()[0]
+  video.muted = true
+  video.playsInline = true
+  video.srcObject = stream
+  let frame = 0,
+    phase = 0,
+    last = 0,
+    raf = 0,
+    initial = true
+  const palette = ['#86b9b0', '#dbb47d', '#98abd7', '#c49fbb', '#b5bd84', '#8ab9cf']
+  const draw = () => {
+    ctx.fillStyle = palette[settings.index % palette.length]
+    ctx.fillRect(0, 0, 320, 180)
+    ctx.fillStyle = '#f4e8ba'
+    ctx.beginPath()
+    ctx.arc(250, 42, 20, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#355d68'
+    ctx.beginPath()
+    ctx.moveTo(0, 150)
+    for (let x = 0; x <= 320; x += 8) ctx.lineTo(x, 125 + 20 * Math.sin(x / 60 + phase))
+    ctx.lineTo(320, 180)
+    ctx.lineTo(0, 180)
+    ctx.fill()
+    ctx.fillStyle = '#f7f5e9'
+    ctx.beginPath()
+    ctx.arc(40 + ((phase * 35) % 240), 80, 12, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.font = '14px system-ui'
+    ctx.fillText('CODE SAMPLE ' + (settings.index + 1), 12, 24)
+    track.requestFrame()
+    document.body.dataset.frames = String(++frame)
+    document.body.dataset.phase = phase.toFixed(3)
+  }
+  const render = (now) => {
+    if (video.paused || initial) return
+    phase += last ? Math.min(0.1, (now - last) / 1000) : 0
+    last = now
+    draw()
+    raf = requestAnimationFrame(render)
+  }
+  const notify = () => {
+    button.textContent = video.paused ? '샘플 재생' : '샘플 일시정지'
+    status.textContent = video.paused ? '코드 생성 샘플 · 정지' : '코드 생성 샘플 · 재생 중'
+    parent.postMessage(
+      {
+        channel: 'motion-lab-cc0-code-sample-v1',
+        kind: 'playing',
+        index: settings.index,
+        playing: !video.paused,
+      },
+      '*',
+    )
+  }
+  video.addEventListener('play', () => {
+    notify()
+    if (!initial) {
+      cancelAnimationFrame(raf)
+      last = 0
+      raf = requestAnimationFrame(render)
+    }
+  })
+  video.addEventListener('pause', () => {
+    cancelAnimationFrame(raf)
+    last = 0
+    notify()
+  })
+  video.addEventListener(
+    'loadeddata',
+    () => {
+      if (initial) {
+        initial = false
+        video.pause()
+        document.body.dataset.ready = 'true'
+        notify()
+      }
+    },
+    { once: true },
+  )
+  button.addEventListener('click', () => {
+    if (initial) return
+    if (video.paused)
+      video.play().catch((e) => {
+        status.textContent = e.name
+      })
+    else video.pause()
+  })
+  addEventListener('message', (e) => {
+    if (
+      e.source !== parent ||
+      e.origin !== 'null' ||
+      e.data?.channel !== 'motion-lab-cc0-code-sample-v1' ||
+      e.data?.kind !== 'selection'
+    )
+      return
+    if (!e.data.active) video.pause()
+  })
+  addEventListener(
+    'pagehide',
+    () => {
+      cancelAnimationFrame(raf)
+      stream.getTracks().forEach((t) => t.stop())
+    },
+    { once: true },
+  )
+  draw()
+  video.play().catch((e) => {
+    status.textContent = e.name
+  })
+})({&quot;index&quot;:1});</script></html>" style="border:0"></iframe>
+	</div>
+</section>
+<section class="post">
+	
+	<p>A motion study begins with a clear layout and a small, observable transition. This page uses independently written sample notes instead of original song lyrics.</p>
+	<p>Scroll down to watch the original full-width player become a fixed sidebar. The scrolling document stays readable while the executable code sample remains available.</p>
+	<p>The scene inside the player is created by JavaScript and Canvas. It is not a recovered recording or a screenshot of the original video.</p>
+	<p>Use the sample play button to advance the actual media element. Pause it to compare the current layout without a changing background.</p>
+	<p>Spacing gives the text a stable reading rhythm. The original paragraph hover treatment is preserved so the CSS response can be inspected directly.</p>
+	<p>The canvas scene is small and only draws while playback is active. This keeps the example useful without starting a collection of hidden animations.</p>
+	<p>A fixed element and a scrolling article share the viewport. Their relationship changes through the original width and height transitions.</p>
+	<p>Return to the top of the document to restore the larger player. The comparison at the zero scroll threshold is made reversible in this reconstruction.</p>
+	<p>This paragraph is a newly written layout sample. No song, recording, original photograph, or lyric excerpt is being reconstructed here.</p>
+	<p>Try hovering a paragraph while the media is paused. Then resume the sample to observe the same document with live frame updates.</p>
+	<p>The example remains code-driven in an isolated document. External player APIs and external media origins are not required.</p>
+	<p>Each section uses the original article styling and the same number of paragraphs. The new content makes the scrolling behavior possible to inspect offline.</p>
+	<p>End of the independent sample notes. Scroll back to the beginning and compare the full-size and sidebar states once more.</p>
+</section>
+  <script src="/runtime/bulk-01m7a6xc6d486v89mbzhxr3rey/8d7343accb88cea1bb34/__responsive_vendors__/jquery-2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+// c/o http://stackoverflow.com/a/4904902/604040
+// i'm a dummy when it comes to js
+
+$(function () {
+
+  var vid = $('.video');
+
+  var top = vid.offset().top - parseFloat(vid.css('margin-top').replace(/auto/, 0));
+
+  $(window).on('scroll', function (event) {
+    // what the y position of the scroll is
+    var y = $(this).scrollTop();
+
+    // whether that's below the form
+    if (y > top) {
+      // if so, ad the fixed class
+      if (vid.is('.aside')) {
+        return;
+      }
+      vid.addClass('aside');
+    } else {
+      // otherwise remove it
+      vid.removeClass('aside');
+    }
+  });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

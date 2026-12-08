@@ -1,0 +1,89 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/akhil_001/pen/jAxmJa",
+  "sourceSignature": "abaf88fc45310f06b56a9b6389c6cc71a9f4caa716e16baf2bba2f171bcb89ef",
+  "baseVersion": "7f8062fd92cf93b3d78e",
+  "baseArtifactSha256": "c525b11f7142c6540b5c3bd435df91310994cc0120d6f3490c4df8084fa2c080",
+  "existingVisualRepair": {
+    "method": "observe-original-runtime-v1",
+    "removeScriptUrls": [
+      "https://threejs.org/examples/obj/Bird.js",
+      "https://threejs.org/examples/js/renderers/Projector.js",
+      "https://threejs.org/examples/js/renderers/CanvasRenderer.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r75/three.min.js",
+        "after": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "var Boid = function () {",
+        "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Own low-poly bird body, beak/tail axis and two articulated wings.\n// Missing original Bird geometry is not represented as recovered.\nclass Bird extends THREE.BufferGeometry {\n  constructor() {\n    super()\n    const coordinates = [\n      [9, 0, 0],\n      [-8, 0, 0],\n      [0, -2, 1],\n      [0, 2, -1],\n      [0, 0, 12],\n      [0, 0, -12],\n    ]\n    const positions = new THREE.Float32BufferAttribute(coordinates.flat(), 3)\n    this.setAttribute('position', positions)\n    this.setIndex([0, 1, 2, 0, 3, 1, 1, 4, 0, 1, 0, 5])\n    this.vertices = coordinates.map((v, i) => {\n      const p = {}\n      for (const [axis, n] of [\n        ['x', 0],\n        ['y', 1],\n        ['z', 2],\n      ])\n        Object.defineProperty(p, axis, {\n          get: () => positions.array[i * 3 + n],\n          set: (value) => {\n            positions.array[i * 3 + n] = value\n            positions.needsUpdate = true\n          },\n        })\n      return p\n    })\n    this.computeBoundingSphere()\n    this.boundingSphere.radius = 20\n  }\n}\n\nvar Boid = function () {",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "new THREE.CanvasRenderer()",
+        "after": "new THREE.WebGLRenderer({antialias:true})",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  this.setGoal = function (target) {",
+        "after": "  this.readAcceleration=()=>({x:_acceleration.x,y:_acceleration.y,z:_acceleration.z});\n  this.setGoal = function (target) {",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  camera.position.z = 450;",
+        "after": "  camera.position.z = 450*Math.max(1,.7/(SCREEN_WIDTH/SCREEN_HEIGHT));",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  camera.aspect = window.innerWidth / window.innerHeight;",
+        "after": "  SCREEN_WIDTH=innerWidth;SCREEN_HEIGHT=innerHeight;SCREEN_WIDTH_HALF=innerWidth/5;SCREEN_HEIGHT_HALF=innerHeight/5;camera.position.z=450*Math.max(1,.7/(innerWidth/innerHeight));\n  camera.aspect = window.innerWidth / window.innerHeight;",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "function onDocumentMouseMove(event) {",
+        "after": "function onDocumentMouseMove(event) {\n  globalThis.__birdLastInput={x:event.clientX,y:event.clientY,items:[]};",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "    boid.repulse(vector);",
+        "after": "    const before=boid.readAcceleration();boid.repulse(vector);globalThis.__birdLastInput.items.push({position:{x:boid.position.x,y:boid.position.y,z:boid.position.z},target:{x:vector.x,y:vector.y,z:vector.z},before,after:boid.readAcceleration()});",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [
+        {
+          "packageName": "three",
+          "version": "0.147.0",
+          "file": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/three.min.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/LICENSE.txt",
+          "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95",
+          "licenseSha256": "fbf3943930dacbf56aabb8dc5d816440bd16aa6f4cc78ddbdf12106ee1807832",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.147.0.tgz"
+        }
+      ],
+      "noiseImages": [],
+      "prependCss": "html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+    }
+  }
+}

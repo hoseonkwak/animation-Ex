@@ -1,0 +1,113 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/ste-vg/pen/MReVYj",
+  "sourceSignature": "614ad1574b44b4970dc38ccd12652771170cded72de6fcb34d8afa9ea56d336e",
+  "baseVersion": "8ac559168b3c62ae0e9b",
+  "baseArtifactSha256": "2546d060f1a117660a74cb7914243a4d4baa57e6064299591cc5e98a1046d746",
+  "existingVisualRepair": {
+    "method": "current-gsap-v1",
+    "removeScriptUrls": [],
+    "removeAssetPaths": [
+      "/__codepen_assets__/9837722adc108e9f404cc7fb.js",
+      "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+    ],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "\"use strict\";",
+        "after": "\"use strict\";\n/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Independent limited Canvas backend for this acquired Fire/Ember demo only.\n// Not PIXI source or general PIXI/filter compatibility.\nconst NativeFire = (() => {\n  const point = (x = 0, y = x) => ({\n    x,\n    y,\n    set(a, b = a) {\n      this.x = a\n      this.y = b\n    },\n  })\n  class Display {\n    constructor() {\n      this.position = point()\n      this.scale = point(1)\n      this.pivot = point()\n      this.alpha = 1\n      this.filters = []\n    }\n    get x() {\n      return this.position.x\n    }\n    set x(v) {\n      this.position.x = v\n    }\n    get y() {\n      return this.position.y\n    }\n    set y(v) {\n      this.position.y = v\n    }\n    get scaleX() {\n      return this.scale.x\n    }\n    set scaleX(v) {\n      this.scale.x = v\n    }\n    get scaleY() {\n      return this.scale.y\n    }\n    set scaleY(v) {\n      this.scale.y = v\n    }\n  }\n  class Container extends Display {\n    constructor() {\n      super()\n      this.children = []\n    }\n    addChild(o) {\n      this.children.push(o)\n      return o\n    }\n    removeChild(o) {\n      const i = this.children.indexOf(o)\n      if (i >= 0) this.children.splice(i, 1)\n      return o\n    }\n  }\n  class Graphics {\n    lineStyle() {}\n    beginFill(color) {\n      this.color = '#' + color.toString(16).padStart(6, '0')\n    }\n    drawCircle(x, y, r) {\n      this.radius = r\n    }\n    endFill() {}\n  }\n  class Sprite extends Display {\n    constructor(texture) {\n      super()\n      this.texture = texture\n      this.anchor = point()\n    }\n  }\n  class Profile {\n    constructor(...args) {\n      this.args = args\n    }\n  }\n  function draw(ctx, o) {\n    ctx.save()\n    ctx.translate(o.x, o.y)\n    ctx.scale(o.scale.x, o.scale.y)\n    ctx.translate(-o.pivot.x, -o.pivot.y)\n    ctx.globalAlpha *= o.alpha\n    if (o.texture) {\n      const t = o.texture\n      ctx.fillStyle = t.color\n      ctx.beginPath()\n      ctx.arc(\n        (0.5 - o.anchor.x) * t.radius * 2,\n        (0.5 - o.anchor.y) * t.radius * 2,\n        t.radius,\n        0,\n        Math.PI * 2,\n      )\n      ctx.fill()\n    } else for (const c of o.children || []) draw(ctx, c)\n    ctx.restore()\n  }\n  class Application {\n    constructor(w, h, options) {\n      this.view = document.createElement('canvas')\n      this.stage = new Container()\n      this.frame = 0\n      const canvas = this.view,\n        ctx = canvas.getContext('2d'),\n        layer = document.createElement('canvas'),\n        lc = layer.getContext('2d')\n      this.renderer = {\n        generateTexture: (g) => ({ color: g.color, radius: g.radius }),\n        resize: (w, h) => {\n          canvas.width = w\n          canvas.height = h\n          layer.width = w\n          layer.height = h\n        },\n        kind: 'independent-native-canvas-source-specific',\n      }\n      this.renderer.resize(w, h)\n      const color = '#' + options.backgroundColor.toString(16).padStart(6, '0')\n      const render = () => {\n        this.frame++\n        ctx.globalAlpha = 1\n        ctx.globalCompositeOperation = 'source-over'\n        ctx.fillStyle = color\n        ctx.fillRect(0, 0, canvas.width, canvas.height)\n        const origin = this.stage.children[0],\n          flames = origin?.children.find((c) => c.children?.some((f) => f.filters.length === 3))\n        if (origin && flames) {\n          for (const child of flames.children) {\n            if (child.filters.length === 3 && child.children.length === 2) {\n              lc.setTransform(1, 0, 0, 1, 0, 0)\n              lc.clearRect(0, 0, layer.width, layer.height)\n              lc.save()\n              lc.translate(origin.x, origin.y)\n              lc.scale(origin.scale.x, origin.scale.y)\n              lc.translate(flames.x, flames.y)\n              lc.scale(flames.scale.x, flames.scale.y)\n              lc.translate(child.x, child.y)\n              lc.scale(child.scale.x, child.scale.y)\n              lc.translate(-child.pivot.x, -child.pivot.y)\n              draw(lc, child.children[0])\n              lc.globalCompositeOperation = 'destination-out'\n              draw(lc, child.children[1])\n              lc.restore()\n              ctx.save()\n              ctx.globalCompositeOperation = 'screen'\n              ctx.filter = 'blur(8px)'\n              ctx.globalAlpha = 0.55\n              ctx.drawImage(layer, 0, 0)\n              ctx.filter = 'none'\n              ctx.globalAlpha = 1\n              ctx.drawImage(layer, 0, 0)\n              ctx.restore()\n            } else {\n              ctx.save()\n              ctx.translate(origin.x, origin.y)\n              ctx.scale(flames.scale.x, flames.scale.y)\n              draw(ctx, child)\n              ctx.restore()\n            }\n          }\n        } else draw(ctx, this.stage)\n        requestAnimationFrame(render)\n      }\n      requestAnimationFrame(render)\n    }\n  }\n  return {\n    Application,\n    Container,\n    Graphics,\n    Sprite,\n    filters: { AdvancedBloomFilter: Profile, PixelateFilter: Profile, VoidFilter: Profile },\n    BLEND_MODES: { SCREEN: 'screen' },\n  }\n})()\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "PIXI.",
+        "after": "NativeFire.",
+        "expectedCount": 20
+      },
+      {
+        "path": "/index.html",
+        "before": "bezier: bezier",
+        "after": "motionPath: {path:bezier,curviness:1}",
+        "expectedCount": 2
+      },
+      {
+        "path": "/index.html",
+        "before": "pixi: { x: targetX, y: -270, scaleX: scale[1], scaleY: scale[1] }",
+        "after": " x: targetX, y: -270, scaleX: scale[1], scaleY: scale[1] ",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "pixi: { scaleX: scale[1], scaleY: scale[1] }",
+        "after": " scaleX: scale[1], scaleY: scale[1] ",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "pixi: { scaleY: 1.2, scaleX: 1.15 }",
+        "after": " scaleY: 1.2, scaleX: 1.15 ",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "pixi: { scaleY: 1, scaleX: 1 }",
+        "after": " scaleY: 1, scaleX: 1 ",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "        if (background) {\n            var background = NativeFire.Sprite.fromImage('https://assets.ste.vg/codepen/fire-background.png');\n            var light = NativeFire.Sprite.fromImage('https://assets.ste.vg/codepen/light.png');\n            this.add(background);\n            this.add(light, this.flamesContainer);\n            background.anchor.set(0.5);\n            background.scale.set(0.8);\n            background.position.y = -150;\n            light.anchor.set(0.5);\n            light.scale.set(1);\n            light.position.y = 20;\n            setInterval(() => {\n                light.alpha = 0.3 + Math.random() * 0.2;\n            }, 50);\n        }\n",
+        "after": "        /* Original false optional background branch omitted: no stockassets. */\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "this.stokeAnimation.stop();",
+        "after": "this.stokeAnimation.pause(0);",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "</head>",
+        "after": "<style data-motion-repair=\"native-fire-v71\">html,body{margin:0;width:100%;height:100%;overflow:hidden}#canvas,canvas{display:block;width:100vw;height:100vh}</style></head>",
+        "expectedCount": 1
+      }
+    ],
+    "gsapVendor": {
+      "name": "gsap",
+      "version": "3.15.0",
+      "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "evidenceUrl": "https://gsap.com/standard-license/",
+      "files": [
+        {
+          "filename": "gsap.min.js",
+          "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+        },
+        {
+          "filename": "MotionPathPlugin.min.js",
+          "sha256": "ace44a07c6c179f5347d9b46a152d468e4c9f272ee0d68bf0354e00d60000693"
+        }
+      ],
+      "managedScriptUrls": [
+        "https://cdnjs.cloudflare.com/ajax/libs/pixi.js/4.4.3/pixi.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.2/TweenMax.min.js",
+        "https://cdn.jsdelivr.net/npm/pixi-filters@2.6.1/dist/pixi-filters.js"
+      ],
+      "managedAssetPaths": [
+        "/__codepen_assets__/9837722adc108e9f404cc7fb.js",
+        "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+      ]
+    },
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+    }
+  }
+}
