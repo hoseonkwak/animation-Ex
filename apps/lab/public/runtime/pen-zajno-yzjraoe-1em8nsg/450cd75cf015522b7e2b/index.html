@@ -1,0 +1,577 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/pen-zajno-yzjraoe-1em8nsg/450cd75cf015522b7e2b/index.html"><!-- Source and license: /runtime/pen-zajno-yzjraoe-1em8nsg/450cd75cf015522b7e2b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Illustration parallax on hero section | HTML5, SCSS, JavaScript, GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/Zajno/pen/YzjRaOe">
+  
+
+
+
+
+
+  
+  
+  
+<style>
+@font-face {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@font-face {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html {
+  font-size: 6.9444444444vw;
+}
+
+:root {
+  --main-font: "Shippori Mincho", serif;
+  --sub-font: "Figtree", serif;
+  --color-black: #303030;
+  --color-white: #FDFAF7;
+  --font-size-h1: 0.98rem;
+  --font-size-desc-1: 0.18rem;
+  --font-size-header-text: 0.24rem;
+  --font-size-header-link: 0.22rem;
+  --font-size-btn-1: 0.14rem;
+  --font-size-btn-2: 0.22rem;
+  --font-size-footer-link: 0.12rem;
+  --line-height-h1: 1.17rem;
+  --line-height-desc-1: 0.28rem;
+  --line-height-header-text: 0.24rem;
+  --line-height-header-link: 0.22rem;
+  --line-height-btn-1: 0.14rem;
+  --line-height-btn-2: 0.22rem;
+  --line-height-footer-link: 0.12rem;
+}
+
+.title-h1 {
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-h1);
+  font-weight: 600;
+  color: var(--color-black);
+  font-family: var(--main-font);
+}
+
+.desc-1 {
+  font-size: var(--font-size-desc-1);
+  line-height: var(--line-height-desc-1);
+  font-weight: 500;
+  color: var(--color-black);
+  font-family: var(--sub-font);
+}
+
+.header-text {
+  font-size: var(--font-size-header-text);
+  line-height: var(--line-height-header-text);
+  font-weight: 500;
+  color: var(--color-black);
+  font-family: var(--main-font);
+}
+
+.header-link {
+  font-size: var(--font-size-header-link);
+  line-height: var(--line-height-header-link);
+  font-weight: 400;
+  color: var(--color-black);
+  font-family: var(--sub-font);
+}
+
+.btn-1 {
+  font-size: var(--font-size-btn-1);
+  line-height: var(--line-height-btn-1);
+  font-weight: 500;
+  color: var(--color-black);
+  font-family: var(--sub-font);
+}
+
+.btn-2 {
+  font-size: var(--font-size-btn-2);
+  line-height: var(--line-height-btn-2);
+  font-weight: 600;
+  color: var(--color-black);
+  font-family: var(--sub-font);
+}
+
+.footer-link {
+  font-size: var(--font-size-footer-link);
+  line-height: var(--line-height-footer-link);
+  font-weight: 500;
+  color: var(--color-black);
+  font-family: var(--sub-font);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+
+img {
+  display: block;
+  user-drag: none;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+/* extra long transition to hide blue autofill background */
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:focus {
+  -webkit-transition: background-color 100000000000000000000000000000s 0s, color 100000000000000000000000000000s 0s;
+  transition: background-color 100000000000000000000000000000s 0s, color 100000000000000000000000000000s 0s;
+}
+
+/* Remove Safari autofill*/
+input::-webkit-contacts-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+input[type=text],
+input[type=number],
+input[type=email],
+input[type=tel],
+textarea {
+  /* remove autofill blue background */
+  box-shadow: inset 0 0 0 150px rgba(255, 255, 255, 0) !important;
+  -webkit-box-shadow: inset 0 0 0 150px rgba(255, 255, 255, 0) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  background-color: transparent;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+body {
+  background: var(--color-white);
+  position: relative;
+}
+
+.container {
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 1.22rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.64rem 0.88rem 0;
+}
+.header .left-wrap {
+  display: flex;
+}
+.header .header-menu {
+  display: flex;
+  list-style: none;
+}
+.header .header-menu .header-link:not(:last-child) {
+  margin-right: 0.3rem;
+}
+
+.subtitle {
+  position: relative;
+  width: 1.62rem;
+  height: 0.41rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 0.12rem;
+}
+.subtitle-left-arrow {
+  position: absolute;
+  width: 0.33rem;
+  height: 0.14rem;
+  right: calc(100% + 0.16rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.subtitle-right-arrow {
+  position: absolute;
+  width: 0.33rem;
+  height: 0.14rem;
+  left: calc(100% + 0.16rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.subtitle-bg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+.subtitle-bg img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.subtitle .btn-1 {
+  text-transform: uppercase;
+}
+
+.btn {
+  position: relative;
+  width: 2.84rem;
+  height: 0.73rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 0.72rem;
+}
+.btn-left-arrow {
+  position: absolute;
+  width: 0.72rem;
+  height: 0.63rem;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+}
+.btn-right-arrow {
+  position: absolute;
+  width: 0.72rem;
+  height: 0.63rem;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+}
+.btn-bg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+.btn-bg img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.btn .btn-2 {
+  text-transform: uppercase;
+}
+
+.hero {
+  padding-top: 0.61rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero .title-block {
+  width: 8.7rem;
+  text-align: center;
+  margin: 0 auto 0.78rem;
+}
+.hero .text-block {
+  width: 3.35rem;
+  padding-bottom: 5.59rem;
+}
+.hero-bg {
+  width: 14.4rem;
+  height: 11rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+.hero-bg img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hero-parallax {
+  width: 14.4rem;
+  height: 12.12rem;
+  position: absolute;
+  top: -0.5rem;
+  left: 0;
+  z-index: -1;
+}
+.hero .parallax-item {
+  position: absolute;
+}
+.hero .parallax-item img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hero .parallax-tree {
+  bottom: 0;
+  left: 0;
+  width: 14.41rem;
+  height: 6.28rem;
+  z-index: 3;
+}
+.hero .parallax-castle {
+  bottom: 0;
+  left: 0;
+  width: 11.86rem;
+  height: 8.91rem;
+  z-index: 2;
+}
+.hero .parallax-mountains {
+  bottom: 0;
+  left: 0;
+  width: 14.4rem;
+  height: 3.65rem;
+  z-index: 1;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.88rem 0.6rem;
+  position: relative;
+}
+footer .left-wrap {
+  display: flex;
+  align-items: center;
+}
+footer .left-wrap .divider {
+  margin: 0 0.14rem;
+  height: 0.12rem;
+  width: 1px;
+  background: #737373;
+}
+footer .left-wrap span {
+  display: flex;
+}
+footer .center-wrap {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+footer .right-wrap {
+  display: flex;
+}
+footer .right-wrap .social-icon {
+  margin-right: 0.32rem;
+}
+footer .right-wrap .social-icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+footer .right-wrap .social-icon.facebook-icon {
+  width: 0.09rem;
+  height: 0.18rem;
+}
+footer .right-wrap .social-icon.insta-icon {
+  width: 0.16rem;
+  height: 0.16rem;
+}
+footer .right-wrap .social-icon.twitter-icon {
+  width: 0.19rem;
+  height: 0.16rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  
+   <header class="header">
+      <div class="left-wrap">
+        <span class="header-text js-header-text">
+          Unusual Stories.
+        </span>
+      </div>
+      <div class="right-wrap">
+        <ul class="header-menu js-header-menu">
+          <li class="header-link">Tales</li>
+          <li class="header-link">About</li>
+          <li class="header-link">Contacts</li>
+        </ul>
+      </div>
+   </header>
+  <main>
+    <section class="hero">
+      <div class="hero-bg">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%201200%20800%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23243855%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23dbbd92%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h1200v800H0z%22%2F%3E%3Ccircle%20cx%3D%22860%22%20cy%3D%22170%22%20r%3D%2270%22%20fill%3D%22%23ffe3af%22%2F%3E%3C%2Fsvg%3E">
+      </div>
+      <div class="hero-parallax">
+        <div class="parallax-item parallax-tree">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%201200%20800%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cg%20fill%3D%22%23183b3a%22%3E%3Cpath%20d%3D%22M0%20800V470l80-120%2070%20120-45%200%2065%20110h-48l70%20130H0zM1040%20800V380l70-150%2090%20170-45%200%2045%20130-40%200%2040%20170H1040z%22%2F%3E%3Cpath%20d%3D%22M70%20800V540h25v260zM1100%20800V390h25v410z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23173131%22%20d%3D%22M0%20740q210-90%20400%2010t380-5%20420-10v65H0z%22%2F%3E%3C%2Fsvg%3E">
+        </div>
+        <div class="parallax-item parallax-castle">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%201200%20800%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cg%20fill%3D%22%23d3c9b1%22%20stroke%3D%22%23535468%22%20stroke-width%3D%227%22%3E%3Cpath%20d%3D%22M440%20690V400h60v-65h60v65h80v-65h60v65h60v290z%22%2F%3E%3Cpath%20d%3D%22M400%20690V350h90v340zM710%20690V350h90v340z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23535468%22%3E%3Cpath%20d%3D%22m385%20350%2060-110%2060%20110zM695%20350l60-110%2060%20110z%22%2F%3E%3Cpath%20d%3D%22M570%20690V570a30%2030%200%200%201%2060%200v120zM430%20420h28v65h-28zM742%20420h28v65h-28z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+        </div>
+        <div class="parallax-item parallax-mountains">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%201200%20800%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cpath%20fill%3D%22%23637b8e%22%20d%3D%22M0%20800V540L190%20230l220%20270%20210-330%20290%20370%20150-260%20140%20260v260z%22%2F%3E%3Cpath%20fill%3D%22%2340586f%22%20d%3D%22M0%20800V650l240-250%20240%20220%20250-260%20270%20340%20200-180v280z%22%2F%3E%3C%2Fsvg%3E">
+        </div>
+      </div>
+      <div class="container">
+        <div class="subtitle js-anim-subtitle">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cpath%20d%3D%22M85%2050H15m30-28L15%2050l30%2028%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="subtitle-left-arrow">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cpath%20d%3D%22M15%2050h70M55%2022l30%2028-30%2028%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="subtitle-right-arrow">
+          <div class="subtitle-bg">
+            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%201200%20800%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%221188%22%20height%3D%22788%22%20rx%3D%22160%22%20fill%3D%22%23f0dfb8%22%20fill-opacity%3D%22.88%22%20stroke%3D%22%238d6c43%22%20stroke-width%3D%2212%22%2F%3E%3C%2Fsvg%3E">
+          </div>
+          <span class="btn-1">The Good Knight</span>
+        </div>
+        <div class="title-block">
+          <h1 class="title-h1 js-anim-title">The Story of the Dilmays Kingdom</h1>
+        </div>
+        <div class="text-block">
+          <p class="desc-1 js-anim-desc">
+            King Olav is old and has only his kingdom. His daughter was kidnapped 
+by the dragon Liuf. He has declared five trials: strength, honesty, generosity, courage, and sympathy.
+          </p>
+        </div>
+        
+        <div class="btn-block">
+          <div class="btn">
+            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cpath%20d%3D%22M85%2050H15m30-28L15%2050l30%2028%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="btn-right-arrow">
+            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cpath%20d%3D%22M15%2050h70M55%2022l30%2028-30%2028%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="btn-left-arrow">
+            <div class="btn-bg">
+              <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%201200%20800%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Cpath%20d%3D%22M120%2035H1080L1165%20400l-85%20365H120L35%20400z%22%20fill%3D%22%23ac7654%22%20stroke%3D%22%23f5e0b3%22%20stroke-width%3D%2220%22%2F%3E%3C%2Fsvg%3E">
+            </div>
+            <span class="btn-2">Start the story</span>
+        </div>
+        </div>
+      </div> 
+    </section>
+  </main>
+  <footer>
+    <div class="left-wrap">
+      <span class="footer-link">Privacy policy</span>
+      <span class="divider"></span>
+      <span class="footer-link">Terms and conditions</span>
+    </div>
+    <div class="center-wrap">
+      <span class="footer-link">© 2022, Zajno</span>
+    </div>
+    <div class="right-wrap">
+      <a href="https://www.facebook.com/zajnocrew/" class="social-icon facebook-icon" target="_blank">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M28%2065%2070%2025m-27%200h27v27%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E">
+      </a>
+      <a href="https://www.instagram.com/zajno/" class="social-icon insta-icon" target="_blank">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M28%2060%2070%2030m-27%200h27v27%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E">
+      </a>
+      <a href="https://twitter.com/ZajnoCrew" class="social-icon twitter-icon" target="_blank">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%9E%AC%EA%B5%AC%EC%84%B1%20%EC%83%98%ED%94%8C%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M28%2055%2070%2035m-27%200h27v27%22%20fill%3D%22none%22%20stroke%3D%22%23e5c392%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E">
+      </a>
+    </div>
+  </footer>
+
+  <script src="/runtime/pen-zajno-yzjraoe-1em8nsg/450cd75cf015522b7e2b/__gsap_standard__/3.15.0/gsap.min.js"></script>
+<script src="/runtime/pen-zajno-yzjraoe-1em8nsg/450cd75cf015522b7e2b/__gsap_standard__/3.15.0/ScrollTrigger.min.js"></script>
+<script src="/runtime/pen-zajno-yzjraoe-1em8nsg/450cd75cf015522b7e2b/__gsap_standard__/3.15.0/CustomEase.min.js"></script>
+<script src="/runtime/pen-zajno-yzjraoe-1em8nsg/450cd75cf015522b7e2b/__gsap_standard__/3.15.0/SplitText.min.js"></script>
+    <script id="rendered-js">
+gsap.registerPlugin(CustomEase, ScrollTrigger, SplitText);
+
+const heroSection = document.querySelector('.hero');
+const parallaxTree = document.querySelector('.parallax-tree');
+const parallaxCastle = document.querySelector('.parallax-castle');
+const parallaxMountains = document.querySelector('.parallax-mountains');
+
+const headerText = document.querySelector('.js-header-text');
+const headerMenu = document.querySelector('.js-header-menu');
+const subtitle = document.querySelector('.js-anim-subtitle');
+const title = document.querySelector('.js-anim-title');
+const desc = document.querySelector('.js-anim-desc');
+
+const parallaxEase = CustomEase.create('parallax-ease-in', '0.51, 0.00, 0.45, 1.00');
+const customEase = CustomEase.create('custom-ease-in', '0.17, 0.17, 0.51, 1.00');
+const fourtyFrames = 1.3333333;
+const oneFrame = 0.0166666;
+const fourFrames = 0.133333;
+
+const titleLines = new SplitText(title, { type: "lines" }).lines;
+const descChars = new SplitText(desc, { type: "lines, chars" }).lines;
+
+gsap.set(parallaxTree, { y: '1.4rem' });
+gsap.set(parallaxCastle, { y: '2.8rem' });
+gsap.set(parallaxMountains, { y: '4.2rem' });
+
+const tl = gsap.timeline({
+  scrollTrigger: {
+    trigger: heroSection,
+    start: 'top top',
+    end: 'bottom bottom-=15%',
+    scrub: 1 } });
+
+
+
+const parallaxBase = { overwrite: true, ease: parallaxEase };
+
+tl.
+to(parallaxTree, { y: 0, ...parallaxBase }, 0).
+to(parallaxCastle, { y: 0, ...parallaxBase }, 0).
+to(parallaxMountains, { y: 0, ...parallaxBase }, 0);
+
+const showElements = () => {
+  const timeline = gsap.timeline();
+
+  const base = { duration: fourtyFrames, ease: customEase };
+
+  timeline.
+  fromTo(headerText, { autoAlpha: 0, y: '0.5rem' }, { autoAlpha: 1, y: 0, ...base }, 0).
+  fromTo(headerMenu, { autoAlpha: 0, y: '0.5rem' }, { autoAlpha: 1, y: 0, ...base }, fourFrames).
+  fromTo(subtitle, { autoAlpha: 0, y: '0.5rem' }, { autoAlpha: 1, y: 0, ...base }, fourFrames * 2).
+  fromTo(titleLines, { autoAlpha: 0, y: '0.5rem' }, { autoAlpha: 1, y: 0, ...base, stagger: fourFrames }, fourFrames * 3).
+  fromTo(descChars, { autoAlpha: 0, y: '0.5rem' }, { autoAlpha: 1, y: 0, ...base, stagger: fourFrames / 2 }, fourFrames * 3);
+
+  return timeline;
+};
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  showElements();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

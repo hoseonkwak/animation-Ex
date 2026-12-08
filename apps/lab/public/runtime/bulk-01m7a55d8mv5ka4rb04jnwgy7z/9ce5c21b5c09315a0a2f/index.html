@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a55d8mv5ka4rb04jnwgy7z/9ce5c21b5c09315a0a2f/"><!-- Source and license: /runtime/bulk-01m7a55d8mv5ka4rb04jnwgy7z/9ce5c21b5c09315a0a2f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Arrow Truchet</title>
+
+    <link rel="canonical" href="https://codepen.io/shubniggurath/pen/OJXLeBe">
+  
+  
+  
+  
+<style>
+body {
+  margin:0;
+}
+
+canvas {
+  position: fixed;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v2">*,*:before,*:after{box-sizing:border-box}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}button,input,optgroup,select,textarea{font:inherit}html,body{font-family:Arial,system-ui,sans-serif}i.fa:before,i.fas:before{content:"◆";font-family:system-ui!important;font-style:normal}.fa-search:before{content:"⌕"!important}.fa-heart:before{content:"♥"!important}.fa-twitter:before{content:"X"!important}.fa-facebook:before{content:"f"!important}.fa-instagram:before{content:"◎"!important}</style></head>
+
+<body translate="no">
+  <canvas id="webgl" width="500" height="1758"></canvas>
+
+<script id="vertexShader" type="x-shader/x-vertex">
+  attribute vec4 a_position;
+  
+  uniform mat4 u_modelViewMatrix;
+  uniform mat4 u_projectionMatrix;
+  
+  void main() {
+    gl_Position = a_position;
+  }
+</script>
+<script id="fragmentShader" type="x-shader/x-fragment">
+  precision highp float;
+  
+  uniform vec2 u_resolution;
+  uniform vec2 u_mouse;
+  uniform float u_time;
+  uniform sampler2D u_noise;
+  
+  vec2 getScreenSpace() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.y, u_resolution.x);
+    
+    return uv;
+  }
+  
+  float hash2(vec2 p) {
+    vec3 p3  = fract(vec3(p.xyx) * .1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+  
+  #define PI 3.14159265359
+  
+  // Distance field functions by Inigo Quilez - https://www.iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm
+  float sdEquilateralTriangle( in vec2 p ) {
+    const float k = sqrt(3.0);
+    p.x = abs(p.x) - 1.0;
+    p.y = p.y + 1.0/k;
+    if( p.x+k*p.y>0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;
+    p.x -= clamp( p.x, -2.0, 0.0 );
+    return -length(p)*sign(p.y);
+  }
+  float sdBox( in vec2 p, in vec2 b ) {
+    vec2 d = abs(p)-b;
+    return length(max(d,0.0)) + min(max(d.x,d.y),0.0);
+  }
+  
+  vec4 truchet(vec2 uv, float w) {
+    
+    vec2 grid = fract(uv)-.5;
+    vec2 id = floor(uv);
+    float r = hash2(id)+.012;
+    float r1 = hash2(id+vec2(50., -50.*r));
+    grid.x *= sign(r-.5);
+    
+    if(r1 >= .0) {
+      vec2 p = grid - .5 * sign(grid.x + grid.y + .0001);
+
+      float f = length(p);
+
+      float a = atan(p.y, p.x);
+      
+      float checker = sign(mod(id.x+id.y, 2.) - .5);
+      if(checker == 0.) checker = 1.;
+
+      return vec4(
+        vec2(
+          fract(checker * a / (PI / 4.) - u_time * 5.), 
+          abs((f - (.5-w)) / (2. * w) - .5) * 2.
+        ),
+        floor(checker * a / (PI / 4.) - u_time * 5.),
+        f
+      );
+    }
+  }
+
+  void main() {
+    vec2 uv = getScreenSpace();
+    
+    vec3 colour = vec3(0);
+    
+    // uv *= 40.;
+    uv *= 12. + sin(u_time*.6) * 10.;
+    uv += vec2(u_time*2., sin(u_time*.5)*2.);
+    
+    float w = .2;
+    vec4 t = truchet(uv, w);
+    vec2 luv = t.xy;
+    float luvid = t.z;
+    float field = t.a;
+    
+    float arrowfield = sdEquilateralTriangle(luv*2.+vec2(0., .5));
+    if(mod(luvid, 2.) == 0.) {
+      arrowfield = 2.;
+      arrowfield = min(arrowfield, sdBox(luv*2.-vec2(1.5, 0.), vec2(.5, .2)));
+    }
+    
+    float mask = smoothstep(w, w-.01, abs(field-.5));
+    
+    colour = vec3((smoothstep(.05, 0., arrowfield)+luv.y*.5)*mask);
+
+    gl_FragColor = vec4(colour,1.0);
+  }
+  
+</script>
+  <script src="/runtime/bulk-01m7a55d8mv5ka4rb04jnwgy7z/9ce5c21b5c09315a0a2f/__codepen_assets__/73e67a135069fb80f27597ed.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+const twodWebGL = new WTCGL(
+document.querySelector('canvas#webgl'),
+document.querySelector('script#vertexShader').textContent,
+document.querySelector('script#fragmentShader').textContent,
+window.innerWidth,
+window.innerHeight,
+2);
+
+twodWebGL.startTime = -108;
+
+window.addEventListener('resize', () => {
+  twodWebGL.resize(window.innerWidth, window.innerHeight);
+});
+
+
+
+
+
+// track mouse move
+let mousepos = [0, 0];
+const u_mousepos = twodWebGL.addUniform('mouse', WTCGL.TYPE_V2, mousepos);
+window.addEventListener('pointermove', e => {
+  let ratio = window.innerHeight / window.innerWidth;
+  if (window.innerHeight > window.innerWidth) {
+    mousepos[0] = (e.pageX - window.innerWidth / 2) / window.innerWidth;
+    mousepos[1] = (e.pageY - window.innerHeight / 2) / window.innerHeight * -1 * ratio;
+  } else {
+    mousepos[0] = (e.pageX - window.innerWidth / 2) / window.innerWidth / ratio;
+    mousepos[1] = (e.pageY - window.innerHeight / 2) / window.innerHeight * -1;
+  }
+  twodWebGL.addUniform('mouse', WTCGL.TYPE_V2, mousepos);
+});
+
+
+
+
+
+
+
+
+
+// Load all our textures. We only initiate the instance once all images are loaded.
+const textures = [
+{
+  name: 'noise',
+  url: '/runtime/bulk-01m7a55d8mv5ka4rb04jnwgy7z/9ce5c21b5c09315a0a2f/__sample_visual_images__/17958008af0011655da3.svg',
+  type: WTCGL.IMAGETYPE_TILE,
+  img: null }];
+
+
+const loadImage = function (imageObject) {
+  let img = document.createElement('img');
+  img.crossOrigin = "anonymous";
+
+  return new Promise((resolve, reject) => {
+    img.addEventListener('load', e => {
+      imageObject.img = img;
+      resolve(imageObject);
+    });
+    img.addEventListener('error', e => {
+      reject(e);
+    });
+    img.src = imageObject.url;
+  });
+};
+const loadTextures = function (textures) {
+  return new Promise((resolve, reject) => {
+    const loadTexture = pointer => {
+      if (pointer >= textures.length || pointer > 10) {
+        resolve(textures);
+        return;
+      };
+      const imageObject = textures[pointer];
+
+      const p = loadImage(imageObject);
+      p.then(
+      result => {
+        twodWebGL.addTexture(result.name, result.type, result.img);
+      },
+      error => {
+        console.log('error', error);
+      }).finally(e => {
+        loadTexture(pointer + 1);
+      });
+    };
+    loadTexture(0);
+  });
+
+};
+
+loadTextures(textures).then(
+result => {
+  twodWebGL.initTextures();
+  // twodWebGL.render();
+  twodWebGL.running = true;
+},
+error => {
+  console.log('error');
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

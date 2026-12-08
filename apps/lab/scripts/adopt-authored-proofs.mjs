@@ -1,3 +1,4 @@
+import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -22,6 +23,7 @@ const semantic = JSON.parse(
 if (!semantic.complete) throw new Error('INCOMPLETE_FEATURE_REPORT')
 const targets = Object.entries(catalog).filter(
   ([slug, item]) =>
+    (!process.env.FEATURE_SLUGS || process.env.FEATURE_SLUGS.split(',').includes(slug)) &&
     ['authored', 'adapted-original'].includes(item.reconstruction?.kind) &&
     (item.reconstruction.kind === 'authored' ||
       [
@@ -41,6 +43,7 @@ const targets = Object.entries(catalog).filter(
       )) &&
     !report.items.some(
       (row) =>
+        process.env.FEATURE_REFRESH_PROOF !== '1' &&
         row.slug === slug &&
         row.version === item.version &&
         row.reconstructionPassed &&
@@ -73,7 +76,8 @@ try {
         artifactSha256,
         files: item.hashes,
         clockMode: 'real-clock',
-        validator: 'reconstruction-feature-probe-real-clock-v2',
+        surfaceWaitMs: 2500,
+        validator: 'reconstruction-feature-probe-real-clock-v3',
         reconstruction: item.reconstruction,
         referenceComparison: 'not-verified',
         runtime: 'failed',
@@ -91,6 +95,19 @@ try {
           )
           if (hash(bytes) !== file.sha256) throw new Error('PACKAGED_FILE_HASH_MISMATCH')
         }
+        await assertDeployableFiles(
+          path.join(stageDirectory, 'runtime', slug, item.version),
+          item.hashes,
+        )
+        assertReconstructionMetadata(
+          JSON.parse(
+            await readFile(
+              path.join(stageDirectory, 'runtime', slug, item.version, 'RECONSTRUCTION.json'),
+              'utf8',
+            ),
+          ),
+          item.canonicalUrl,
+        )
         const beforeAfter = []
         for (const viewport of [
           { width: 1280, height: 800 },
@@ -132,7 +149,8 @@ try {
               throw new Error('SANDBOX_MISMATCH')
             const scope = page.frameLocator('iframe')
             await scope.locator('body').evaluate(() => document.fonts.ready.then(() => true))
-            await page.waitForTimeout(350)
+            // Source intros may intentionally start after 1.2 seconds; observe after entry.
+            await page.waitForTimeout(2500)
             const content = await scope.locator('body').evaluate((body) => ({
               children: body.children.length,
               text: body.innerText,
@@ -239,6 +257,7 @@ console.log(
       [
         'authored-feature-probe-real-clock-v1',
         'reconstruction-feature-probe-real-clock-v2',
+        'reconstruction-feature-probe-real-clock-v3',
       ].includes(row.validator) && row.reconstructionPassed,
   ).length,
 )

@@ -1,8 +1,18 @@
+import { prepareOfflineControlsV3 } from './offline-controls-v3.mjs'
+import { prepareOfflineControlsV21 } from './offline-controls-v21.mjs'
+import { prepareExistingVisualRepairs as prepareVue2SourceRepairs } from './repair-vue2-source-frozen-v1.mjs'
+import { prepareLocalExistingVisuals } from './repair-existing-visuals-local-v2.mjs'
+import { prepareGsapExtraVendor, rewriteGsapExtraVendor } from './gsap-extra-vendor.mjs'
+import { prepareOfflineControlsV2 } from './offline-controls-v2.mjs'
 import { readFile, writeFile, mkdir, copyFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
+import {
+  prepareGsapReconstructionSounds,
+  rewriteGsapReconstructionSounds,
+} from './gsap-reconstruction-sounds.mjs'
 import { prepareGsapLocalStyles, rewriteGsapLocalStyles } from './gsap-local-styles.mjs'
 import { prepareExistingVisualRepairs } from './repair-existing-visuals-frozen-v1.mjs'
 import { repairExistingControlsSource } from './existing-controls-repairs.mjs'
@@ -14,7 +24,7 @@ import {
 import { injectReconstructionLayout } from './reconstruction-layout.mjs'
 import { prepareAuthoredReconstructions } from './prepare-authored-reconstructions.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
-import { assertDeployableFiles } from './deployable-assets.mjs'
+import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { validateFontVendorAssets } from './capture-font-vendors.mjs'
 import {
@@ -110,6 +120,7 @@ const mime = {
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
 }
@@ -126,7 +137,13 @@ for (const item of manifest.items.filter(
     (entry) => entry.slug === item.slug && entry.sourceSignature === sourceSignature,
   )
   if (reconstructionMode && !reconstruction) continue
-  if (reconstruction?.existingVisualRepair) continue
+  if (
+    reconstruction?.existingVisualRepair ||
+    reconstruction?.offlineControlsRepair ||
+    reconstruction?.offlineControlsRepairV21 ||
+    reconstruction?.offlineControlsRepairV3
+  )
+    continue
   if (reconstruction?.layoutRepair && reconstruction.layoutRepair.moduleSha256 !== layoutModuleHash)
     throw new Error('LAYOUT_MODULE_HASH_MISMATCH: ' + item.slug)
   const responsiveRepair = responsiveRepairs.find(
@@ -221,9 +238,18 @@ for (const item of manifest.items.filter(
   const gsapLocalStyles = reconstruction?.gsapLocalStyles
     ? await prepareGsapLocalStyles({ appRoot: root, item, sourceSignature })
     : null
-  const gsapSourceBytes = new Map(
-    (gsapStandard?.assets ?? []).map((asset) => [asset.path, asset.bytes]),
-  )
+  const gsapSounds = reconstruction?.gsapSounds
+    ? await prepareGsapReconstructionSounds({ appRoot: root, item, sourceSignature })
+    : null
+  const gsapExtraVendor = reconstruction?.gsapExtraVendor
+    ? await prepareGsapExtraVendor({ appRoot: root, item, sourceSignature })
+    : null
+  const generatedAssets = [
+    ...(gsapStandard?.assets ?? []),
+    ...(gsapSounds?.assets ?? []),
+    ...(gsapExtraVendor?.assets ?? []),
+  ]
+  const gsapSourceBytes = new Map(generatedAssets.map((asset) => [asset.path, asset.bytes]))
   if (gsapStandard)
     item.codepenAssets = (item.codepenAssets ?? []).filter(
       (asset) => !gsapStandard.excludePaths.includes(asset.path),
@@ -231,7 +257,7 @@ for (const item of manifest.items.filter(
   const files = [
     ...item.files.filter((file) => !gsapStandard?.excludePaths.includes(file.path)),
     ...(item.codepenAssets ?? []).filter((record) => record.path),
-    ...(gsapStandard?.assets ?? []).map(({ bytes, byteLength, ...asset }) => {
+    ...generatedAssets.map(({ bytes, byteLength, ...asset }) => {
       // Raw vendor bytes are held separately and copied unchanged.
       void bytes
       return { ...asset, bytes: byteLength }
@@ -262,7 +288,7 @@ for (const item of manifest.items.filter(
     )
       throw new Error('VENDOR_LICENSE_TEXT_REQUIRED')
     sourceBytes.set(file.path, bytes)
-    if (!file.kind?.startsWith('gsap-standard-') && /\.(html|css|m?js|svg)$/.test(file.path)) {
+    if (!gsapSourceBytes.has(file.path) && /\.(html|css|m?js|svg)$/.test(file.path)) {
       const embedded = extractEmbeddedFonts(bytes.toString('utf8'))
       fontReplacements.set(file.path, embedded.replacements)
       for (const font of embedded.files) {
@@ -296,6 +322,8 @@ for (const item of manifest.items.filter(
           }
         : {}),
       ...(gsapLocalStyles ? { gsapLocalStyles: gsapLocalStyles.provenance } : {}),
+      ...(gsapSounds ? { gsapSounds: gsapSounds.provenance } : {}),
+      ...(gsapExtraVendor ? { gsapExtraVendor: gsapExtraVendor.provenance } : {}),
       ...(fontVendorRepair ? { fontVendorAssetRewrite: 'exact-url-and-owned-fonts-v2' } : {}),
       ...(transportUpgrades.length ? { transportUpgrades } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
@@ -323,6 +351,10 @@ for (const item of manifest.items.filter(
         item.externalOrigins,
         verifiedTransportUrls,
       ).text
+      if (file.path === '/index.html' && gsapSounds)
+        text = rewriteGsapReconstructionSounds(text, gsapSounds, prefix)
+      if (file.path === '/index.html' && gsapExtraVendor)
+        text = rewriteGsapExtraVendor(text, gsapExtraVendor, prefix)
       for (const [original, fontPath] of fontReplacements.get(file.path) ?? []) {
         text = text.replaceAll(original, prefix + fontPath)
       }
@@ -396,6 +428,8 @@ for (const item of manifest.items.filter(
     license(item) +
     (gsapStandard ? '\n' + gsapStandard.licenseNotice : '') +
     (gsapLocalStyles ? '\n' + gsapLocalStyles.notice : '') +
+    (gsapSounds ? '\n' + gsapSounds.notice : '') +
+    (gsapExtraVendor ? '\n' + gsapExtraVendor.notice : '') +
     (item.sourceDocument?.resolvedCanonicalUrl &&
     item.sourceDocument.resolvedCanonicalUrl !== item.source.canonicalUrl
       ? '\nCurrent canonical: ' +
@@ -502,13 +536,15 @@ for (const item of manifest.items.filter(
         ...(file.sourceCanonicalUrl ? { sourceCanonicalUrl: file.sourceCanonicalUrl } : {}),
         ...(file.vendor ? { vendor: file.vendor } : {}),
         licenseCode:
-          file.vendor?.licenseCode === 'GSAP-Standard-No-Charge'
-            ? file.vendor.licenseCode
-            : file.vendor?.licenseCode === 'MIT' ||
-                file.sourceCanonicalUrl ||
-                (item.files.includes(file) && /\.(html|css|m?js|json|svg)$/.test(file.path))
-              ? 'MIT'
-              : null,
+          file.licenseCode === 'CC0-1.0'
+            ? 'CC0-1.0'
+            : file.vendor?.licenseCode === 'GSAP-Standard-No-Charge'
+              ? file.vendor.licenseCode
+              : file.vendor?.licenseCode === 'MIT' ||
+                  file.sourceCanonicalUrl ||
+                  (item.files.includes(file) && /\.(html|css|m?js|json|svg)$/.test(file.path))
+                ? 'MIT'
+                : null,
       })),
     },
     ...(item.referenceUrl
@@ -536,13 +572,71 @@ if (reconstructionMode) {
   ).replaceAll('\r\n', '\n')
   if (hash(transformer) !== frozen.transformer.sha256)
     throw new Error('FROZEN_VISUAL_TRANSFORMER_CHANGED')
-  const plans = reconstructions.filter((plan) => plan.existingVisualRepair)
+  const plans = reconstructions.filter(
+    (plan) =>
+      plan.existingVisualRepair &&
+      !plan.existingVisualRepair.localExecution &&
+      !plan.existingVisualRepair.vue2OfflineTemplate,
+  )
   for (const plan of plans) {
     if (!frozen.items.some((approved) => JSON.stringify(approved) === JSON.stringify(plan)))
       throw new Error('UNFROZEN_VISUAL_REPAIR: ' + plan.slug)
     if (candidates[plan.slug]) throw new Error('RECONSTRUCTION_OWNER_CONFLICT: ' + plan.slug)
   }
+  const frozenVue2 = JSON.parse(
+    await readFile(
+      path.join(root, '../../docs/evidence/SELF_HOSTED_VUE2_SOURCE_FROZEN_V1_PLAN.json'),
+      'utf8',
+    ),
+  )
+  for (const transformer of frozenVue2.transformers) {
+    const text = (await readFile(path.resolve(root, '../..', transformer.path), 'utf8')).replaceAll(
+      '\r\n',
+      '\n',
+    )
+    if (hash(text) !== transformer.sha256) throw new Error('FROZEN_VUE2_TRANSFORMER_CHANGED')
+  }
+  Object.assign(
+    candidates,
+    await prepareVue2SourceRepairs({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.existingVisualRepair?.vue2OfflineTemplate),
+    }),
+  )
   Object.assign(candidates, await prepareExistingVisualRepairs({ root, stage, plans }))
+  Object.assign(
+    candidates,
+    await prepareLocalExistingVisuals({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.existingVisualRepair?.localExecution),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV3({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV3),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV21({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV21),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV2({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepair),
+    }),
+  )
 }
 await mkdir(stage, { recursive: true })
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
@@ -677,11 +771,23 @@ if (process.argv[2] === 'serve') {
       path.join(stage, 'runtime', decision.slug, item.version),
       item.hashes,
     )
+    if (reconstructionMode) {
+      const metadata = JSON.parse(
+        await readFile(
+          path.join(stage, 'runtime', decision.slug, item.version, 'RECONSTRUCTION.json'),
+          'utf8',
+        ),
+      )
+      assertReconstructionMetadata(metadata, item.canonicalUrl)
+    }
     const directory = path.join(root, 'public/runtime', decision.slug, item.version)
     for (const file of item.files) {
       const output = path.join(directory, file)
       await mkdir(path.dirname(output), { recursive: true })
-      await copyFile(path.join(stage, 'runtime', decision.slug, item.version, file), output)
+      const bytes = await readFile(path.join(stage, 'runtime', decision.slug, item.version, file))
+      if (hash(bytes) !== item.hashes.find((entry) => entry.path === file)?.sha256)
+        throw new Error('STAGED_OUTPUT_HASH_MISMATCH: ' + decision.slug + file)
+      await writeImmutable(output, bytes)
     }
     const record = {
       version: item.version,

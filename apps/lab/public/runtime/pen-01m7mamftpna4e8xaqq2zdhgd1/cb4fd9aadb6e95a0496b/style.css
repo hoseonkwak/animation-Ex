@@ -1,0 +1,108 @@
+
+
+body {
+  min-height: 100vh;
+  padding: 24px;
+
+  color: #222;
+  background-color: #ececec;
+
+  font-family: 'Space Grotesk', sans-serif;
+  font-smoothing: antialiased;
+  text-wrap: pretty;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+svg {
+  width: 0;
+  height: 0;
+}
+
+.wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.effect {
+  position: relative;
+}
+
+.effect-sm {
+  --asset: url('/runtime/pen-01m7mamftpna4e8xaqq2zdhgd1/cb4fd9aadb6e95a0496b/__sample_visual_images__/5d815c8046864dffed42.svg');
+  --mask-size: 10px 10px;
+}
+
+.effect-md {
+  --asset: url('/runtime/pen-01m7mamftpna4e8xaqq2zdhgd1/cb4fd9aadb6e95a0496b/__sample_visual_images__/1df375c78aad4d998dae.svg');
+  --mask-size: 50px 50px;
+}
+
+.effect-lg {
+  --asset: url('/runtime/pen-01m7mamftpna4e8xaqq2zdhgd1/cb4fd9aadb6e95a0496b/__sample_visual_images__/facf0e5217c49dbf8512.svg');
+  --mask-size: 100px 100px;
+}
+
+.preview {
+  width: 250px;
+  aspect-ratio: 1/1;
+
+  position: relative;
+  background: var(--asset) no-repeat center / cover;
+
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 2px 2px 12px #0003;
+
+  cursor: crosshair;
+
+  &:hover {
+    &:before,
+    &:after {
+      opacity: 0;
+    }
+  }
+
+  &:before,
+  &:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--asset) no-repeat center / cover;
+    mask: conic-gradient(var(--color1) 25%, var(--color2) 25% 50%, var(--color1) 50% 75%, var(--color2) 75%) repeat 0
+      0 / var(--mask-size);
+    filter: contrast(1.1) brightness(1.1) var(--filter);
+    transition: opacity 0.5s;
+  }
+
+  &:before {
+    --color1: transparent;
+    --color2: white;
+    --filter: url(#noise-v);
+  }
+
+  &:after {
+    --color1: white;
+    --color2: transparent;
+    --filter: url(#noise-h);
+  }
+}
+
+.title {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 12px;
+
+  font-size: 14px;
+
+  border-radius: 24px;
+  border: 0.5px solid #0002;
+  background-color: #fff8;
+  backdrop-filter: blur(4px);
+}

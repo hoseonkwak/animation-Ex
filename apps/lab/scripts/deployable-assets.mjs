@@ -14,6 +14,15 @@ export async function assertDeployableFiles(directory, files) {
     if (nonDeployableLibrary(bytes)) throw new Error('NON_DEPLOYABLE_DEPENDENCY: ' + file.path)
   }
 }
+export function assertReconstructionMetadata(metadata, canonicalUrl) {
+  if (
+    !metadata ||
+    metadata.decision !== 'D-080' ||
+    metadata.referenceStatus !== 'not-verified' ||
+    metadata.sourceCanonicalUrl !== canonicalUrl
+  )
+    throw new Error('RECONSTRUCTION_METADATA_CONTRACT_MISMATCH')
+}
 if (process.argv[2] === 'quarantine') {
   const audit = JSON.parse(
     await readFile(path.join(evidenceRoot, 'SELF_HOSTED_TRIAL_ASSET_AUDIT.json'), 'utf8'),

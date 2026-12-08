@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,992 |
-| 확보 코드 조정 재구성 | 213 |
-| 독립 제작 재구성 | 97 |
-| 로컬 공개 패키지 합계 | 2,302 |
-| 미전환 | 707 |
+| 확보 코드 조정 재구성 | 264 |
+| 독립 제작 재구성 | 100 |
+| 로컬 공개 패키지 합계 | 2,356 |
+| 미전환 | 653 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -38,6 +38,12 @@
 - [기능 검수](evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json), [릴리스](evidence/SELF_HOSTED_RECONSTRUCTION_RELEASE.json), [반복 검수](evidence/SELF_HOSTED_RECONSTRUCTION_REPEAT_VALIDATION.json)에 원본 미검증과 실제 실패를 남긴다. 버튼을 누른 뒤 발생한 이미지·외부 API 오류와 pointer 접근 불가 사례는 실제 입력 검수 결과에 따라 보류했다. [이전 판정 보존](evidence/SELF_HOSTED_RECONSTRUCTION_SUPERSEDED_2026-12-08.json)은 최신 통과 목록이 아니다.
 - 자동차 로더의 모바일 전체 궤도 넘침은 실제 크기와 궤도를 조정해 수선했다. [전 구간 경계 검수](evidence/SELF_HOSTED_DRIFT_FULL_ORBIT_BOUNDARY.json)를 통과했다. overflow 숨김으로 덮지 않았다.
 - 이전 배포 b15a8d5는 [자동 배포 48025164711](https://github.com/hoseonkwak/animation-Ex/actions/runs/48025164711) 성공과 [78개 API·488개 파일 및 실제 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_2026-12-08.json)를 완료했다. 이후 증가분의 운영 여부는 후속 배포·대조로 기록한다.
+
+### 병렬 첫 묶음 운영 확인
+
+- master와 작업 브랜치에 6f74324를 푸시했고 [CI·Preview·Production 자동 배포 48046182172](https://github.com/hoseonkwak/animation-Ex/actions/runs/48046182172)가 성공했다. [운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_2026-12-08.json)는 재구성 API 310개·파일 1,470개·CSP·썸네일과 PC/모바일 상세·모달·닫기·실제 입력 12개 시나리오를 확인했다. 운영 전체 공개 수는 3,009개이고 이 배포의 자체 실행은 2,302개다.
+- 다음 묶음은 로컬 2,356개를 준비했다. 원본 비교 활성 1,992개 + 재구성 364개(독립 제작 100개)로 구성하며 운영 배포 전 수량이다. GSAP 시험판 12개는 정식 배포본과 자체 샘플 리소스의 검증 버전으로 전환했다. cut-paper는 확인 가능한 외부 자료의 메타볼/종이층 움직임을 독립 shader로 재구성했으며 원본 코드 복구로 세지 않는다.
+- 새 패키지는 RECONSTRUCTION.json의 최상위 decision/referenceStatus/sourceCanonicalUrl 계약을 브라우저 검사·발행 전에 확인한다. 저장소의 새 저작·정식 vendor는 Git 줄바꿈 변환에서 제외해 검증한 원본 바이트를 보존한다. 출처 메타데이터 결함을 고친 버전은 별도 버전/해시와 실제 반복 검사를 다시 거쳤다.
 
 ### 첫 재구성 묶음 이력
 
