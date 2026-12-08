@@ -1,3 +1,4 @@
+import { runtimeDocumentMatches } from '../../scripts/runtime-surface-capture.mjs'
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -44,6 +45,7 @@ describe('재구성 예제의 독립 실행 검증', () => {
         'reconstruction-feature-probe-real-clock-v3',
         'reconstruction-feature-probe-real-clock-v4',
         'reconstruction-feature-probe-real-clock-v5',
+        'reconstruction-feature-probe-real-clock-v6',
       ]).toContain(proof.validator)
       expect(proof.referenceComparison).toBe('not-verified')
       expect(proof.visual).toBe('not-applicable')
@@ -62,7 +64,23 @@ describe('재구성 예제의 독립 실행 검증', () => {
         expect(view.localErrors).toEqual([])
         expect(view.blockedCodepen).toEqual([])
         expect(view.activityObserved).toBe(true)
-        if (proof.validator === 'reconstruction-feature-probe-real-clock-v5') {
+        if (proof.validator === 'reconstruction-feature-probe-real-clock-v6') {
+          expect(runtimeDocumentMatches(view.documentUrl, view.expectedDocumentUrl)).toBe(true)
+          expect(new URL(view.expectedDocumentUrl).pathname).toBe(
+            '/runtime/' +
+              slug +
+              '/' +
+              record.version +
+              '/' +
+              (Reflect.get(record, 'entryDocument') === 'directory' ? '' : 'index.html'),
+          )
+        }
+        if (
+          [
+            'reconstruction-feature-probe-real-clock-v5',
+            'reconstruction-feature-probe-real-clock-v6',
+          ].includes(proof.validator)
+        ) {
           expect(proof.maximumAdditionalSurfaceWaitMs).toBe(1400)
           expect(view.surfaceCaptures.length).toBeGreaterThan(0)
           expect(view.surfaceCaptures.length).toBeLessThanOrEqual(5)
@@ -76,6 +94,7 @@ describe('재구성 예제의 독립 실행 검증', () => {
             'reconstruction-feature-probe-real-clock-v3',
             'reconstruction-feature-probe-real-clock-v4',
             'reconstruction-feature-probe-real-clock-v5',
+            'reconstruction-feature-probe-real-clock-v6',
           ].includes(proof.validator)
         ) {
           expect(proof.clockMode).toBe('real-clock')

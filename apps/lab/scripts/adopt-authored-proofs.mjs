@@ -10,7 +10,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { chromium } from '@playwright/test'
-import { captureRuntimeSurface } from './runtime-surface-capture.mjs'
+import { captureRuntimeSurface, runtimeDocumentMatches } from './runtime-surface-capture.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { verifiedAuthoredFeatureRuns } from './authored-feature-proof.mjs'
 import {
@@ -95,7 +95,7 @@ try {
         surfaceWaitMs: 2500,
         maximumAdditionalSurfaceWaitMs: 1400,
         entryDocument: item.entryDocument ?? 'index',
-        validator: 'reconstruction-feature-probe-real-clock-v5',
+        validator: 'reconstruction-feature-probe-real-clock-v6',
         reconstruction: item.reconstruction,
         referenceComparison: 'not-verified',
         runtime: 'failed',
@@ -163,7 +163,9 @@ try {
               element.src = url
             }, url)
             const frame = await (await page.locator('iframe').elementHandle()).contentFrame()
-            await frame.waitForURL(url, { waitUntil: 'load' })
+            await frame.waitForURL((actual) => runtimeDocumentMatches(actual, url), {
+              waitUntil: 'load',
+            })
             if ((await page.locator('iframe').getAttribute('sandbox')) !== 'allow-scripts')
               throw new Error('SANDBOX_MISMATCH')
             const scope = page.frameLocator('iframe')
@@ -175,6 +177,8 @@ try {
               (ms) => page.waitForTimeout(ms),
             )
             const { bytes, foreground } = surface
+            if (!runtimeDocumentMatches(frame.url(), url))
+              throw new Error('RUNTIME_DOCUMENT_CHANGED')
             const content = await scope.locator('body').evaluate((body) => ({
               children: body.children.length,
               text: body.innerText,
@@ -218,6 +222,8 @@ try {
               contentRendered: true,
               foregroundPixelsAtLeast: foreground,
               surfaceCaptures: surface.captures,
+              documentUrl: frame.url(),
+              expectedDocumentUrl: url,
               activityObserved: true,
               activityBasis: 'same-artifact-two-independent-feature-runs',
               featureRuns,
@@ -283,6 +289,7 @@ console.log(
         'reconstruction-feature-probe-real-clock-v3',
         'reconstruction-feature-probe-real-clock-v4',
         'reconstruction-feature-probe-real-clock-v5',
+        'reconstruction-feature-probe-real-clock-v6',
       ].includes(row.validator) && row.reconstructionPassed,
   ).length,
 )

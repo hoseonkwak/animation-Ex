@@ -1,0 +1,433 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6kgb2ekb21ngwkmmta803/31ea3e1be0d1f3926083/"><!-- Source and license: /runtime/bulk-01m7a6kgb2ekb21ngwkmmta803/31ea3e1be0d1f3926083/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>SVG Morphing Play Button</title>
+
+    <link rel="canonical" href="https://codepen.io/ericdjohnson/pen/QaLPjZ">
+  
+  
+
+  
+  
+<style>
+.overflow {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#play-button-container {
+  position: relative;
+  top: 100px;
+  left: 200px;
+  width: 100px;
+  height: 100px;
+}
+#play-button-container:hover {
+  cursor: pointer;
+}
+
+#button-circle-svg,
+#play-triangle-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#youtube-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+#youtube-video.-visible {
+  pointer-events: auto;
+}
+
+.video-text {
+  padding-top: 110px;
+  text-align: center;
+  font-family: Arial;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;font-family:system-ui,sans-serif}#play-button-container{left:calc(50% - 50px)}#play-button-container:focus-visible{outline:3px solid #309ece;outline-offset:5px}.video-text{font:12px/1.4 system-ui;width:180px;margin-left:-40px;position:relative;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="overflow">
+  
+<div id="play-button-container" role="button" tabindex="0" aria-label="자체 코드 샘플 열기 또는 닫기" aria-expanded="false">
+  
+<svg id="button-circle-svg" viewBox="0 0 100 100">
+  <style type="text/css">	
+    .st0 { 
+      fill: #DDDDDD;
+      stroke:#010101;
+      stroke-width: 0px;
+    }
+    
+    }
+</style>
+  <circle id="button-circle" class="st0" cx="50" cy="50" r="50"></circle>
+</svg>
+  
+<svg id="play-triangle-svg" viewBox="0 0 100 100">
+  <style>
+    #play-triangle {
+      fill: black;
+    }
+    #triangle-tween-target {
+      display: none;
+    }
+  </style>
+  <polygon id="play-triangle" points="37,74.1 76.8,51.1 37,28.2 "></polygon>
+<rect id="triangle-tween-target" x="47.6" y="46.7" width="16" height="9"></rect>
+</svg>
+  
+<canvas id="youtube-video" width="640" height="360"></canvas>
+  <div class="video-text">
+    자체 코드 샘플 · 클릭하여 열기/닫기 · 음원 없음
+  </div>
+</div>
+  
+
+
+</div>
+  <script src="/runtime/bulk-01m7a6kgb2ekb21ngwkmmta803/31ea3e1be0d1f3926083/__offline_controls_v4__/responsive-jquery-3.2.1/jquery.min.js"></script>
+<script src="/runtime/bulk-01m7a6kgb2ekb21ngwkmmta803/31ea3e1be0d1f3926083/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m7a6kgb2ekb21ngwkmmta803/31ea3e1be0d1f3926083/__gsap_vendor__/MorphSVGPlugin.min.js"></script>
+
+
+    <script id="rendered-js">
+const mountCodeSampleSceneV97=function mountCodeSampleSceneV97(canvas, options = {}) {
+  if (!(canvas instanceof document.defaultView.HTMLCanvasElement))
+    throw new Error('CODE_SAMPLE_CANVAS_REQUIRED')
+  const ctx = canvas.getContext('2d')
+  let playing = false,
+    destroyed = false,
+    elapsed = 0,
+    lastStamp = 0,
+    animation = 0,
+    frames = 0
+  const controls = options.controls === false ? null : document.createElement('div')
+  const toggle = controls ? document.createElement('button') : null
+  const caption = controls ? document.createElement('span') : null
+  canvas.setAttribute('role', 'img')
+  canvas.setAttribute('aria-label', options.label || '코드로 그린 샘플 장면')
+  canvas.classList.add('code-sample-canvas-v97')
+  if (!document.getElementById('code-sample-v97-style')) {
+    const style = document.createElement('style')
+    style.id = 'code-sample-v97-style'
+    style.textContent =
+      '.code-sample-canvas-v97{display:block;width:100%;aspect-ratio:16/9;height:auto}.code-sample-controls-v97{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#102036;color:#eaf1f7;font:12px/1.4 system-ui,sans-serif;box-sizing:border-box}.code-sample-controls-v97 button{border:1px solid #7493ac;border-radius:6px;padding:5px 10px;background:#ecf4fa;color:#11243a;font:13px system-ui,sans-serif;cursor:pointer}.code-sample-controls-v97 button:focus-visible{outline:3px solid #69bff4;outline-offset:2px}'
+    document.head.appendChild(style)
+  }
+  if (controls) {
+    controls.className = 'code-sample-controls-v97'
+    toggle.type = 'button'
+    caption.textContent = '코드로 그린 샘플 · 음원 없음'
+    controls.append(toggle, caption)
+    canvas.insertAdjacentElement('afterend', controls)
+    controls.addEventListener('click', (e) => e.stopPropagation())
+    toggle.addEventListener('click', () => (playing ? pause() : play()))
+  }
+  function updateControl() {
+    if (!toggle) return
+    toggle.textContent = playing ? '일시정지' : '재생'
+    toggle.setAttribute('aria-label', playing ? '코드 샘플 일시정지' : '코드 샘플 재생')
+    toggle.setAttribute('aria-pressed', String(playing))
+  }
+  function size() {
+    const rect = canvas.getBoundingClientRect(),
+      ratio = Math.min(2, Math.max(1, devicePixelRatio || 1))
+    const width = Math.max(1, Math.round((rect.width || 480) * ratio)),
+      height = Math.max(1, Math.round((rect.height || ((rect.width || 480) * 9) / 16) * ratio))
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
+    return { width, height }
+  }
+  function draw() {
+    const { width: w, height: h } = size(),
+      t = elapsed
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    const bg = ctx.createLinearGradient(0, 0, w, h)
+    bg.addColorStop(0, '#10253d')
+    bg.addColorStop(1, '#254c65')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 26; i++) {
+      const x = (((i * 71) % 503) / 503) * w,
+        y = (((i * 47) % 211) / 211) * h * 0.65
+      ctx.fillStyle = 'rgba(225,245,255,.65)'
+      ctx.beginPath()
+      ctx.arc(x, y, Math.max(1, w / 550), 0, Math.PI * 2)
+      ctx.fill()
+    }
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.beginPath()
+      ctx.moveTo(0, h)
+      for (let x = 0; x <= w + 8; x += 8) {
+        const y =
+          h * (0.6 + layer * 0.12) +
+          Math.sin((x / w) * 7 + t * (0.3 + layer * 0.15) + layer * 1.4) * h * 0.07
+        ctx.lineTo(x, y)
+      }
+      ctx.lineTo(w, h)
+      ctx.closePath()
+      ctx.fillStyle = ['#397c8c', '#2d6375', '#1b435b'][layer]
+      ctx.fill()
+    }
+    const orbitX = w * (0.5 + Math.cos(t * 0.8) * 0.22),
+      orbitY = h * (0.42 + Math.sin(t * 0.65) * 0.16)
+    const sun = ctx.createRadialGradient(orbitX, orbitY, 0, orbitX, orbitY, w * 0.085)
+    sun.addColorStop(0, '#fff6ba')
+    sun.addColorStop(0.65, '#e9b870')
+    sun.addColorStop(1, 'rgba(255,222,150,0)')
+    ctx.fillStyle = sun
+    ctx.beginPath()
+    ctx.arc(orbitX, orbitY, w * 0.085, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(170,232,246,.55)'
+    ctx.lineWidth = Math.max(1, w / 450)
+    ctx.beginPath()
+    ctx.ellipse(w * 0.5, h * 0.42, w * 0.22, h * 0.16, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.fillStyle = '#e6f1f8'
+    ctx.font = Math.max(10, w / 40) + 'px system-ui'
+    ctx.fillText('CODE SAMPLE', w * 0.035, h * 0.09)
+    ctx.font = Math.max(10, w / 55) + 'px system-ui'
+    ctx.fillText(playing ? '재생 중' : '일시정지', w * 0.035, h * 0.94)
+  }
+  function tick(stamp) {
+    if (!playing || destroyed) return
+    if (!canvas.isConnected) {
+      destroy()
+      return
+    }
+    if (lastStamp) elapsed += Math.max(0, Math.min(0.1, (stamp - lastStamp) / 1000))
+    lastStamp = stamp
+    draw()
+    frames++
+    animation = requestAnimationFrame(tick)
+  }
+  function play() {
+    if (destroyed) return Promise.resolve()
+    if (!playing) {
+      playing = true
+      lastStamp = 0
+      updateControl()
+      draw()
+      animation = requestAnimationFrame(tick)
+    }
+    return Promise.resolve()
+  }
+  function pause() {
+    if (destroyed) return
+    playing = false
+    cancelAnimationFrame(animation)
+    animation = 0
+    lastStamp = 0
+    updateControl()
+    draw()
+  }
+  function stop() {
+    if (!destroyed) {
+      pause()
+      elapsed = 0
+      draw()
+    }
+  }
+  function destroy() {
+    if (destroyed) return
+    playing = false
+    destroyed = true
+    cancelAnimationFrame(animation)
+    observer.disconnect()
+    controls?.remove()
+  }
+  const api = Object.freeze({
+    play,
+    pause,
+    stop,
+    destroy,
+    get paused() {
+      return !playing
+    },
+    get time() {
+      return elapsed
+    },
+    get frames() {
+      return frames
+    },
+    get destroyed() {
+      return destroyed
+    },
+  })
+  Object.defineProperties(canvas, {
+    codeSampleScene: { value: api },
+    paused: { get: () => !playing },
+    currentTime: { get: () => elapsed },
+    play: { value: play },
+    pause: { value: pause },
+  })
+  const observer = new ResizeObserver(() => {
+    if (!destroyed) draw()
+  })
+  observer.observe(canvas)
+  updateControl()
+  draw()
+  if (options.autoPlay) play()
+  return api
+};
+const ownScene=mountCodeSampleSceneV97(document.getElementById("youtube-video"),{controls:false,autoPlay:false,label:"모핑 UI 안의 자체 코드 샘플"});
+var $triangleTweenTarget = $("#triangle-tween-target");
+var $playTriangle = $('#play-triangle');
+MorphSVGPlugin.convertToPath($triangleTweenTarget);
+MorphSVGPlugin.convertToPath($playTriangle);
+
+
+
+var clicked = false;
+// In the next line, .progress(1).pause(0) is a tip from @greensock to force processing of morphs immediately
+var morph = TweenMax.to('#play-triangle', 0.5,
+{ morphSVG: $triangleTweenTarget,
+  scale: 5,
+  transformOrigin: "center center" }).
+progress(1).pause(0);
+var $pbContainer = $('#play-button-container');
+var $buttonCircleSvg = $('#button-circle-svg');
+var $buttonCircle = $('#button-circle');
+var $playTriangleSvg = $('#play-triangle-svg');
+$pbContainer.on('click', function () {
+  if (!clicked) {
+    clicked = true;$pbContainer.attr("aria-expanded","true");
+    TweenMax.to($buttonCircleSvg, 0.2, { scale: getScale(), opacity: 0.8 });
+    TweenMax.to($buttonCircle, 0.5, { fill: '#333333' });
+    morph.play();
+    TweenMax.to($playTriangleSvg, 0.5,
+    { width: $(window).width(),
+      height: $(window).height(),
+      x: -1 * $pbContainer.offset().left,
+      y: -1 * $pbContainer.offset().top,
+      onStart: playVideo,
+      onComplete: moveVideo });
+
+
+  } else {
+    clicked = false;$pbContainer.attr("aria-expanded","false");
+    TweenMax.to($buttonCircleSvg, 0.5, { scale: 1 });
+    morph.reverse();
+    TweenMax.to($buttonCircle, 0.5, { fill: '#DDDDDD' });
+    TweenMax.to($playTriangleSvg, 0.5,
+    { width: $pbContainer.width(),
+      height: $pbContainer.height(),
+      x: 0,
+      y: 0,
+      scale: 1,
+      onStart: stopVideo });
+
+  }
+
+
+  //get the minimum scale for the play button to cover the screen
+  function getScale() {
+    let buttonPosition =
+    { x: $playTriangleSvg.offset().left + $playTriangleSvg.width() / 2,
+      y: $playTriangleSvg.offset().top + $playTriangleSvg.height() / 2 };
+
+
+    let $window = $(window);
+    let farthestCorner =
+    { x: buttonPosition.x > $window.width() / 2 ? 0 : $window.width(),
+      y: buttonPosition.y > $window.height() / 2 ? 0 : $window.height() };
+
+
+    let a = Math.abs(buttonPosition.x - farthestCorner.x);
+    let b = Math.abs(buttonPosition.y - farthestCorner.y);
+    let hypotenuse = Math.sqrt(a * a + b * b);
+
+    return hypotenuse / ($playTriangleSvg.width() / 2);
+  }
+
+
+
+  function playVideo() {
+    ownScene.play();
+  }
+
+
+
+  var $youtubeVideo = $('#youtube-video');
+  var $playTriangle = $('#play-triangle');
+  function moveVideo() {
+    let pbcOffset = $pbContainer.offset();
+    let boundingBox = $playTriangle[0].getBoundingClientRect();
+    TweenMax.set($youtubeVideo,
+    { x: boundingBox.left - pbcOffset.left,
+      y: boundingBox.top - pbcOffset.top,
+      width: boundingBox.width,
+      height: boundingBox.height });
+    showVideo();
+
+  }
+
+
+
+  function showVideo() {
+    TweenMax.to($youtubeVideo, 0.3, { opacity: 1 });
+    $youtubeVideo.addClass('-visible');
+  }
+
+
+
+  function stopVideo() {
+    ownScene.stop();
+    $youtubeVideo.removeClass('-visible');
+    TweenMax.to($youtubeVideo, 0, { opacity: 0 });
+  }
+
+
+
+});
+
+
+$pbContainer.on("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$(this).click()}});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

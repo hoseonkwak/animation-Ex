@@ -1,0 +1,123 @@
+{
+  "checkedAt": "2026-12-08T20:24:49.849Z",
+  "basis": "Original GarageDoor200ms overlay transform/opened/closed + jQ inner fade200ms + overlay click close retained. Missing Vimeo iframe/Froogaloop and brokenFitVids replaced by own code Canvas sample/responsive aspect. No Vimeo/audio restoration; actual own scene play/open and pause/close.",
+  "items": [
+    {
+      "slug": "bulk-01m4wqbteq0gbgqn25k9rw586s",
+      "title": "[Modal] 클릭하면 동영상 재생되는 레이어 팝업",
+      "kind": "adapted-original",
+      "bundle": "controls-offline-99",
+      "sourceSignature": "66d531183707c621e911078266be239b08e1749b1bd9487bff6cc9d6f1483885",
+      "sourceCanonicalUrl": "https://codepen.io/grayghostvisuals/pen/eroxg",
+      "baseVersion": "1b4a9153eebf40e6d707",
+      "baseArtifactSha256": "53f7998d1b16057c29bc671be6b559cdb7628ca977696205aa2966a4a69aa3ec",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "기존 Garage Door 모달의 열림·닫힘 전환과 내부 페이드 UI 코드를 유지했습니다. 복구되지 않은 Vimeo 영상·API는 연결하지 않고 코드로 그린 자체 Canvas 샘플로 대체했습니다. 모달 열림·닫힘에 실제 샘플 재생·정지가 연결되며 원본 영상·음원 복구를 주장하지 않습니다.",
+      "basis": "Original GarageDoor200ms overlay transform/opened/closed + jQ inner fade200ms + overlay click close retained. Missing Vimeo iframe/Froogaloop and brokenFitVids replaced by own code Canvas sample/responsive aspect. No Vimeo/audio restoration; actual own scene play/open and pause/close.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "function openVideoModal(event)",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [
+          {
+            "package": "jquery",
+            "version": "3.1.1",
+            "directory": "jquery-3.1.1",
+            "filename": "jquery.min.js",
+            "sourceUrls": [
+              "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"
+            ],
+            "officialSourceUrl": "https://registry.npmjs.org/jquery/-/jquery-3.1.1.tgz",
+            "runtimePath": "/__offline_controls_v4__/jquery-3.1.1/jquery.min.js",
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "85556761a8800d14ced8fcd41a6b8b26bf012d44a318866c0d81a62092efd9bf",
+            "licenseSha256": "f980a306a01e5881cc8004115f7e6dde44e7f5296477237d37d169a86ce7c094",
+            "licenseCode": "MIT"
+          }
+        ],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": [
+          "header",
+          ".gd-show-modal",
+          ".gd-modal.opened",
+          ".gd-modal.opened .gd-inner",
+          ".gd-modal.opened .gd-video-wrapper",
+          ".gd-modal.opened .code-sample-controls-v97"
+        ],
+        "layoutCss": "html,body{margin:0;width:100%;font-family:system-ui,sans-serif}*{box-sizing:border-box}header{font-family:inherit;width:min(550px,calc(100% - 32px))}.gd-inner{width:min(880px,100%);padding:16px}.gd-video-wrapper{padding:20px 0 0}.gd-close.gd-hide-modal{right:0;top:-10px;width:auto;padding:4px 8px;font-size:24px}.gd-modal.opened .gd-inner{max-height:100vh;overflow-y:auto}.gd-show-modal:focus-visible,.gd-close:focus-visible{outline:3px solid white;outline-offset:3px}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "957ac1116e469e88b7187a8be44e6fb82f097818e1609f0f31eb497e1680892d",
+        "exactControllerRepairs": [
+          {
+            "before": "var gdVideo = $('#gd-video');",
+            "after": "const mountCodeSampleSceneV97=function mountCodeSampleSceneV97(canvas, options = {}) {\n  if (!(canvas instanceof document.defaultView.HTMLCanvasElement))\n    throw new Error('CODE_SAMPLE_CANVAS_REQUIRED')\n  const ctx = canvas.getContext('2d')\n  let playing = false,\n    destroyed = false,\n    elapsed = 0,\n    lastStamp = 0,\n    animation = 0,\n    frames = 0\n  const controls = options.controls === false ? null : document.createElement('div')\n  const toggle = controls ? document.createElement('button') : null\n  const caption = controls ? document.createElement('span') : null\n  canvas.setAttribute('role', 'img')\n  canvas.setAttribute('aria-label', options.label || '코드로 그린 샘플 장면')\n  canvas.classList.add('code-sample-canvas-v97')\n  if (!document.getElementById('code-sample-v97-style')) {\n    const style = document.createElement('style')\n    style.id = 'code-sample-v97-style'\n    style.textContent =\n      '.code-sample-canvas-v97{display:block;width:100%;aspect-ratio:16/9;height:auto}.code-sample-controls-v97{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#102036;color:#eaf1f7;font:12px/1.4 system-ui,sans-serif;box-sizing:border-box}.code-sample-controls-v97 button{border:1px solid #7493ac;border-radius:6px;padding:5px 10px;background:#ecf4fa;color:#11243a;font:13px system-ui,sans-serif;cursor:pointer}.code-sample-controls-v97 button:focus-visible{outline:3px solid #69bff4;outline-offset:2px}'\n    document.head.appendChild(style)\n  }\n  if (controls) {\n    controls.className = 'code-sample-controls-v97'\n    toggle.type = 'button'\n    caption.textContent = '코드로 그린 샘플 · 음원 없음'\n    controls.append(toggle, caption)\n    canvas.insertAdjacentElement('afterend', controls)\n    controls.addEventListener('click', (e) => e.stopPropagation())\n    toggle.addEventListener('click', () => (playing ? pause() : play()))\n  }\n  function updateControl() {\n    if (!toggle) return\n    toggle.textContent = playing ? '일시정지' : '재생'\n    toggle.setAttribute('aria-label', playing ? '코드 샘플 일시정지' : '코드 샘플 재생')\n    toggle.setAttribute('aria-pressed', String(playing))\n  }\n  function size() {\n    const rect = canvas.getBoundingClientRect(),\n      ratio = Math.min(2, Math.max(1, devicePixelRatio || 1))\n    const width = Math.max(1, Math.round((rect.width || 480) * ratio)),\n      height = Math.max(1, Math.round((rect.height || ((rect.width || 480) * 9) / 16) * ratio))\n    if (canvas.width !== width) canvas.width = width\n    if (canvas.height !== height) canvas.height = height\n    return { width, height }\n  }\n  function draw() {\n    const { width: w, height: h } = size(),\n      t = elapsed\n    ctx.setTransform(1, 0, 0, 1, 0, 0)\n    const bg = ctx.createLinearGradient(0, 0, w, h)\n    bg.addColorStop(0, '#10253d')\n    bg.addColorStop(1, '#254c65')\n    ctx.fillStyle = bg\n    ctx.fillRect(0, 0, w, h)\n    for (let i = 0; i < 26; i++) {\n      const x = (((i * 71) % 503) / 503) * w,\n        y = (((i * 47) % 211) / 211) * h * 0.65\n      ctx.fillStyle = 'rgba(225,245,255,.65)'\n      ctx.beginPath()\n      ctx.arc(x, y, Math.max(1, w / 550), 0, Math.PI * 2)\n      ctx.fill()\n    }\n    for (let layer = 0; layer < 3; layer++) {\n      ctx.beginPath()\n      ctx.moveTo(0, h)\n      for (let x = 0; x <= w + 8; x += 8) {\n        const y =\n          h * (0.6 + layer * 0.12) +\n          Math.sin((x / w) * 7 + t * (0.3 + layer * 0.15) + layer * 1.4) * h * 0.07\n        ctx.lineTo(x, y)\n      }\n      ctx.lineTo(w, h)\n      ctx.closePath()\n      ctx.fillStyle = ['#397c8c', '#2d6375', '#1b435b'][layer]\n      ctx.fill()\n    }\n    const orbitX = w * (0.5 + Math.cos(t * 0.8) * 0.22),\n      orbitY = h * (0.42 + Math.sin(t * 0.65) * 0.16)\n    const sun = ctx.createRadialGradient(orbitX, orbitY, 0, orbitX, orbitY, w * 0.085)\n    sun.addColorStop(0, '#fff6ba')\n    sun.addColorStop(0.65, '#e9b870')\n    sun.addColorStop(1, 'rgba(255,222,150,0)')\n    ctx.fillStyle = sun\n    ctx.beginPath()\n    ctx.arc(orbitX, orbitY, w * 0.085, 0, Math.PI * 2)\n    ctx.fill()\n    ctx.strokeStyle = 'rgba(170,232,246,.55)'\n    ctx.lineWidth = Math.max(1, w / 450)\n    ctx.beginPath()\n    ctx.ellipse(w * 0.5, h * 0.42, w * 0.22, h * 0.16, 0, 0, Math.PI * 2)\n    ctx.stroke()\n    ctx.fillStyle = '#e6f1f8'\n    ctx.font = Math.max(10, w / 40) + 'px system-ui'\n    ctx.fillText('CODE SAMPLE', w * 0.035, h * 0.09)\n    ctx.font = Math.max(10, w / 55) + 'px system-ui'\n    ctx.fillText(playing ? '재생 중' : '일시정지', w * 0.035, h * 0.94)\n  }\n  function tick(stamp) {\n    if (!playing || destroyed) return\n    if (!canvas.isConnected) {\n      destroy()\n      return\n    }\n    if (lastStamp) elapsed += Math.max(0, Math.min(0.1, (stamp - lastStamp) / 1000))\n    lastStamp = stamp\n    draw()\n    frames++\n    animation = requestAnimationFrame(tick)\n  }\n  function play() {\n    if (destroyed) return Promise.resolve()\n    if (!playing) {\n      playing = true\n      lastStamp = 0\n      updateControl()\n      draw()\n      animation = requestAnimationFrame(tick)\n    }\n    return Promise.resolve()\n  }\n  function pause() {\n    if (destroyed) return\n    playing = false\n    cancelAnimationFrame(animation)\n    animation = 0\n    lastStamp = 0\n    updateControl()\n    draw()\n  }\n  function stop() {\n    if (!destroyed) {\n      pause()\n      elapsed = 0\n      draw()\n    }\n  }\n  function destroy() {\n    if (destroyed) return\n    playing = false\n    destroyed = true\n    cancelAnimationFrame(animation)\n    observer.disconnect()\n    controls?.remove()\n  }\n  const api = Object.freeze({\n    play,\n    pause,\n    stop,\n    destroy,\n    get paused() {\n      return !playing\n    },\n    get time() {\n      return elapsed\n    },\n    get frames() {\n      return frames\n    },\n    get destroyed() {\n      return destroyed\n    },\n  })\n  Object.defineProperties(canvas, {\n    codeSampleScene: { value: api },\n    paused: { get: () => !playing },\n    currentTime: { get: () => elapsed },\n    play: { value: play },\n    pause: { value: pause },\n  })\n  const observer = new ResizeObserver(() => {\n    if (!destroyed) draw()\n  })\n  observer.observe(canvas)\n  updateControl()\n  draw()\n  if (options.autoPlay) play()\n  return api\n};\nvar gdVideo = $(\"#gd-video\");\nconst ownScene=mountCodeSampleSceneV97(gdVideo.get(0),{autoPlay:false,label:\"모달 안의 자체 코드 샘플 장면\"});gdVideo.on(\"click\",function(e){e.stopPropagation()});",
+            "expectedMatches": 1
+          },
+          {
+            "before": "function playGDModalVid(playerID) {\n  var player = $f(playerID.get(0));\n\n  player.addEvent('ready', function (progress) {\n    player.api('play');\n  });\n}\n\nfunction pauseGDModalVid(playerID) {\n  var player = $f(playerID.get(0));\n\n  player.addEvent('ready', function () {\n    player.api('pause');\n  });\n}\n\n\n",
+            "after": "function playGDModalVid(){ownScene.play()}\nfunction pauseGDModalVid(){ownScene.pause()}\n\n",
+            "expectedMatches": 1
+          },
+          {
+            "before": "  $('#gd-video').attr(\n  'src',\n  'https://player.vimeo.com/video/214092083');\n\n\n  $(\".gd-inner\").fitVids({\n    customSelector: \"iframe[src^='https://player.vimeo.com']\" });\n\n\n",
+            "after": "  // Independent own Canvas sample; no Vimeo iframe/API loaded.\n",
+            "expectedMatches": 1
+          }
+        ],
+        "exactMarkupRepairs": [
+          {
+            "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<script src=\"https://assets.codepen.io/392/jquery.fitvids.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<script src=\"https://f.vimeocdn.com/js/froogaloop2.min.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<html lang=\"en\" class=\"no-js\">",
+            "after": "<html lang=\"en\" class=\"csstransforms\">",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<iframe src=\"\" width=\"500\" height=\"281\" frameborder=\"0\" webkitallowfullscreen=\"\" mozallowfullscreen=\"\" allowfullscreen=\"\" id=\"gd-video\"></iframe>",
+            "after": "<canvas id=\"gd-video\" width=\"640\" height=\"360\"></canvas>",
+            "expectedMatches": 1
+          },
+          {
+            "before": "id=\"gd-close-anchor\"></a>",
+            "after": "id=\"gd-close-anchor\" aria-label=\"모달 닫기\"></a>",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [],
+        "authoredRuntimeSource": {
+          "path": "scripts/reconstruction-controls-canvas-scene-v97.mjs",
+          "sha256": "8a6637c2bc983497851e42d6cb0669709ff9522b9d85607ade8c68b0a26b31ca",
+          "serializedFunctionSha256": "78edc59de8929301c34c337843f95b1963fbac8ce09aea0bfeae86a47fe31fda",
+          "sourceCodeCopied": false,
+          "purpose": "Own code-generated Canvas content replacing missing Vimeo only; original GarageDoor overlay/fade behavior preserved"
+        }
+      },
+      "originalMediaRecovered": false
+    }
+  ]
+}

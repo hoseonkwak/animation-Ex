@@ -1,3 +1,4 @@
+import { URL } from 'node:url'
 import { createHash } from 'node:crypto'
 import { PNG } from 'pngjs'
 export const MINIMUM_SURFACE_FOREGROUND = 32
@@ -32,4 +33,18 @@ export async function captureRuntimeSurface(capture, wait) {
     if (foreground >= MINIMUM_SURFACE_FOREGROUND) break
   }
   return { bytes, foreground, captures }
+}
+
+export function runtimeDocumentMatches(actual, expected) {
+  try {
+    const current = new URL(String(actual)),
+      target = new URL(String(expected))
+    return (
+      current.origin === target.origin &&
+      current.pathname === target.pathname &&
+      current.search === target.search
+    )
+  } catch {
+    return false
+  }
 }

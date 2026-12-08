@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import {
+  runtimeDocumentMatches,
   captureRuntimeSurface,
   countSurfaceForeground,
 } from '../../scripts/runtime-surface-capture.mjs'
@@ -45,5 +46,23 @@ describe('bounded surface observation without changing the foreground criterion'
     expect(result.foreground).toBe(0)
     expect(result.captures).toHaveLength(5)
     expect(waits.reduce((sum, ms) => sum + ms, 0)).toBe(1400)
+  })
+})
+
+describe('runtime document identity with an initial fragment', () => {
+  const expected = 'https://lab.test/runtime/example/version/index.html'
+  it('accepts only fragment differences in the same document', () => {
+    expect(runtimeDocumentMatches(expected + '#slide-1', expected)).toBe(true)
+    expect(runtimeDocumentMatches(new URL(expected + '#slide-2'), expected)).toBe(true)
+  })
+  it.each([
+    'https://other.test/runtime/example/version/index.html#slide-1',
+    'https://lab.test/runtime/other/version/index.html#slide-1',
+    'https://lab.test/runtime/example/old/index.html#slide-1',
+    'https://lab.test/runtime/example/version/',
+    'https://lab.test/runtime/example/version/index.html?other=1',
+    'javascript:alert(1)',
+  ])('rejects a different document: %s', (actual) => {
+    expect(runtimeDocumentMatches(actual, expected)).toBe(false)
   })
 })
