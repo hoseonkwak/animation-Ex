@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36mcw6h2kcwnnqcsvpr603e/7f9b2aacad6c94ed06dd/"><!-- Source and license: /runtime/bulk-01m36mcw6h2kcwnnqcsvpr603e/7f9b2aacad6c94ed06dd/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Beer Pouring !</title>
+
+    <link rel="canonical" href="https://codepen.io/gogachinchaladze/pen/NqajLv">
+  
+  
+
+  
+  
+<style>
+body{
+  background-color:#512721;
+  overflow:hidden;
+}
+#instructions-container{
+  position:absolute;
+  left:50px;
+  top:20px;
+  font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+  font-size:20px;
+  width:250px;
+  text-align:center;
+  color:rgb(244, 239, 229);
+  height:300px;
+  line-height:25px;
+  opacity:0;
+}
+#instructions-container.loaded{
+  opacity:1;
+  -webkit-transition: opacity .8s ease 1.5s;
+  -moz-transition: opacity .8s ease 1.5s;
+  -o-transition: opacity .8s ease 1.5s;
+  transition: opacity .8s ease 1.5s;
+}
+#link-to-project{
+  margin-top:260px
+}
+#link-to-project a{
+  color:rgb(244, 239, 229);
+  line-height:50px;
+  font-size:25px;
+}
+#beer-pouring-liquid{
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%221073%22%20viewBox%3D%220%200%2010%201073%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22liquid%22%20width%3D%2210%22%20height%3D%2250%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%2210%22%20height%3D%2250%22%20fill%3D%22%23f4bb38%22%2F%3E%3Cpath%20d%3D%22M2%20-5Q8%207%203%2020T5%2052%22%20stroke%3D%22%23ffeaa2%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2234%22%20r%3D%221.4%22%20fill%3D%22%23fff4cb%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%2210%22%20height%3D%221073%22%20fill%3D%22url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E")%22%2F%3E%3C%2Fsvg%3E") center 100% no-repeat;
+  -ms-background-position-x: center;
+  -ms-background-position-y: 100%;
+  position: absolute;
+  z-index: 10;
+  opacity: 0;
+  filter: alpha(opacity=0);
+  width: 10px;
+  height: 293px;
+  top: 306px;
+  left: 84px;
+  background-size: 9.8px 1072.6px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  -webkit-transition: opacity .3s ease 0s;
+  -moz-transition: opacity .3s ease 0s;
+  -o-transition: opacity .3s ease 0s;
+  transition: opacity .3s ease 0s
+}
+#beer-pouring-liquid.pouring{
+  opacity: 1;
+  filter: alpha(opacity=100);
+}
+
+#pour-button{
+  width:200px;
+  cursor:pointer;
+  position: absolute;
+  top:50px;
+  left:0;
+  right:0;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  user-select: none;
+  margin:0 auto;
+}
+
+#pour-button,
+#pour-button-shadow {
+  -webkit-transition: -webkit-transform .3s ease 0s, opacity .8s ease 0s, visibility 0s ease .8s;
+  -moz-transition: -moz-transform .3s ease 0s, opacity .8s ease 0s, visibility 0s ease .8s;
+  -o-transition: -o-transform .3s ease 0s, opacity .8s ease 0s, visibility 0s ease .8s;
+  transition: transform .3s ease 0s, opacity .8s ease 0s, visibility 0s ease .8s
+}
+#pour-button.clicked {
+  -webkit-transform: scale(.94) translate3d(-10px, 10px, 0);
+  -moz-transform: scale(.94) translate3d(-10px, 10px, 0);
+  -ms-transform: scale(.94) translate3d(-10px, 10px, 0);
+  -o-transform: scale(.94) translate3d(-10px, 10px, 0);
+  transform: scale(.94) translate3d(-10px, 10px, 0)
+}
+#pour-button-shadow {
+  -webkit-transform: translate3d(0, 0, 0);
+  -moz-transform: translate3d(0, 0, 0);
+  -ms-transform: translate3d(0, 0, 0);
+  -o-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0)
+}
+#pour-button.clicked #pour-button-shadow {
+  -webkit-transform: translate3d(7px, -7px, 0);
+  -moz-transform: translate3d(7px, -7px, 0);
+  -ms-transform: translate3d(7px, -7px, 0);
+  -o-transform: translate3d(7px, -7px, 0);
+  transform: translate3d(7px, -7px, 0)
+}
+
+#beer-tap-container {
+  width: 148.9px;
+  margin: 0 auto;
+  position: absolute;
+  height: 600px;
+  -webkit-perspective: 500px;
+  perspective: 500px;
+  top: 10px;
+  z-index: 0;
+  left:0;
+  right:0;
+}
+#beer-tap-top {
+  position: absolute;
+  top: 1px;
+  width: 100%;
+  height: 205.69px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2268%22%20height%3D%22206%22%20viewBox%3D%220%200%2068%20206%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22wood%22%3E%3Cstop%20stop-color%3D%22%236d351b%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23d68d4e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238e4b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2228%22%20y%3D%22112%22%20width%3D%2212%22%20height%3D%2294%22%20rx%3D%224%22%20fill%3D%22%23d6dadb%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%225%22%20width%3D%2238%22%20height%3D%22126%22%20rx%3D%2215%22%20fill%3D%22url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%238c6641%22%2F%3E%3Cpath%20d%3D%22M0%2015q60%2025%20120%200M0%2040q60-25%20120%200M0%2070q60%2025%20120%200M0%20100q60-25%20120%200%22%20fill%3D%22none%22%20stroke%3D%22%2363472f%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E")%22%20stroke%3D%22%23e3ad64%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M25%2018V107M34%2013V115M43%2019V108%22%20stroke%3D%22%23ffe2a3%22%20opacity%3D%22.35%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") 40.5px center no-repeat;
+  -ms-background-position-x: 15.5px;
+  z-index: 10;
+  -webkit-transform: rotateX(0deg) translate3d(0, 0, 0);
+  -moz-transform: rotateX(0deg) translate3d(0, 0, 0);
+  -ms-transform: rotateX(0deg) translate3d(0, 0, 0);
+  -o-transform: rotateX(0deg) translate3d(0, 0, 0);
+  transform: rotateX(0deg) translate3d(0, 0, 0);
+  -webkit-transition: -webkit-transform .8s ease 0s;
+  -moz-transition: -moz-transform .8s ease 0s;
+  -o-transition: -o-transform .8s ease 0s;
+  transition: transform .8s ease 0s;
+  -webkit-transform-origin: center bottom;
+}
+#beer-tap-top-shadow {
+  width: 99.63px;
+  height: 186.45px;
+  position: absolute;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22187%22%3E%3Cellipse%20cx%3D%2253%22%20cy%3D%2295%22%20rx%3D%2220%22%20ry%3D%2284%22%20fill%3D%22%23160d08%22%20opacity%3D%22.22%22%2F%3E%3C%2Fsvg%3E") center 0 no-repeat;
+  left: 6px;
+  top: 14px;
+  -webkit-transform: rotateX(0deg) translate3d(0, -.5px, 0);
+  -moz-transform: rotateX(0deg) translate3d(0, -.5px, 0);
+  -ms-transform: rotateX(0deg) translate3d(0, -.5px, 0);
+  -o-transform: rotateX(0deg) translate3d(0, -.5px, 0);
+  transform: rotateX(0deg) translate3d(0, -.4px, 0);
+  -webkit-transition: -webkit-transform .8s ease 0s;
+  -moz-transition: -moz-transform .8s ease 0s;
+  -o-transition: -o-transform .8s ease 0s;
+  transition: transform .8s ease 0s;
+  z-index: -1;
+  -webkit-transform-origin: center bottom;
+}
+#beer-tap-top-shadow.clicked {
+  -webkit-transform: rotateX(0deg) translate3d(0, 0px, 0);
+  -moz-transform: rotateX(-7deg) translate3d(0, -2px, 0);
+  -ms-transform: rotateX(-7deg) translate3d(0, -2px, 0);
+  -o-transform: rotateX(-7deg) translate3d(0, -2px, 0);
+  transform: rotateX(-7deg) translate3d(0, -2px, 0)
+}
+#beer-tap-top.clicked {
+  -webkit-transform: rotateX(0deg) translate3d(0, 0, 0);
+  -moz-transform: rotateX(-7deg) translate3d(0, 0, 0);
+  -ms-transform: rotateX(-7deg) translate3d(0, 0, 0);
+  -o-transform: rotateX(-7deg) translate3d(0, 0, 0);
+  transform: rotateX(-7deg) translate3d(0, 0, 0)
+}
+#beer-tap-bottom{
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 407.77px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22149%22%20height%3D%22408%22%20viewBox%3D%220%200%20149%20408%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22metal%22%3E%3Cstop%20stop-color%3D%22%23826e46%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23f3d997%22%2F%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23c5a56b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237c6541%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M55%206H91V77Q113%2079%20113%20103V117H77V105H55Z%22%20fill%3D%22url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E")%22%20stroke%3D%22%234b3922%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%22109%22%20width%3D%2236%22%20height%3D%22260%22%20rx%3D%2213%22%20fill%3D%22url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E")%22%20stroke%3D%22%234b3922%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2274%22%20cy%3D%22376%22%20rx%3D%2252%22%20ry%3D%2220%22%20fill%3D%22url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E")%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%22376%22%20width%3D%22109%22%20height%3D%2220%22%20rx%3D%227%22%20fill%3D%22%23a18654%22%2F%3E%3Cpath%20d%3D%22M79%20106H95V118H79Z%22%20fill%3D%22%23241d12%22%2F%3E%3Cpath%20d%3D%22M63%20132V343%22%20stroke%3D%22%23fff1bd%22%20opacity%3D%22.6%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E") center center no-repeat;
+  z-index: 1
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}#click-me small{font-size:12px}#beer-tap-top{background-size:68px 206px}#beer-tap-top-shadow{background-size:100px 187px}#beer-tap-bottom{background-size:149px 408px}@media(max-width:700px){#instructions-container{position:relative;left:auto;top:auto;margin:16px auto;width:calc(100% - 32px);max-width:360px;height:auto;font-size:15px;line-height:20px}#pour-button{position:relative;top:auto;left:auto;right:auto;width:120px;margin:0 auto 8px}#link-to-project{margin-top:8px;font-size:12px}#link-to-project a{font-size:14px;line-height:20px}#beer-tap-container{top:245px;transform:scale(.85);transform-origin:top center}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  
+
+
+<div id="instructions-container">
+  <div id="pour-button" role="button" tabindex="0" aria-label="누르고 있는 동안 따르기" aria-pressed="false">
+    <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 399.658 399.658" enable-background="new 0 0 399.658 399.658" xml:space="preserve">
+      <g opacity="0.2" id="pour-button-shadow">
+        <path fill="#010101" d="M190.219,19.203C85.156,19.203,0,104.359,0,209.426C0,314.49,85.156,399.658,190.219,399.658 c105.064,0,190.236-85.168,190.236-190.232C380.455,104.359,295.283,19.203,190.219,19.203z"></path>
+      </g>
+      <g>
+        <path fill="#F3BA50" d="M210.221,12.537c-97.693,0-176.883,79.195-176.883,176.896c0,97.688,79.189,176.891,176.883,176.891 c97.705,0,176.898-79.203,176.898-176.891C387.119,91.732,307.925,12.537,210.221,12.537z"></path>
+      </g>
+      <g>
+        <path fill="#AA7C2C" d="M210.221,366.324c-97.693,0-176.883-79.203-176.883-176.891c0-48.85,19.807-93.074,51.803-125.082 l-8.854-8.879C42.004,89.76,20.801,137.117,20.801,189.434c0,104.617,84.799,189.424,189.42,189.424 c52.318,0,99.671-21.199,133.953-55.48l-8.863-8.867C303.298,346.518,259.08,366.324,210.221,366.324z"></path>
+      </g>
+      <g>
+        <path fill="#F3DD90" d="M210.221,0c-52.305,0-99.656,21.205-133.934,55.473l8.854,8.879c32.02-32.014,76.234-51.814,125.08-51.814 c97.705,0,176.898,79.195,176.898,176.896c0,48.838-19.797,93.064-51.809,125.076l8.863,8.867 c34.277-34.281,55.484-81.639,55.484-133.943C399.658,84.799,314.843,0,210.221,0z"></path>
+      </g>
+      <g id="red-button-container">
+        <g>
+          <path fill="#C9543E" d="M210.221,68.666c-65.371,0-118.375,52.994-118.375,118.387c0,65.375,53.004,118.379,118.375,118.379 c65.392,0,118.388-53.004,118.388-118.379C328.609,121.66,275.613,68.666,210.221,68.666z"></path>
+        </g>
+        <g>
+          <path fill="#953D2A" d="M210.221,305.432c-65.371,0-118.375-53.004-118.375-118.379c0-32.701,13.238-62.297,34.672-83.721 L115.941,92.76c-24.137,24.125-39.061,57.467-39.061,94.293c0,73.639,59.703,133.338,133.34,133.338 c36.832,0,70.166-14.924,94.287-39.053l-10.564-10.58C272.511,292.186,242.927,305.432,210.221,305.432z"></path>
+        </g>
+        <g>
+          <path fill="#F36D3F" d="M210.221,53.705c-36.818,0-70.16,14.922-94.279,39.055l10.576,10.572 c21.422-21.422,51.02-34.666,83.703-34.666c65.392,0,118.388,52.994,118.388,118.387c0,32.693-13.248,62.289-34.666,83.705 l10.564,10.58c24.141-24.133,39.059-57.469,39.059-94.285C343.566,113.41,283.873,53.705,210.221,53.705z"></path>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div id="click-me">버튼을 누르고 있거나 Space/Enter를 길게 누르세요.<br><small>자체 SVG · 효과음 없는 무음 UI 샘플</small></div>
+  <div id="link-to-project">
+    See the full project at <a href="http://sheav.se/en" target="_blank">http://sheav.se </a>
+    
+  </div>
+  
+</div>
+
+<div id="beer-tap-container">
+  <div id="beer-tap-top"></div>
+  <div id="beer-tap-top-shadow"></div>
+  <div id="beer-tap-bottom"></div>
+  <div id="beer-pouring-liquid"></div>
+</div>
+  
+    <script id="rendered-js">
+function hasClass(element, cls) {
+  return (' ' + element.className + ' ').indexOf(' ' + cls + ' ') > -1;
+}
+
+function addClass(element, cls) {
+  if (!hasClass(element, cls)) {
+    element.className += " " + cls;
+  }
+}
+
+function removeClass(element, cls) {
+  if (hasClass(element, cls)) {
+    var reg = new RegExp('(\\s|^)' + cls + '(\\s|$)');
+    element.className = element.className.replace(reg, ' ');
+  }
+}
+
+const mutedSampleAudio=()=>({currentTime:0,duration:Infinity,play(){},pause(){}});
+var pouringLiquid = document.getElementById('beer-pouring-liquid'),
+pourButton = document.getElementById('pour-button'),
+beerTap = document.getElementById('beer-tap-top'),
+beerTapShadow = document.getElementById('beer-tap-top-shadow'),
+beerAudioBack = mutedSampleAudio(),
+beerAudioBack2 = mutedSampleAudio(),
+beerAudioBegin = mutedSampleAudio(),
+isPouring = false;
+
+var liquidAnimation = function (el, speed) {
+  var liquidBackgroundPositionArr = getComputedStyle(el).getPropertyValue('background-position').split(" ");
+  var liquidBackgroudPosition = parseFloat(liquidBackgroundPositionArr[1]);
+  if (liquidBackgroudPosition > 0) {
+    el.style.backgroundPosition = "50% " + (liquidBackgroudPosition - speed + "%");
+    el.style.msBackgroundPositionY = liquidBackgroudPosition - speed + "%";
+  } else {
+    el.style.backgroundPosition = "50% " + "100%";
+    el.style.msBackgroundPositionY = "100%";
+  }
+};
+var render = function () {
+  if (isPouring) {
+ pourButton.setAttribute('aria-pressed','true');
+    liquidAnimation(pouringLiquid, 0.5);
+    addClass(pourButton, 'clicked');
+    addClass(pouringLiquid, 'pouring');
+    beerTap.setAttribute("class", "clicked");
+    beerTapShadow.setAttribute("class", "clicked");
+    if (beerAudioBegin.currentTime < beerAudioBegin.duration - 1) {
+      beerAudioBegin.play();
+    } else {
+      if (beerAudioBack.currentTime < beerAudioBack.duration - 1) {
+        beerAudioBack.play();
+      } else if (beerAudioBack2.currentTime < beerAudioBack2.duration - 2) {
+        beerAudioBack2.play();
+      } else {
+        beerAudioBack.currentTime = 0;
+        setTimeout(function () {
+          beerAudioBack2.pause();
+          beerAudioBack2.currentTime = 0;
+        }, 300);
+      }
+    }
+  } else {
+    pourButton.setAttribute('aria-pressed','false');
+    beerAudioBack.pause();
+    beerAudioBack2.pause();
+    beerAudioBegin.pause();
+    removeClass(pourButton, 'clicked');
+    removeClass(pouringLiquid, 'pouring');
+    beerTap.setAttribute("class", "");
+    beerTapShadow.setAttribute("class", "");
+  }
+  requestAnimationFrame(render);
+};
+render();
+
+pourButton.addEventListener("mousedown", function (e) {
+  isPouring = true;
+});
+document.documentElement.addEventListener('mouseup', function (e) {
+  isPouring = false;
+});
+window.onload = function () {
+  addClass(document.getElementById('instructions-container'), 'loaded');
+};
+pourButton.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();isPouring=true}});document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();isPouring=false}});pourButton.addEventListener('blur',()=>isPouring=false);window.addEventListener('blur',()=>isPouring=false);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

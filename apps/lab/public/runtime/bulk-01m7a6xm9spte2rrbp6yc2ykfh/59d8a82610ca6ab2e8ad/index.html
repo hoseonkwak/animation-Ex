@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6xm9spte2rrbp6yc2ykfh/59d8a82610ca6ab2e8ad/"><!-- Source and license: /runtime/bulk-01m7a6xm9spte2rrbp6yc2ykfh/59d8a82610ca6ab2e8ad/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Windows Fluent  Design Calendar</title>
+
+    <link rel="canonical" href="https://codepen.io/tomcwatts/pen/PmaWpZ">
+  
+  
+
+  
+  
+<style>
+* {
+  outline: none;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  height: 100%;
+  padding: 1rem;
+  background-color: #f6f5f1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, "Helvetica Neue", sans-serif;
+  background-image: linear-gradient(45deg, #f86a6c 0%, #fd588a 100%);
+}
+@media screen and (min-width: 55em) {
+  body {
+    height: 100vh;
+    margin: 0;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  -webkit-font-smoothing: antialiased;
+}
+
+p, span, ul, li {
+  color: #2d4338;
+  font-weight: 100;
+  -webkit-font-smoothing: subpixel-antialiased;
+  font-size: 1rem;
+}
+
+.calendar-contain {
+  position: relative;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  width: 100%;
+  overflow: hidden;
+  max-width: 1020px;
+  min-width: 450px;
+  margin: 1rem auto;
+  background-color: #f5f7f6;
+  box-shadow: 5px 5px 72px rgba(30, 46, 50, 0.5);
+  color: #040605;
+}
+@media screen and (min-width: 55em) {
+  .calendar-contain {
+    margin: auto;
+    top: 5%;
+  }
+}
+
+.title-bar {
+  position: relative;
+  width: 100%;
+  display: table;
+  text-align: right;
+  background: #f5f7f6;
+  padding: 0.5rem;
+  margin-bottom: 0;
+}
+.title-bar:after {
+  display: table;
+  clear: both;
+}
+
+.title-bar__burger {
+  display: block;
+  position: relative;
+  float: left;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  width: 38px;
+  height: 30px;
+  font-size: 0;
+  text-indent: -9999px;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  box-shadow: none;
+  border-radius: none;
+  border: none;
+  cursor: pointer;
+  background: none;
+}
+.title-bar__burger:focus {
+  outline: none;
+}
+
+.burger__lines {
+  display: block;
+  position: absolute;
+  width: 18px;
+  top: 15px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  height: 1px;
+  background: #040605;
+}
+.burger__lines:before, .burger__lines:after {
+  position: absolute;
+  display: block;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #040605;
+  content: "";
+}
+.burger__lines:before {
+  top: -5px;
+}
+.burger__lines:after {
+  bottom: -5px;
+}
+
+.title-bar__year {
+  display: block;
+  position: relative;
+  float: left;
+  font-size: 1rem;
+  line-height: 30px;
+  width: 43%;
+  padding: 0 0.5rem;
+  text-align: left;
+}
+@media screen and (min-width: 55em) {
+  .title-bar__year {
+    width: 27%;
+  }
+}
+
+.title-bar__month {
+  position: relative;
+  float: left;
+  font-size: 1rem;
+  line-height: 30px;
+  width: 22%;
+  padding: 0 0.5rem;
+  text-align: left;
+}
+@media screen and (min-width: 55em) {
+  .title-bar__month {
+    width: 12%;
+  }
+}
+.title-bar__month:after {
+  content: "";
+  display: inline;
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  right: 0;
+  top: 5px;
+  margin: auto;
+  border-top: 1px solid black;
+  border-right: 1px solid black;
+  transform: rotate(135deg);
+}
+
+.title-bar__minimize,
+.title-bar__maximize,
+.title-bar__close {
+  position: relative;
+  float: left;
+  width: 34px;
+  height: 34px;
+}
+.title-bar__minimize:before, .title-bar__minimize:after,
+.title-bar__maximize:before,
+.title-bar__maximize:after,
+.title-bar__close:before,
+.title-bar__close:after {
+  top: 30%;
+  right: 30%;
+  bottom: 30%;
+  left: 30%;
+  content: " ";
+  position: absolute;
+  border-color: #8e8e8e;
+  border-style: solid;
+  border-width: 0 0 2px 0;
+}
+
+.title-bar .title-bar__controls {
+  display: inline-block;
+  vertical-align: top;
+  position: relative;
+  float: right;
+  width: auto;
+}
+.title-bar .title-bar__controls:before, .title-bar .title-bar__controls:after {
+  content: none;
+}
+
+.title-bar .title-bar__minimize:before {
+  border-bottom-width: 2px;
+}
+
+.title-bar .title-bar__maximize:before {
+  border-width: 1px 1px 2px 1px;
+}
+
+.title-bar .title-bar__close:before,
+.title-bar .title-bar__close:after {
+  bottom: 50%;
+  top: 49.9%;
+}
+
+.title-bar .title-bar__close:before {
+  transform: rotate(45deg);
+}
+
+.title-bar .title-bar__close:after {
+  transform: rotate(-45deg);
+}
+
+.calendar__sidebar {
+  width: 100%;
+  margin: 0 auto;
+  float: none;
+  background: linear-gradient(120deg, #eff3f3, #e1e7e8);
+  padding-bottom: 0.7rem;
+}
+@media screen and (min-width: 55em) {
+  .calendar__sidebar {
+    position: absolute;
+    height: 100%;
+    width: 30%;
+    float: left;
+    margin-bottom: 0;
+  }
+}
+
+.calendar__sidebar .content {
+  padding: 2rem 1.5rem 2rem 4rem;
+  color: #040605;
+}
+
+.sidebar__nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 1rem;
+  background-color: #f5f7f6;
+}
+
+.sidebar__nav-item {
+  display: inline-block;
+  width: 22px;
+  margin-right: 23px;
+  padding: 0;
+  opacity: 0.8;
+}
+
+.sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.sidebar__list-item {
+  margin: 1.2rem 0;
+  color: #2d4338;
+  font-weight: 100;
+  font-size: 1rem;
+}
+
+.list-item__time {
+  display: inline-block;
+  width: 60px;
+}
+@media screen and (min-width: 55em) {
+  .list-item__time {
+    margin-right: 2rem;
+  }
+}
+
+.sidebar__list-item--complete {
+  color: rgba(4, 6, 5, 0.3);
+}
+.sidebar__list-item--complete .list-item__time {
+  color: rgba(4, 6, 5, 0.3);
+}
+
+.sidebar__heading {
+  font-size: 2.2rem;
+  font-weight: bold;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  margin-bottom: 3rem;
+  margin-top: 1rem;
+}
+.sidebar__heading span {
+  float: right;
+  font-weight: 300;
+}
+
+.calendar__heading-highlight {
+  color: #2d444a;
+  font-weight: 900;
+}
+
+.calendar__days {
+  display: flex;
+  flex-flow: column wrap;
+  align-items: stretch;
+  width: 100%;
+  float: none;
+  min-height: 580px;
+  height: 100%;
+  font-size: 12px;
+  padding: 0.8rem 0 1rem 1rem;
+  background: #f5f7f6;
+}
+@media screen and (min-width: 55em) {
+  .calendar__days {
+    width: 70%;
+    float: right;
+  }
+}
+
+.calendar__top-bar {
+  display: flex;
+  flex: 32px 0 0;
+}
+
+.top-bar__days {
+  width: 100%;
+  padding: 0 5px;
+  color: #2d4338;
+  font-weight: 100;
+  -webkit-font-smoothing: subpixel-antialiased;
+  font-size: 1rem;
+}
+
+.calendar__week {
+  display: flex;
+  flex: 1 1 0;
+}
+
+.calendar__day {
+  display: flex;
+  flex-flow: column wrap;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.9rem 0.2rem 0.2rem;
+}
+
+.calendar__date {
+  color: #040605;
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 0.7;
+}
+@media screen and (min-width: 55em) {
+  .calendar__date {
+    font-size: 2.3rem;
+  }
+}
+
+.calendar__week .inactive .calendar__date,
+.calendar__week .inactive .task-count {
+  color: #c6c6c6;
+}
+.calendar__week .today .calendar__date {
+  color: #fd588a;
+}
+
+.calendar__task {
+  color: #040605;
+  display: flex;
+  font-size: 0.8rem;
+}
+@media screen and (min-width: 55em) {
+  .calendar__task {
+    font-size: 1rem;
+  }
+}
+.calendar__task.calendar__task--today {
+  color: #fd588a;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+
+document.addEventListener('DOMContentLoaded',()=>{document.querySelector('#practice-day').addEventListener('change',function(){document.querySelectorAll('.calendar__day').forEach(day=>{const match=!day.classList.contains('inactive')&&day.querySelector('.calendar__date').textContent===this.value;day.classList.toggle('practice-selected',match)})})});</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style><style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:auto}body{padding:16px}.calendar-contain{min-width:0;top:auto;margin:16px auto}.calendar__day.practice-selected{outline:3px solid #4e3ec8;outline-offset:-3px;background:#e4e1ff}#related-practice{width:min(1020px,100%);margin:0 auto;padding:12px;background:#fff;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:14px system-ui,sans-serif}#related-practice small{width:100%;color:#51576c}#practice-day{font:16px system-ui,sans-serif;padding:6px;max-width:100%}@media(max-width:600px){.title-bar__year{width:calc(100% - 44px)}.title-bar__month{width:40%}.calendar__days{padding:8px}.calendar__date{font-size:22px}.calendar__task{font-size:10px}.calendar__day{padding:20px 2px 4px}.calendar__sidebar .content{padding:16px}.top-bar__days{font-size:12px;padding:0 2px}.sidebar__heading{font-size:26px;margin-bottom:16px}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no"><section id="related-practice"><label for="practice-day">정적 달력 · 날짜 강조 스타일 연습</label><select id="practice-day"><option value="">원래 스타일</option><option value="1">1일 강조</option><option value="2">2일 강조</option><option value="3">3일 강조</option><option value="4">4일 강조</option><option value="5">5일 강조</option><option value="6">6일 강조</option><option value="7">7일 강조</option><option value="8">8일 강조</option><option value="9">9일 강조</option><option value="10">10일 강조</option><option value="11">11일 강조</option><option value="12">12일 강조</option><option value="13">13일 강조</option><option value="14">14일 강조</option><option value="15">15일 강조</option><option value="16">16일 강조</option><option value="17">17일 강조</option><option value="18">18일 강조</option><option value="19">19일 강조</option><option value="20">20일 강조</option><option value="21">21일 강조</option><option value="22">22일 강조</option><option value="23">23일 강조</option><option value="24">24일 강조</option><option value="25">25일 강조</option><option value="26">26일 강조</option><option value="27">27일 강조</option><option value="28">28일 강조</option></select><small>2017 샘플 디자인 · 실제 일정 저장 없음</small></section>
+  <main class="calendar-contain">
+
+  <section class="title-bar">
+    <button class="title-bar__burger">
+      <span class="burger__lines">Toggle Menu</span>
+    </button>
+    <span class="title-bar__year">
+      Calendar &gt; May 2017
+    </span>
+    <span class="title-bar__month">
+      Month
+    </span>
+    <div class="title-bar__controls">
+      <div class="title-bar__minimize"></div>
+      <div class="title-bar__maximize"></div>
+      <div class="title-bar__close"></div>
+    </div>
+  </section>
+
+  <aside class="calendar__sidebar">
+    <div class="sidebar__nav">
+      <!-- Original embedded PNG icons replaced by independently drawn generic SVGs by Kwak Motion Lab. -->
+      <span class="sidebar__nav-item"><img class="icon icons8-Plus-Math" width="22px" height="22px" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%204V20M4%2012H20%22%20fill%3D%22none%22%20stroke%3D%22%23243836%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></span>
+      <span class="sidebar__nav-item"><img class="icon icons8-Share" width="22px" height="22px" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%208L16%2016M9%205H5V9M15%2019H19V15M5%2019L19%205%22%20fill%3D%22none%22%20stroke%3D%22%23243836%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></span>
+      <span class="sidebar__nav-item"><img class="icon icons8-Up" width="22px" height="22px" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%2015L12%208L19%2015%22%20fill%3D%22none%22%20stroke%3D%22%23243836%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></span>
+      <span class="sidebar__nav-item"><img class="icon icons8-Down" width="22px" height="22px" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%209L12%2016L19%209%22%20fill%3D%22none%22%20stroke%3D%22%23243836%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"></span>
+    </div>
+    <h2 class="sidebar__heading">Wednesday<br>April 6</h2>
+    <ul class="sidebar__list">
+      <li class="sidebar__list-item sidebar__list-item--complete"><span class="list-item__time">8.30</span> Team Meeting</li>
+      <li class="sidebar__list-item sidebar__list-item--complete"><span class="list-item__time">10.00</span> Lunch with Sasha</li>
+      <li class="sidebar__list-item"><span class="list-item__time">2.30</span> Design Review</li>
+      <li class="sidebar__list-item"><span class="list-item__time">4.00</span> Get Groceries</li>
+    </ul>
+  </aside>
+
+  
+  <section class="calendar__days">
+    <section class="calendar__top-bar">
+      <span class="top-bar__days">Mon</span>
+      <span class="top-bar__days">Tue</span>
+      <span class="top-bar__days">Wed</span>
+      <span class="top-bar__days">Thu</span>
+      <span class="top-bar__days">Fri</span>
+      <span class="top-bar__days">Sat</span>
+      <span class="top-bar__days">Sun</span>
+    </section>
+
+    <section class="calendar__week">
+      <div class="calendar__day inactive">
+        <span class="calendar__date">30</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day inactive">
+        <span class="calendar__date">31</span>
+        <span class="calendar__task">4</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">1</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">2</span>
+        <span class="calendar__task">3</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">3</span>
+        <span class="calendar__task">1</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">4</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">5</span>
+        <span class="calendar__task">4</span>
+      </div>
+    </section>
+
+    <section class="calendar__week">
+      <div class="calendar__day">
+        <span class="calendar__date">6</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">7</span>
+        <span class="calendar__task">3</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">8</span>
+        <span class="calendar__task">3</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">9</span>
+        <span class="calendar__task">1</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">10</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">11</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">12</span>
+        <span class="calendar__task">1</span>
+      </div>
+    </section>
+
+    <section class="calendar__week">
+      <div class="calendar__day">
+        <span class="calendar__date">13</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">14</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day today">
+        <span class="calendar__date">15</span>
+        <span class="calendar__task calendar__task--today">4 items</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">16</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">17</span>
+        <span class="calendar__task">1</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">18</span>
+        <span class="calendar__task">4</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">19</span>
+        <span class="calendar__task">2</span>
+      </div>
+    </section>
+
+    <section class="calendar__week">
+      <div class="calendar__day">
+        <span class="calendar__date">20</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">21</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">22</span>
+        <span class="calendar__task">1</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">23</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">24</span>
+        <span class="calendar__task">5</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">25</span>
+        <span class="calendar__task">3</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">26</span>
+        <span class="calendar__task">1</span>
+      </div>
+    </section>
+
+    <section class="calendar__week">
+      <div class="calendar__day">
+        <span class="calendar__date">27</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day">
+        <span class="calendar__date">28</span>
+        <span class="calendar__task">1</span>
+      </div>
+      <div class="calendar__day inactive">
+        <span class="calendar__date">1</span>
+        <span class="calendar__task">2</span>
+      </div>
+      <div class="calendar__day inactive">
+        <span class="calendar__date">2</span>
+        <span class="calendar__task">1</span>
+      </div>
+      <div class="calendar__day inactive">
+        <span class="calendar__date">3</span>
+        <span class="calendar__task">5</span>
+      </div>
+      <div class="calendar__day inactive">
+        <span class="calendar__date">4</span>
+        <span class="calendar__task">3</span>
+      </div>
+      <div class="calendar__day inactive">
+        <span class="calendar__date">5</span>
+        <span class="calendar__task">1</span>
+      </div>
+    </section>
+  </section>
+
+</main>
+  
+  
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

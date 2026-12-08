@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m6n39w7wb8pkt10ttb6f00fm/4e41f7d79762dd2d3e37/"><!-- Source and license: /runtime/bulk-01m6n39w7wb8pkt10ttb6f00fm/4e41f7d79762dd2d3e37/LICENSE.txt -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viscous Liquid - Cursor FX</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/runtime/bulk-01m6n39w7wb8pkt10ttb6f00fm/4e41f7d79762dd2d3e37/__responsive_vendors__/three-0.170.0/three.module.js",
+    "lil-gui": "/runtime/bulk-01m6n39w7wb8pkt10ttb6f00fm/4e41f7d79762dd2d3e37/__responsive_vendors__/lil-gui-0.20.0/lil-gui.esm.min.js"
+  }
+}
+</script>
+<link rel="stylesheet" href="/runtime/bulk-01m6n39w7wb8pkt10ttb6f00fm/4e41f7d79762dd2d3e37/__responsive_vendors__/viscous-gui/gui-system-icons.css"><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import GUI from 'lil-gui';
+
+// ---------------------------------------------------------------------------
+// Main scene parameters
+// ---------------------------------------------------------------------------
+const PARAMS = {
+  media: {
+    url: '/runtime/bulk-01m6n39w7wb8pkt10ttb6f00fm/4e41f7d79762dd2d3e37/__responsive_vendors__/viscous-sample/landscape.svg'
+  },
+  interaction: {
+    trigger: 'Hover',       // 'Hover' | 'Click'
+    radius: 0.056,          // brush radius in screen-height units
+    force: 1.25,            // cursor velocity multiplier
+    followSpeed: 25         // cursor smoothing (higher = snappier)
+  },
+  animation: {
+    imageDrag: 1.0,         // how far the image is carried by the flow
+    imageReturn: 1.1,       // how fast dragged image flows back
+    liquidFade: 0.9,        // how fast the liquid surface disappears
+    velocityFade: 1.2,      // velocity dissipation
+    curl: 11,               // vorticity / swirl intensity
+    pressure: 0.8
+  },
+  material: {
+    refraction: 2.62,       // refraction through the liquid surface
+    chromatic: 0.7,         // spectral (rainbow) spread
+    specular: 1.5,
+    shininess: 120,
+    surface: 1.0,           // liquid surface curvature (lens strength)
+    ripple: 2.67            // ripples raised by flow speed
+  },
+  lighting: {
+    lightAngle: 125,
+    shading: 0.15
+  },
+  colors: {
+    highlight: '#ffffff'
+  },
+  performance: {
+    simResolution: 256,
+    pressureIterations: 20,
+    dpr: Math.min(window.devicePixelRatio, 2),
+    paused: false
+  }
+};
+
+const MAX_DPR = 2;
+
+THREE.ColorManagement.enabled = false;
+
+// ---------------------------------------------------------------------------
+// Renderer & fullscreen triangle
+// ---------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(PARAMS.performance.dpr, MAX_DPR));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.autoClear = false;
+document.body.appendChild(renderer.domElement);
+
+const quadScene = new THREE.Scene();
+const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const triGeometry = new THREE.BufferGeometry();
+triGeometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+const quad = new THREE.Mesh(triGeometry);
+quad.frustumCulled = false;
+quadScene.add(quad);
+
+function blit(material, target) {
+  quad.material = material;
+  renderer.setRenderTarget(target);
+  renderer.render(quadScene, quadCamera);
+}
+
+// ---------------------------------------------------------------------------
+// Shaders
+// ---------------------------------------------------------------------------
+const baseVert = /* glsl */`
+  uniform vec2 texelSize;
+  varying vec2 vUv;
+  varying vec2 vL;
+  varying vec2 vR;
+  varying vec2 vT;
+  varying vec2 vB;
+  void main() {
+    vUv = position.xy * 0.5 + 0.5;
+    vL = vUv - vec2(texelSize.x, 0.0);
+    vR = vUv + vec2(texelSize.x, 0.0);
+    vT = vUv + vec2(0.0, texelSize.y);
+    vB = vUv - vec2(0.0, texelSize.y);
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+// Shared capsule falloff between previous and current cursor positions
+const capsuleChunk = /* glsl */`
+  uniform float aspectRatio;
+  uniform vec2 pointA;
+  uniform vec2 pointB;
+  uniform float radius;
+  float capsuleFalloff(vec2 uv) {
+    vec2 p = uv, a = pointA, b = pointB;
+    p.x *= aspectRatio; a.x *= aspectRatio; b.x *= aspectRatio;
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0.0, 1.0);
+    float d = length(pa - ba * h);
+    return exp(-d * d / (radius * radius));
+  }
+`;
+
+const velocitySplatFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uTarget;
+  uniform vec2 color;
+  uniform float amount;
+  varying vec2 vUv;
+  ${capsuleChunk}
+  void main() {
+    float f = capsuleFalloff(vUv);
+    vec2 base = texture2D(uTarget, vUv).xy;
+    // Additive push (not overwrite): slowing down or stopping the cursor
+    // never carves a slow 'hole' with a fast ring around it (no circle)
+    gl_FragColor = vec4(base + color * f * amount, 0.0, 1.0);
+  }
+`;
+
+const dyeSplatFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uTarget;
+  uniform float amount;
+  varying vec2 vUv;
+  ${capsuleChunk}
+  void main() {
+    float f = capsuleFalloff(vUv);
+    float base = texture2D(uTarget, vUv).x;
+    // Additive, scaled by travelled distance: the trail body gets the same
+    // thickness at any speed, while the head under the cursor is a soft ramp
+    gl_FragColor = vec4(min(base + f * amount, 1.0), 0.0, 0.0, 1.0);
+  }
+`;
+
+const advectionFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uVelocity;
+  uniform sampler2D uSource;
+  uniform vec2 texelSize;
+  uniform float dt;
+  uniform float dissipation;
+  uniform float velocityScale;
+  varying vec2 vUv;
+  void main() {
+    vec2 coord = vUv - dt * velocityScale * texture2D(uVelocity, vUv).xy * texelSize;
+    gl_FragColor = texture2D(uSource, coord) / (1.0 + dissipation * dt);
+  }
+`;
+
+// Displacement field D: the image sample position is uv + D.
+// Advecting it drags the image along the flow; decay brings it back.
+const displacementFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uVelocity;
+  uniform sampler2D uDisplacement;
+  uniform vec2 texelSize;
+  uniform float dt;
+  uniform sampler2D uDye;
+  uniform float decay;
+  uniform float drag;
+  varying vec2 vUv;
+  void main() {
+    // Only the liquid drags the image; dry areas relax back faster
+    float wet = smoothstep(0.0, 0.2, texture2D(uDye, vUv).x);
+    vec2 step = dt * drag * wet * texture2D(uVelocity, vUv).xy * texelSize;
+    vec2 d = texture2D(uDisplacement, vUv - step).xy - step;
+    d *= mix(decay * decay * decay, decay, wet);
+    gl_FragColor = vec4(d, 0.0, 1.0);
+  }
+`;
+
+const divergenceFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uVelocity;
+  varying vec2 vUv;
+  varying vec2 vL;
+  varying vec2 vR;
+  varying vec2 vT;
+  varying vec2 vB;
+  void main() {
+    float L = texture2D(uVelocity, vL).x;
+    float R = texture2D(uVelocity, vR).x;
+    float T = texture2D(uVelocity, vT).y;
+    float B = texture2D(uVelocity, vB).y;
+    vec2 C = texture2D(uVelocity, vUv).xy;
+    if (vL.x < 0.0) L = -C.x;
+    if (vR.x > 1.0) R = -C.x;
+    if (vT.y > 1.0) T = -C.y;
+    if (vB.y < 0.0) B = -C.y;
+    gl_FragColor = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
+  }
+`;
+
+const curlFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uVelocity;
+  varying vec2 vL;
+  varying vec2 vR;
+  varying vec2 vT;
+  varying vec2 vB;
+  void main() {
+    float L = texture2D(uVelocity, vL).y;
+    float R = texture2D(uVelocity, vR).y;
+    float T = texture2D(uVelocity, vT).x;
+    float B = texture2D(uVelocity, vB).x;
+    gl_FragColor = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
+  }
+`;
+
+const vorticityFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uVelocity;
+  uniform sampler2D uCurl;
+  uniform float curl;
+  uniform float dt;
+  varying vec2 vUv;
+  varying vec2 vL;
+  varying vec2 vR;
+  varying vec2 vT;
+  varying vec2 vB;
+  void main() {
+    float L = texture2D(uCurl, vL).x;
+    float R = texture2D(uCurl, vR).x;
+    float T = texture2D(uCurl, vT).x;
+    float B = texture2D(uCurl, vB).x;
+    float C = texture2D(uCurl, vUv).x;
+    vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+    force /= length(force) + 0.0001;
+    force *= curl * C;
+    force.y *= -1.0;
+    vec2 vel = texture2D(uVelocity, vUv).xy + force * dt;
+    gl_FragColor = vec4(clamp(vel, -1000.0, 1000.0), 0.0, 1.0);
+  }
+`;
+
+const clearFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uTexture;
+  uniform float value;
+  varying vec2 vUv;
+  void main() {
+    gl_FragColor = value * texture2D(uTexture, vUv);
+  }
+`;
+
+const pressureFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uPressure;
+  uniform sampler2D uDivergence;
+  varying vec2 vUv;
+  varying vec2 vL;
+  varying vec2 vR;
+  varying vec2 vT;
+  varying vec2 vB;
+  void main() {
+    float L = texture2D(uPressure, vL).x;
+    float R = texture2D(uPressure, vR).x;
+    float T = texture2D(uPressure, vT).x;
+    float B = texture2D(uPressure, vB).x;
+    float div = texture2D(uDivergence, vUv).x;
+    gl_FragColor = vec4((L + R + B + T - div) * 0.25, 0.0, 0.0, 1.0);
+  }
+`;
+
+const gradientSubtractFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uPressure;
+  uniform sampler2D uVelocity;
+  varying vec2 vUv;
+  varying vec2 vL;
+  varying vec2 vR;
+  varying vec2 vT;
+  varying vec2 vB;
+  void main() {
+    float L = texture2D(uPressure, vL).x;
+    float R = texture2D(uPressure, vR).x;
+    float T = texture2D(uPressure, vT).x;
+    float B = texture2D(uPressure, vB).x;
+    vec2 vel = texture2D(uVelocity, vUv).xy - vec2(R - L, T - B);
+    gl_FragColor = vec4(vel, 0.0, 1.0);
+  }
+`;
+
+const displayFrag = /* glsl */`
+  precision highp float;
+  uniform sampler2D uMedia;
+  uniform sampler2D uDisplacement;
+  uniform sampler2D uDye;
+  uniform float uScreenAspect;
+  uniform float uMediaAspect;
+  uniform float uRefraction;
+  uniform float uChromatic;
+  uniform float uSpecular;
+  uniform float uShininess;
+  uniform float uShading;
+  uniform float uSurface;
+  uniform float uRipple;
+  uniform vec2 uSimTexel;
+  uniform sampler2D uVelocity;
+  uniform vec3 uHighlight;
+  uniform vec3 uLightDir;
+  varying vec2 vUv;
+
+  // object-fit: cover
+  vec2 coverUv(vec2 uv) {
+    vec2 s = vec2(1.0);
+    float r = uScreenAspect / uMediaAspect;
+    if (r > 1.0) s.y = 1.0 / r; else s.x = r;
+    return (uv - 0.5) * s + 0.5;
+  }
+
+  // Liquid surface height built only from the simulation:
+  // the liquid layer (dye) forms a smooth lens, flow speed raises ripples
+  float surfaceHeight(vec2 uv) {
+    float dye = texture2D(uDye, uv).x;
+    float speed = length(texture2D(uVelocity, uv).xy);
+    return dye * 0.6 + speed * uRipple * 0.004 * smoothstep(0.0, 0.3, dye);
+  }
+
+  vec3 spectralWeight(float t) {
+    return max(1.0 - abs(t * 2.0 - vec3(0.0, 1.0, 2.0)), 0.0);
+  }
+
+  void main() {
+    vec2 tx = vec2(uSimTexel.x, 0.0);
+    vec2 ty = vec2(0.0, uSimTexel.y);
+    vec2 grad = vec2(
+      surfaceHeight(vUv + tx) - surfaceHeight(vUv - tx),
+      surfaceHeight(vUv + ty) - surfaceHeight(vUv - ty)) * 0.5;
+
+    vec3 n = normalize(vec3(-grad * uSurface * 6.0, 1.0));
+
+    vec2 disp = texture2D(uDisplacement, vUv).xy;
+    float dye = texture2D(uDye, vUv).x;
+    float mask = smoothstep(0.0, 0.35, dye);
+
+    // Clear liquid: the image is seen through the surface (refraction only)
+    vec2 baseUv = vUv + disp - n.xy * uRefraction * 0.05;
+
+    // Spectral dispersion on curved parts of the surface
+    vec2 spread = (n.xy * 0.035 + disp * 0.04) * uChromatic;
+    vec3 col = vec3(0.0);
+    vec3 wsum = vec3(0.0);
+    for (int i = 0; i < 6; i++) {
+      float t = float(i) / 5.0;
+      vec2 uv = baseUv + spread * (t - 0.5);
+      vec3 w = spectralWeight(t);
+      col += texture2D(uMedia, coverUv(uv)).rgb * w;
+      wsum += w;
+    }
+    col /= wsum;
+
+    vec3 L = normalize(uLightDir);
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+
+    // Very light directional shading keeps the liquid transparent
+    col *= max(1.0 + dot(n.xy, normalize(L.xy)) * uShading * mask, 0.0);
+
+    // Sharp specular glints only (no soft glow)
+    float spec = pow(max(dot(n, H), 0.0), uShininess);
+    col += uHighlight * spec * uSpecular;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+// ---------------------------------------------------------------------------
+// Materials (created once, uniforms updated per frame)
+// ---------------------------------------------------------------------------
+const simTexel = new THREE.Vector2(1 / 256, 1 / 256);
+const simSize = new THREE.Vector2(256, 256);
+
+function makeMaterial(fragmentShader, uniforms) {
+  return new THREE.ShaderMaterial({
+    vertexShader: baseVert,
+    fragmentShader,
+    uniforms: Object.assign({ texelSize: { value: simTexel } }, uniforms),
+    depthTest: false,
+    depthWrite: false
+  });
+}
+
+function capsuleUniforms() {
+  return {
+    uTarget: { value: null },
+    aspectRatio: { value: 1 },
+    pointA: { value: new THREE.Vector2() },
+    pointB: { value: new THREE.Vector2() },
+    radius: { value: PARAMS.interaction.radius }
+  };
+}
+
+const velocitySplatMat = makeMaterial(velocitySplatFrag, Object.assign(capsuleUniforms(), {
+  color: { value: new THREE.Vector2() },
+  amount: { value: 1 }
+}));
+const dyeSplatMat = makeMaterial(dyeSplatFrag, Object.assign(capsuleUniforms(), {
+  amount: { value: 1 }
+}));
+const advectionMat = makeMaterial(advectionFrag, {
+  uVelocity: { value: null }, uSource: { value: null },
+  dt: { value: 0 }, dissipation: { value: 0 }, velocityScale: { value: 1 }
+});
+const displacementMat = makeMaterial(displacementFrag, {
+  uVelocity: { value: null }, uDisplacement: { value: null }, uDye: { value: null },
+  dt: { value: 0 }, decay: { value: 1 }, drag: { value: PARAMS.animation.imageDrag }
+});
+const divergenceMat = makeMaterial(divergenceFrag, { uVelocity: { value: null } });
+const curlMat = makeMaterial(curlFrag, { uVelocity: { value: null } });
+const vorticityMat = makeMaterial(vorticityFrag, {
+  uVelocity: { value: null }, uCurl: { value: null },
+  curl: { value: PARAMS.animation.curl }, dt: { value: 0 }
+});
+const clearMat = makeMaterial(clearFrag, { uTexture: { value: null }, value: { value: PARAMS.animation.pressure } });
+const pressureMat = makeMaterial(pressureFrag, { uPressure: { value: null }, uDivergence: { value: null } });
+const gradientMat = makeMaterial(gradientSubtractFrag, { uPressure: { value: null }, uVelocity: { value: null } });
+
+const lightDir = new THREE.Vector3();
+const displayMat = makeMaterial(displayFrag, {
+  uMedia: { value: null },
+  uDisplacement: { value: null },
+  uDye: { value: null },
+  uScreenAspect: { value: window.innerWidth / window.innerHeight },
+  uMediaAspect: { value: 16 / 9 },
+  uRefraction: { value: PARAMS.material.refraction },
+  uChromatic: { value: PARAMS.material.chromatic },
+  uSpecular: { value: PARAMS.material.specular },
+  uShininess: { value: PARAMS.material.shininess },
+  uShading: { value: PARAMS.lighting.shading },
+  uSurface: { value: PARAMS.material.surface },
+  uRipple: { value: PARAMS.material.ripple },
+  uSimTexel: { value: simTexel },
+  uVelocity: { value: null },
+  uHighlight: { value: new THREE.Color(PARAMS.colors.highlight) },
+  uLightDir: { value: lightDir }
+});
+
+function updateLightDir() {
+  const a = THREE.MathUtils.degToRad(PARAMS.lighting.lightAngle);
+  lightDir.set(Math.cos(a), Math.sin(a), 1.2).normalize();
+}
+updateLightDir();
+
+
+// ---------------------------------------------------------------------------
+// Simulation render targets
+// ---------------------------------------------------------------------------
+function createTarget(w, h, filter) {
+  return new THREE.WebGLRenderTarget(w, h, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    minFilter: filter,
+    magFilter: filter,
+    wrapS: THREE.ClampToEdgeWrapping,
+    wrapT: THREE.ClampToEdgeWrapping,
+    depthBuffer: false,
+    stencilBuffer: false,
+    generateMipmaps: false
+  });
+}
+
+function createDoubleTarget(w, h, filter) {
+  return {
+    read: createTarget(w, h, filter),
+    write: createTarget(w, h, filter),
+    swap() { const t = this.read; this.read = this.write; this.write = t; },
+    dispose() { this.read.dispose(); this.write.dispose(); }
+  };
+}
+
+const sim = { velocity: null, dye: null, displacement: null, pressure: null, divergence: null, curl: null };
+
+function getSimResolution(resolution) {
+  let aspect = renderer.domElement.width / renderer.domElement.height;
+  if (aspect < 1) aspect = 1 / aspect;
+  const min = Math.round(resolution);
+  const max = Math.round(resolution * aspect);
+  return renderer.domElement.width > renderer.domElement.height
+    ? { w: max, h: min } : { w: min, h: max };
+}
+
+function disposeSim() {
+  if (!sim.velocity) return;
+  sim.velocity.dispose();
+  sim.dye.dispose();
+  sim.displacement.dispose();
+  sim.pressure.dispose();
+  sim.divergence.dispose();
+  sim.curl.dispose();
+}
+
+function buildSim() {
+  const { w, h } = getSimResolution(PARAMS.performance.simResolution);
+  if (sim.velocity && simSize.x === w && simSize.y === h) return;
+
+  disposeSim();
+  simSize.set(w, h);
+  simTexel.set(1 / w, 1 / h);
+  sim.velocity = createDoubleTarget(w, h, THREE.LinearFilter);
+  sim.dye = createDoubleTarget(w, h, THREE.LinearFilter);
+  sim.displacement = createDoubleTarget(w, h, THREE.LinearFilter);
+  sim.pressure = createDoubleTarget(w, h, THREE.NearestFilter);
+  sim.divergence = createTarget(w, h, THREE.NearestFilter);
+  sim.curl = createTarget(w, h, THREE.NearestFilter);
+  clearFluid();
+}
+
+function clearTarget(target) {
+  renderer.setRenderTarget(target);
+  renderer.clear(true, false, false);
+}
+
+function clearFluid() {
+  renderer.setClearColor(0x000000, 0);
+  for (const key of ['velocity', 'dye', 'displacement', 'pressure']) {
+    clearTarget(sim[key].read);
+    clearTarget(sim[key].write);
+  }
+  renderer.setRenderTarget(null);
+}
+
+buildSim();
+
+// ---------------------------------------------------------------------------
+// Fluid step
+// ---------------------------------------------------------------------------
+function setCapsule(mat, ax, ay, bx, by) {
+  const u = mat.uniforms;
+  u.aspectRatio.value = renderer.domElement.width / renderer.domElement.height;
+  u.pointA.value.set(ax, ay);
+  u.pointB.value.set(bx, by);
+  u.radius.value = PARAMS.interaction.radius;
+}
+
+function splat(ax, ay, bx, by, vx, vy) {
+  // Amount scaled by travelled distance: every point along the path receives
+  // the same total push / liquid at any cursor speed, nothing piles up under
+  // a slow or resting cursor
+  const aspect = renderer.domElement.width / renderer.domElement.height;
+  const segment = Math.hypot((bx - ax) * aspect, by - ay);
+  const amount = Math.min(segment / (PARAMS.interaction.radius * 1.8), 1.0);
+
+  setCapsule(velocitySplatMat, ax, ay, bx, by);
+  velocitySplatMat.uniforms.uTarget.value = sim.velocity.read.texture;
+  velocitySplatMat.uniforms.color.value.set(vx, vy);
+  velocitySplatMat.uniforms.amount.value = amount;
+  blit(velocitySplatMat, sim.velocity.write);
+  sim.velocity.swap();
+
+  setCapsule(dyeSplatMat, ax, ay, bx, by);
+  dyeSplatMat.uniforms.uTarget.value = sim.dye.read.texture;
+  dyeSplatMat.uniforms.amount.value = amount;
+  blit(dyeSplatMat, sim.dye.write);
+  sim.dye.swap();
+}
+
+function stepFluid(dt) {
+  curlMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  blit(curlMat, sim.curl);
+
+  vorticityMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  vorticityMat.uniforms.uCurl.value = sim.curl.texture;
+  vorticityMat.uniforms.curl.value = PARAMS.animation.curl;
+  vorticityMat.uniforms.dt.value = dt;
+  blit(vorticityMat, sim.velocity.write);
+  sim.velocity.swap();
+
+  divergenceMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  blit(divergenceMat, sim.divergence);
+
+  clearMat.uniforms.uTexture.value = sim.pressure.read.texture;
+  clearMat.uniforms.value.value = PARAMS.animation.pressure;
+  blit(clearMat, sim.pressure.write);
+  sim.pressure.swap();
+
+  pressureMat.uniforms.uDivergence.value = sim.divergence.texture;
+  for (let i = 0; i < PARAMS.performance.pressureIterations; i++) {
+    pressureMat.uniforms.uPressure.value = sim.pressure.read.texture;
+    blit(pressureMat, sim.pressure.write);
+    sim.pressure.swap();
+  }
+
+  gradientMat.uniforms.uPressure.value = sim.pressure.read.texture;
+  gradientMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  blit(gradientMat, sim.velocity.write);
+  sim.velocity.swap();
+
+  // Image displacement (drag + return)
+  displacementMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  displacementMat.uniforms.uDisplacement.value = sim.displacement.read.texture;
+  displacementMat.uniforms.uDye.value = sim.dye.read.texture;
+  displacementMat.uniforms.dt.value = dt;
+  displacementMat.uniforms.drag.value = PARAMS.animation.imageDrag;
+  displacementMat.uniforms.decay.value = Math.exp(-PARAMS.animation.imageReturn * dt);
+  blit(displacementMat, sim.displacement.write);
+  sim.displacement.swap();
+
+  // Liquid surface (dye)
+  advectionMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  advectionMat.uniforms.uSource.value = sim.dye.read.texture;
+  advectionMat.uniforms.dt.value = dt;
+  advectionMat.uniforms.dissipation.value = PARAMS.animation.liquidFade;
+  advectionMat.uniforms.velocityScale.value = 0.35; // liquid surface lags behind the flow
+  blit(advectionMat, sim.dye.write);
+  sim.dye.swap();
+
+  // Velocity self-advection
+  advectionMat.uniforms.uSource.value = sim.velocity.read.texture;
+  advectionMat.uniforms.dissipation.value = PARAMS.animation.velocityFade;
+  advectionMat.uniforms.velocityScale.value = 1.0;
+  blit(advectionMat, sim.velocity.write);
+  sim.velocity.swap();
+}
+
+// ---------------------------------------------------------------------------
+// Pointer (smoothed)
+// ---------------------------------------------------------------------------
+const pointer = {
+  tx: 0.5, ty: 0.5,
+  x: 0.5, y: 0.5,
+  px: 0.5, py: 0.5,
+  inside: false,
+  down: false,
+  ready: false
+};
+
+function setPointerTarget(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.tx = (e.clientX - rect.left) / rect.width;
+  pointer.ty = 1 - (e.clientY - rect.top) / rect.height;
+}
+
+function snapPointer() {
+  pointer.x = pointer.px = pointer.tx;
+  pointer.y = pointer.py = pointer.ty;
+  pointer.ready = true;
+}
+
+const canvas = renderer.domElement;
+canvas.addEventListener('pointermove', (e) => {
+  setPointerTarget(e);
+  pointer.inside = true;
+  if (!pointer.ready) snapPointer();
+});
+canvas.addEventListener('pointerdown', (e) => {
+  setPointerTarget(e);
+  pointer.down = true;
+  pointer.inside = true;
+  snapPointer();
+});
+window.addEventListener('pointerup', () => { pointer.down = false; });
+canvas.addEventListener('pointerleave', () => {
+  pointer.inside = false;
+  pointer.down = false;
+  pointer.ready = false;
+});
+
+function updatePointer(dt) {
+  pointer.px = pointer.x;
+  pointer.py = pointer.y;
+  const k = 1 - Math.exp(-dt * PARAMS.interaction.followSpeed);
+  pointer.x += (pointer.tx - pointer.x) * k;
+  pointer.y += (pointer.ty - pointer.y) * k;
+
+  const active = PARAMS.interaction.trigger === 'Hover'
+    ? (pointer.inside && pointer.ready)
+    : (pointer.down && pointer.ready);
+
+  if (!active) return;
+
+  const dx = pointer.x - pointer.px;
+  const dy = pointer.y - pointer.py;
+  if (dx * dx + dy * dy < 1e-10) return;
+
+  const f = PARAMS.interaction.force / dt;
+  splat(pointer.px, pointer.py, pointer.x, pointer.y, dx * simSize.x * f, dy * simSize.y * f);
+}
+
+function randomSplash() {
+  for (let i = 0; i < 5; i++) {
+    const x = 0.15 + Math.random() * 0.7;
+    const y = 0.15 + Math.random() * 0.7;
+    const a = Math.random() * Math.PI * 2;
+    const len = 0.08 + Math.random() * 0.12;
+    const bx = x + Math.cos(a) * len;
+    const by = y + Math.sin(a) * len;
+    const s = 300 + Math.random() * 300;
+    splat(x, y, bx, by, Math.cos(a) * s, Math.sin(a) * s); // long segment -> full amount
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Media (image / video)
+// ---------------------------------------------------------------------------
+const media = { texture: null, video: null, objectUrl: null };
+
+function setMedia(texture, aspect, video = null, objectUrl = null) {
+  if (media.texture) media.texture.dispose();
+  if (media.video) { media.video.pause(); media.video.removeAttribute('src'); media.video.load(); }
+  if (media.objectUrl) URL.revokeObjectURL(media.objectUrl);
+
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = THREE.MirroredRepeatWrapping;
+  texture.wrapT = THREE.MirroredRepeatWrapping;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+
+  media.texture = texture;
+  media.video = video;
+  media.objectUrl = objectUrl;
+  displayMat.uniforms.uMedia.value = texture;
+  displayMat.uniforms.uMediaAspect.value = aspect;
+}
+
+function usePlaceholder() {
+  // Black placeholder until the image arrives
+  const tex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  setMedia(tex, 1);
+}
+
+const textureLoader = new THREE.TextureLoader();
+textureLoader.setCrossOrigin('anonymous');
+
+function loadVideo(src, objectUrl = null) {
+  const video = document.createElement('video');
+  video.crossOrigin = 'anonymous';
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.src = src;
+  video.addEventListener('loadeddata', () => {
+    const tex = new THREE.VideoTexture(video);
+    setMedia(tex, video.videoWidth / video.videoHeight, video, objectUrl);
+    video.play().catch(() => {});
+  }, { once: true });
+  video.addEventListener('error', () => {
+    console.warn('Video failed to load:', src);
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }, { once: true });
+}
+
+function loadImage(src, objectUrl = null) {
+  textureLoader.load(
+    src,
+    (tex) => setMedia(tex, tex.image.width / tex.image.height, null, objectUrl),
+    undefined,
+    () => {
+      console.warn('Image failed to load (CORS or network):', src);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
+  );
+}
+
+function loadFromUrl(url) {
+  if (!url) return;
+  if (/\.(mp4|webm|mov|ogv)(\?.*)?$/i.test(url)) loadVideo(url);
+  else loadImage(url);
+}
+
+const fileInput = document.createElement('input');
+fileInput.type = 'file';
+fileInput.accept = 'image/*,video/*';
+fileInput.style.display = 'none';
+document.body.appendChild(fileInput);
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  if (file.type.startsWith('video/')) loadVideo(url, url);
+  else loadImage(url, url);
+  fileInput.value = '';
+});
+
+usePlaceholder();
+loadFromUrl(PARAMS.media.url);
+
+// ---------------------------------------------------------------------------
+// GUI
+// ---------------------------------------------------------------------------
+const actions = {
+  loadUrl: () => loadFromUrl(PARAMS.media.url),
+  upload: () => fileInput.click(),
+  clear: () => clearFluid(),
+  splash: () => randomSplash()
+};
+
+const gui = new GUI({ title: 'Settings', injectStyles: false });
+
+const fMedia = gui.addFolder('Media');
+fMedia.add(PARAMS.media, 'url').name('Image / Video URL');
+fMedia.add(actions, 'loadUrl').name('Load URL');
+fMedia.add(actions, 'upload').name('Upload File');
+
+const fInteraction = gui.addFolder('Interaction');
+fInteraction.add(PARAMS.interaction, 'trigger', ['Hover', 'Click']).name('Trigger');
+fInteraction.add(PARAMS.interaction, 'radius', 0.005, 0.15, 0.001).name('Radius');
+fInteraction.add(PARAMS.interaction, 'force', 0, 4, 0.05).name('Force');
+fInteraction.add(PARAMS.interaction, 'followSpeed', 2, 60, 1).name('Cursor Follow Speed');
+
+const fAnim = gui.addFolder('Animation');
+fAnim.add(PARAMS.animation, 'imageDrag', 0, 1.5, 0.01).name('Image Drag');
+fAnim.add(PARAMS.animation, 'imageReturn', 0.05, 6, 0.05).name('Image Return Speed');
+fAnim.add(PARAMS.animation, 'liquidFade', 0.05, 6, 0.05).name('Liquid Fade');
+fAnim.add(PARAMS.animation, 'velocityFade', 0, 6, 0.05).name('Velocity Drag');
+fAnim.add(PARAMS.animation, 'curl', 0, 80, 0.5).name('Swirl (Curl)');
+fAnim.add(PARAMS.animation, 'pressure', 0, 1, 0.01).name('Pressure');
+fAnim.add(actions, 'splash').name('Random Splash');
+fAnim.add(actions, 'clear').name('Clear Fluid');
+
+const fMaterial = gui.addFolder('Material');
+fMaterial.add(PARAMS.material, 'refraction', 0, 4, 0.01).name('Refraction')
+  .onChange(v => { displayMat.uniforms.uRefraction.value = v; });
+fMaterial.add(PARAMS.material, 'chromatic', 0, 3, 0.01).name('Chromatic Spread')
+  .onChange(v => { displayMat.uniforms.uChromatic.value = v; });
+fMaterial.add(PARAMS.material, 'surface', 0, 4, 0.01).name('Surface Curvature')
+  .onChange(v => { displayMat.uniforms.uSurface.value = v; });
+fMaterial.add(PARAMS.material, 'ripple', 0, 4, 0.01).name('Flow Ripples')
+  .onChange(v => { displayMat.uniforms.uRipple.value = v; });
+fMaterial.add(PARAMS.material, 'specular', 0, 4, 0.01).name('Specular')
+  .onChange(v => { displayMat.uniforms.uSpecular.value = v; });
+fMaterial.add(PARAMS.material, 'shininess', 8, 400, 1).name('Shininess')
+  .onChange(v => { displayMat.uniforms.uShininess.value = v; });
+
+const fLighting = gui.addFolder('Lighting');
+fLighting.add(PARAMS.lighting, 'lightAngle', 0, 360, 1).name('Light Angle').onChange(updateLightDir);
+fLighting.add(PARAMS.lighting, 'shading', 0, 1, 0.01).name('Surface Shading')
+  .onChange(v => { displayMat.uniforms.uShading.value = v; });
+
+const fColors = gui.addFolder('Colors');
+fColors.addColor(PARAMS.colors, 'highlight').name('Highlight')
+  .onChange(v => displayMat.uniforms.uHighlight.value.set(v));
+
+const fPerf = gui.addFolder('Performance');
+fPerf.add(PARAMS.performance, 'simResolution', [128, 192, 256, 320, 384]).name('Sim Resolution')
+  .onChange(() => buildSim());
+fPerf.add(PARAMS.performance, 'pressureIterations', 4, 50, 1).name('Pressure Iterations');
+fPerf.add(PARAMS.performance, 'dpr', 0.5, MAX_DPR, 0.25).name('DPR').onChange(v => {
+  renderer.setPixelRatio(Math.min(v, MAX_DPR));
+  onResize();
+});
+fPerf.add(PARAMS.performance, 'paused').name('Paused');
+
+gui.close();
+
+// ---------------------------------------------------------------------------
+// Resize & visibility
+// ---------------------------------------------------------------------------
+function onResize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  displayMat.uniforms.uScreenAspect.value = window.innerWidth / window.innerHeight;
+  buildSim();
+}
+window.addEventListener('resize', onResize);
+
+const clock = new THREE.Clock();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) clock.getDelta();
+});
+
+// ---------------------------------------------------------------------------
+// Single animation loop
+// ---------------------------------------------------------------------------
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(Math.max(clock.getDelta(), 1 / 240), 1 / 30);
+
+  if (!PARAMS.performance.paused) {
+    updatePointer(dt);
+    stepFluid(dt);
+  }
+
+  displayMat.uniforms.uDisplacement.value = sim.displacement.read.texture;
+  displayMat.uniforms.uDye.value = sim.dye.read.texture;
+  displayMat.uniforms.uVelocity.value = sim.velocity.read.texture;
+  blit(displayMat, null);
+});
+</script>
+</body>
+</html>

@@ -1043,6 +1043,9 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_OFFICIAL_FONTS2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_PIXI_STATIC7_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_NATIVE_CSS3_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(path.join(root, '../../docs/evidence', file), 'utf8'),

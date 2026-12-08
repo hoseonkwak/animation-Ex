@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6v9v54jvs8tyqh6fmepdw/4e97bcc118af6c5a9250/"><!-- Source and license: /runtime/bulk-01m7a6v9v54jvs8tyqh6fmepdw/4e97bcc118af6c5a9250/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Spotify(ish) Duotone Effect (two versions)</title>
+
+    <link rel="canonical" href="https://codepen.io/meowwwls/pen/zoRjdK">
+  
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+.spot-grad::before,
+.spot-grad::after,
+.adjust {
+  position: absolute;
+  content: '';
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+@supports (filter: grayscale(1)) {
+  .spot-grad img {
+    filter: grayscale(1) contrast(.7) brightness(1.3);
+  }
+}
+
+/* main color */
+@supports (mix-blend-mode: exclusion) {
+  .spot-grad::before {
+    z-index: 1;
+    background: rgb(126, 8, 150);
+    mix-blend-mode: exclusion;
+  }
+/* alternate 'red' version   */
+  body.red .spot-grad::before {
+    background: rgb(0, 81, 102);
+  }
+}
+
+/* bring in the secondary tones */
+@supports (mix-blend-mode: difference) {
+  .spot-grad::after {
+    z-index: 2;
+    background: rgb(13, 53, 255);
+    mix-blend-mode: difference;
+  }
+/* alternate 'red' version  */
+  body.red .spot-grad::after {
+  background: rgb(53, 107, 215);
+  }
+}
+
+/* tones down the Frankenstein effect */
+@supports (mix-blend-mode: overlay) {
+  .adjust {
+    z-index: 3;
+    background: hsl(248, 17%, 66%);
+    mix-blend-mode: overlay;
+  }
+/* alternate 'red' version   */
+  body.red .adjust {
+    background: hsl(322, 28%, 53%);
+  }
+}
+
+/* general styles */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #222023;
+}
+
+.grid-container {
+  max-width: 50rem;
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 2rem auto 0;
+}
+
+header {
+  padding: 1rem 1rem 0;
+  text-align: center;
+  color:#fffffc;
+  font-size: 2vmax;    
+  font-family: 'Open Sans', sans-serif;
+}
+
+h1 {
+  font-weight: 700;
+  font-family: 'Montserrat', sans-serif;
+} 
+
+h2 {
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.5em;
+}
+
+header p {
+  font-style: italic;
+  font-weight: 400;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 0.88em;
+  color: #9897a9;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.75em 1em;
+  background: transparent;
+  border: 0.225em solid;
+  -o-border-image: linear-gradient(60deg, #19016f, #d33249);
+     border-image: linear-gradient(60deg, #19016f, #d33249);
+  border-image-slice: 1;
+  font-weight: 400;
+  font-family: 'Open Sans', sans-serif;
+  color: #fffffc;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+body.red .btn {
+  -o-border-image: linear-gradient(60deg, #bf30de, #9cf0e1);
+     border-image: linear-gradient(60deg, #bf30de, #9cf0e1);    
+  border-image-slice: 1;
+}
+
+.btn:hover {
+  background: linear-gradient(60deg, #19016f, #d33249);    
+}
+
+body.red .btn:hover {
+  background: linear-gradient(60deg, #bf30de, #9cf0e1);    
+}
+
+.spot {
+  margin-right: 3.75ch;
+}
+
+.spot::after {
+  position: absolute;
+  margin-left: 0.1em;
+  content: '(ish)';
+  color: #bf30de;
+  transform: rotate(-10deg);
+  transform-origin: top left;
+}
+
+body.red .spot::after {
+  color: #d33249;
+}
+
+
+.spot-grad {
+  position: relative;
+  min-height: 10rem;
+  max-height: 15rem;
+  margin: 0;
+  display: flex;
+  flex-basis: 100%;
+  flex-grow: 1;
+}
+
+.spot-grad img {
+  -o-object-fit: cover;
+     object-fit: cover;
+  max-width: 100%;
+}
+
+/* reverts the image to original on hover */
+
+.spot-grad:hover::before,
+.spot-grad:hover::after,
+.spot-grad:hover .adjust {
+  opacity: 0;
+}
+
+.spot-grad:hover img {
+  filter: none;
+}
+
+@media screen and (min-width: 40rem) {
+  .grid-container {
+    padding: 0 1rem;
+    margin-bottom: 2rem;
+  }
+  .spot-grad:not(:nth-of-type(1)) {
+    flex-basis: calc(50% - 0.25em);
+    margin-top: 0.5rem;
+  }
+  .spot-grad:nth-child(2n+3) {
+    margin-left: 0.5em;
+  }
+}
+
+@media screen and (min-width: 62rem) {
+  header {
+    font-size: 1.4rem;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:auto;font-family:system-ui,sans-serif}header h1{font-size:clamp(26px,5vw,44px)}header h2{font-size:clamp(15px,3vw,22px)}.grid-container{width:100%}.spot-grad img{width:100%;min-width:0;object-fit:cover}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <header>
+  <h1><span class="spot">Spotify</span> Duotone Effect</h1>
+  <h2>Using CSS filters, blend modes, and pseudo-elements</h2>
+  <p>(Hover over the image to see the original.)</p>
+  <button class="btn" id="btn">Alternate Version</button>
+</header>
+
+<div class="grid-container">
+  <figure class="spot-grad">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28108%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28158%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28108%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28108%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="직접 제작한 추상 샘플 1">
+    <div class="adjust"></div>
+  </figure>
+  <figure class="spot-grad">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28239%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28289%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28239%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28239%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="직접 제작한 추상 샘플 2">
+    <div class="adjust"></div>
+  </figure>
+  <figure class="spot-grad">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28252%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28302%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28252%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28252%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="직접 제작한 추상 샘플 3">
+    <div class="adjust"></div>
+  </figure>
+  <figure class="spot-grad">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%2864%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28114%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%2864%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%2864%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="직접 제작한 추상 샘플 4">
+    <div class="adjust"> </div>
+  </figure>
+  <figure class="spot-grad">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28311%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%281%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28311%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28311%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="직접 제작한 추상 샘플 5">
+    <div class="adjust"></div>
+  </figure>
+</div>
+  
+    <script id="rendered-js">
+var btn = document.getElementById('btn');
+
+btn.addEventListener('click', function () {
+  document.body.classList.toggle('red');
+}, false);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

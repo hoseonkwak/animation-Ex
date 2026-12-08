@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37atysdw18exbgeqzjqrb94/eec65290562478c1b8ea/"><!-- Source and license: /runtime/bulk-01m37atysdw18exbgeqzjqrb94/eec65290562478c1b8ea/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>A generative SVG poster with a turbulence filter</title>
+
+    <link rel="canonical" href="https://codepen.io/natszafraniec/pen/NWdKKKL">
+  
+  
+
+  
+  
+<style>
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #92D9CB;
+}
+
+.scene {
+  width: 80vw;
+  height: 80vh;
+}
+
+svg * {
+  transform: translate3d(0, 0, 0);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <svg class="scene" xmlns="http://www.w3.org/2000/svg" aria-label="클릭하거나 Enter/Space로 새 도형 생성" role="button" tabindex="0" preserveAspectRatio="xMidYMid meet" id="illustration">
+	<title id="svgTitle">A generative illustration</title>
+	<desc id="svgDesc">Click on the image to redraw it!</desc>
+	<defs>
+		<filter id="squiggly">
+			<feTurbulence id="turbulence" baseFrequency="0.015" numOctaves="5" result="noise" seed="0"></feTurbulence>
+			<feDisplacementMap id="displacement" in="SourceGraphic" in2="noise" scale="5"></feDisplacementMap>
+		</filter>
+	</defs>
+	<g filter="url(#squiggly)"></g>
+</svg>
+  
+    <script id="rendered-js">
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;}const settings = {
+  colors: ["#92D9CB", "#51A2CD", "#475795", "#E7617C", "#F8A1A1", "#F6D9B2"] };
+
+
+const utils = {
+  getRandFromRange: function (min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  },
+  count: function (array) {
+    return array.length ?
+    array.reduce(function (previous, current) {
+      return previous + current;
+    }) :
+    0;
+  } };
+
+
+class Illustration {
+
+
+
+
+
+
+
+  constructor(selector, colors) {_defineProperty(this, "columnCount", void 0);_defineProperty(this, "rowCount", void 0);_defineProperty(this, "boxSize", void 0);_defineProperty(this, "colors", void 0);_defineProperty(this, "screen", { width: 0, height: 0 });_defineProperty(this, "svg", void 0);
+    this.boxes = [];
+    this.screen = {
+      width: window.innerWidth,
+      height: window.innerHeight };
+
+
+    this.columnCount = Math.floor(this.screen.width / 85);
+    this.rowCount = Math.floor(this.screen.height / 85);
+    this.boxSize = 50;
+
+    this.setSVG(selector);
+    this.colors = colors;
+
+    this.draw();
+  }
+
+  setSVG(selector) {
+    this.svg = document.querySelector(selector);
+    this.svg.addEventListener("click", this.draw.bind(this));
+    this.svg.setAttribute(
+    "viewBox",
+    `0 0 ${this.boxSize * this.columnCount} ${this.boxSize * this.rowCount}`);
+
+    this.svg = this.svg.querySelector("g");
+  }
+
+  reset() {
+    this.boxes = [];
+    this.svg.innerHTML = "";
+  }
+
+  draw() {
+    this.reset();
+
+    for (let i = 0; i < this.rowCount; i++) {if (window.CP.shouldStopExecution(0)) break;
+      for (let j = 0; j < this.columnCount; j++) {if (window.CP.shouldStopExecution(1)) break;
+        const bgColor = utils.getRandFromRange(0, this.colors.length - 1);
+        let elementColor = utils.getRandFromRange(0, this.colors.length - 1);
+        while (elementColor === bgColor) {if (window.CP.shouldStopExecution(2)) break;elementColor = utils.getRandFromRange(0, this.colors.length - 1);}window.CP.exitedLoop(2);
+
+        const box = new Box(
+        j * this.boxSize,
+        i * this.boxSize,
+        this.boxSize,
+        this.boxSize,
+        this.colors[bgColor],
+        this.colors[elementColor]);
+
+
+        this.svg.appendChild(box.getDOMElement());
+      }window.CP.exitedLoop(1);
+    }window.CP.exitedLoop(0);
+  }}
+
+
+class Box {
+
+
+
+
+
+
+
+
+  constructor(x, y, width, height, bgColor, elementColor) {_defineProperty(this, "x", void 0);_defineProperty(this, "y", void 0);_defineProperty(this, "width", void 0);_defineProperty(this, "height", void 0);_defineProperty(this, "bgColor", void 0);_defineProperty(this, "elementColor", void 0);_defineProperty(this, "element", void 0);
+    this.x = x;
+    this.y = y;
+    this.width = width;
+    this.height = height;
+    this.bgColor = bgColor;
+    this.elementColor = elementColor;
+
+    this.hasStripes = Math.random() > 0.5;
+
+    this.rectangle = new Rectangle(x, y, width, height, bgColor);
+    this.stripes = this.hasStripes ? new Stripes(x, y, width, height, utils.getRandFromRange(3, 7), utils.getRandFromRange(0, 1), elementColor) : null;
+
+    this.setDOMElement();
+  }
+
+  getDOMElement() {
+    return this.element;
+  }
+
+  setDOMElement() {
+    this.element = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "g");
+
+
+    this.element.append(this.rectangle.getDOMElement());
+    this.circle ? this.element.append(this.circle.getDOMElement()) : null;
+    this.triangle ? this.element.append(this.triangle.getDOMElement()) : null;
+    this.stripes ? this.element.append(this.stripes.getDOMElement()) : null;
+  }}
+
+
+class Rectangle {
+
+
+
+
+
+
+  constructor(x, y, width, height, fill) {_defineProperty(this, "cx", void 0);_defineProperty(this, "cy", void 0);_defineProperty(this, "r", void 0);_defineProperty(this, "fill", void 0);_defineProperty(this, "element", void 0);
+    this.x = x;
+    this.y = y;
+    this.width = width;
+    this.height = height;
+    this.fill = fill;
+
+    this.setDOMElement();
+  }
+
+  getDOMElement() {
+    return this.element;
+  }
+
+  setDOMElement(x, y, width, height, fill) {
+    this.element = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "rect");
+
+
+    this.element.setAttribute("x", x ? x : this.x);
+    this.element.setAttribute("y", y ? y : this.y);
+    this.element.setAttribute("width", width ? width : this.width);
+    this.element.setAttribute("height", height ? height : this.height);
+    this.element.style.fill = fill ? fill : this.fill;
+  }}
+
+
+class Stripes {
+
+
+
+
+
+
+
+
+
+
+  constructor(x, y, width, height, count, direction, fill) {_defineProperty(this, "x", void 0);_defineProperty(this, "y", void 0);_defineProperty(this, "width", void 0);_defineProperty(this, "height", void 0);_defineProperty(this, "count", void 0);_defineProperty(this, "direction", void 0);_defineProperty(this, "fill", void 0);_defineProperty(this, "rectangles", void 0);_defineProperty(this, "element", void 0);
+    this.x = x;
+    this.y = y;
+    this.count = count;
+    this.direction = direction;
+    this.fill = fill;
+    this.rectangles = [];
+
+    direction ? this.width = width : this.width = width / (count * 2 - 1);
+    direction ? this.height = height / (count * 2 - 1) : this.height = height;
+
+    this.setRectangles();
+    this.setDOMElement();
+  }
+
+  setRectangles() {
+    for (let i = 0; i < this.count; i++) {if (window.CP.shouldStopExecution(3)) break;
+      this.rectangles.push(new Rectangle(
+      this.direction ? this.x : this.x + 2 * i * this.width,
+      this.direction ? this.y + 2 * i * this.height : this.y,
+      this.width,
+      this.height,
+      this.fill));
+
+    }window.CP.exitedLoop(3);
+  }
+
+  getDOMElement() {
+    return this.element;
+  }
+
+  setDOMElement(x, y, width, height, points, fill) {
+    this.element = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "g");
+
+
+    this.rectangles.forEach(rectangle => {
+      this.element.append(rectangle.getDOMElement());
+    });
+  }}
+
+
+const illustration = new Illustration(
+"#illustration",
+settings.colors);
+document.querySelector('#illustration').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();illustration.draw()}});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

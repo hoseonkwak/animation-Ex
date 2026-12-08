@@ -70,6 +70,30 @@ describe('D1 migrations', () => {
 })
 
 describe('GET /api/v1/examples', () => {
+  it.each([
+    ['CSS를 이용한 사이드 드롭 박스 아코디언 메뉴', 'CSS를 이용한 사이드 드롭 박스 아코디언 메뉴'],
+    ['GsAp', 'gsap'],
+    ['50%_loader', '50%_loader'],
+  ])('문자열 %s를 UTF-8 길이와 무관하게 부분 검색한다', async (stored, query) => {
+    const row = sqlite
+      .prepare("SELECT id, search_text FROM animation_entries WHERE slug = 'gsap-scrolltrigger'")
+      .get() as { id: string; search_text: string }
+    try {
+      sqlite
+        .prepare('UPDATE animation_entries SET search_text = ? WHERE id = ?')
+        .run(stored, row.id)
+      const response = await request('/api/v1/examples?q=' + encodeURIComponent(query))
+      const body = (await response.json()) as { data: { items: ExampleCard[] } }
+      expect(response.status).toBe(200)
+      expect(body.data.items.some((item) => item.slug === 'gsap-scrolltrigger')).toBe(true)
+      if (query.includes('%')) expect(body.data.items).toHaveLength(1)
+    } finally {
+      sqlite
+        .prepare('UPDATE animation_entries SET search_text = ? WHERE id = ?')
+        .run(row.search_text, row.id)
+    }
+  })
+
   it('이전한 published 예제 15개만 카드 계약으로 반환한다', async () => {
     const response = await request('/api/v1/examples')
     const body = (await response.json()) as {

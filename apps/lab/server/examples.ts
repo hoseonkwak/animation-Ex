@@ -267,14 +267,14 @@ export class ExamplesRepository {
     }
 
     if (filters.q) {
-      conditions.push(`(e.search_text LIKE ? OR EXISTS (
+      conditions.push(`(instr(lower(e.search_text), ?) > 0 OR EXISTS (
         SELECT 1 FROM entry_tags search_et
         JOIN tags search_t ON search_t.id = search_et.tag_id
         WHERE search_et.animation_entry_id = e.id
           AND (search_t.axis <> 'section' OR search_t.key <> 'hero' OR search_et.confirmed = 1)
-          AND (search_t.key LIKE ? OR search_t.label_ko LIKE ? OR search_t.label_en LIKE ?)
+          AND (instr(lower(search_t.key), ?) > 0 OR instr(lower(search_t.label_ko), ?) > 0 OR instr(lower(search_t.label_en), ?) > 0)
       ))`)
-      const search = `%${filters.q.toLocaleLowerCase('ko-KR')}%`
+      const search = filters.q.toLocaleLowerCase('ko-KR')
       bindings.push(search, search, search, search)
     }
     if (filters.difficulty?.length) {
