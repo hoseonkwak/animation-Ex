@@ -153,3 +153,5 @@ RECONSTRUCTION.json은 최상위 decision=D-080, referenceStatus=not-verified, s
 배포 제한 파일 차단은 오래된 CSSTransform Club 회원 전용 고지와 확인된 해당 파일 SHA-256도 포함한다. 이 파일을 재명명하거나 고지를 제거해 배포하지 않는다. 공식 GSAP 3.15의 CSSPlugin을 사용하는 수선은 별도 파일·라이선스·버전으로 검증한다.
 
 재구성 런타임의 각 CSP는 8 KiB 미만으로 검사한다. 실제 실행 의존성이 아닌 수집 메타데이터의 외부 도메인을 허용 목록으로 상속하지 않는다. 기존 오프라인 검증 패키지의 정책을 좁히면 동일 파일·버전의 실제 기능을 다시 검사하고 원래 증거는 보존한다.
+
+D-081의 명시적 배포 제한 탐지는 X is a Club GreenSock membership benefit 및 only for trial use on codepen.io도 포함한다. 일반 무료 core의 or for Club GreenSock members 헤더와 구분한다. 추가 격리 버전은 원래 비교 증거를 보존하되 현재 제공·완료 수에서 제외한다.

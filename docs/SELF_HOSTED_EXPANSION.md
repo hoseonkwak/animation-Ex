@@ -25,11 +25,11 @@
 | --- | ---: |
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
-| 격리 후 활성 원본 비교 패키지 | 1,992 |
+| 격리 후 활성 원본 비교 패키지 | 1,967 |
 | 확보 코드 조정 재구성 | 554 |
 | 독립 제작 재구성 | 102 |
-| 로컬 공개 패키지 합계 | 2,648 |
-| 미전환 | 361 |
+| 로컬 공개 패키지 합계 | 2,623 |
+| 미전환 | 386 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -271,3 +271,9 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 ### 후속 검증 · 2026-12-09
 
 `fe07b207`의 [CI·운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48099301465)와 [브라우저 검사](https://github.com/hoseonkwak/animation-Ex/actions/runs/48099300341)는 성공했다. 운영 파일 전수 대조 중 Swiper 1개의 미사용 수집 origin 167개가 CSP를 27,072bytes로 만들어 Node 기본 헤더 파서를 초과했다(HTTP는 200). 이 대조를 전체 성공으로 기록하지 않았다. 실행 파일·버전을 바꾸지 않고 해당 예제의 외부 허용 목록을 비웠으며 [PC/모바일 실제 Swiper 4회 재검사](evidence/SELF_HOSTED_RESPONSIVE_ROOT_CSP_RECHECK.json)를 통과했다. [진단](evidence/SELF_HOSTED_CSP_HEADER_REPAIR_2026-12-09.json)과 원래 기능 증거를 보존한다. 새 배포의 운영 대조가 끝나기 전 로컬 2,648개를 운영 완료로 주장하지 않는다.
+
+### 오래된 배포 제한 고지 추가 격리 · 2026-12-09
+
+실제 활성 파일을 읽는 [추가 감사](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_ASSET_AUDIT_2026-12-09.json)에서 31개 예제의 36개 파일에 명시적인 membership benefit 또는 CodePen trial-only 고지를 발견했다. 기존 DO NOT DEPLOY 탐지만으로 이 문구를 놓친 원인을 보강했다. [격리](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_QUARANTINE_2026-12-09.json)로 원본 패키지 25개·재구성 6개를 제공 목록에서 제외하고 제한 JS 36개를 공개 디렉터리에서 제거했다. 이전 원본 비교·재구성 판정은 보존하며 격리 버전을 현재 통과로 세지 않는다. 일반 무료 core의 or for Club GreenSock members 문구는 제한 플러그인으로 오인하지 않는다.
+
+신규 정상 통과 6개를 함께 반영한 로컬 현재 수는 원본 활성 1,967 + 재구성 656 = 2,623개다. 소유자 요청에 따라 이 31개도 11·10·10개로 나눠 별도 정식 GSAP3.15 원본 또는 제한 파일 전체 제외 후 새 버전·실제 기능 검증으로 복구한다. 기존 코드의 제한 고지를 제거하거나 무료 라이선스로 바꿔 적지 않는다. 운영 격리 여부는 후속 배포와 API 대조로 별도 기록한다.

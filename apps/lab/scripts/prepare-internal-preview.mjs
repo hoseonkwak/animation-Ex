@@ -1,3 +1,5 @@
+import { prepareOfflineControlsV45 } from './offline-controls-v45.mjs'
+import { prepareOfflineControlsV46 } from './offline-controls-v46.mjs'
 import { prepareOfflineControlsV38 } from './offline-controls-v38.mjs'
 import { prepareOfflineControlsV37 } from './offline-controls-v37.mjs'
 import { prepareOfflineControlsV35 } from './offline-controls-v35.mjs'
@@ -184,6 +186,8 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV35 ||
     reconstruction?.offlineControlsRepairV37 ||
     reconstruction?.offlineControlsRepairV38 ||
+    reconstruction?.offlineControlsRepairV45 ||
+    reconstruction?.offlineControlsRepairV46 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -784,6 +788,7 @@ if (reconstructionMode) {
     'FIFTH6',
     'SIXTH2',
     'BUBBLE1',
+    'SCENE3',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(
@@ -821,6 +826,22 @@ if (reconstructionMode) {
       root,
       stage,
       plans: reconstructions.filter((plan) => plan.variableFontRepair),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV45({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV45),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV46({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV46),
     }),
   )
   const responsiveSecond = JSON.parse(

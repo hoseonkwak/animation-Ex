@@ -19,6 +19,16 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
     const quarantine = JSON.parse(
       readFileSync(path.resolve('../../docs/evidence/SELF_HOSTED_TRIAL_QUARANTINE.json'), 'utf8'),
     )
+    const legacyQuarantine = JSON.parse(
+      readFileSync(
+        path.resolve(
+          '../../docs/evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_QUARANTINE_2026-12-09.json',
+        ),
+        'utf8',
+      ),
+    )
+    expect(legacyQuarantine.complete).toBe(true)
+    const blockedVersions = [...quarantine.items, ...legacyQuarantine.items]
     const reports = [report, ...(expansion.complete ? [expansion] : [])]
     const allPassed = reports
       .flatMap((proof) => proof.items)
@@ -32,7 +42,7 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
       ...new Map(allPassed.map((item: { slug: string }) => [item.slug, item])).values(),
     ].filter(
       (item: { slug: string; version: string }) =>
-        !quarantine.items.some(
+        !blockedVersions.some(
           (entry: { slug: string; version: string }) =>
             entry.slug === item.slug && entry.version === item.version,
         ),

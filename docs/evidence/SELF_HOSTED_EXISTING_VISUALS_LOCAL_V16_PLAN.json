@@ -1,0 +1,65 @@
+{
+  "checkedAt": "2026-12-08T16:08:40.764Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m7a6tm5y73dt7dccr88dvd25",
+      "title": "Paint Dripping Animation",
+      "kind": "adapted-original",
+      "sourceSignature": "84159756594bf2a8076da06d7397ef51f694c0c3dd5a06e5e87a8ef1adab1ec4",
+      "baseVersion": "fddc872fe9be7ef89921",
+      "baseArtifactSha256": "b752f393e4fcb502c386b63b77f16fa17ae0457d6a3d46da7c243a392b900602",
+      "sourceCanonicalUrl": "https://codepen.io/DonKarlssonSan/pen/mmRrzQ",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원본 페인트 선의 점 배열·매 프레임5회 진행·Canvas stroke·화면 아래에서 재시작하는 코드는 보존했습니다. p5.js 소스는 포함하지 않고 이 예제가 사용하는 실제 Canvas2D path/resize 작업과 독립 작성한4옥타브 value noise로 실행합니다. 원래 p5 Perlin noise 값이나 원본 형태 동일성은 검증하지 않았습니다. resize 때 새 폭에 맞는 점 배열을 초기화합니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [
+          "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.5.8/p5.min.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<script id=\"rendered-js\">",
+            "after": "<script id=\"rendered-js\">\n// Independently authored 2026 Kwak Motion Lab, MIT. No p5.js implementation source copied.\nfunction installPaintDripCanvasBridge() {\n  let canvas\n  let context\n  let frameCount = 0\n  let lineWidth = 1\n  let strokeColor = '#000'\n  let pathOpen = false\n  let fillEnabled = true\n  let frames\n  const measure = () => ({ width: innerWidth, height: innerHeight })\n  Object.defineProperties(window, {\n    windowWidth: { get: () => innerWidth },\n    windowHeight: { get: () => innerHeight },\n    width: { get: () => canvas?.width || innerWidth },\n    height: { get: () => canvas?.height || innerHeight },\n    frameCount: { get: () => frameCount },\n  })\n  function resize(width, height) {\n    canvas.width = Math.max(1, Math.round(width))\n    canvas.height = Math.max(1, Math.round(height))\n    canvas.style.width = '100vw'\n    canvas.style.height = '100vh'\n    canvas.style.display = 'block'\n    context.lineWidth = lineWidth\n    context.strokeStyle = strokeColor\n  }\n  window.createCanvas = (width, height) => {\n    canvas = document.createElement('canvas')\n    canvas.dataset.renderer = 'independent-paint-drip-canvas2d'\n    context = canvas.getContext('2d')\n    document.body.append(canvas)\n    resize(width, height)\n    return canvas\n  }\n  window.resizeCanvas = resize\n  window.noFill = () => {\n    fillEnabled = false\n  }\n  window.strokeWeight = (value) => {\n    lineWidth = value\n    context.lineWidth = value\n  }\n  window.background = (value) => {\n    context.save()\n    context.fillStyle = value\n    context.fillRect(0, 0, canvas.width, canvas.height)\n    context.restore()\n  }\n  window.stroke = (gray, alpha = 255) => {\n    strokeColor = `rgba(${gray},${gray},${gray},${alpha / 255})`\n    context.strokeStyle = strokeColor\n  }\n  window.beginShape = () => {\n    context.beginPath()\n    pathOpen = false\n  }\n  window.vertex = (x, y) => {\n    if (pathOpen) context.lineTo(x, y)\n    else {\n      context.moveTo(x, y)\n      pathOpen = true\n    }\n  }\n  window.endShape = () => {\n    if (fillEnabled) context.fill()\n    context.stroke()\n  }\n  const hash = (value) => {\n    let n = Math.imul(value | 0, 0x45d9f3b)\n    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)\n    return ((n ^ (n >>> 16)) >>> 0) / 4294967295\n  }\n  const valueNoise = (x) => {\n    const low = Math.floor(x),\n      fraction = x - low,\n      smooth = fraction * fraction * (3 - 2 * fraction)\n    return hash(low) * (1 - smooth) + hash(low + 1) * smooth\n  }\n  window.noise = (x) => {\n    let value = 0,\n      scale = 1,\n      amplitude = 0.5\n    for (let octave = 0; octave < 4; octave++) {\n      value += valueNoise(x * scale + 17.7) * amplitude\n      scale *= 2\n      amplitude *= 0.5\n    }\n    return value / 0.9375\n  }\n  function animate() {\n    frameCount++\n    window.draw()\n    frames = requestAnimationFrame(animate)\n  }\n  const start = () => {\n    window.setup()\n    frames = requestAnimationFrame(animate)\n  }\n  if (document.readyState === 'complete') queueMicrotask(start)\n  else window.addEventListener('load', start, { once: true })\n  window.addEventListener('resize', () => window.windowResized())\n  window.addEventListener('pagehide', () => cancelAnimationFrame(frames), { once: true })\n  return {\n    inspect: () => ({\n      frameCount,\n      lineWidth,\n      strokeColor,\n      viewport: measure(),\n      canvasWidth: canvas?.width,\n      canvasHeight: canvas?.height,\n    }),\n  }\n}\n\nconst motionLabDripCanvas=installPaintDripCanvasBridge();\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function windowResized() {\n  resizeCanvas(windowWidth, windowHeight);\n}",
+            "after": "function windowResized() {\n  resizeCanvas(windowWidth, windowHeight);\n  reset();\n}",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": ""
+        }
+      },
+      "authoredSupport": {
+        "kind": "independent-source-specific-canvas2d-and-value-noise",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-drip-canvas-bridge-v16/canvas-bridge.js",
+        "sha256": "deabe0a7b23db514a0736ddf99d45f8119557bdc4505197be58a1a7eb9325896",
+        "originalP5SourceCopied": false,
+        "runtimeTransform": "Remove single export keyword and install before original setup/draw source.",
+        "externalResources": []
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-08T16:11:15.255Z"
+}

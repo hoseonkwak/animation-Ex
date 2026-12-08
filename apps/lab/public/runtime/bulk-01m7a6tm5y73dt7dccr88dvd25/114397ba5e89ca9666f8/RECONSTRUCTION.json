@@ -1,0 +1,39 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/DonKarlssonSan/pen/mmRrzQ",
+  "sourceSignature": "84159756594bf2a8076da06d7397ef51f694c0c3dd5a06e5e87a8ef1adab1ec4",
+  "baseVersion": "fddc872fe9be7ef89921",
+  "baseArtifactSha256": "b752f393e4fcb502c386b63b77f16fa17ae0457d6a3d46da7c243a392b900602",
+  "existingVisualRepair": {
+    "method": "observe-original-runtime-v1",
+    "removeScriptUrls": [
+      "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.5.8/p5.min.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "<script id=\"rendered-js\">",
+        "after": "<script id=\"rendered-js\">\n// Independently authored 2026 Kwak Motion Lab, MIT. No p5.js implementation source copied.\nfunction installPaintDripCanvasBridge() {\n  let canvas\n  let context\n  let frameCount = 0\n  let lineWidth = 1\n  let strokeColor = '#000'\n  let pathOpen = false\n  let fillEnabled = true\n  let frames\n  const measure = () => ({ width: innerWidth, height: innerHeight })\n  Object.defineProperties(window, {\n    windowWidth: { get: () => innerWidth },\n    windowHeight: { get: () => innerHeight },\n    width: { get: () => canvas?.width || innerWidth },\n    height: { get: () => canvas?.height || innerHeight },\n    frameCount: { get: () => frameCount },\n  })\n  function resize(width, height) {\n    canvas.width = Math.max(1, Math.round(width))\n    canvas.height = Math.max(1, Math.round(height))\n    canvas.style.width = '100vw'\n    canvas.style.height = '100vh'\n    canvas.style.display = 'block'\n    context.lineWidth = lineWidth\n    context.strokeStyle = strokeColor\n  }\n  window.createCanvas = (width, height) => {\n    canvas = document.createElement('canvas')\n    canvas.dataset.renderer = 'independent-paint-drip-canvas2d'\n    context = canvas.getContext('2d')\n    document.body.append(canvas)\n    resize(width, height)\n    return canvas\n  }\n  window.resizeCanvas = resize\n  window.noFill = () => {\n    fillEnabled = false\n  }\n  window.strokeWeight = (value) => {\n    lineWidth = value\n    context.lineWidth = value\n  }\n  window.background = (value) => {\n    context.save()\n    context.fillStyle = value\n    context.fillRect(0, 0, canvas.width, canvas.height)\n    context.restore()\n  }\n  window.stroke = (gray, alpha = 255) => {\n    strokeColor = `rgba(${gray},${gray},${gray},${alpha / 255})`\n    context.strokeStyle = strokeColor\n  }\n  window.beginShape = () => {\n    context.beginPath()\n    pathOpen = false\n  }\n  window.vertex = (x, y) => {\n    if (pathOpen) context.lineTo(x, y)\n    else {\n      context.moveTo(x, y)\n      pathOpen = true\n    }\n  }\n  window.endShape = () => {\n    if (fillEnabled) context.fill()\n    context.stroke()\n  }\n  const hash = (value) => {\n    let n = Math.imul(value | 0, 0x45d9f3b)\n    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)\n    return ((n ^ (n >>> 16)) >>> 0) / 4294967295\n  }\n  const valueNoise = (x) => {\n    const low = Math.floor(x),\n      fraction = x - low,\n      smooth = fraction * fraction * (3 - 2 * fraction)\n    return hash(low) * (1 - smooth) + hash(low + 1) * smooth\n  }\n  window.noise = (x) => {\n    let value = 0,\n      scale = 1,\n      amplitude = 0.5\n    for (let octave = 0; octave < 4; octave++) {\n      value += valueNoise(x * scale + 17.7) * amplitude\n      scale *= 2\n      amplitude *= 0.5\n    }\n    return value / 0.9375\n  }\n  function animate() {\n    frameCount++\n    window.draw()\n    frames = requestAnimationFrame(animate)\n  }\n  const start = () => {\n    window.setup()\n    frames = requestAnimationFrame(animate)\n  }\n  if (document.readyState === 'complete') queueMicrotask(start)\n  else window.addEventListener('load', start, { once: true })\n  window.addEventListener('resize', () => window.windowResized())\n  window.addEventListener('pagehide', () => cancelAnimationFrame(frames), { once: true })\n  return {\n    inspect: () => ({\n      frameCount,\n      lineWidth,\n      strokeColor,\n      viewport: measure(),\n      canvasWidth: canvas?.width,\n      canvasHeight: canvas?.height,\n    }),\n  }\n}\n\nconst motionLabDripCanvas=installPaintDripCanvasBridge();\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "function windowResized() {\n  resizeCanvas(windowWidth, windowHeight);\n}",
+        "after": "function windowResized() {\n  resizeCanvas(windowWidth, windowHeight);\n  reset();\n}",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": ""
+    }
+  }
+}
