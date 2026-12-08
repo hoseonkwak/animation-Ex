@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36kmd9kz8gqc0q7kqqn34qg/e33af941c56f6babcc42/"><!-- Source and license: /runtime/bulk-01m36kmd9kz8gqc0q7kqqn34qg/e33af941c56f6babcc42/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Progress element - canvas animation</title>
+
+    <link rel="canonical" href="https://codepen.io/MaxStalker/pen/DOqzXR">
+  
+  
+  
+  
+<style>
+html, body{
+  padding: 0;
+  margin:0;
+  height: 100%;
+}
+body{
+  background-color: black;
+  color: white;
+  height: 100%;
+}
+
+canvas{
+  background-color: #1f1f1f;
+  cursor: none;
+  margin: 0 auto;
+}
+
+#dummy{
+  display: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}canvas{display:block}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <!-- <p id="log"></p> -->
+<canvas id="myCanvas" width="1000" height="300"></canvas>
+<div id="dummy"></div>
+<p id="log"></p>
+  <script src="/runtime/bulk-01m36kmd9kz8gqc0q7kqqn34qg/e33af941c56f6babcc42/__responsive_vendors__/jquery-2.1.3/jquery.min.js"></script>
+
+    <script id="rendered-js">
+function toRad(Value) {
+  /** Converts numeric degrees to radians */
+  return Value * Math.PI / 180;
+}
+
+function logInfo(text) {
+  $("p").text(text);
+}
+
+var blueRadius = 72;
+var tickersRadius = 85;
+var tickerUpdate = 0.25;
+
+$("canvas").mousedown(
+function () {
+  $('#dummy').animate({ 'height': '100px' }, {
+    duration: 150,
+    queue: false,
+    step: function (now) {
+      blueRadius = 70 + now / 3;
+      tickersRadius = 80 - now * 1.25 / 5;
+      plusSize = 0 + now * 8 / 100;
+      tickerUpdate = 0.35;
+      tickerColor = colYellow;
+      outerRingColor = colGrey;
+      outerRingGlow = colGrey;
+    } });
+
+}).
+mouseup(
+function () {
+  $('#dummy').animate({ 'height': '0' }, {
+    duration: 300,
+    queue: false,
+    step: function (now) {
+      blueRadius = 70 + now / 3;
+      tickersRadius = 80 - now / 5;
+      plusSize = 2 + now * 8 / 100;
+      tickerUpdate = 0.15;
+      tickerColor = colGrey;
+      outerRingColor = colCyan;
+      outerRingGlow = shaCyan;
+    } });
+
+});
+
+
+/*$( "canvas" ).hover(
+  function() {
+    $('#dummy').animate({'height':'100px'},{
+        duration: 400,
+        queue: false,
+        step: function(now){ 
+            blueRadius = 70 + now/3;
+            tickersRadius = 60 + now/5;
+            tickerUpdate = 0.15;
+        }
+    });
+  }, 
+  
+  function() {
+    $('#dummy').animate({'height':'0'},{
+        duration: 300,
+        queue: false,
+        step: function(now){ 
+            blueRadius = 70 + now/3;
+            tickersRadius = 60 + now/5;
+            tickerUpdate = 0.25;
+        }
+    });
+  }
+);
+*/
+
+$(myCanvas).bind('mousemove', function (e) {
+  var parentOffset = $(this).parent().offset();
+  //or $(this).offset(); if you really just want the current element's offset
+  var relX = e.pageX - parentOffset.left;
+  var relY = e.pageY - parentOffset.top;
+  center.x = relX;
+  center.y = relY;
+  //       logInfo("e.pageX: " + relX + ", e.pageY: " + relY); 
+});
+
+
+
+var canvas = document.getElementById('myCanvas');
+var context = canvas.getContext('2d');
+context.globalCompositeOperation = "lighter";
+
+var colYellow = "#f7b910";
+var colLightYellow = "rgba(247,185,16,.5)";
+var colCyan = "#2fede7";
+var shaCyan = "rgba(47,237,231, 0.3)";
+var colGrey = "rgba(255,255,255,0.2)";
+var center = { x: 200, y: 150 };
+var plusSize = 2;
+
+var tickerColor = colGrey;
+var tickerGlow = "rgba(255,255,255,0)";
+
+var outerRingColor = colCyan;
+var outerRingGlow = shaCyan;
+
+var greyGrad = context.createLinearGradient(0, 100, 200, 190);
+greyGrad.addColorStop(0, "rgba(255,255,255,0.15)");
+greyGrad.addColorStop(1, "rgba(255,255,255,0)");
+
+// Animation function
+var requestAnimationFrame =
+window.requestAnimationFrame ||
+window.webkitRequestAnimationFrame ||
+window.mozRequestAnimationFrame ||
+window.msRequestAnimationFrame ||
+window.oRequestAnimationFrame ||
+function (callback) {
+  return setTimeout(callback, 1);
+};
+
+
+function drawCrosshair(size) {
+
+  // Plus - horizontal
+  context.strokeStyle = colYellow;
+  context.lineWidth = 2;
+  context.shadowColor = colYellow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+  context.save();
+  context.translate(center.x, center.y);
+  //context.rotate(toRad(plusAngle));
+  context.beginPath();
+  context.moveTo(-size, 0);
+  context.lineTo(size, 0);
+  context.stroke();
+
+  context.beginPath();
+  context.moveTo(0, -size);
+  context.lineTo(0, size);
+  context.stroke();
+  context.restore();
+}
+
+function drawTicker(angle, radius, len, width, color, glow) {
+  // Plus - horizontal
+  context.strokeStyle = color;
+  context.lineWidth = width;
+  context.shadowColor = glow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+  context.save();
+  context.beginPath();
+  var aX = center.x + (radius + len) * Math.cos(toRad(angle));
+  var aY = center.y + (radius + len) * Math.sin(toRad(angle));
+  var bX = center.x + radius * Math.cos(toRad(angle));
+  var bY = center.y + radius * Math.sin(toRad(angle));
+  context.moveTo(aX, aY);
+  context.lineTo(bX, bY);
+  context.stroke();
+  context.restore();
+}
+
+
+function drawSet(numberOfTickers, radius, len, width, color, glow, angleOffset) {
+  for (var i = 0; i < numberOfTickers; i++) {
+    //    drawTicker(angleOffset + i*(360/numberOfTickers), 60, 4, 2, "rgba(255,255,255,.15)", "rgba(255,255,255,.2)");
+    drawTicker(angleOffset + i * (360 / numberOfTickers), radius, len, width, color, glow);
+  }
+}
+
+
+
+function drawVerticalLine(offset, lineWidth) {
+  // Plus - horizontal
+  context.lineWidth = lineWidth;
+
+  context.save();
+  context.beginPath();
+
+  context.moveTo(offset, 0);
+  context.lineTo(offset, canvas.height);
+  context.stroke();
+  context.restore();
+}
+
+function drawHorizontalLine(offset, lineWidth) {
+  // Plus - horizontal
+  context.lineWidth = lineWidth;
+
+
+  context.beginPath();
+
+  context.moveTo(0, offset);
+  context.lineTo(canvas.width, offset);
+  context.stroke();
+
+}
+
+function drawGrid(gridSize, gridThickness, color) {
+  var numVertical = Math.floor(canvas.width / gridSize);
+  var numHorizontal = Math.floor(canvas.height / gridSize);
+  context.strokeStyle = color;
+  context.lineWidth = gridThickness;
+  context.shadowColor = "rgba(0,0,0,0)";
+  context.save();
+
+  for (var i = 1; i < numVertical + 1; i++) {
+    drawVerticalLine(i * gridSize - 3, gridThickness);
+  }
+
+  for (var i = 1; i < numHorizontal + 1; i++) {
+    drawHorizontalLine(i * gridSize - 3, gridThickness);
+  }
+
+  context.restore();
+
+}
+
+function greyRings() {
+  // Outer grey ring
+  context.strokeStyle = greyGrad;
+  context.shadowColor = "rgba(0,255,0,1)";
+  context.shadowBlur = 0;
+  context.lineWidth = 4;
+  context.beginPath();
+  context.arc(center.x, center.y, 85, 0, 2 * Math.PI);
+  context.stroke();
+
+  // Inner grey ring
+  context.strokeStyle = greyGrad;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.arc(center.x, center.y, 52, 0, 2 * Math.PI);
+  context.stroke();
+}
+
+function drawStaticParts() {
+  // Outer Cyan - thin
+  context.strokeStyle = outerRingColor;
+  context.lineWidth = 2;
+  context.shadowColor = outerRingGlow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+
+  context.beginPath();
+  context.arc(center.x, center.y, blueRadius, 0, 2 * Math.PI);
+  context.stroke();
+
+  // Inner yellow - thin
+  context.strokeStyle = colGrey;
+  context.lineWidth = 2;
+  context.shadowColor = colGrey;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+
+  context.beginPath();
+  context.arc(center.x, center.y, 42, 0, 2 * Math.PI);
+  context.stroke();
+
+  /* Inner yellow - thin
+  context.strokeStyle = colLightYellow;
+  context.lineWidth = 2;
+  context.shadowColor = colYellow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+  context.beginPath();
+  context.arc(center.x,center.y,30, 0, 2*Math.PI);
+  context.stroke(); */
+
+
+}
+
+function drawRotatingParts(angle) {
+  context.save();
+  context.moveTo(center.x, center.y);
+
+  // Inner yellow - thin
+  context.strokeStyle = colYellow;
+  context.lineWidth = 4;
+  context.shadowColor = colYellow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+
+  context.beginPath();
+  context.arc(center.x, center.y, 42, toRad(30 + angle), toRad(300 + angle));
+  context.stroke();
+
+
+
+
+  // Outer Cyan - thick
+  context.strokeStyle = outerRingColor;
+  context.lineWidth = 4;
+  context.shadowColor = outerRingGlow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+
+  context.beginPath();
+  //context.arc(center.x,center.y,70, toRad(30-50*Math.sin(toRad(angle*5))), toRad(330-50*Math.sin(toRad(angle*5))));
+  context.arc(center.x, center.y, blueRadius, toRad(30 - angle / 4), toRad(330 - angle / 4));
+  context.stroke();
+
+  //Inner yellow - thin
+  context.strokeStyle = colLightYellow;
+  context.lineWidth = 2;
+  context.shadowColor = colLightYellow;
+  context.shadowBlur = 10;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+
+  context.beginPath();
+  context.arc(center.x, center.y, 32 - plusSize, 0, 2 * Math.PI);
+  context.stroke();
+
+
+  context.restore();
+}
+
+
+
+var render = function () {
+  // Clear the canvas
+  context.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw tickers
+  drawGrid(32, 1, "rgba(75,75,75,0.2)");
+  drawGrid(8, 1, "rgba(75,75,75,0.15)");
+  drawSet(24, tickersRadius, 3, 3, tickerColor, tickerColor, 60 * Math.sin(toRad(tickersAngle * 4)));
+  drawSet(24, tickersRadius + 2 + 4 * Math.sin(toRad(tickersAngle * 4)), 10, 1, tickerColor, tickerGlow, 60 * Math.sin(toRad(tickersAngle * 4)));
+  //    drawSet(24,56, 6, 2, colYellow, colYellow ,45*Math.sin(toRad(tickersAngle*5)));
+  //    drawSet(60,56, 4, 1, "rgba(255,255,255,.5)", "rgba(255,255,255,0)" ,tickersAngle);
+  drawCrosshair(plusSize);
+  greyRings();
+  drawStaticParts();
+  drawRotatingParts(-movingPartsAngle);
+
+
+  // Redraw
+  requestAnimationFrame(render);
+};
+
+
+// Start the redrawing process
+$(document).ready(function () {
+  $("#myCanvas").attr('height', innerHeight - 2);
+  $("#myCanvas").attr('width', innerWidth - 2);
+});
+
+var tickersAngle = 0;
+var movingPartsAngle = 0;
+setInterval(function () {tickersAngle += tickerUpdate;}, 20);
+setInterval(function () {movingPartsAngle += 3;}, 20);
+render();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

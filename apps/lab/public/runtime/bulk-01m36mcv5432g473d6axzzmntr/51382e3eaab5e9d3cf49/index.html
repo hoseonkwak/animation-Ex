@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m36mcv5432g473d6axzzmntr/51382e3eaab5e9d3cf49/"><!-- Source and license: /runtime/bulk-01m36mcv5432g473d6axzzmntr/51382e3eaab5e9d3cf49/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Morphing Stars</title>
+
+    <link rel="canonical" href="https://codepen.io/learosema/pen/zVKdGz">
+  
+  
+  
+  
+<style>
+.ui {
+  position: absolute;
+  z-index: 1;
+}
+
+label {
+  display: block;
+  font-size: .8;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <script id="fragmentShader" type="x-shader/fragment">
+precision highp float;
+uniform float time;
+uniform float width;
+uniform float height;
+
+const float PI = 3.141592654;
+
+vec2 coords() {
+  float vmin = min(width, height);  
+  return vec2((gl_FragCoord.x - width * .5) / vmin, 
+              (gl_FragCoord.y - height * .5) / vmin);
+}  
+
+vec2 rotate(vec2 p, float a) {
+  return vec2(p.x * cos(a) - p.y * sin(a),
+              p.x * sin(a) + p.y * cos(a));
+}
+
+vec2 repeat(in vec2 p, in vec2 c) {
+  return mod(p, c) - 0.5 * c;
+}
+
+// Distance functions by Inigo Quilez  
+// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm
+float circle(in vec2 p, in vec2 pos, float radius) {
+  return length(p - pos) - radius;
+}
+
+float box(in vec2 p, in vec2 pos, in vec2 b) {
+  vec2 d = abs(p - pos) - b;
+  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);
+}
+
+float triangle(in vec2 p, in float h) {
+  const float k = sqrt(3.0);
+  p.x = abs(p.x) - h;
+  p.y = p.y + h / k;
+  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;
+  p.x -= clamp( p.x, -2.0, 0.0 );
+  return -length(p)*sign(p.y);
+}  
+  
+float hexagon(in vec2 p, in vec2 pos, in float r) {
+  const vec3 k = vec3(-0.866025404,0.5,0.577350269);
+  p = abs(p - pos);
+  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;
+  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);
+  return length(p) * sign(p.y);
+}
+
+float hexagram(in vec2 p, in vec2 pos, in float r) {
+  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);
+  p = abs(p - pos);
+  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;
+  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;
+  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);
+  return length(p)*sign(p.y);
+}
+  
+float distanceField(vec2 p) {
+  float d1 = circle(p, vec2(0, 0), .5);
+  float d3 = hexagram(p, vec2(0, 0), .5);
+  float x = (1.0 + sin(time)) * .5;
+  return mix(d1, d3, x);
+}
+
+float distanceField2(vec2 p) {
+  float x = (1.0 + sin(time)) * .5;
+  float hex = hexagon(p, vec2(0, 0), .5);
+  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);
+  return mix(hex, star, x);
+}
+  
+vec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)
+{
+    if (sd < 0.0) {
+      return fill;
+    }
+    vec3 col = bg;
+    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    
+    return col;
+}
+  
+void main () {
+  vec2 p0 = coords();
+  float zoom = 4.0 + 1.0 * sin(time * .2);
+  float zoom2 = 3.0 + 0.5 * sin(time * .3);
+  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);
+  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);
+  
+  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));
+  vec3 black = vec3(0.0, 0.0, 0.0);
+  
+  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);
+  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);
+  
+  col = shade(distanceField2(p2), black, fill2, col);
+  col = shade(distanceField(p), black, fill, col);
+  
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+<script id="vertexShader" type="x-shader/vertex">
+precision mediump float;
+attribute vec2 position;
+
+void main () {
+  gl_Position = vec4(position, 0, 1);
+} 
+</script>
+<div class="ui">
+
+</div>
+  <script src="/runtime/bulk-01m36mcv5432g473d6axzzmntr/51382e3eaab5e9d3cf49/__local_visual_dependencies__/kwak-motion-lab-morph-stars-webgl-1.0.0-28ab53ab3c.js"></script>
+    <script id="rendered-js">
+const d = document;
+const $ = d.querySelector.bind(d);
+const regl = createREGL();
+const $code = sel => (
+document.getElementById(sel) || {}).
+textContent || "void main() {}";
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let animationEnabled = !reduceMotion.matches;
+let redrawNeeded = true;
+if (reduceMotion && 'addEventListener' in reduceMotion) {
+  reduceMotion.addEventListener('change', () => {
+    animationEnabled = !reduceMotion.matches;
+    redrawNeeded = true;
+  });
+}
+
+window.addEventListener('resize', () => {
+  redrawNeeded = true;
+});
+
+const drawFrame = regl({
+  frag: $code('fragmentShader'),
+  vert: $code('vertexShader'),
+
+  attributes: {
+    position: [[-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1]] },
+
+
+  uniforms: {
+    color: [1, 0, 0],
+    width: ctx => ctx.viewportWidth,
+    height: ctx => ctx.viewportHeight,
+    time: ctx => (animationEnabled | 0) + 900 + (animationEnabled | 0) * ctx.tick * .05 },
+
+
+  count: 6 });
+
+
+regl.frame(ctx => {
+  if (animationEnabled || redrawNeeded) {
+    redrawNeeded = false;
+    regl.clear({
+      color: [1, 1, 1, 1],
+      depth: 1 });
+
+    drawFrame();
+  }
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

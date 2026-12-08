@@ -1,0 +1,1203 @@
+{
+  "checkedAt": "2026-12-08T19:38:30.401Z",
+  "complete": true,
+  "items": [
+    {
+      "slug": "bulk-01m36mcv5432g473d6axzzmntr",
+      "title": "원과 별로 변하는 모핑 애니메이션 효과",
+      "version": "51382e3eaab5e9d3cf49",
+      "sourceSignature": "918545bdf997e7fa7ab04343613d02c25c7087b7ca5f5bff64f38bf9df7d6211",
+      "artifactSha256": "02be17c9295edcbbad5ec10d2070e5a7bb2a9f13ffcb8956d7e36b26d85c073d",
+      "width": 1280,
+      "height": 800,
+      "run": 1,
+      "sandbox": "allow-scripts",
+      "errors": [],
+      "warnings": [
+        "[.WebGL-0x1c540040b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x1c540040b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x1c540040b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x1c540040b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      ],
+      "blockedRequests": [],
+      "passed": true,
+      "geometry": {
+        "before": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 901.9000244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 33,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 906.9500122070312
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 27,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resized": {
+          "documentWidth": 1249,
+          "bodyWidth": 1249,
+          "canvasWidth": 1249,
+          "canvasHeight": 751,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1249,
+            "bottom": 751,
+            "width": 1249,
+            "height": 751
+          },
+          "uniforms": {
+            "width": 1249,
+            "height": 751,
+            "time": 910.9000244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      },
+      "phases": [
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 903.0499877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 29,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 904
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 23,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 905
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 20,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 906
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 906.9500122070312
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 27,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      ],
+      "reducedMotion": {
+        "before": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resumed": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 910.0999755859375
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "firstCaptureSha256": "11497bde5b7b0e29e905c64ed71c5a8b4be65fbc42f751f0ed7db4d7a8306bf3",
+        "afterCaptureSha256": "11497bde5b7b0e29e905c64ed71c5a8b4be65fbc42f751f0ed7db4d7a8306bf3"
+      },
+      "originalShaderSha256": {
+        "fragment": "55e992f01bcc3d05153fdcc25caf55b30c0b171fcd5a4bcceb3518d4570210a8",
+        "vertex": "a75d148d3182241eee8ae5dc48af8fcb8eddf2cf247e8f3ba152c5ad537294fa"
+      },
+      "firstCaptureSha256": "90f6dfd5863233b74d980a466560b62793ecf4eb04a0bbfdc700db94fbb50e24",
+      "afterCaptureSha256": "0a1b1e6b4bdb83673a566f74c9fcb4b9f4e64bcdd36be8827d85ca69f66de765",
+      "observation": {
+        "changedPixelFraction": 0.4818466796875
+      },
+      "overflow": false,
+      "check": "Original acquired GLSL circle/hexagram mix, repeated rotating patterns/color/zoom and original tick uniform formula execute in actual WebGL1 via independent source-specific backend, not original regl implementation. Native clock advances actual shader uniform/colorful PNG; native reducedmotion media freezes actual uniform900 and two identical PNG, then resume; real viewport resize updates actual drawingbuffer/uniforms. WebGL LINK_STATUS true/getError0; no eval/CSP widening."
+    },
+    {
+      "slug": "bulk-01m36mcv5432g473d6axzzmntr",
+      "title": "원과 별로 변하는 모핑 애니메이션 효과",
+      "version": "51382e3eaab5e9d3cf49",
+      "sourceSignature": "918545bdf997e7fa7ab04343613d02c25c7087b7ca5f5bff64f38bf9df7d6211",
+      "artifactSha256": "02be17c9295edcbbad5ec10d2070e5a7bb2a9f13ffcb8956d7e36b26d85c073d",
+      "width": 1280,
+      "height": 800,
+      "run": 2,
+      "sandbox": "allow-scripts",
+      "errors": [],
+      "warnings": [],
+      "blockedRequests": [],
+      "passed": true,
+      "geometry": {
+        "before": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 901.9000244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 33,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 907
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 30,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resized": {
+          "documentWidth": 1249,
+          "bodyWidth": 1249,
+          "canvasWidth": 1249,
+          "canvasHeight": 751,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1249,
+            "bottom": 751,
+            "width": 1249,
+            "height": 751
+          },
+          "uniforms": {
+            "width": 1249,
+            "height": 751,
+            "time": 910.9000244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      },
+      "phases": [
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 903.0499877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 29,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 904.0499877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 25,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 905.0499877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 25,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 906
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 907
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 30,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      ],
+      "reducedMotion": {
+        "before": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resumed": {
+          "documentWidth": 1280,
+          "bodyWidth": 1280,
+          "canvasWidth": 1280,
+          "canvasHeight": 800,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 1280,
+            "bottom": 800,
+            "width": 1280,
+            "height": 800
+          },
+          "uniforms": {
+            "width": 1280,
+            "height": 800,
+            "time": 910.0999755859375
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "firstCaptureSha256": "11497bde5b7b0e29e905c64ed71c5a8b4be65fbc42f751f0ed7db4d7a8306bf3",
+        "afterCaptureSha256": "11497bde5b7b0e29e905c64ed71c5a8b4be65fbc42f751f0ed7db4d7a8306bf3"
+      },
+      "originalShaderSha256": {
+        "fragment": "55e992f01bcc3d05153fdcc25caf55b30c0b171fcd5a4bcceb3518d4570210a8",
+        "vertex": "a75d148d3182241eee8ae5dc48af8fcb8eddf2cf247e8f3ba152c5ad537294fa"
+      },
+      "firstCaptureSha256": "90f6dfd5863233b74d980a466560b62793ecf4eb04a0bbfdc700db94fbb50e24",
+      "afterCaptureSha256": "0a1b1e6b4bdb83673a566f74c9fcb4b9f4e64bcdd36be8827d85ca69f66de765",
+      "observation": {
+        "changedPixelFraction": 0.4818466796875
+      },
+      "overflow": false,
+      "check": "Original acquired GLSL circle/hexagram mix, repeated rotating patterns/color/zoom and original tick uniform formula execute in actual WebGL1 via independent source-specific backend, not original regl implementation. Native clock advances actual shader uniform/colorful PNG; native reducedmotion media freezes actual uniform900 and two identical PNG, then resume; real viewport resize updates actual drawingbuffer/uniforms. WebGL LINK_STATUS true/getError0; no eval/CSP widening."
+    },
+    {
+      "slug": "bulk-01m36mcv5432g473d6axzzmntr",
+      "title": "원과 별로 변하는 모핑 애니메이션 효과",
+      "version": "51382e3eaab5e9d3cf49",
+      "sourceSignature": "918545bdf997e7fa7ab04343613d02c25c7087b7ca5f5bff64f38bf9df7d6211",
+      "artifactSha256": "02be17c9295edcbbad5ec10d2070e5a7bb2a9f13ffcb8956d7e36b26d85c073d",
+      "width": 390,
+      "height": 844,
+      "run": 1,
+      "sandbox": "allow-scripts",
+      "errors": [],
+      "warnings": [],
+      "blockedRequests": [],
+      "passed": true,
+      "geometry": {
+        "before": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 901.7000122070312
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 35,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 906.6500244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 23,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resized": {
+          "documentWidth": 359,
+          "bodyWidth": 359,
+          "canvasWidth": 359,
+          "canvasHeight": 795,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 359,
+            "bottom": 795,
+            "width": 359,
+            "height": 795
+          },
+          "uniforms": {
+            "width": 359,
+            "height": 795,
+            "time": 910.4500122070312
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      },
+      "phases": [
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 902.7999877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 903.7999877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 27,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 904.75
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 21,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 905.7000122070312
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 28,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 906.6500244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 23,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      ],
+      "reducedMotion": {
+        "before": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resumed": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 909.6500244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 21,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "firstCaptureSha256": "01315a998e24ffb141aa4beb49ed6d59272b5d2df46913d03c9a3c3a02342302",
+        "afterCaptureSha256": "01315a998e24ffb141aa4beb49ed6d59272b5d2df46913d03c9a3c3a02342302"
+      },
+      "originalShaderSha256": {
+        "fragment": "55e992f01bcc3d05153fdcc25caf55b30c0b171fcd5a4bcceb3518d4570210a8",
+        "vertex": "a75d148d3182241eee8ae5dc48af8fcb8eddf2cf247e8f3ba152c5ad537294fa"
+      },
+      "firstCaptureSha256": "7dd98f8bdf8df3abf325ce29021ad6cd5c7163f59227333a807510bc05f9f377",
+      "afterCaptureSha256": "a6e127a03cfe84f0c6b6b1cb1b28cd3e7548a797f8e523ce105b0fd7727f8a0b",
+      "observation": {
+        "changedPixelFraction": 0.5973447563494957
+      },
+      "overflow": false,
+      "check": "Original acquired GLSL circle/hexagram mix, repeated rotating patterns/color/zoom and original tick uniform formula execute in actual WebGL1 via independent source-specific backend, not original regl implementation. Native clock advances actual shader uniform/colorful PNG; native reducedmotion media freezes actual uniform900 and two identical PNG, then resume; real viewport resize updates actual drawingbuffer/uniforms. WebGL LINK_STATUS true/getError0; no eval/CSP widening."
+    },
+    {
+      "slug": "bulk-01m36mcv5432g473d6axzzmntr",
+      "title": "원과 별로 변하는 모핑 애니메이션 효과",
+      "version": "51382e3eaab5e9d3cf49",
+      "sourceSignature": "918545bdf997e7fa7ab04343613d02c25c7087b7ca5f5bff64f38bf9df7d6211",
+      "artifactSha256": "02be17c9295edcbbad5ec10d2070e5a7bb2a9f13ffcb8956d7e36b26d85c073d",
+      "width": 390,
+      "height": 844,
+      "run": 2,
+      "sandbox": "allow-scripts",
+      "errors": [],
+      "warnings": [],
+      "blockedRequests": [],
+      "passed": true,
+      "geometry": {
+        "before": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 901.7999877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 37,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 906.7999877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 27,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resized": {
+          "documentWidth": 359,
+          "bodyWidth": 359,
+          "canvasWidth": 359,
+          "canvasHeight": 795,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 359,
+            "bottom": 795,
+            "width": 359,
+            "height": 795
+          },
+          "uniforms": {
+            "width": 359,
+            "height": 795,
+            "time": 910.5
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      },
+      "phases": [
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 902.9000244140625
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 22,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 903.8499755859375
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 904.8499755859375
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 20,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 905.7999877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 29,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 906.7999877929688
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 27,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        }
+      ],
+      "reducedMotion": {
+        "before": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "after": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 900
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 26,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "resumed": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "canvasWidth": 390,
+          "canvasHeight": 844,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844,
+            "width": 390,
+            "height": 844
+          },
+          "uniforms": {
+            "width": 390,
+            "height": 844,
+            "time": 909.7000122070312
+          },
+          "linked": true,
+          "error": 0,
+          "quantizedColors": 25,
+          "fragmentShader": "\nprecision highp float;\nuniform float time;\nuniform float width;\nuniform float height;\n\nconst float PI = 3.141592654;\n\nvec2 coords() {\n  float vmin = min(width, height);  \n  return vec2((gl_FragCoord.x - width * .5) / vmin, \n              (gl_FragCoord.y - height * .5) / vmin);\n}  \n\nvec2 rotate(vec2 p, float a) {\n  return vec2(p.x * cos(a) - p.y * sin(a),\n              p.x * sin(a) + p.y * cos(a));\n}\n\nvec2 repeat(in vec2 p, in vec2 c) {\n  return mod(p, c) - 0.5 * c;\n}\n\n// Distance functions by Inigo Quilez  \n// https://iquilezles.org/www/articles/distfunctions2d/distfunctions2d.htm\nfloat circle(in vec2 p, in vec2 pos, float radius) {\n  return length(p - pos) - radius;\n}\n\nfloat box(in vec2 p, in vec2 pos, in vec2 b) {\n  vec2 d = abs(p - pos) - b;\n  return length(max(d, vec2(0))) + min(max(d.x, d.y), 0.0);\n}\n\nfloat triangle(in vec2 p, in float h) {\n  const float k = sqrt(3.0);\n  p.x = abs(p.x) - h;\n  p.y = p.y + h / k;\n  if( p.x + k*p.y > 0.0 ) p = vec2(p.x-k*p.y,-k*p.x-p.y)/2.0;\n  p.x -= clamp( p.x, -2.0, 0.0 );\n  return -length(p)*sign(p.y);\n}  \n  \nfloat hexagon(in vec2 p, in vec2 pos, in float r) {\n  const vec3 k = vec3(-0.866025404,0.5,0.577350269);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);\n  return length(p) * sign(p.y);\n}\n\nfloat hexagram(in vec2 p, in vec2 pos, in float r) {\n  const vec4 k=vec4(-0.5,0.8660254038,0.5773502692,1.7320508076);\n  p = abs(p - pos);\n  p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;\n  p -= 2.0*min(dot(k.yx,p),0.0)*k.yx;\n  p -= vec2(clamp(p.x,r*k.z,r*k.w),r);\n  return length(p)*sign(p.y);\n}\n  \nfloat distanceField(vec2 p) {\n  float d1 = circle(p, vec2(0, 0), .5);\n  float d3 = hexagram(p, vec2(0, 0), .5);\n  float x = (1.0 + sin(time)) * .5;\n  return mix(d1, d3, x);\n}\n\nfloat distanceField2(vec2 p) {\n  float x = (1.0 + sin(time)) * .5;\n  float hex = hexagon(p, vec2(0, 0), .5);\n  float star = hexagram(p, vec2(sin(time) * .2, 0), 0.25);\n  return mix(hex, star, x);\n}\n  \nvec3 shade(in float sd, in vec3 stroke, in vec3 fill, in vec3 bg)\n{\n    if (sd < 0.0) {\n      return fill;\n    }\n    vec3 col = bg;\n    col = mix(col, stroke, 1.0-smoothstep(0.0,0.005,abs(sd)));    \n    return col;\n}\n  \nvoid main () {\n  vec2 p0 = coords();\n  float zoom = 4.0 + 1.0 * sin(time * .2);\n  float zoom2 = 3.0 + 0.5 * sin(time * .3);\n  vec2 p = rotate(repeat(rotate(p0 * zoom, -.1 * time), vec2(2.0, 2.0)), time * 0.5);\n  vec2 p2 = rotate(repeat(rotate(p0 * zoom2, .1 * time), vec2(2.0, 2.0)), - time * 0.25);\n  \n  vec3 col = vec3(0, 0.1, 0.3 - 0.1 * sin(p0.y));\n  vec3 black = vec3(0.0, 0.0, 0.0);\n  \n  vec3 fill = vec3(2.0 + sin(time + p0.x + p.y + p.x), 1.0 + cos(time + p0.y - p.x) * .4, 0.5 - sin(time + p0.y * p.y * .5) * 0.25);\n  vec3 fill2 = vec3(-sin(time), sin(time * 0.01 + p0.x + p2.x) * .7, 0.7);\n  \n  col = shade(distanceField2(p2), black, fill2, col);\n  col = shade(distanceField(p), black, fill, col);\n  \n  gl_FragColor = vec4(col, 1.0);\n}\n",
+          "vertexShader": "\nprecision mediump float;\nattribute vec2 position;\n\nvoid main () {\n  gl_Position = vec4(position, 0, 1);\n} \n"
+        },
+        "firstCaptureSha256": "01315a998e24ffb141aa4beb49ed6d59272b5d2df46913d03c9a3c3a02342302",
+        "afterCaptureSha256": "01315a998e24ffb141aa4beb49ed6d59272b5d2df46913d03c9a3c3a02342302"
+      },
+      "originalShaderSha256": {
+        "fragment": "55e992f01bcc3d05153fdcc25caf55b30c0b171fcd5a4bcceb3518d4570210a8",
+        "vertex": "a75d148d3182241eee8ae5dc48af8fcb8eddf2cf247e8f3ba152c5ad537294fa"
+      },
+      "firstCaptureSha256": "51795a44090c3f0286371269fa77c1c2b87788134edff5a07f9f76aea0d19ed1",
+      "afterCaptureSha256": "88b48ec2ce7724e6045aab6ece8edf4087d7767f9c710f067c5bb93d28cd13b3",
+      "observation": {
+        "changedPixelFraction": 0.5833667517316806
+      },
+      "overflow": false,
+      "check": "Original acquired GLSL circle/hexagram mix, repeated rotating patterns/color/zoom and original tick uniform formula execute in actual WebGL1 via independent source-specific backend, not original regl implementation. Native clock advances actual shader uniform/colorful PNG; native reducedmotion media freezes actual uniform900 and two identical PNG, then resume; real viewport resize updates actual drawingbuffer/uniforms. WebGL LINK_STATUS true/getError0; no eval/CSP widening."
+    }
+  ]
+}

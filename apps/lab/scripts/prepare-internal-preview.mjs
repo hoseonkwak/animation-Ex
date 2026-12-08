@@ -1,3 +1,4 @@
+import { prepareOfflineControlsV94 } from './offline-controls-v94.mjs'
 import { assertHumanPortraitBindings } from './validate-authored-human-portraits-v26.mjs'
 import { assertReconstructionPlanInputs } from './reconstruction-plan-contracts.mjs'
 import { prepareOfflineControlsV65 } from './offline-controls-v65.mjs'
@@ -198,6 +199,7 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV55 ||
     reconstruction?.offlineControlsRepairV60 ||
     reconstruction?.offlineControlsRepairV65 ||
+    reconstruction?.offlineControlsRepairV94 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -882,6 +884,14 @@ if (reconstructionMode) {
       plans: reconstructions.filter((p) => p.offlineControlsRepairV65),
     }),
   )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV94({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV94),
+    }),
+  )
   const responsiveSecond = JSON.parse(
     await readFile(
       path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_V3_SECOND_REPAIRS.json'),
@@ -1046,6 +1056,8 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_CROSSHAIR1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_ALONE_OCEAN1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_CHARACTER_HOVER1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_ROBOT_HERO1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_OUTDOOR_CARD1_REPAIRS.json',
