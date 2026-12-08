@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/index.html"><!-- Source and license: /runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Simple Tile Hover Effect</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisdothtml/pen/OVmgwK">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  
+  
+<style>
+/* Reset */
+@import url(/runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/__codepen_assets__/f1a741bbf509ac88bccde487.css);
+.tiles {
+  width: 1040px;
+  font-size: 0;
+  text-align: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tiles .tile {
+  display: inline-block;
+  margin: 10px;
+  text-align: left;
+  opacity: 0.99;
+  overflow: hidden;
+  position: relative;
+  border-radius: 3px;
+  box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.05);
+}
+.tiles .tile:before {
+  content: "";
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 100%);
+  width: 100%;
+  height: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+  transition-property: top, opacity;
+  transition-duration: 0.3s;
+}
+.tiles .tile img {
+  display: block;
+  max-width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tiles .tile .details {
+  font-size: 16px;
+  padding: 20px;
+  color: #fff;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+}
+.tiles .tile .details span {
+  display: block;
+  opacity: 0;
+  position: relative;
+  top: 100px;
+  transition-property: top, opacity;
+  transition-duration: 0.3s;
+  transition-delay: 0s;
+}
+.tiles .tile .details .title {
+  line-height: 1;
+  font-weight: 600;
+  font-size: 18px;
+}
+.tiles .tile .details .info {
+  line-height: 1.2;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.tiles .tile:focus:before,
+.tiles .tile:focus span, .tiles .tile:hover:before,
+.tiles .tile:hover span {
+  opacity: 1;
+}
+.tiles .tile:focus:before, .tiles .tile:hover:before {
+  top: 50%;
+}
+.tiles .tile:focus span, .tiles .tile:hover span {
+  top: 0;
+}
+.tiles .tile:focus .title, .tiles .tile:hover .title {
+  transition-delay: 0.15s;
+}
+.tiles .tile:focus .info, .tiles .tile:hover .info {
+  transition-delay: 0.25s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <div class="tiles"><a class="tile" href="#"><img src="/runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/reconstructed-images/a900ffde32823c78d31c.svg">
+    <div class="details"><span class="title">Lorem Ipsum Dolor</span><span class="info">Quisque vel felis lectus donec vitae dapibus magna</span></div></a><a class="tile" href="#"><img src="/runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/reconstructed-images/4bba0426aea2106f146a.svg">
+    <div class="details"><span class="title">Lorem Ipsum Dolor</span><span class="info">Quisque vel felis lectus donec vitae dapibus magna</span></div></a><a class="tile" href="#"><img src="/runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/reconstructed-images/a3f32c07b12537ce9817.svg">
+    <div class="details"><span class="title">Lorem Ipsum Dolor</span><span class="info">Quisque vel felis lectus donec vitae dapibus magna</span></div></a><a class="tile" href="#"><img src="/runtime/bulk-01m7a78qhwxadvpx0jfserxqej/96cd61e461b3d7149f1b/reconstructed-images/01ff96d6f438010ec73c.svg">
+    <div class="details"><span class="title">Lorem Ipsum Dolor</span><span class="info">Quisque vel felis lectus donec vitae dapibus magna</span></div></a></div>
+  
+    <script id="rendered-js">
+// Nothing to see here; move along.
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

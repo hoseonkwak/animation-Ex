@@ -91,6 +91,7 @@ const scripts = {
   verify: ['verify-internal-preview.mjs'],
   repeat: ['repeat-internal-preview.mjs'],
   publish: ['prepare-internal-preview.mjs', 'publish'],
+  'adopt-authored': ['adopt-authored-proofs.mjs'],
   'acquire-legacy': ['acquire-legacy-previews.mjs'],
   dependencies: ['prepare-legacy-dependencies.mjs'],
   audit: ['audit-self-hosted-acquisition.mjs'],
@@ -102,7 +103,9 @@ const reconstruct = process.argv[2]?.startsWith('reconstruct:')
 const command = reconstruct ? process.argv[2].slice('reconstruct:'.length) : process.argv[2]
 if (
   reconstruct &&
-  !['stage', 'serve', 'verify', 'repeat', 'publish', 'summarize'].includes(command)
+  !['stage', 'serve', 'verify', 'repeat', 'publish', 'summarize', 'adopt-authored'].includes(
+    command,
+  )
 )
   throw new Error('UNSUPPORTED_RECONSTRUCTION_COMMAND')
 if (reconstruct && command === 'summarize')

@@ -16,18 +16,27 @@ describe('공개 자체 실행 배포물의 검증 게이트', () => {
     const expansion = existsSync(expansionPath)
       ? JSON.parse(readFileSync(expansionPath, 'utf8'))
       : { complete: false, items: [] }
+    const quarantine = JSON.parse(
+      readFileSync(path.resolve('../../docs/evidence/SELF_HOSTED_TRIAL_QUARANTINE.json'), 'utf8'),
+    )
     const reports = [report, ...(expansion.complete ? [expansion] : [])]
     const allPassed = reports
       .flatMap((proof) => proof.items)
       .filter(
-        (item: { runtime: string; visual: string }) =>
+        (item: { slug: string; version: string; runtime: string; visual: string }) =>
           item.runtime === 'passed' && item.visual === 'passed',
       )
     // Preserve exact correspondence: every approved slug must be in the catalog,
     // and every catalog file must match the newest passed proof for that slug.
     const ready = [
       ...new Map(allPassed.map((item: { slug: string }) => [item.slug, item])).values(),
-    ]
+    ].filter(
+      (item: { slug: string; version: string }) =>
+        !quarantine.items.some(
+          (entry: { slug: string; version: string }) =>
+            entry.slug === item.slug && entry.version === item.version,
+        ),
+    )
     expect(Object.keys(catalog).sort()).toEqual(
       ready.map((item: { slug: string }) => item.slug).sort(),
     )

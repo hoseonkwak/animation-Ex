@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdsbdxmzd9ee86as2g4c6y/d2763e374da5ce66a6fa/index.html"><!-- Source and license: /runtime/bulk-01m4xdsbdxmzd9ee86as2g4c6y/d2763e374da5ce66a6fa/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>pink lasers</title>
+
+    <link rel="canonical" href="https://codepen.io/davekwiatkowski/pen/jjYQVd">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+html, body, canvas {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  content-zooming: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas></canvas>
+  
+    <script id="rendered-js">
+let af;
+const numLasers = 250;
+const tail = 400;
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const createLasers = n => {
+  const lasers = [];
+  for (let i = 0; i < n; ++i) {
+    lasers.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      s: Math.random() * 2 + 1 });
+
+  }
+  return lasers;
+};
+const renderLaser = l => {
+  const grad = ctx.createLinearGradient(l.x, l.y, l.x, l.y + tail);
+  const a = 1 - (canvas.height - l.y) / canvas.height * 0.8;
+  grad.addColorStop(0, `hsla(340,100%,100%,${a})`);
+  grad.addColorStop(1, "hsla(340,100%,50%,0)");
+  ctx.strokeStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(l.x, l.y);
+  ctx.lineTo(l.x, l.y + tail);
+  ctx.stroke();
+};
+const updateLaser = l => {
+  l.y -= l.s;
+  if (l.y < -tail) {
+    l.y = canvas.height;
+  }
+};
+const render = lasers => {
+  ctx.fillStyle = "hsl(261,43%,7%)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let l of lasers) {
+    renderLaser(l);
+    updateLaser(l);
+  }
+  af = requestAnimationFrame(() => render(lasers));
+};
+const init = () => {
+  cancelAnimationFrame(af);
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  render(createLasers(numLasers));
+};
+window.onresize = init;
+init();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

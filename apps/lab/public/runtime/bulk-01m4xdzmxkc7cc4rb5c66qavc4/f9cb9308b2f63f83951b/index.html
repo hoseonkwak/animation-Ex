@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdzmxkc7cc4rb5c66qavc4/f9cb9308b2f63f83951b/index.html"><!-- Source and license: /runtime/bulk-01m4xdzmxkc7cc4rb5c66qavc4/f9cb9308b2f63f83951b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Three.js Particle Blown Up</title>
+
+    <link rel="canonical" href="https://codepen.io/ryonakae/pen/wKqYxR">
+  
+  
+  
+  
+<style>
+body {
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="canvas"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r72/three.min.js"></script>
+    <script id="rendered-js">
+var camera, scene, renderer, particles, particle, material, particleCount, points, texture;
+var xSpeed, ySpeed;
+xSpeed = 0.0005;
+ySpeed = 0.001;
+var winWidth, winHeight;
+winWidth = window.innerWidth;
+winHeight = window.innerHeight;
+
+init();
+animate();
+
+function init() {
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2('#222', 0.001);
+
+  camera = new THREE.PerspectiveCamera(75, winWidth / winHeight, 1, 1000);
+  camera.position.z = 500;
+
+  // particle
+  // transparentとblendingたぶん効いてない
+  material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 3,
+    transparent: true,
+    blending: THREE.AdditiveBlending });
+
+
+  particleCount = 15000;
+  particles = new THREE.Geometry();
+
+  for (var i = 0; i < particleCount; i++) {
+    var px = Math.random() * 2000 - 1000;
+    var py = Math.random() * 2000 - 1000;
+    var pz = Math.random() * 2000 - 1000;
+    particle = new THREE.Vector3(px, py, pz);
+    particle.velocity = new THREE.Vector3(0, Math.random(), 0);
+    particles.vertices.push(particle);
+  }
+
+  points = new THREE.Points(particles, material);
+  points.sortParticles = true;
+  scene.add(points);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(winWidth, winHeight);
+  renderer.setClearColor('#222', 1);
+  document.getElementById('canvas').appendChild(renderer.domElement);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  scene.rotation.y += xSpeed;
+
+  // パーティクル上下移動
+  var i = particleCount;
+  while (i--) {
+    var particle = particles.vertices[i];
+
+    // y
+    if (particle.y > 1000) {
+      particle.y = -1000;
+      particle.velocity.y = Math.random();
+    }
+    particle.velocity.y += Math.random() * ySpeed;
+
+    particle.add(particle.velocity);
+  }
+  points.geometry.verticesNeedUpdate = true;
+
+  render();
+}
+
+function render() {
+  camera.lookAt(scene.position);
+  renderer.render(scene, camera);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

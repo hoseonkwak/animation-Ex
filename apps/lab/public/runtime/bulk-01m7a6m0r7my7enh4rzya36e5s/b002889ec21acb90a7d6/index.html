@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6m0r7my7enh4rzya36e5s/b002889ec21acb90a7d6/index.html"><!-- Source and license: /runtime/bulk-01m7a6m0r7my7enh4rzya36e5s/b002889ec21acb90a7d6/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Reveal Hidden Text</title>
+
+    <link rel="canonical" href="https://codepen.io/electricgarden/pen/oNNjbqZ">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+#canvas {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  top: 0;
+  left: 0;
+}
+
+h1 {
+  color: var(--bg);
+  position: relative;
+  font-size: 20vw;
+  line-height: 100vh;
+  margin: 0;
+  pointer-events: none;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--fg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+:root {
+  --fg: #ff4000;
+  --bg: #000057;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <canvas id="canvas"></canvas>
+<h1>Secret</h1>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gl-matrix/2.8.1/gl-matrix-min.js"></script>
+    <script id="rendered-js">
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const cellSize = 30;
+const maxSize = 30;
+let mousePos = vec2.fromValues(innerWidth * 0.25, innerHeight * 0.5);
+let numThingsX;
+let numThingsY;
+let things;
+
+function drawThing(thing) {
+  const { pos, radius } = thing;
+  ctx.fillStyle = '#000057';
+  ctx.beginPath();
+  ctx.arc(pos[0], pos[1], radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  things.forEach(thing => {
+    const dist = vec2.dist(mousePos, thing.pos);
+    thing.radius = clamp(dist * dist * 0.0003 - 1, 0, maxSize);
+    drawThing(thing);
+  });
+  // For now I'm turning off the RAF loop because
+  // there are no ongoing animations.
+  // window.requestAnimationFrame(loop);
+}
+
+function makeThing(x, y) {
+  return {
+    pos: vec2.fromValues(x, y),
+    radius: 2 };
+
+}
+
+function makeThings() {
+  things = [];
+  for (let i = 0; i < numThingsY; i += 1) {
+    for (let j = 0; j < numThingsX; j += 1) {
+      const thing = makeThing(j * cellSize + cellSize * 0.5, i * cellSize + cellSize * 0.5);
+      things.push(thing);
+    }
+  }
+}
+
+function sizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const canvasRect = canvas.getBoundingClientRect();
+  canvas.width = canvasRect.width * dpr;
+  canvas.height = canvasRect.height * dpr;
+  ctx.scale(dpr, dpr);
+}
+
+function handleResize() {
+  sizeCanvas();
+  numThingsX = Math.ceil(innerWidth / cellSize);
+  numThingsY = Math.ceil(innerHeight / cellSize);
+  makeThings();
+}
+window.addEventListener('resize', throttled(handleResize));
+
+function handleMouseMove(event) {
+  vec2.set(mousePos, event.clientX, event.clientY);
+  loop();
+}
+window.addEventListener('mousemove', throttled(handleMouseMove));
+
+// Kick it off
+handleResize();
+loop();
+
+// USEFUL FUNCTIONS ----------
+function throttled(fn) {
+  let didRequest = false;
+  return param => {
+    if (!didRequest) {
+      window.requestAnimationFrame(() => {
+        fn(param);
+        didRequest = false;
+      });
+      didRequest = true;
+    }
+  };
+}
+function clamp(value, min = 0, max = 1) {
+  return value <= min ? min : value >= max ? max : value;
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

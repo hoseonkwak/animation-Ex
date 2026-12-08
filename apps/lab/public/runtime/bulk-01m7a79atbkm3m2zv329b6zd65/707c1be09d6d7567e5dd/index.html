@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a79atbkm3m2zv329b6zd65/707c1be09d6d7567e5dd/index.html"><!-- Source and license: /runtime/bulk-01m7a79atbkm3m2zv329b6zd65/707c1be09d6d7567e5dd/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Classy Website Showcase</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisdothtml/pen/wBbrjg">
+  
+  
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  box-sizing: inherit;
+}
+*:focus {
+  outline: none;
+}
+
+html {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #ecf0f1;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.browser {
+  background-color: #f1f1f1;
+  width: 690px;
+  height: 480px;
+  margin: auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  opacity: 0.999;
+  border-radius: 5px;
+  box-shadow: -10px 10px 38px 0 rgba(1, 1, 1, 0.53);
+}
+.browser .status-bar {
+  background-color: #ccc;
+  width: 100%;
+  height: 20px;
+  position: relative;
+  z-index: 10;
+}
+.browser .status-bar .buttons {
+  background-color: #df7065;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  border-radius: 50%;
+}
+.browser .status-bar .buttons:before, .browser .status-bar .buttons:after {
+  content: "";
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+}
+.browser .status-bar .buttons:before {
+  background-color: #e6c646;
+  left: 13px;
+}
+.browser .status-bar .buttons:after {
+  background-color: #5bcc8b;
+  left: 26px;
+}
+.browser .tab-bar {
+  background-color: #e6e6e6;
+  width: 100%;
+  height: 18px;
+  position: relative;
+  z-index: 10;
+}
+.browser .tab-bar:before {
+  content: "";
+  width: 82px;
+  position: absolute;
+  bottom: 100%;
+  left: 55px;
+  border-width: 0 5px 14px 5px;
+  border-style: solid;
+  border-color: transparent;
+  border-bottom-color: #e6e6e6;
+}
+.browser .window {
+  width: 100%;
+  height: 442px;
+  cursor: url(https://s3-us-west-2.amazonaws.com/s.cdpn.io/216995/grab.png), auto;
+  overflow: hidden;
+  position: relative;
+}
+.browser .window .loader {
+  display: none;
+  background-color: #f1f1f1;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+}
+.browser .window .loader:before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  border: 5px dashed #2c3e50;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.browser .window .scroll-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.browser .window.grabbed {
+  cursor: url(https://s3-us-west-2.amazonaws.com/s.cdpn.io/216995/grabbed.png), auto;
+}
+.browser.loading .window .loader {
+  display: block;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <div class="browser loading">
+  <div class="status-bar">
+    <div class="buttons"></div>
+  </div>
+  <div class="tab-bar"></div>
+  <div class="window">
+    <div class="loader"></div><img class="scroll-img" id="scroll-img" src="/runtime/bulk-01m7a79atbkm3m2zv329b6zd65/707c1be09d6d7567e5dd/reconstructed-images/3e7bc07ca3dbc55ed302.svg" draggable="false">
+  </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+    <script id="rendered-js">
+(function() {
+  // global variables
+  var bottom, curDown, curTop, curY, scrollSpeed;
+
+  curDown = false;
+
+  curY = 0;
+
+  curTop = 0;
+
+  bottom = 0;
+
+  scrollSpeed = 5000;
+
+  $(window).bind('load', function() {
+    $('.browser').removeClass('loading');
+    
+    // grab image height
+    bottom = $('#scroll-img').height() - $('.browser .window').height();
+    
+    // scroll
+    return $('#scroll-img').animate({
+      'top': -bottom
+    }, scrollSpeed, function() {
+      return $('#scroll-img').animate({
+        'top': 0
+      }, scrollSpeed);
+    });
+  });
+
+  $(document).ready(function() {
+    $('#scroll-img').mousedown(function(e) {
+      $(this).stop();
+      curDown = true;
+      curTop = parseInt($(this).css('top'));
+      return curY = e.pageY;
+    });
+    $(window).mouseup(function(e) {
+      curDown = false;
+      curTop = parseInt($('#scroll-img').css('top'));
+      return $('.browser .window').removeClass('grabbed');
+    });
+    return $(window).on('mousemove', function(e) {
+      var newTop;
+      if (curDown) {
+        newTop = (curY - e.pageY) - curTop;
+        if (newTop >= 0 && newTop <= bottom) {
+          $('.browser .window').addClass('grabbed');
+          return $('#scroll-img').css({
+            'top': -newTop + 'px'
+          });
+        }
+      }
+    });
+  });
+
+}).call(this);
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiPGFub255bW91cz4iXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQWtCO0VBQUE7QUFBQSxNQUFBLE1BQUEsRUFBQSxPQUFBLEVBQUEsTUFBQSxFQUFBLElBQUEsRUFBQTs7RUFDbEIsT0FBQSxHQUFVOztFQUNWLElBQUEsR0FBTzs7RUFDUCxNQUFBLEdBQVM7O0VBQ1QsTUFBQSxHQUFTOztFQUNULFdBQUEsR0FBYzs7RUFFZCxDQUFBLENBQUUsTUFBRixDQUFTLENBQUMsSUFBVixDQUFlLE1BQWYsRUFBdUIsUUFBQSxDQUFBLENBQUE7SUFDdEIsQ0FBQSxDQUFFLFVBQUYsQ0FBYSxDQUFDLFdBQWQsQ0FBMEIsU0FBMUIsRUFBRDs7O0lBR0MsTUFBQSxHQUFTLENBQUEsQ0FBRSxhQUFGLENBQWdCLENBQUMsTUFBakIsQ0FBQSxDQUFBLEdBQTRCLENBQUEsQ0FBRSxrQkFBRixDQUFxQixDQUFDLE1BQXRCLENBQUEsRUFIdEM7OztXQU1DLENBQUEsQ0FBRSxhQUFGLENBQWdCLENBQUMsT0FBakIsQ0FBeUI7TUFBQyxLQUFBLEVBQU8sQ0FBQztJQUFULENBQXpCLEVBQTJDLFdBQTNDLEVBQXdELFFBQUEsQ0FBQSxDQUFBO2FBQ3ZELENBQUEsQ0FBRSxhQUFGLENBQWdCLENBQUMsT0FBakIsQ0FBeUI7UUFBQyxLQUFBLEVBQU87TUFBUixDQUF6QixFQUFxQyxXQUFyQztJQUR1RCxDQUF4RDtFQVBzQixDQUF2Qjs7RUFVQSxDQUFBLENBQUUsUUFBRixDQUFXLENBQUMsS0FBWixDQUFrQixRQUFBLENBQUEsQ0FBQTtJQUVqQixDQUFBLENBQUUsYUFBRixDQUFnQixDQUFDLFNBQWpCLENBQTJCLFFBQUEsQ0FBQyxDQUFELENBQUE7TUFDMUIsQ0FBQSxDQUFFLElBQUYsQ0FBSSxDQUFDLElBQUwsQ0FBQTtNQUNBLE9BQUEsR0FBVTtNQUNWLE1BQUEsR0FBUyxRQUFBLENBQVMsQ0FBQSxDQUFFLElBQUYsQ0FBSSxDQUFDLEdBQUwsQ0FBUyxLQUFULENBQVQ7YUFDVCxJQUFBLEdBQU8sQ0FBQyxDQUFDO0lBSmlCLENBQTNCO0lBTUEsQ0FBQSxDQUFFLE1BQUYsQ0FBUyxDQUFDLE9BQVYsQ0FBa0IsUUFBQSxDQUFDLENBQUQsQ0FBQTtNQUNqQixPQUFBLEdBQVU7TUFDVixNQUFBLEdBQVMsUUFBQSxDQUFTLENBQUEsQ0FBRSxhQUFGLENBQWdCLENBQUMsR0FBakIsQ0FBcUIsS0FBckIsQ0FBVDthQUNULENBQUEsQ0FBRSxrQkFBRixDQUFxQixDQUFDLFdBQXRCLENBQWtDLFNBQWxDO0lBSGlCLENBQWxCO1dBS0EsQ0FBQSxDQUFFLE1BQUYsQ0FBUyxDQUFDLEVBQVYsQ0FBYSxXQUFiLEVBQTBCLFFBQUEsQ0FBQyxDQUFELENBQUE7QUFDM0IsVUFBQTtNQUFFLElBQUcsT0FBSDtRQUNDLE1BQUEsR0FBUyxDQUFDLElBQUEsR0FBTyxDQUFDLENBQUMsS0FBVixDQUFBLEdBQW1CO1FBQzVCLElBQUcsTUFBQSxJQUFVLENBQVYsSUFBZ0IsTUFBQSxJQUFVLE1BQTdCO1VBQ0MsQ0FBQSxDQUFFLGtCQUFGLENBQXFCLENBQUMsUUFBdEIsQ0FBK0IsU0FBL0I7aUJBQ0EsQ0FBQSxDQUFFLGFBQUYsQ0FBZ0IsQ0FBQyxHQUFqQixDQUNDO1lBQUEsS0FBQSxFQUFPLENBQUMsTUFBRCxHQUFRO1VBQWYsQ0FERCxFQUZEO1NBRkQ7O0lBRHlCLENBQTFCO0VBYmlCLENBQWxCO0FBakJrQiIsInNvdXJjZXNDb250ZW50IjpbIiMgZ2xvYmFsIHZhcmlhYmxlc1xuY3VyRG93biA9IGZhbHNlXG5jdXJZID0gMFxuY3VyVG9wID0gMFxuYm90dG9tID0gMFxuc2Nyb2xsU3BlZWQgPSA1MDAwXG5cbiQod2luZG93KS5iaW5kICdsb2FkJywgLT5cblx0JCgnLmJyb3dzZXInKS5yZW1vdmVDbGFzcyAnbG9hZGluZydcblx0XG5cdCMgZ3JhYiBpbWFnZSBoZWlnaHRcblx0Ym90dG9tID0gJCgnI3Njcm9sbC1pbWcnKS5oZWlnaHQoKSAtICQoJy5icm93c2VyIC53aW5kb3cnKS5oZWlnaHQoKVxuXHRcblx0IyBzY3JvbGxcblx0JCgnI3Njcm9sbC1pbWcnKS5hbmltYXRlIHsndG9wJzogLWJvdHRvbX0sIHNjcm9sbFNwZWVkLCAtPlxuXHRcdCQoJyNzY3JvbGwtaW1nJykuYW5pbWF0ZSB7J3RvcCc6IDB9LCBzY3JvbGxTcGVlZFxuXG4kKGRvY3VtZW50KS5yZWFkeSAtPlxuXHRcblx0JCgnI3Njcm9sbC1pbWcnKS5tb3VzZWRvd24gKGUpIC0+XG5cdFx0JChAKS5zdG9wKClcblx0XHRjdXJEb3duID0gdHJ1ZVxuXHRcdGN1clRvcCA9IHBhcnNlSW50ICQoQCkuY3NzICd0b3AnXG5cdFx0Y3VyWSA9IGUucGFnZVlcblx0XG5cdCQod2luZG93KS5tb3VzZXVwIChlKSAtPlxuXHRcdGN1ckRvd24gPSBmYWxzZVxuXHRcdGN1clRvcCA9IHBhcnNlSW50ICQoJyNzY3JvbGwtaW1nJykuY3NzICd0b3AnXG5cdFx0JCgnLmJyb3dzZXIgLndpbmRvdycpLnJlbW92ZUNsYXNzICdncmFiYmVkJ1xuXHRcblx0JCh3aW5kb3cpLm9uICdtb3VzZW1vdmUnLCAoZSkgLT5cblx0XHRpZiBjdXJEb3duXG5cdFx0XHRuZXdUb3AgPSAoY3VyWSAtIGUucGFnZVkpIC0gY3VyVG9wXG5cdFx0XHRpZiBuZXdUb3AgPj0gMCBhbmQgbmV3VG9wIDw9IGJvdHRvbVxuXHRcdFx0XHQkKCcuYnJvd3NlciAud2luZG93JykuYWRkQ2xhc3MgJ2dyYWJiZWQnXG5cdFx0XHRcdCQoJyNzY3JvbGwtaW1nJykuY3NzXG5cdFx0XHRcdFx0J3RvcCc6IC1uZXdUb3ArJ3B4JyJdfQ==
+//# sourceURL=coffeescript
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

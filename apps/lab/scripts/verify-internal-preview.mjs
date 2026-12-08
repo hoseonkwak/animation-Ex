@@ -5,6 +5,7 @@ import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { createHash } from 'node:crypto'
 import { reconstructionActivityPassed } from './reconstruction-activity.mjs'
+import { assertDeployableFiles } from './deployable-assets.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { synchronizeAutoplayVideos, mediaCapturesMatch } from './preview-media.mjs'
 import {
@@ -114,6 +115,15 @@ try {
         entryComplete: false,
       }
       report.items.push(result)
+      try {
+        await assertDeployableFiles(path.join(stage, 'runtime', slug, item.version), item.hashes)
+      } catch (error) {
+        result.failureCode = error.message
+        result.validationBlockedBeforeExecution = true
+        result.entryComplete = true
+        await persist()
+        continue
+      }
       const context = await browser.newContext()
       let referenceDocument = null
       let timedOut = false
@@ -148,7 +158,10 @@ try {
             const blocked = []
             if (!original)
               await page.route('**/*', async (route) => {
-                if (codepenHost(new URL(route.request().url()).hostname)) {
+                if (
+                  !['GET', 'HEAD'].includes(route.request().method()) ||
+                  codepenHost(new URL(route.request().url()).hostname)
+                ) {
                   blocked.push(route.request().url())
                   await route.abort()
                 } else await route.continue()

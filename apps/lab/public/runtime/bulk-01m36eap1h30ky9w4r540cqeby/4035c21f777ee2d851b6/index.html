@@ -1,0 +1,1143 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36eap1h30ky9w4r540cqeby/4035c21f777ee2d851b6/index.html"><!-- Source and license: /runtime/bulk-01m36eap1h30ky9w4r540cqeby/4035c21f777ee2d851b6/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Ghibli Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/cobra_winfrey/pen/jjjero">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat&amp;display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@font-face {
+  font-family: Domaine;
+  src: url(https://s3-us-west-2.amazonaws.com/s.cdpn.io/383755/DomaineDisplayTest-Black.woff);
+}
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  font-family: "Futura";
+  overflow: hidden;
+  background: #219ce8;
+  color: #0f6194;
+}
+body svg {
+  position: absolute;
+  z-index: -9999;
+}
+body:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/383755/studio-ghibli.png");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.25;
+  animation: squiggly-anim 0.3s infinite;
+}
+body * {
+  box-sizing: border-box;
+}
+body #wrap {
+  position: relative;
+}
+body #wrap .spritebox {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+}
+body #wrap .sprite {
+  position: absolute;
+  z-index: 999;
+  width: 40px;
+  height: 40px;
+  top: -20px;
+  transform: rotate(-90deg);
+}
+@keyframes scatter {
+  from {
+    offset-distance: 0;
+  }
+  to {
+    offset-distance: 120%;
+  }
+}
+@keyframes scatter2 {
+  from {
+    offset-distance: 0;
+  }
+  to {
+    offset-distance: 120%;
+  }
+}
+body #wrap .sprite:first-of-type, body #wrap .sprite:nth-of-type(5), body #wrap .sprite:nth-of-type(10) {
+  offset-path: path("M 40 0 C 75 170 160 140 200 280 Q 220 400 340 400 Q 420 380 480 540 ");
+}
+body #wrap .sprite:nth-of-type(3), body #wrap .sprite:nth-of-type(12) {
+  offset-path: path("M 480 0 C 75 170 400 180 240 320 Q 220 400 260 420 Q 340 440 220 540 ");
+  transform: rotate(-90deg);
+}
+body #wrap .sprite:nth-of-type(4), body #wrap .sprite:nth-of-type(11), body #wrap .sprite:nth-of-type(2) {
+  offset-path: path("M 420 0 C 480 260 380 380 260 300 Q 200 180 320 160 Q 660 260 280 540 ");
+}
+body #wrap .sprite:nth-of-type(6), body #wrap .sprite:nth-of-type(9) {
+  offset-path: path("M 420 0 C 480 260 380 200 160 80 Q 0 20 60 160 Q 200 320 140 540 ");
+}
+body #wrap .sprite:nth-of-type(7), body #wrap .sprite:nth-of-type(8) {
+  offset-path: path("M 160 0 C 200 20 360 80 300 140 Q 280 200 140 340 Q 80 400 140 540");
+}
+body #wrap .sprite .spritebody {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(to bottom, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(45deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(135deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(22.5deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(79deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(12deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(106deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(136deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(145deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(175deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(205deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), linear-gradient(65deg, transparent 49%, #0b4365 49%, #0b4365 51%, transparent 51%), radial-gradient(circle at center, #0b4365 50%, transparent 60%);
+  border-radius: 100%;
+  z-index: -1;
+  animation: squiggly-anim 0.2s infinite;
+}
+body #wrap .sprite:nth-of-type(1):before, body #wrap .sprite:nth-of-type(1):after {
+  animation-delay: 0.25s;
+}
+body #wrap .sprite:nth-of-type(1) .spritebody {
+  transform: scale(0.95);
+}
+body #wrap .sprite:nth-of-type(2):before, body #wrap .sprite:nth-of-type(2):after {
+  animation-delay: 0.5s;
+}
+body #wrap .sprite:nth-of-type(2) .spritebody {
+  transform: scale(0.9);
+}
+body #wrap .sprite:nth-of-type(3):before, body #wrap .sprite:nth-of-type(3):after {
+  animation-delay: 0.75s;
+}
+body #wrap .sprite:nth-of-type(3) .spritebody {
+  transform: scale(0.85);
+}
+body #wrap .sprite:nth-of-type(4):before, body #wrap .sprite:nth-of-type(4):after {
+  animation-delay: 1s;
+}
+body #wrap .sprite:nth-of-type(4) .spritebody {
+  transform: scale(0.8);
+}
+body #wrap .sprite:nth-of-type(5):before, body #wrap .sprite:nth-of-type(5):after {
+  animation-delay: 1.25s;
+}
+body #wrap .sprite:nth-of-type(5) .spritebody {
+  transform: scale(0.75);
+}
+body #wrap .sprite:nth-of-type(6) .spritebody {
+  transform: scale(0.6);
+}
+body #wrap .sprite:nth-of-type(7) .spritebody {
+  transform: scale(0.65);
+}
+body #wrap .sprite:nth-of-type(8) .spritebody {
+  transform: scale(0.7);
+}
+body #wrap .sprite:nth-of-type(9) .spritebody {
+  transform: scale(0.75);
+}
+body #wrap .sprite:nth-of-type(10) .spritebody {
+  transform: scale(0.8);
+}
+body #wrap .sprite:nth-of-type(11) .spritebody {
+  transform: scale(0.85);
+}
+body #wrap .sprite:nth-of-type(12) .spritebody {
+  transform: scale(0.9);
+}
+body #wrap .sprite:nth-of-type(2n):after, body #wrap .sprite:nth-of-type(2n):before {
+  box-shadow: inset 0px 2px 0 2px #fff;
+}
+body #wrap .sprite:nth-of-type(3n):after, body #wrap .sprite:nth-of-type(3n):before {
+  box-shadow: inset -1px 0px 0 2px #fff;
+  top: 15px;
+}
+body #wrap .sprite:nth-of-type(4n):after, body #wrap .sprite:nth-of-type(4n):before {
+  box-shadow: inset -1px -2px 0 2px #fff;
+  top: 15px;
+}
+body #wrap .sprite:after, body #wrap .sprite:before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 10px;
+  background: #0b4365;
+  border-radius: 100%;
+  box-shadow: inset 2px 2px 0 2px #fff;
+  left: 10px;
+  top: 20px;
+  animation: backnforth 0.3s ease-in-out infinite alternate;
+  z-index: 9;
+}
+@keyframes backnforth {
+  from {
+    transform: translateX(-2.5px);
+  }
+  to {
+    transform: translateX(2.5px);
+  }
+}
+body #wrap .sprite:before {
+  left: 20px;
+  animation: backnforth2 0.3s ease-in-out infinite alternate;
+}
+@keyframes backnforth2 {
+  from {
+    transform: scaleX(-1) translateX(2.5px);
+  }
+  to {
+    transform: scaleX(-1) translateX(-2.5px);
+  }
+}
+body #wrap:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0%;
+  left: 0%;
+  background: #0f6194;
+  box-shadow: 0 0 0 3px #0f6194;
+  z-index: -1;
+  animation: squiggly-anim 0.3s infinite;
+  transform: scaleX(0);
+  transition: 1s cubic-bezier(1, 0, 0, 1);
+  transition-delay: 1s;
+}
+body #wrap.loaded .spritebox.zoomies .sprite {
+  animation: scatter2 1s ease-in-out 1 forwards;
+}
+body #wrap.loaded .spritebox .sprite {
+  animation: scatter 2s ease-in-out 1 forwards;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.5s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(1) {
+  left: calc(0% - 150px);
+  animation-delay: 1.1666666667s;
+  animation-duration: 2.2s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.25s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(2) {
+  left: calc(5.25% - 150px);
+  animation-delay: 0.9s;
+  animation-duration: 2.5s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.1666666667s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(3) {
+  left: calc(10.5% - 150px);
+  animation-delay: 0.9s;
+  animation-duration: 1.8571428571s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.125s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(4) {
+  left: calc(15.75% - 150px);
+  animation-delay: 0.6818181818s;
+  animation-duration: 2.2s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.1s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(5) {
+  left: calc(21% - 150px);
+  animation-delay: 0.7222222222s;
+  animation-duration: 1.75s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.0833333333s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(6) {
+  left: calc(26.25% - 150px);
+  animation-delay: 0.625s;
+  animation-duration: 1.75s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.0714285714s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(7) {
+  left: calc(31.5% - 150px);
+  animation-delay: 0.625s;
+  animation-duration: 1.6666666667s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.0625s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(8) {
+  left: calc(36.75% - 150px);
+  animation-delay: 0.625s;
+  animation-duration: 4s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.0555555556s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(9) {
+  left: calc(42% - 150px);
+  animation-delay: 0.625s;
+  animation-duration: 1.6s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.05s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(10) {
+  left: calc(47.25% - 150px);
+  animation-delay: 0.6111111111s;
+  animation-duration: 1.75s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.0454545455s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(11) {
+  left: calc(52.5% - 150px);
+  animation-delay: 0.5952380952s;
+  animation-duration: 4s;
+}
+body #wrap.loaded .spritebox .sprite:before, body #wrap.loaded .spritebox .sprite:after {
+  animation-delay: 0.0416666667s;
+}
+body #wrap.loaded .spritebox .sprite:nth-of-type(12) {
+  left: calc(57.75% - 150px);
+  animation-delay: 0.5952380952s;
+  animation-duration: 7s;
+}
+body #wrap.loaded:after {
+  transform: scaleX(1);
+}
+body #wrap.loaded .arrow {
+  transform: scale(1);
+}
+body #wrap.loaded .container {
+  transform: scaleX(1);
+}
+body #wrap.loaded .container:before {
+  transform: scaleX(0);
+}
+body #wrap .arrow {
+  position: absolute;
+  z-index: 999;
+  width: 40px;
+  height: 40px;
+  background: #0f6194;
+  right: -40px;
+  top: calc(50% - 20px);
+  cursor: pointer;
+  transition: transform 0.3s ease-in-out, background 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  transform: scale(0);
+  transition-delay: 2s, 0s, 0s;
+  animation: squiggly-anim 0.3s infinite;
+}
+body #wrap .arrow:nth-of-type(2) {
+  right: auto;
+  left: -40px;
+}
+body #wrap .arrow:nth-of-type(2):active:before {
+  box-shadow: -2px -2px 0 0 #219ce8;
+}
+body #wrap .arrow:nth-of-type(2):hover:before {
+  box-shadow: -2px -2px 0 0 #0f6194;
+}
+body #wrap .arrow:nth-of-type(2):before {
+  box-shadow: -2px -2px 0 0 #fff;
+  left: auto;
+  right: 5%;
+}
+body #wrap .arrow:hover {
+  background: #fff;
+  box-shadow: inset 0 0 0 3px #0f6194;
+}
+body #wrap .arrow:hover:active {
+  background: #0f6194;
+}
+body #wrap .arrow:hover:active:before {
+  box-shadow: 2px 2px 0 0 #219ce8;
+}
+body #wrap .arrow:hover:before {
+  box-shadow: 2px 2px 0 0 #0f6194;
+}
+body #wrap .arrow:before {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 25%;
+  left: 5%;
+  box-shadow: 2px 2px 0 0 #fff;
+  transform: rotate(-45deg);
+  transition: inherit;
+}
+body .container {
+  height: 500px;
+  width: 700px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 30px -20px rgba(0, 0, 0, 0.25);
+  transition: 0.5s cubic-bezier(1, 0, 0, 1);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+body .container:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+  background: #0f6194;
+  top: 0;
+  left: 0;
+  transition: inherit;
+  transform-origin: right;
+  transition-delay: 0.5s;
+}
+body .container .inner {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  transform: translateX(var(--slide));
+  transition: 0s ease-in-out;
+  transition-delay: 1.5s;
+}
+body .container .slide {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  padding: 30px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-direction: column-reverse;
+  background: #219ce8;
+}
+body .container .slide:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent 35%, #219ce8 75%);
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+body .container .slide:after {
+  content: "";
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  background: linear-gradient(-135deg, transparent 50%, #219ce8 50%);
+  opacity: 0.5;
+  z-index: 1;
+}
+body .container .slide.active .bg {
+  opacity: 1;
+  transform: scale(1.25);
+  transition: 1.5s ease-in-out;
+  transition-delay: 2.25s;
+}
+body .container .slide.active h3 .char:nth-of-type(1) {
+  transition-delay: 2.0666666667s;
+  transform: translateY(0);
+}
+body .container .slide.active h3 .char:nth-of-type(2) {
+  transition-delay: 2.1333333333s;
+  transform: translateY(0);
+}
+body .container .slide.active h3 .char:nth-of-type(3) {
+  transition-delay: 2.2s;
+  transform: translateY(0);
+}
+body .container .slide.active h3 .char:nth-of-type(4) {
+  transition-delay: 2.2666666667s;
+  transform: translateY(0);
+}
+body .container .slide.active h1 {
+  opacity: 1;
+}
+body .container .slide.active h1 .word:nth-of-type(1):before {
+  transition-delay: 2.5s;
+}
+body .container .slide.active h1 .word:nth-of-type(1):after {
+  animation-delay: 2.1s;
+}
+body .container .slide.active h1 .word:nth-of-type(2):before {
+  transition-delay: 2.6s;
+}
+body .container .slide.active h1 .word:nth-of-type(2):after {
+  animation-delay: 2.2s;
+}
+body .container .slide.active h1 .word:nth-of-type(3):before {
+  transition-delay: 2.7s;
+}
+body .container .slide.active h1 .word:nth-of-type(3):after {
+  animation-delay: 2.3s;
+}
+body .container .slide.active h1 .word:nth-of-type(4):before {
+  transition-delay: 2.8s;
+}
+body .container .slide.active h1 .word:nth-of-type(4):after {
+  animation-delay: 2.4s;
+}
+body .container .slide.active h1 .word:nth-of-type(5):before {
+  transition-delay: 2.9s;
+}
+body .container .slide.active h1 .word:nth-of-type(5):after {
+  animation-delay: 2.5s;
+}
+body .container .slide.active h1 .word:nth-of-type(6):before {
+  transition-delay: 3s;
+}
+body .container .slide.active h1 .word:nth-of-type(6):after {
+  animation-delay: 2.6s;
+}
+body .container .slide.active h1 .word:nth-of-type(7):before {
+  transition-delay: 3.1s;
+}
+body .container .slide.active h1 .word:nth-of-type(7):after {
+  animation-delay: 2.7s;
+}
+body .container .slide.active h1 .word:nth-of-type(8):before {
+  transition-delay: 3.2s;
+}
+body .container .slide.active h1 .word:nth-of-type(8):after {
+  animation-delay: 2.8s;
+}
+body .container .slide.active h1 .word:nth-of-type(9):before {
+  transition-delay: 3.3s;
+}
+body .container .slide.active h1 .word:nth-of-type(9):after {
+  animation-delay: 2.9s;
+}
+body .container .slide.active h1 .word:nth-of-type(10):before {
+  transition-delay: 3.4s;
+}
+body .container .slide.active h1 .word:nth-of-type(10):after {
+  animation-delay: 3s;
+}
+body .container .slide.active h1 .word:before {
+  transform: translateY(0);
+}
+body .container .slide.active h1 .word:after {
+  animation: scaleIn 0.6s ease-in-out;
+  animation-delay: 2s;
+}
+@keyframes scaleIn {
+  0% {
+    transform: scaleX(0);
+  }
+  25% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  75% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(1):before {
+  transition-delay: 2.6833333333s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(2):before {
+  transition-delay: 2.7666666667s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(3):before {
+  transition-delay: 2.85s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(4):before {
+  transition-delay: 2.9333333333s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(5):before {
+  transition-delay: 3.0166666667s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(6):before {
+  transition-delay: 3.1s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(7):before {
+  transition-delay: 3.1833333333s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(8):before {
+  transition-delay: 3.2666666667s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(9):before {
+  transition-delay: 3.35s;
+}
+body .container .slide.active h1 .smallcaps .word:nth-of-type(10):before {
+  transition-delay: 3.4333333333s;
+}
+body .container .slide.active .content {
+  transition-delay: 2s;
+  transform: scaleX(1);
+  transform-origin: left;
+}
+body .container .slide.active .content:before {
+  transform: scaleX(0);
+  transition-delay: 2.5s;
+  transform-origin: right;
+}
+body .container .slide.active .content p {
+  opacity: 1;
+  transition-delay: 3s;
+}
+body .container .slide .bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform: scale(1);
+  transition: 1.5s ease-in-out;
+}
+body .container .slide .bg div {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  opacity: 0.5;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(0) contrast(2) brightness(1);
+}
+body .container .slide .bg:before, body .container .slide .bg:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  background: linear-gradient(-135deg, #fff 50%, #219ce8 50%);
+  z-index: 2;
+  mix-blend-mode: multiply;
+}
+body .container .slide .bg:after {
+  background: #219ce8;
+  z-index: 1;
+  mix-blend-mode: soft-light;
+}
+body .container .slide .content {
+  z-index: 3;
+  display: inline-block;
+  width: 100%;
+  padding: 10px 20px;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(1, 0, 0, 1);
+  transform-origin: right;
+  transform: scaleX(0);
+  transition-delay: 0.5s;
+}
+body .container .slide .content:before, body .container .slide .content:after {
+  content: "";
+  position: absolute;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  top: -2px;
+  left: -2px;
+  background: #0f6194;
+  z-index: 2;
+  transition: transform 0.5s cubic-bezier(1, 0, 0, 1);
+  transform-origin: left;
+  transition-delay: 0s;
+  animation: squiggly-anim 0.3s infinite;
+}
+body .container .slide .content:after {
+  background: #fff;
+  transform: scaleX(1);
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+}
+body .container .slide h3 {
+  position: absolute;
+  z-index: 99;
+  color: #fff;
+  font-size: 50px;
+  top: 10px;
+  right: 10px;
+  margin: 0;
+  mix-blend-mode: overlay;
+}
+body .container .slide h3 .char {
+  display: inline-block;
+  transform: translateY(-200%) skewY(40deg);
+  transition: 0.8s cubic-bezier(1, 0, 0, 1);
+}
+body .container .slide h1 {
+  font-family: "Domaine";
+  font-size: 80px;
+  margin: 10px 0 20px;
+  top: 0px;
+  left: -5px;
+  z-index: 0;
+  color: transparent;
+  max-width: calc(100% + 10px);
+  transition: 0.3s cubic-bezier(1, 0, 0, 1);
+  transform: translateX(-30px);
+  opacity: 1;
+  font-weight: 900;
+  padding: 0 30px;
+  z-index: 9;
+  opacity: 0;
+  max-width: 75%;
+  line-height: 0.85;
+  transition-delay: 0.6s;
+}
+body .container .slide h1 .word {
+  position: relative;
+  color: transparent;
+  display: inline-block;
+  overflow: hidden;
+  padding: 30px 10px;
+  margin: -30px -10px;
+}
+body .container .slide h1 .word:before {
+  content: attr(data-word);
+  position: absolute;
+  color: #fff;
+  transition: 0.3s cubic-bezier(1, 0, 0, 1);
+  transform: translateY(300%) skewY(-20deg);
+  transition-delay: 0s;
+}
+body .container .slide h1 .word:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 4px;
+  left: 0;
+  background: #0f6194;
+  top: calc(100% - 30px);
+  transition: 0.3s cubic-bezier(1, 0, 0, 1);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition-delay: 0.3s;
+}
+body .container .slide h1 .smallcaps {
+  display: block;
+  font-size: 40px;
+  margin-left: -10px;
+}
+body .container .slide h1 .smallcaps .smallcaps {
+  display: inline-block;
+  margin-left: 5px;
+}
+body .container .slide p {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transition: 0.3s ease-in-out;
+  font-size: 17px;
+  line-height: 1.5;
+  padding: 0;
+  margin: 0;
+  color: #0b4365;
+}
+body .container .slide:nth-of-type(1) {
+  left: 0%;
+}
+body .container .slide:nth-of-type(2) {
+  left: 100%;
+}
+body .container .slide:nth-of-type(3) {
+  left: 200%;
+}
+body .container .slide:nth-of-type(4) {
+  left: 300%;
+}
+body .container .slide:nth-of-type(5) {
+  left: 400%;
+}
+body .container .slide:nth-of-type(6) {
+  left: 500%;
+}
+body .container .slide:nth-of-type(7) {
+  left: 600%;
+}
+body .container .slide:nth-of-type(8) {
+  left: 700%;
+}
+body .container .slide:nth-of-type(9) {
+  left: 800%;
+}
+body .container .slide:nth-of-type(10) {
+  left: 900%;
+}
+body .container .slide:nth-of-type(11) {
+  left: 1000%;
+}
+body .container .slide:nth-of-type(12) {
+  left: 1100%;
+}
+body .container .slide:nth-of-type(13) {
+  left: 1200%;
+}
+body .container .slide:nth-of-type(14) {
+  left: 1300%;
+}
+body .container .slide:nth-of-type(15) {
+  left: 1400%;
+}
+body .container .slide:nth-of-type(16) {
+  left: 1500%;
+}
+body .container .slide:nth-of-type(17) {
+  left: 1600%;
+}
+body .container .slide:nth-of-type(18) {
+  left: 1700%;
+}
+body .container .slide:nth-of-type(19) {
+  left: 1800%;
+}
+body .container .slide:nth-of-type(20) {
+  left: 1900%;
+}
+body .container .slide:nth-of-type(21) {
+  left: 2000%;
+}
+body .container .slide:nth-of-type(22) {
+  left: 2100%;
+}
+body .container .slide:nth-of-type(23) {
+  left: 2200%;
+}
+body .container .slide:nth-of-type(24) {
+  left: 2300%;
+}
+body .container .slide:nth-of-type(25) {
+  left: 2400%;
+}
+body .container .slide:nth-of-type(26) {
+  left: 2500%;
+}
+body .container .slide:nth-of-type(27) {
+  left: 2600%;
+}
+body .container .slide:nth-of-type(28) {
+  left: 2700%;
+}
+body .container .slide:nth-of-type(29) {
+  left: 2800%;
+}
+body .container .slide:nth-of-type(30) {
+  left: 2900%;
+}
+body .container .slide:nth-of-type(31) {
+  left: 3000%;
+}
+body .container .slide:nth-of-type(32) {
+  left: 3100%;
+}
+body .container .slide:nth-of-type(33) {
+  left: 3200%;
+}
+body .container .slide:nth-of-type(34) {
+  left: 3300%;
+}
+body .container .slide:nth-of-type(35) {
+  left: 3400%;
+}
+body .container .slide:nth-of-type(36) {
+  left: 3500%;
+}
+body .container .slide:nth-of-type(37) {
+  left: 3600%;
+}
+body .container .slide:nth-of-type(38) {
+  left: 3700%;
+}
+body .container .slide:nth-of-type(39) {
+  left: 3800%;
+}
+body .container .slide:nth-of-type(40) {
+  left: 3900%;
+}
+@keyframes squiggly-anim {
+  0% {
+    filter: url("#squiggly-0");
+  }
+  25% {
+    filter: url("#squiggly-1");
+  }
+  50% {
+    -webkit-filter: url("#squiggly-2");
+  }
+  75% {
+    filter: url("#squiggly-3");
+  }
+  100% {
+    filter: url("#squiggly-4");
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div id="wrap">
+  <div class="arrow right"></div>
+  <div class="arrow left"></div>
+  <div class="spritebox">
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+    <div class="sprite">
+      <div class="spritebody"></div>
+    </div>
+  </div>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="display:none">
+<defs>
+<filter id="squiggly-0">
+<feTurbulence id="turbulence" baseFrequency="0.02" numOctaves="3" result="noise" seed="0"></feTurbulence>
+<feDisplacementMap id="displacement" in="SourceGraphic" in2="noise" scale="2"></feDisplacementMap>
+</filter>
+<filter id="squiggly-1">
+<feTurbulence id="turbulence" baseFrequency="0.02" numOctaves="3" result="noise" seed="1"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="3"></feDisplacementMap>
+</filter>
+<filter id="squiggly-2">
+<feTurbulence id="turbulence" baseFrequency="0.02" numOctaves="3" result="noise" seed="2"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="2"></feDisplacementMap>
+</filter>
+<filter id="squiggly-3">
+<feTurbulence id="turbulence" baseFrequency="0.02" numOctaves="3" result="noise" seed="3"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="3"></feDisplacementMap>
+</filter>
+<filter id="squiggly-4">
+<feTurbulence id="turbulence" baseFrequency="0.02" numOctaves="3" result="noise" seed="4"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="1"></feDisplacementMap>
+</filter>
+</defs>
+</svg>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script src="https://unpkg.com/splitting@1.0.5/dist/splitting.min.js"></script>
+    <script id="rendered-js">
+const app = document.getElementById("wrap");
+var slider = 0;
+
+const container = document.createElement("div");
+container.setAttribute("class", "container");
+const inner = document.createElement("div");
+inner.setAttribute("class", "inner");
+
+app.appendChild(container);
+container.appendChild(inner);
+
+var request = new XMLHttpRequest();
+request.open("GET", "https://ghibliapi.vercel.app/films", true);
+request.onload = function loadFilms() {
+  // Begin accessing JSON data here
+  var data = JSON.parse(this.response);
+  if (request.status >= 200 && request.status < 400) {
+    data.forEach(movie => {
+      const slide = document.createElement("div");
+      const content = document.createElement("div");
+      const bgimg = document.createElement("div");
+      const img = document.createElement("div");
+      var str = movie.title;
+      str = str.replace(/\s+/g, "-").toLowerCase();
+      str = str.replace(/'/g, "-");
+      slide.setAttribute("class", "slide " + str);
+      content.setAttribute("class", "content");
+      bgimg.setAttribute("class", "bg");
+      const h1 = document.createElement("h1");
+      h1.textContent = movie.title;
+      const h3 = document.createElement("h3");
+      h3.textContent = movie.release_date;
+      h3.setAttribute("data-splitting", "chars");
+      h1.setAttribute("data-splitting", "words");
+      const p = document.createElement("p");
+      movie.description = movie.description.substring(0, 400);
+      p.textContent = `${movie.description}...`;
+
+      inner.appendChild(slide);
+      slide.appendChild(content);
+      slide.appendChild(bgimg);
+      bgimg.appendChild(img);
+      img.style.backgroundImage =
+      "url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/383755/" +
+      str +
+      ".jpg')";
+      slide.appendChild(h1);
+      slide.appendChild(h3);
+      content.appendChild(p);
+    });
+  } else {
+    const errorMessage = document.createElement("marquee");
+    errorMessage.textContent = `Something is no bueno`;
+    app.appendChild(errorMessage);
+  }
+
+  $(".right").click(function () {
+    var total = $(".slide").length;
+    if (slider < (total - 1) * 100) {
+      slider = slider + 100;
+      $(".slide.active").
+      next().
+      addClass("active");
+      $(".slide.active").
+      first().
+      removeClass("active");
+    } else {
+      slider = 0;
+      $(".inner .slide").removeClass("active");
+      $(".inner .slide").
+      first().
+      addClass("active");
+    }
+    $("body").
+    get(0).
+    style.setProperty("--slide", "-" + slider + "%");
+  });
+
+  $(".left").click(function () {
+    var total = $(".slide").length;
+    if (slider == 0) {
+      slider = (total - 1) * 100;
+
+      $(".slide").
+      last().
+      addClass("active");
+      $(".slide").
+      first().
+      removeClass("active");
+    } else {
+      slider = slider - 100;
+      $(".slide.active").
+      prev().
+      addClass("active");
+      $(".slide.active").
+      last().
+      removeClass("active");
+    }
+    $("body").
+    get(0).
+    style.setProperty("--slide", "-" + slider + "%");
+  });
+};
+
+var smallType = [
+"in the",
+"of the",
+"my ",
+"My ",
+"the ",
+"The ",
+"Up on",
+"Was "];
+
+
+request.send();
+
+$(".arrow").click(function () {
+  $(".spritebox").toggleClass("zoomies");
+});
+
+$(document).ready(function () {
+  setTimeout(function () {
+    $.each(smallType, function (index, value) {
+      $("h1:contains(" + value + ")").html(function (_, html) {
+        var regex = new RegExp(value, "g");
+        return html.replace(
+        regex,
+        '<span class="smallcaps">' + value + "</span>");
+
+      });
+    });
+    $("#wrap").addClass("loaded");
+    Splitting();
+  }, 500);
+
+  setTimeout(function () {
+    $(".inner .slide").
+    first().
+    addClass("active");
+  }, 700);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

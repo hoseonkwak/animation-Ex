@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a56ynv6tqca2narzq5ehw9/a183855782bf3164e642/index.html"><!-- Source and license: /runtime/bulk-01m7a56ynv6tqca2narzq5ehw9/a183855782bf3164e642/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GLSL: Better Basics of Angular Cellular Repetition.</title>
+
+    <link rel="canonical" href="https://codepen.io/shubniggurath/pen/WyMjpK">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#container {
+  position: fixed;
+  touch-action: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/88/three.min.js"></script>
+<script id="vertexShader" type="x-shader/x-vertex">
+    void main() {
+        gl_Position = vec4( position, 1.0 );
+    }
+</script>
+<script id="fragmentShader" type="x-shader/x-fragment">
+  uniform vec2 u_resolution;
+  uniform vec2 u_mouse;
+  uniform float u_time;
+  uniform sampler2D u_noise;
+  
+  #define PI 3.141592653589793
+  #define TAU 6.283185307179586
+
+  vec2 hash2(vec2 p)
+  {
+    vec2 o = texture2D( u_noise, (p+0.5)/256.0, -100.0 ).xy;
+    return o;
+  }
+  
+  vec3 hsb2rgb( in vec3 c ){
+    vec3 rgb = clamp(abs(mod(c.x*6.0+vec3(0.0,4.0,2.0),
+                             6.0)-3.0)-1.0,
+                     0.0,
+                     1.0 );
+    rgb = rgb*rgb*(3.0-2.0*rgb);
+    return c.z * mix( vec3(1.0), rgb, c.y);
+  }
+  
+  vec3 domain(vec2 z){
+    return vec3(hsb2rgb(vec3(atan(z.y,z.x)/TAU,1.,1.)));
+  }
+  vec3 colour(vec2 z) {
+      return domain(z);
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.y, u_resolution.x);
+    
+    const float k = 10.0;
+    const float w = 4.0;
+    const float t = 1.;
+    
+    float i = floor(length(uv)*k);
+    
+    float c = cos(u_time * (1./i));
+    float s = sin(u_time * (1./i));
+    uv *= mat2(c, -s, s, c);
+    
+    vec2 radial = vec2(i, atan(uv.y, uv.x));
+    
+    radial = vec2(
+      (i + .5)*(1.0/k), 
+      (floor(radial.y*(1.0/PI)*(i*w+t)) + 0.5 ) * PI/(i*w+t));
+  
+    vec2 cart = vec2(cos(radial.y), sin(radial.y)) * radial.x;
+    
+    float shade = length(uv-cart) * k * 1.5;
+    
+    vec3 fragcolour = vec3(smoothstep(0.5, 0.5 - fwidth(shade), shade - 0.02));
+    
+    // if(length(cart) <= 0.1) {
+      // fragcolour = vec3(0.);
+    // }
+
+    gl_FragColor = vec4(vec3(fragcolour),1.0);
+  }
+</script>
+
+
+<div id="container" touch-action="none"></div>
+  <script src="/runtime/bulk-01m7a56ynv6tqca2narzq5ehw9/a183855782bf3164e642/__codepen_assets__/a207481deed0fbb6d53e9be9.js"></script>
+    <script id="rendered-js">
+/*
+Most of the stuff in here is just bootstrapping. Essentially it's just
+setting ThreeJS up so that it renders a flat surface upon which to draw 
+the shader. The only thing to see here really is the uniforms sent to 
+the shader. Apart from that all of the magic happens in the HTML view
+under the fragment shader.
+*/
+
+let container;
+let camera, scene, renderer;
+let uniforms;
+
+let loader = new THREE.TextureLoader();
+let texture;
+loader.setCrossOrigin("anonymous");
+loader.load(
+'https://s3-us-west-2.amazonaws.com/s.cdpn.io/982762/noise.png',
+function do_something_with_texture(tex) {
+  texture = tex;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = THREE.LinearFilter;
+  init();
+  animate();
+});
+
+
+function init() {
+  container = document.getElementById('container');
+
+  camera = new THREE.Camera();
+  camera.position.z = 1;
+
+  scene = new THREE.Scene();
+
+  var geometry = new THREE.PlaneBufferGeometry(2, 2);
+
+  uniforms = {
+    u_time: { type: "f", value: 1.0 },
+    u_resolution: { type: "v2", value: new THREE.Vector2() },
+    u_noise: { type: "t", value: texture },
+    u_mouse: { type: "v2", value: new THREE.Vector2() } };
+
+
+  var material = new THREE.ShaderMaterial({
+    uniforms: uniforms,
+    vertexShader: document.getElementById('vertexShader').textContent,
+    fragmentShader: document.getElementById('fragmentShader').textContent });
+
+  material.extensions.derivatives = true;
+
+  var mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  renderer = new THREE.WebGLRenderer();
+  renderer.setPixelRatio(window.devicePixelRatio);
+
+  container.appendChild(renderer.domElement);
+
+  onWindowResize();
+  window.addEventListener('resize', onWindowResize, false);
+
+  document.addEventListener('pointermove', e => {
+    let ratio = window.innerHeight / window.innerWidth;
+    uniforms.u_mouse.value.x = (e.pageX - window.innerWidth / 2) / window.innerWidth / ratio;
+    uniforms.u_mouse.value.y = (e.pageY - window.innerHeight / 2) / window.innerHeight * -1;
+
+    e.preventDefault();
+  });
+}
+
+function onWindowResize(event) {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  uniforms.u_resolution.value.x = renderer.domElement.width;
+  uniforms.u_resolution.value.y = renderer.domElement.height;
+}
+
+function animate(delta) {
+  requestAnimationFrame(animate);
+  render(delta);
+}
+
+
+
+
+
+
+let capturer = new CCapture({
+  verbose: true,
+  framerate: 60,
+  // motionBlurFrames: 4,
+  quality: 90,
+  format: 'webm',
+  workersPath: 'js/' });
+
+let capturing = false;
+
+isCapturing = function (val) {
+  if (val === false && window.capturing === true) {
+    capturer.stop();
+    capturer.save();
+  } else if (val === true && window.capturing === false) {
+    capturer.start();
+  }
+  capturing = val;
+};
+toggleCapture = function () {
+  isCapturing(!capturing);
+};
+
+window.addEventListener('keyup', function (e) {if (e.keyCode == 68) toggleCapture();});
+
+let then = 0;
+function render(delta) {
+
+  uniforms.u_time.value = delta * 0.0005;
+  renderer.render(scene, camera);
+
+  if (capturing) {
+    capturer.capture(renderer.domElement);
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48tyw6h9z9zx8dbrtqtjqz3/755edb633cf69777dbca/index.html"><!-- Source and license: /runtime/bulk-01m48tyw6h9z9zx8dbrtqtjqz3/755edb633cf69777dbca/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Open-close navigation lvl2</title>
+
+    <link rel="canonical" href="https://codepen.io/Yakudoo/pen/RewNmG">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Poppins:400,800");
+body {
+  background-color: #EFCDB8;
+  font-family: "Poppins", sans-serif;
+  color: #2F275E;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.square {
+  box-sizing: border-box;
+  position: absolute;
+  width: 400px;
+  height: 100%;
+  border: solid 10px #2F275E;
+  color: #EFCDB8;
+  background: repeating-linear-gradient(45deg, transparent, transparent 10px, #2F275E 10px, #2F275E 20px);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.square span {
+  position: absolute;
+  text-transform: uppercase;
+  line-height: 4rem;
+  font-weight: 800;
+  font-size: 90px;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-shadow: 10px 10px #2F275E;
+}
+
+.items {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%);
+}
+
+.item {
+  color: #EFCDB8;
+  width: 250px;
+  font-weight: 800;
+  font-size: 24px;
+  white-space: nowrap;
+  border: solid 10px #EFCDB8;
+  padding: 10px;
+  margin-top: -10px;
+  background-color: #2F275E;
+  overflow: hidden;
+}
+
+.anim-info {
+  position: absolute;
+  font-weight: 800;
+}
+.anim-info .info-field {
+  box-sizing: border-box;
+  position: absolute;
+  background-color: #EFCDB8;
+  border: 8px solid #2F275E;
+  margin-top: -8px;
+  padding: 10px;
+  word-wrap: none;
+  font-size: 24px;
+  overflow: hidden;
+}
+.anim-info.info-panel {
+  top: 40px;
+}
+.anim-info.info-items {
+  bottom: 320px;
+  color: #EF787D;
+}
+.anim-info.info-items .info-field {
+  border: 8px solid #EF787D;
+}
+.anim-info.reverse .info-field {
+  right: 0px;
+}
+
+.info-field:nth-child(1) {
+  transform: translate(0, 0px);
+}
+
+.info-field:nth-child(2) {
+  transform: translate(0, 56px);
+}
+
+.info-field:nth-child(3) {
+  transform: translate(0, 112px);
+}
+
+.info-field:nth-child(4) {
+  transform: translate(0, 168px);
+}
+
+.info-field:nth-child(5) {
+  transform: translate(0, 224px);
+}
+
+.label {
+  white-space: nowrap;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="square">
+	<span>Navig<br>ation</span>
+	<div class="items">
+		<div class="item">Number One</div>
+		<div class="item">Number Two</div>
+		<div class="item">Number Three</div>
+		<div class="item">Number Four</div>
+		<div class="item">Number Five</div>
+	</div>
+</div>
+<div class="anim-info info-panel reverse">
+	<div class="info-field anim-name">
+		<div class="label">Open / Close panel</div>
+	</div>
+	<div class="info-field anim-function">
+		<div class="label">Power4.easeInOut</div>
+	</div>
+	<div class="info-field anim-duration">
+		<div class="label">1s</div>
+	</div>
+</div>
+
+<div class="anim-info info-items reverse">
+	<div class="info-field anim-name">
+		<div class="label">Show items</div>
+	</div>
+	<div class="info-field anim-function">
+		<div class="label">Power4.easeOut</div>
+	</div>
+	<div class="info-field anim-delay">
+		<div class="label">Delay : 0.4s</div>
+	</div>
+	<div class="info-field anim-stagger">
+		<div class="label">Stagger : 0.05s</div>
+	</div>
+	<div class="info-field anim-duration">
+		<div class="label">Duration : 1s</div>
+	</div>
+	
+	
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"></script>
+    <script id="rendered-js">
+var sw = window.innerWidth;
+var sh = window.innerHeight;
+var tlSquare;
+
+window.addEventListener("resize", onScreenResize);
+
+function onScreenResize() {
+  sw = window.innerWidth;
+  sh = window.innerHeight;
+  animate();
+}
+
+function animate(delay) {
+  if (tlSquare) tlSquare.kill();
+  tlSquare = new TimelineMax({ delay: delay, repeat: -1, repeatDelay: 1 });
+  tlSquare.add("start");
+  tlSquare.set(".square", { x: sw });
+  tlSquare.set(".anim-info", { x: sw - 40 });
+  tlSquare.set(".item", { width: 250 });
+
+  tlSquare.to(".square", 1, { x: sw - 400, ease: Power4.easeInOut }, "start");
+  tlSquare.to(".anim-info", 1, { x: sw - 440, ease: Power4.easeInOut }, "start");
+
+  tlSquare.staggerFrom(".item", 1, { width: 0, ease: Power4.easeOut }, .05, "start+=.4");
+
+  tlSquare.staggerTo(".item", 1, { width: 0, x: 300, ease: Power4.easeIn }, .05, "start+=3.3");
+
+  tlSquare.to(".square", 1, { x: sw, ease: Power4.easeInOut }, "start+=4");
+  tlSquare.to(".anim-info", 1, { x: sw - 40, ease: Power4.easeInOut }, "start+=4");
+
+}
+
+function showInfos(cls, delay) {
+  var targetClass = cls;
+  var targetLabels = cls + " .label";
+  var targetInfoFields = cls + " .info-field";
+  tlInfo = new TimelineMax({ delay: delay });
+  tlInfo.set(targetLabels, { y: 40 });
+  tlInfo.add("start");
+  tlInfo.from(targetInfoFields, 1, { x: sw + 250, ease: Power4.easeOut }, "start");
+  tlInfo.staggerFrom(targetInfoFields, 1, { width: 0, paddingLeft: 0, paddingRight: 0, ease: Power4.easeInOut }, .1, "start+=.1");
+  tlInfo.staggerTo(targetLabels, 1, { y: 0, ease: Power4.easeInOut }, .1, "start+=.1");
+}
+
+
+showInfos(".info-panel");
+showInfos(".info-items", 1);
+animate(4);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

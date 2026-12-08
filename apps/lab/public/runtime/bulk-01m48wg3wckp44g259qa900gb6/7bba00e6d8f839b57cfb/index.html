@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48wg3wckp44g259qa900gb6/7bba00e6d8f839b57cfb/index.html"><!-- Source and license: /runtime/bulk-01m48wg3wckp44g259qa900gb6/7bba00e6d8f839b57cfb/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Animated text fill</title>
+
+    <link rel="canonical" href="https://codepen.io/zitrusfrisch/pen/DbwjOR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+  <link rel="stylesheet" href="/runtime/bulk-01m48wg3wckp44g259qa900gb6/7bba00e6d8f839b57cfb/__codepen_assets__/0559f418b7caebcc2c8bf6e6.css">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Neuton|Oswald">
+  
+<style>
+body {
+  font: 400 1em/1.5 "Neuton";
+  background: #090d00;
+  color: rgba(255, 255, 255, 0.25);
+  text-align: center;
+  margin: 0;
+}
+
+p {
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+  display: inline-block;
+  border: 4px double rgba(255, 255, 255, 0.25);
+  border-width: 4px 0;
+  padding: 1.5em 0em;
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 40em;
+  margin: 0 0 0 -20em;
+}
+p span {
+  font: 700 4em/1 "Oswald", sans-serif;
+  letter-spacing: 0;
+  padding: 0.25em 0 0.325em;
+  display: block;
+  margin: 0 auto;
+  text-shadow: 0 0 80px rgba(255, 255, 255, 0.5);
+  /* Clip Background Image */
+  background: url(https://i.ibb.co/RDTnNrT/animated-text-fill.png) repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* Animate Background Image */
+  -webkit-text-fill-color: transparent;
+  -webkit-animation: aitf 80s linear infinite;
+  /* Activate hardware acceleration for smoother animations */
+  -webkit-transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+}
+
+/* Animate Background Image */
+@-webkit-keyframes aitf {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  <script src="/runtime/bulk-01m48wg3wckp44g259qa900gb6/7bba00e6d8f839b57cfb/__codepen_assets__/fc293d0435e4630febd4ad35.js"></script>
+
+  
+<script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <p>
+  Spice up your type with CSS
+  <span>
+    Animated text fill
+  </span>
+  — no JavaScript required —
+</p>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+  
+  
+
+
+
+</body></html>

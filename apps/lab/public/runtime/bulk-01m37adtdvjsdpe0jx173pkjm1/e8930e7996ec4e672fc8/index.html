@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37adtdvjsdpe0jx173pkjm1/e8930e7996ec4e672fc8/index.html"><!-- Source and license: /runtime/bulk-01m37adtdvjsdpe0jx173pkjm1/e8930e7996ec4e672fc8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Image Hover Interaction</title>
+
+    <link rel="canonical" href="https://codepen.io/dev_loop/pen/poNywpN">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat&amp;display=swap&quot;rel=&quot;stylesheet">
+  
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Red+Rose:wght@400;700&display=swap");
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  background: #121013;
+  display: grid;
+  place-items: center;
+}
+
+.cards__wrapper {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.cards__wrapper .card {
+  position: relative;
+  width: 340px;
+  height: 400px;
+  margin: 3rem 5rem;
+  pointer-events: none;
+}
+.cards__wrapper .card__image--wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  filter: grayscale(0);
+  transition: filter 0.5s ease;
+}
+.cards__wrapper .card__image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  transition: transform 0.5s ease, opacity 0.35s ease;
+}
+.cards__wrapper .card__image--outer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.cards__wrapper .card__text {
+  position: absolute;
+  left: 0;
+  bottom: 25%;
+  transform: translateX(-8rem);
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: difference;
+}
+.cards__wrapper .card__text--inner {
+  display: inline-block;
+  color: #fff;
+  font-size: 5rem;
+  font-family: "Red Rose", Roboto;
+  font-weight: 700;
+  overflow: hidden;
+}
+.cards__wrapper .card__text--inner .word {
+  white-space: nowrap;
+}
+.cards__wrapper .card__text--inner .char {
+  display: inline-block;
+  transform: translateY(100%);
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0, 1);
+  transition-delay: calc(0ms + var(--char-index) * 20ms);
+}
+.cards__wrapper .card:hover .card__image {
+  transform: scale(1);
+}
+.cards__wrapper .card:hover .card__text--inner .char {
+  transform: translateY(0%);
+}
+.cards__wrapper:hover > .card:not(:hover) .card__image--wrapper {
+  filter: grayscale(1);
+}
+.cards__wrapper:hover > .card:not(:hover) .card__image {
+  opacity: 0.8;
+}
+
+.support {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  padding: 10px;
+  display: flex;
+}
+.support a {
+  margin: 0 10px;
+  color: #fff;
+  font-size: 1.8rem;
+  backface-visibility: hidden;
+  transition: all 150ms ease;
+}
+.support a:hover {
+  transform: scale(1.1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <section class="cards__wrapper">
+			<figure class="card">
+				<div class="card__image--wrapper">
+					<div class="card__image--outer">
+						<img src="/runtime/bulk-01m37adtdvjsdpe0jx173pkjm1/e8930e7996ec4e672fc8/reconstructed-images/f90ea5c2574db86df836.svg" alt="Portrait" class="card__image">
+					</div>
+				</div>
+				<div class="card__text">
+					<span class="card__text--inner" data-splitting="">STYLE</span>
+				</div>
+			</figure>
+
+			<figure class="card">
+				<div class="card__image--wrapper">
+					<div class="card__image--outer">
+						<img src="/runtime/bulk-01m37adtdvjsdpe0jx173pkjm1/e8930e7996ec4e672fc8/reconstructed-images/046ebed6f5635554577b.svg" alt="Portrait" class="card__image">
+					</div>
+				</div>
+				<div class="card__text">
+					<span class="card__text--inner" data-splitting="">PRAISE</span>
+				</div>
+			</figure>
+
+			<figure class="card">
+				<div class="card__image--wrapper">
+					<div class="card__image--outer">
+						<img src="/runtime/bulk-01m37adtdvjsdpe0jx173pkjm1/e8930e7996ec4e672fc8/reconstructed-images/9d310880692bfc8220e6.svg" alt="Portrait" class="card__image">
+					</div>
+				</div>
+				<div class="card__text">
+					<span class="card__text--inner" data-splitting="">FASHION</span>
+				</div>
+			</figure>
+		</section>
+
+<div class="support">
+	<a href="https://twitter.com/DevLoop01" target="_blank"><i class="fab fa-twitter-square"></i></a>
+	<a href="https://dribbble.com/devloop01" target="_blank"><i class="fab fa-dribbble"></i></a>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.1.1/gsap.min.js"></script>
+<script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
+    <script id="rendered-js">
+console.clear();
+
+const { gsap, Splitting } = window;
+
+Splitting();
+
+gsap.set('.cards__wrapper', { autoAlpha: 1 });
+
+gsap.timeline({
+  defaults: {
+    duration: 1.25,
+    stagger: 0.125,
+    ease: "expo.inOut" } }).
+
+
+fromTo(".card__image--wrapper", { yPercent: 110 }, { yPercent: 0 }, 0).
+fromTo(".card__image--outer", { yPercent: -110 }, { yPercent: 0 }, 0).
+set(".cards__wrapper, .card", { pointerEvents: "all" }, "-=1");
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

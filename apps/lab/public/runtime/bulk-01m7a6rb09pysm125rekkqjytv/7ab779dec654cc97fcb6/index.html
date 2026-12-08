@@ -1,0 +1,568 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/index.html"><!-- Source and license: /runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Animated notifications</title>
+
+    <link rel="canonical" href="https://codepen.io/yanni_f/pen/bWYrzg">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,700" rel="stylesheet" type="text/css">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  font-family: "Roboto", sans-serif;
+  margin: 50px;
+  -webkit-font-smoothing: antialiased;
+}
+
+section {
+  background: #ebeaeb;
+  margin: 0px auto;
+  min-height: 90vh;
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 50px;
+}
+
+.section-notification .nav {
+  display: flex;
+  background: #333;
+  color: white;
+  border-radius: 4px;
+  box-shadow: 0px 23px 30px -20px rgba(0, 0, 0, 0.4);
+}
+.section-notification .nav > li {
+  padding: 20px 30px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.6);
+  position: relative;
+  transition: all 200ms ease-in-out;
+  perspective: 1000px;
+}
+.section-notification .nav > li:last-child {
+  border-right: none;
+}
+.section-notification .nav > li:hover {
+  background: #444;
+}
+.section-notification .nav > li:hover:first-child, .section-notification .nav > li.is-active:first-child {
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+.section-notification .nav > li:hover:last-child, .section-notification .nav > li.is-active:last-child {
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+.section-notification .nav > li.is-active {
+  box-shadow: 0px -4px 0px #0097A7 inset;
+  background: #222;
+  color: white;
+}
+.section-notification .nav > li.is-active .notifications {
+  display: flex;
+  animation: note 800ms ease-in-out forwards;
+  transform-origin: center 60px;
+}
+@keyframes note {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(30deg) translateY(50px) rotateX(90deg);
+  }
+  50% {
+    transform: rotate(-10deg) rotateX(-2deg);
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.section-notification .notifications {
+  background: #0097A7;
+  display: none;
+  border-radius: 4px;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 0px 10px;
+  margin-bottom: 10px;
+  margin-left: -95px;
+  cursor: default;
+}
+.section-notification .notifications:after {
+  top: 100%;
+  left: 50%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+  border-color: rgba(0, 151, 167, 0);
+  border-top-color: #0097A7;
+  border-width: 16px;
+  margin-left: -16px;
+}
+.section-notification .notifications li {
+  padding: 10px;
+  font-family: "Roboto", sans-serif;
+  color: white;
+  font-size: 18px;
+}
+.section-notification .notifications li .material-icons {
+  font-size: 18px;
+}
+.section-notification .notifications li span {
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 8px;
+}
+
+.section-alert .website {
+  background: white;
+  width: 600px;
+  margin: 0 auto;
+  height: 560px;
+  box-shadow: 0px 23px 40px -20px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  position: relative;
+  perspective: 1000px;
+}
+.section-alert .title {
+  padding: 20px 10px 0;
+  font-size: 30px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #444;
+  line-height: 48px;
+  letter-spacing: 0.1em;
+}
+.section-alert .title .site-icon {
+  font-size: 48px;
+  margin-right: 8px;
+  vertical-align: middle;
+  display: inline-block;
+}
+.section-alert .title hr {
+  border: none;
+  border-top: 1px solid #ccc;
+}
+.section-alert .grid {
+  -moz-column-count: 4;
+       column-count: 4;
+  -moz-column-gap: 10px;
+       column-gap: 10px;
+  margin: 10px;
+}
+.section-alert .item {
+  background: #ccc;
+  height: 60px;
+  margin-bottom: 10px;
+  display: inline-block;
+  width: 100%;
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.6;
+  transition: opacity 200ms ease;
+}
+.section-alert .item:hover {
+  opacity: 1;
+  cursor: pointer;
+}
+.section-alert .item:nth-child(4n-3) {
+  height: 80px;
+}
+.section-alert .item:nth-child(2n) {
+  height: 200px;
+}
+.section-alert .item:nth-child(3n) {
+  height: 100px;
+}
+.section-alert .item:nth-child(1) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/de23d96cf1b15bf8d322.svg);
+}
+.section-alert .item:nth-child(2) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/2b8b544c60dc42214ff1.svg);
+}
+.section-alert .item:nth-child(3) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/bf635728f6d6de8a85cf.svg);
+}
+.section-alert .item:nth-child(4) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/98d19a615367d592c312.svg);
+}
+.section-alert .item:nth-child(5) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/a05e68978f6b185f408e.svg);
+}
+.section-alert .item:nth-child(6) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/571a8831db240ac283c3.svg);
+}
+.section-alert .item:nth-child(7) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/6611addbcf2ddbe701b9.svg);
+}
+.section-alert .item:nth-child(8) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/ef24a821931f39d5afea.svg);
+}
+.section-alert .item:nth-child(9) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/9e87d06272c7108c9180.svg);
+}
+.section-alert .item:nth-child(10) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/ba750726fb277fe4da3c.svg);
+}
+.section-alert .item:nth-child(11) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/939b05c9bfbdecc06fcc.svg);
+}
+.section-alert .item:nth-child(12) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/40a0049c92e623208ded.svg);
+}
+.section-alert .item:nth-child(13) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/946168a5a95618290fb1.svg);
+}
+.section-alert .item:nth-child(14) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/aac001554c6e16a1f8c1.svg);
+}
+.section-alert .item:nth-child(15) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/bea880384daf092aa6ea.svg);
+}
+.section-alert .item:nth-child(16) {
+  background-image: url(/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/c08011dbd83d385f26bd.svg);
+}
+.section-alert .item:nth-child(17) {
+  background-image: url(http://www.fillmurray.com/130/334);
+}
+.section-alert .item:nth-child(18) {
+  background-image: url(http://www.fillmurray.com/130/336);
+}
+.section-alert .item:nth-child(19) {
+  background-image: url(http://www.fillmurray.com/130/338);
+}
+.section-alert .item:nth-child(20) {
+  background-image: url(http://www.fillmurray.com/130/340);
+}
+.section-alert .item:nth-child(21) {
+  background-image: url(http://www.fillmurray.com/130/342);
+}
+.section-alert .item:nth-child(22) {
+  background-image: url(http://www.fillmurray.com/130/344);
+}
+.section-alert .item:nth-child(23) {
+  background-image: url(http://www.fillmurray.com/130/346);
+}
+.section-alert .item:nth-child(24) {
+  background-image: url(http://www.fillmurray.com/130/348);
+}
+.section-alert .item:nth-child(25) {
+  background-image: url(http://www.fillmurray.com/130/350);
+}
+.section-alert .item:nth-child(26) {
+  background-image: url(http://www.fillmurray.com/130/352);
+}
+.section-alert .item:nth-child(27) {
+  background-image: url(http://www.fillmurray.com/130/354);
+}
+.section-alert .item:nth-child(28) {
+  background-image: url(http://www.fillmurray.com/130/356);
+}
+.section-alert .item:nth-child(29) {
+  background-image: url(http://www.fillmurray.com/130/358);
+}
+.section-alert .item:nth-child(30) {
+  background-image: url(http://www.fillmurray.com/130/360);
+}
+.section-alert .alert-element {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  font-weight: 400;
+  display: flex;
+  align-items: stretch;
+  padding-right: 20px;
+  perspective: 1000px;
+  opacity: 0;
+  transform-origin: bottom left;
+  transform: rotate(90deg) scale(0.5) translate(100px, -300px) rotateX(90deg);
+  transition: all 450ms cubic-bezier(0, 0.6, 0.35, 1.4);
+}
+.section-alert .alert-element .icon {
+  padding: 20px;
+  background: #0097A7;
+  color: white;
+  border-radius: 4px 0px 0px 4px;
+  overflow: hidden;
+}
+.section-alert .alert-element .icon i {
+  transform: scale(0.2) translateY(50px);
+  opacity: 0;
+  transition: all 400ms cubic-bezier(0, 0.6, 0.35, 1.4) 600ms;
+}
+.section-alert .alert-element .text {
+  background: rgba(0, 0, 0, 0.8);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  border-radius: 0px 4px 4px 0px;
+  transform: rotateY(90deg);
+  transition: all 300ms ease-in-out 1000ms;
+  transform-origin: center left;
+  opacity: 0;
+}
+.section-alert .alert-element.is-active {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+.section-alert .alert-element.is-active i {
+  transform: scale(1) translateY(0px);
+  opacity: 1;
+}
+.section-alert .alert-element.is-active .text {
+  transform: rotateY(0deg);
+  opacity: 1;
+}
+
+.section-modal {
+  position: relative;
+  overflow: hidden;
+}
+.section-modal .profile {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.1);
+  background: white;
+  padding: 15px 30px;
+  border-radius: 4px;
+  box-shadow: 0px 23px 30px -20px rgba(0, 0, 0, 0.4);
+  transition: all 200ms ease-in-out;
+}
+.section-modal .profile:hover {
+  cursor: pointer;
+  transform: translateY(-4px);
+  box-shadow: 0px 27px 30px -20px rgba(0, 0, 0, 0.4);
+}
+.section-modal .profile .name {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.section-modal .profile .meta {
+  color: rgba(0, 0, 0, 0.4);
+}
+.section-modal .profile img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin-right: 20px;
+}
+.section-modal .overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  display: none;
+}
+.section-modal .overlay .modal {
+  width: 450px;
+  box-shadow: 0px 23px 30px -20px rgba(0, 0, 0, 0.4);
+}
+.section-modal .overlay .modal .title {
+  background: #0097A7;
+  color: white;
+  border-radius: 4px 4px 0px 0px;
+  text-align: center;
+  line-height: 48px;
+  font-weight: 700;
+}
+.section-modal .overlay .modal .body {
+  background: white;
+  border-radius: 0px 0px 4px 4px;
+  line-height: 20px;
+  display: flex;
+  align-items: stretch;
+}
+.section-modal .overlay .modal .body .text {
+  padding: 30px;
+}
+.section-modal .overlay .modal .body .text p {
+  margin-bottom: 20px;
+}
+.section-modal .overlay .modal .body .img {
+  height: 180px;
+  width: 140px;
+  border-bottom-left-radius: 4px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+}
+.section-modal .overlay.is-active {
+  display: flex;
+  animation: overlayAnim 5s ease-in-out forwards;
+}
+.section-modal .overlay.is-active .modal {
+  animation: modalAnim 5s ease-in-out forwards;
+}
+
+@keyframes overlayAnim {
+  0%, 100% {
+    background-color: rgba(0, 0, 0, 0);
+  }
+  15%, 85% {
+    background-color: rgba(0, 0, 0, 0.3);
+  }
+}
+@keyframes modalAnim {
+  0% {
+    transform: translateX(-200%) rotate(-90deg);
+    opacity: 0;
+  }
+  10% {
+    transform: translateX(4%) rotate(4deg);
+  }
+  15%, 85% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+  90% {
+    transform: translateX(-4%) rotate(-4deg);
+  }
+  100% {
+    transform: translateX(200%) rotate(90deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <!-- Section 1 - Notification-->
+<section class="section-notification">
+  <ul class="nav">
+    <li><i class="material-icons">home</i></li>
+    <li><i class="material-icons">search</i></li>
+    <li class="is-active"><i class="material-icons">star
+        <ul class="notifications">
+          <li><i class="material-icons">remove_red_eye</i><span>9</span></li>
+    <li><i class="material-icons">comment</i><span>4</span></li>
+    <li><i class="material-icons">account_circle</i><span>6</span></li>
+  </ul>
+  </i>
+  </li>
+  <li><i class="material-icons">face</i></li>
+  </ul>
+</section>
+<!-- Section 2 - Alert-->
+<section class="section-alert">
+  <div class="website">
+    <div class="title-block">
+      <div class="title"><i class="material-icons site-icon">face</i>
+        <!--span Obviously a website--><span>Many faces of murray</span>
+        <hr>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+      <div class="item"></div>
+    </div>
+    <div class="alert-element">
+      <div class="icon"><i class="material-icons">notifications</i></div>
+      <div class="text"><span>You clicked a Murray!!</span></div>
+    </div>
+  </div>
+</section>
+<!-- Section 3 - Modal-->
+<section class="section-modal">
+  <div class="profile"><img src="/runtime/bulk-01m7a6rb09pysm125rekkqjytv/7ab779dec654cc97fcb6/reconstructed-images/2fe8e05a0cf11622e4fc.svg">
+    <div class="text">
+      <div class="name">Bill Murray</div>
+      <div class="meta">Click me!</div>
+    </div>
+  </div>
+  <div class="overlay">
+    <div class="modal">
+      <div class="title">You clicked a Murray!</div>
+      <div class="body">
+        <div class="img" style="background-image: url(http://www.fillmurray.com/180/180)"></div>
+        <div class="text">
+          <p>Bill Murray loves you, and sends his most sincere regards.</p>
+          <p>He also asks that you simply keep on hacking.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- https://www.youtube.com/watch?v=evaN55xnXG4 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script id="rendered-js">
+$('.nav li').click(function () {
+  $(this).addClass('is-active').siblings().removeClass('is-active');
+});
+
+$('.grid .item').click(function () {
+  $('.website .alert-element').toggleClass('is-active');
+});
+
+
+
+$('.section-modal .profile').click(function () {
+  $('.overlay').addClass('is-active');
+  setTimeout(function () {
+    $('.overlay').removeClass('is-active');
+  }, 5000);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

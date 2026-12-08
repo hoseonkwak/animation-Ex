@@ -3,8 +3,18 @@ import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
+import { prepareGsapLocalStyles, rewriteGsapLocalStyles } from './gsap-local-styles.mjs'
+import { prepareExistingVisualRepairs } from './repair-existing-visuals-frozen-v1.mjs'
+import { repairExistingControlsSource } from './existing-controls-repairs.mjs'
+import { repairReconstructionCode } from './reconstruction-code-repairs.mjs'
+import {
+  prepareGsapStandardVendor,
+  rewriteGsapStandardReferences,
+} from './gsap-standard-vendor.mjs'
+import { injectReconstructionLayout } from './reconstruction-layout.mjs'
 import { prepareAuthoredReconstructions } from './prepare-authored-reconstructions.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
+import { assertDeployableFiles } from './deployable-assets.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { validateFontVendorAssets } from './capture-font-vendors.mjs'
 import {
@@ -65,6 +75,14 @@ const reconstructions = reconstructionMode
       ),
     ).items
   : []
+const layoutModuleHash = reconstructionMode
+  ? hash(
+      (await readFile(path.join(root, 'scripts/reconstruction-layout.mjs'), 'utf8')).replaceAll(
+        '\r\n',
+        '\n',
+      ),
+    )
+  : null
 const candidates = {}
 const writeImmutable = async (file, bytes) => {
   try {
@@ -108,6 +126,9 @@ for (const item of manifest.items.filter(
     (entry) => entry.slug === item.slug && entry.sourceSignature === sourceSignature,
   )
   if (reconstructionMode && !reconstruction) continue
+  if (reconstruction?.existingVisualRepair) continue
+  if (reconstruction?.layoutRepair && reconstruction.layoutRepair.moduleSha256 !== layoutModuleHash)
+    throw new Error('LAYOUT_MODULE_HASH_MISMATCH: ' + item.slug)
   const responsiveRepair = responsiveRepairs.find(
     (repair) => repair.slug === item.slug && repair.sourceSignature === sourceSignature,
   )
@@ -194,13 +215,36 @@ for (const item of manifest.items.filter(
   if (fontVendorRepair) validateFontVendorAssets(fontVendorRepair.assets)
   if (fontVendorRepair)
     item.codepenAssets = [...(item.codepenAssets ?? []), ...fontVendorRepair.assets]
-  const files = [...item.files, ...(item.codepenAssets ?? []).filter((record) => record.path)]
+  const gsapStandard = reconstruction?.gsapStandard
+    ? await prepareGsapStandardVendor({ appRoot: root, item, sourceSignature })
+    : null
+  const gsapLocalStyles = reconstruction?.gsapLocalStyles
+    ? await prepareGsapLocalStyles({ appRoot: root, item, sourceSignature })
+    : null
+  const gsapSourceBytes = new Map(
+    (gsapStandard?.assets ?? []).map((asset) => [asset.path, asset.bytes]),
+  )
+  if (gsapStandard)
+    item.codepenAssets = (item.codepenAssets ?? []).filter(
+      (asset) => !gsapStandard.excludePaths.includes(asset.path),
+    )
+  const files = [
+    ...item.files.filter((file) => !gsapStandard?.excludePaths.includes(file.path)),
+    ...(item.codepenAssets ?? []).filter((record) => record.path),
+    ...(gsapStandard?.assets ?? []).map(({ bytes, byteLength, ...asset }) => {
+      // Raw vendor bytes are held separately and copied unchanged.
+      void bytes
+      return { ...asset, bytes: byteLength }
+    }),
+  ]
   const sourceBytes = new Map()
   const embeddedFonts = new Map()
   const fontReplacements = new Map()
   const transportOrigins = new Set()
   for (const file of files) {
-    const bytes = await readFile(path.join(cache, item.slug, 'files', file.path))
+    const bytes =
+      gsapSourceBytes.get(file.path) ??
+      (await readFile(path.join(cache, item.slug, 'files', file.path)))
     if (hash(bytes) !== file.sha256)
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
     if (file.kind === 'font-vendor-metadata') {
@@ -218,7 +262,7 @@ for (const item of manifest.items.filter(
     )
       throw new Error('VENDOR_LICENSE_TEXT_REQUIRED')
     sourceBytes.set(file.path, bytes)
-    if (/\.(html|css|m?js|svg)$/.test(file.path)) {
+    if (!file.kind?.startsWith('gsap-standard-') && /\.(html|css|m?js|svg)$/.test(file.path)) {
       const embedded = extractEmbeddedFonts(bytes.toString('utf8'))
       fontReplacements.set(file.path, embedded.replacements)
       for (const font of embedded.files) {
@@ -243,6 +287,15 @@ for (const item of manifest.items.filter(
     JSON.stringify({
       policyVersion,
       ...(reconstruction ? { reconstruction, reconstructionPackaging: 'adapted-source-v2' } : {}),
+      ...(gsapStandard
+        ? {
+            gsapStandardTransform: {
+              transformerSha256: gsapStandard.provenance.transformerSha256,
+              repairSignature: hash(JSON.stringify(gsapStandard.repair)),
+            },
+          }
+        : {}),
+      ...(gsapLocalStyles ? { gsapLocalStyles: gsapLocalStyles.provenance } : {}),
       ...(fontVendorRepair ? { fontVendorAssetRewrite: 'exact-url-and-owned-fonts-v2' } : {}),
       ...(transportUpgrades.length ? { transportUpgrades } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
@@ -262,9 +315,11 @@ for (const item of manifest.items.filter(
     let bytes = sourceBytes.get(file.path)
     if (hash(bytes) !== file.sha256)
       throw new Error('SOURCE_HASH_MISMATCH: ' + item.slug + file.path)
-    if (/\.(html|css|m?js|svg)$/.test(file.path)) {
+    if (!file.kind?.startsWith('gsap-standard-') && /\.(html|css|m?js|svg)$/.test(file.path)) {
       let text = upgradeResourceTransport(
-        bytes.toString('utf8'),
+        file.path === '/index.html'
+          ? rewriteGsapLocalStyles(bytes.toString('utf8'), gsapLocalStyles)
+          : bytes.toString('utf8'),
         item.externalOrigins,
         verifiedTransportUrls,
       ).text
@@ -280,6 +335,7 @@ for (const item of manifest.items.filter(
           file.resolutionUrl ?? file.sourceUrl,
           fontVendorRepair ? prefix : '',
         )
+      if (gsapStandard) text = rewriteGsapStandardReferences(text, gsapStandard, prefix)
       text = rewriteSnapshotAssets(
         text,
         item.codepenAssets ?? [],
@@ -300,8 +356,19 @@ for (const item of manifest.items.filter(
         )
       if (file.path === '/index.html' && responsiveRepair)
         text = containMobileLayout(text, responsiveRepair.strategy)
+      if (reconstruction?.layoutRepair && file.path === '/index.html')
+        text = injectReconstructionLayout(text, reconstruction.layoutRepair.strategy)
+      if (reconstruction?.controlsRepair)
+        text = repairExistingControlsSource(text, reconstruction.controlsRepair, file.path)
+      if (reconstruction?.codeRepair && file.path === '/index.html')
+        text = repairReconstructionCode(text, reconstruction.codeRepair)
       if (reconstruction?.sampleImages?.length)
-        text = rewriteReconstructionImages(text, reconstruction.sampleImages, prefix)
+        text = rewriteReconstructionImages(
+          text,
+          reconstruction.sampleImages,
+          prefix,
+          reconstruction.sampleImageGenerator,
+        )
       bytes = Buffer.from(text)
     }
     const output = path.join(target, file.path)
@@ -319,7 +386,7 @@ for (const item of manifest.items.filter(
     }
   }
   for (const url of reconstruction?.sampleImages ?? []) {
-    const sample = reconstructionImage(url)
+    const sample = reconstructionImage(url, reconstruction.sampleImageGenerator)
     const output = path.join(target, sample.path)
     await mkdir(path.dirname(output), { recursive: true })
     await writeImmutable(output, sample.bytes)
@@ -327,6 +394,8 @@ for (const item of manifest.items.filter(
   }
   const licenseText =
     license(item) +
+    (gsapStandard ? '\n' + gsapStandard.licenseNotice : '') +
+    (gsapLocalStyles ? '\n' + gsapLocalStyles.notice : '') +
     (item.sourceDocument?.resolvedCanonicalUrl &&
     item.sourceDocument.resolvedCanonicalUrl !== item.source.canonicalUrl
       ? '\nCurrent canonical: ' +
@@ -374,7 +443,8 @@ for (const item of manifest.items.filter(
             ? {
                 sampleImages: reconstruction.sampleImages,
                 sampleImageLicense: 'CC0-1.0',
-                sampleImageGenerator: 'procedural-landscape-v1',
+                sampleImageGenerator:
+                  reconstruction.sampleImageGenerator ?? 'procedural-landscape-v1',
               }
             : {}),
         },
@@ -413,6 +483,8 @@ for (const item of manifest.items.filter(
       transportUpgrades,
       ...(responsiveRepair ? { responsiveRepair } : {}),
       ...(fontVendorRepair ? { fontVendorRepair } : {}),
+      ...(gsapStandard ? { gsapStandard: gsapStandard.provenance } : {}),
+      ...(gsapLocalStyles ? { gsapLocalStyles: gsapLocalStyles.provenance } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
       inputs: files.map((file) => ({
         path: file.path,
@@ -430,11 +502,13 @@ for (const item of manifest.items.filter(
         ...(file.sourceCanonicalUrl ? { sourceCanonicalUrl: file.sourceCanonicalUrl } : {}),
         ...(file.vendor ? { vendor: file.vendor } : {}),
         licenseCode:
-          file.vendor?.licenseCode === 'MIT' ||
-          file.sourceCanonicalUrl ||
-          (item.files.includes(file) && /\.(html|css|m?js|json|svg)$/.test(file.path))
-            ? 'MIT'
-            : null,
+          file.vendor?.licenseCode === 'GSAP-Standard-No-Charge'
+            ? file.vendor.licenseCode
+            : file.vendor?.licenseCode === 'MIT' ||
+                file.sourceCanonicalUrl ||
+                (item.files.includes(file) && /\.(html|css|m?js|json|svg)$/.test(file.path))
+              ? 'MIT'
+              : null,
       })),
     },
     ...(item.referenceUrl
@@ -450,6 +524,26 @@ Object.assign(
   candidates,
   await prepareAuthoredReconstructions({ root, stage, plans: reconstructions }),
 )
+if (reconstructionMode) {
+  const frozen = JSON.parse(
+    await readFile(
+      path.join(root, '../../docs/evidence/SELF_HOSTED_EXISTING_VISUALS_FROZEN_26.json'),
+      'utf8',
+    ),
+  )
+  const transformer = (
+    await readFile(path.resolve(root, '../..', frozen.transformer.path), 'utf8')
+  ).replaceAll('\r\n', '\n')
+  if (hash(transformer) !== frozen.transformer.sha256)
+    throw new Error('FROZEN_VISUAL_TRANSFORMER_CHANGED')
+  const plans = reconstructions.filter((plan) => plan.existingVisualRepair)
+  for (const plan of plans) {
+    if (!frozen.items.some((approved) => JSON.stringify(approved) === JSON.stringify(plan)))
+      throw new Error('UNFROZEN_VISUAL_REPAIR: ' + plan.slug)
+    if (candidates[plan.slug]) throw new Error('RECONSTRUCTION_OWNER_CONFLICT: ' + plan.slug)
+  }
+  Object.assign(candidates, await prepareExistingVisualRepairs({ root, stage, plans }))
+}
 await mkdir(stage, { recursive: true })
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
 
@@ -543,7 +637,7 @@ if (process.argv[2] === 'serve') {
   )) {
     const item = candidates[decision.slug]
     if (
-      decision.mediaValidator &&
+      (decision.mediaValidator || reconstructionMode) &&
       (!decision.repeatValidation?.passed ||
         decision.repeatValidation.version !== decision.version ||
         decision.repeatValidation.artifactSha256 !== decision.artifactSha256 ||
@@ -579,6 +673,10 @@ if (process.argv[2] === 'serve') {
       )
         throw new Error('AUTHORED_BEHAVIOR_PROOF_REQUIRED: ' + decision.slug)
     }
+    await assertDeployableFiles(
+      path.join(stage, 'runtime', decision.slug, item.version),
+      item.hashes,
+    )
     const directory = path.join(root, 'public/runtime', decision.slug, item.version)
     for (const file of item.files) {
       const output = path.join(directory, file)

@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6nbg87hmbzs54tgbnfctt/59f328c78791717e71fe/index.html"><!-- Source and license: /runtime/bulk-01m7a6nbg87hmbzs54tgbnfctt/59f328c78791717e71fe/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>#Codevember 08 - Animated SVG Turbulence Filter</title>
+
+    <link rel="canonical" href="https://codepen.io/seanfree/pen/eBppyE">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+body {
+  background: #cfcfcf;
+}
+
+#container, #water {
+  background-image: url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/544318/lake.jpg");
+  background-position: center bottom;
+}
+
+#container {
+  position: absolute;
+  top: calc(50% - 206px);
+  left: calc(50% - 275px);
+  height: 412px;
+  width: 550px;
+}
+#container:after {
+  position: absolute;
+  top: 10%;
+  left: 2.5%;
+  z-index: -1;
+  content: "";
+  display: block;
+  height: 95%;
+  width: 95%;
+  background: #0f0f0f;
+  filter: blur(30px);
+}
+#container #water {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 66%;
+  filter: url("#turbulence");
+  overflow: hidden;
+}
+
+#codepen-link {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  height: 40px;
+  width: 40px;
+  z-index: 10;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background-image: url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/544318/logo.jpg");
+  background-position: center center;
+  background-size: cover;
+  opacity: 0.5;
+  transition: all 0.25s;
+}
+#codepen-link:hover {
+  opacity: 0.8;
+  box-shadow: 0 0 6px #0c0c0c;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style></head>
+
+<body translate="no">
+  <div id="container">
+  <div id="water"></div>
+</div>
+<svg xlmns="http://www.w3.org/2000/svg" version="1.1">
+  <filter id="turbulence" filterUnits="objectBoundingBox" x="0" y="0" width="100%" height="100%">
+    <feTurbulence id="feturbulence" type="fractalNoise" numOctaves="3" seed="2"></feTurbulence>
+    <feDisplacementMap xChannelSelector="G" yChannelSelector="B" scale="20" in="SourceGraphic"></feDisplacementMap>
+  </filter>
+</svg>
+<a id="codepen-link" href="https://www.codepen.io/seanfree" target="_blank"></a>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.0/TweenMax.min.js"></script>
+    <script id="rendered-js">
+let timeline = new TimelineMax({
+  repeat: -1,
+  yoyo: true }),
+
+feTurb = document.querySelector('#feturbulence');
+
+timeline.add(
+TweenMax.to(feTurb, 15, {
+  onUpdate: function () {
+    let bfX = this.progress() * 0.005 + 0.015, //base frequency x
+    bfY = this.progress() * 0.05 + 0.1; //base frequency y
+    feTurb.setAttribute('baseFrequency', `${bfX} ${bfY}`);
+  } }),
+0);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

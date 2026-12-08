@@ -1,0 +1,244 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { chromium } from '@playwright/test'
+import { PNG } from 'pngjs'
+import { atomicJson } from './atomic-json.mjs'
+import { verifiedAuthoredFeatureRuns } from './authored-feature-proof.mjs'
+import {
+  evidenceRoot,
+  stageDirectory,
+  releaseReportPath,
+  reconstructionMode,
+} from './self-hosted-paths.mjs'
+if (!reconstructionMode) throw new Error('RECONSTRUCTION_MODE_REQUIRED')
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const catalog = JSON.parse(await readFile(path.join(stageDirectory, 'catalog.json'), 'utf8'))
+const report = JSON.parse(await readFile(releaseReportPath, 'utf8'))
+if (!report.complete) throw new Error('INCOMPLETE_OTHER_VERIFICATION')
+const semantic = JSON.parse(
+  await readFile(path.join(evidenceRoot, 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'), 'utf8'),
+)
+if (!semantic.complete) throw new Error('INCOMPLETE_FEATURE_REPORT')
+const targets = Object.entries(catalog).filter(
+  ([slug, item]) =>
+    ['authored', 'adapted-original'].includes(item.reconstruction?.kind) &&
+    (item.reconstruction.kind === 'authored' ||
+      [
+        { width: 1280, height: 800 },
+        { width: 390, height: 844 },
+      ].every((viewport) =>
+        verifiedAuthoredFeatureRuns(
+          semantic,
+          {
+            slug,
+            version: item.version,
+            sourceSignature: item.reconstruction.sourceSignature,
+            artifactSha256: hash(JSON.stringify(item.hashes)),
+          },
+          viewport,
+        ),
+      )) &&
+    !report.items.some(
+      (row) =>
+        row.slug === slug &&
+        row.version === item.version &&
+        row.reconstructionPassed &&
+        row.repeatValidation?.passed,
+    ),
+)
+const browser = await chromium.launch()
+report.complete = false
+report.checkedAt = new Date().toISOString()
+let saves = Promise.resolve()
+const persist = () => {
+  saves = saves.then(() => atomicJson(releaseReportPath, report))
+  return saves
+}
+let cursor = 0
+try {
+  async function worker() {
+    while (cursor < targets.length) {
+      const [slug, item] = targets[cursor++]
+      const artifactSha256 = hash(JSON.stringify(item.hashes))
+      const identity = {
+        slug,
+        version: item.version,
+        artifactSha256,
+        sourceSignature: item.reconstruction.sourceSignature,
+      }
+      const result = {
+        slug,
+        version: item.version,
+        artifactSha256,
+        files: item.hashes,
+        clockMode: 'real-clock',
+        validator: 'reconstruction-feature-probe-real-clock-v2',
+        reconstruction: item.reconstruction,
+        referenceComparison: 'not-verified',
+        runtime: 'failed',
+        visual: 'not-applicable',
+        reconstructionPassed: false,
+        views: [],
+        entryComplete: false,
+      }
+      report.items = report.items.filter((row) => row.slug !== slug)
+      report.items.push(result)
+      try {
+        for (const file of item.hashes) {
+          const bytes = await readFile(
+            path.join(stageDirectory, 'runtime', slug, item.version, file.path),
+          )
+          if (hash(bytes) !== file.sha256) throw new Error('PACKAGED_FILE_HASH_MISMATCH')
+        }
+        const beforeAfter = []
+        for (const viewport of [
+          { width: 1280, height: 800 },
+          { width: 390, height: 844 },
+        ]) {
+          const featureRuns = verifiedAuthoredFeatureRuns(semantic, identity, viewport)
+          if (!featureRuns)
+            throw new Error('EXACT_TWO_RUN_FEATURE_PROOF_MISSING: ' + viewport.width)
+          const page = await browser.newPage({ viewport }),
+            errors = [],
+            blocked = []
+          page.setDefaultTimeout(20000)
+          page.on('pageerror', (error) => errors.push(error.message))
+          page.on('console', (message) => {
+            if (message.type() === 'error') errors.push(message.text())
+          })
+          page.on('response', (response) => {
+            if (response.status() >= 400)
+              errors.push('HTTP_' + response.status() + ': ' + response.url())
+          })
+          await page.route('**/*', (route) => {
+            if (
+              new URL(route.request().url()).origin === 'http://127.0.0.1:5175' &&
+              ['GET', 'HEAD'].includes(route.request().method())
+            )
+              return route.continue()
+            blocked.push(route.request().url())
+            return route.abort()
+          })
+          try {
+            await page.goto('http://127.0.0.1:5175/__verify__')
+            const url = `http://127.0.0.1:5175/runtime/${slug}/${item.version}/index.html`
+            await page.locator('iframe').evaluate((element, url) => {
+              element.src = url
+            }, url)
+            const frame = await (await page.locator('iframe').elementHandle()).contentFrame()
+            await frame.waitForURL(url, { waitUntil: 'load' })
+            if ((await page.locator('iframe').getAttribute('sandbox')) !== 'allow-scripts')
+              throw new Error('SANDBOX_MISMATCH')
+            const scope = page.frameLocator('iframe')
+            await scope.locator('body').evaluate(() => document.fonts.ready.then(() => true))
+            await page.waitForTimeout(350)
+            const content = await scope.locator('body').evaluate((body) => ({
+              children: body.children.length,
+              text: body.innerText,
+              documentWidth: document.documentElement.scrollWidth,
+              bodyWidth: body.scrollWidth,
+              overflow:
+                Math.max(document.documentElement.scrollWidth, body.scrollWidth) > innerWidth + 2,
+            }))
+            const bytes = await page.locator('iframe').screenshot()
+            const png = PNG.sync.read(bytes)
+            let foreground = 0
+            for (let i = 0; i < png.data.length && foreground < 32; i += 4) {
+              if (
+                Math.abs(png.data[i] - png.data[0]) +
+                  Math.abs(png.data[i + 1] - png.data[1]) +
+                  Math.abs(png.data[i + 2] - png.data[2]) >
+                24
+              )
+                foreground++
+            }
+            if (
+              errors.length ||
+              blocked.length ||
+              content.overflow ||
+              !content.children ||
+              foreground < 32
+            )
+              throw new Error(
+                'ROOT_SURFACE_VALIDATION_FAILED: ' +
+                  JSON.stringify({ errors, blocked, content, foreground }),
+              )
+            const directory = path.join(stageDirectory, 'evidence', slug)
+            await mkdir(directory, { recursive: true })
+            await writeFile(path.join(directory, `local-${viewport.width}.png`), bytes)
+            result.views.push({
+              ...viewport,
+              runtimePassed: true,
+              visualPassed: false,
+              localErrors: [],
+              referenceErrors: ['RECONSTRUCTED_NOT_ORIGINAL_COMPARISON'],
+              blockedCodepen: [],
+              localContent: content,
+              contentRendered: true,
+              foregroundPixelsAtLeast: foreground,
+              activityObserved: true,
+              activityBasis: 'same-artifact-two-independent-feature-runs',
+              featureRuns,
+              captureSha256: {
+                local: hash(bytes),
+                featureBefore: featureRuns[0].captureSha256.first,
+                featureAfter: featureRuns[0].captureSha256.after,
+              },
+              differingPixelRatio: null,
+            })
+            beforeAfter.push({ width: viewport.width, runs: featureRuns })
+          } finally {
+            await page.close()
+          }
+        }
+        result.runtime = 'passed'
+        result.reconstructionPassed = true
+        result.repeatValidation = {
+          passed: true,
+          version: item.version,
+          artifactSha256,
+          clockMode: 'real-clock',
+          firstCheckedAt:
+            semantic.items.find((row) => row.slug === slug && row.version === item.version)
+              ?.sourceCheckedAt ??
+            semantic.integratedAt ??
+            semantic.checkedAt,
+          secondCheckedAt:
+            semantic.items.find((row) => row.slug === slug && row.version === item.version)
+              ?.sourceCheckedAt ??
+            semantic.integratedAt ??
+            semantic.checkedAt,
+          evidence: 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
+          independentRuns: [1, 2],
+          timestampMeaning:
+            'source report timestamp; independent run numbers are recorded separately',
+          views: beforeAfter,
+        }
+      } catch (error) {
+        result.failureCode = error.message
+      }
+      result.entryComplete = true
+      console.log(slug, result.runtime, result.failureCode ?? 'feature-proof-confirmed')
+      await persist()
+    }
+  }
+  await Promise.all([worker(), worker()])
+  report.complete = true
+  report.passed = report.items.filter(
+    (row) => row.runtime === 'passed' && row.reconstructionPassed,
+  ).length
+  await persist()
+} finally {
+  await browser.close()
+}
+console.log(
+  'Feature-proof adopted:',
+  report.items.filter(
+    (row) =>
+      [
+        'authored-feature-probe-real-clock-v1',
+        'reconstruction-feature-probe-real-clock-v2',
+      ].includes(row.validator) && row.reconstructionPassed,
+  ).length,
+)

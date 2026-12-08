@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-dynamic-timeline/4187386abac613bcf0f7/index.html"><!-- Source and license: /runtime/gsap-dynamic-timeline/4187386abac613bcf0f7/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP  동적 타임라인</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/MYwBwYa">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f0f0f0;
+}
+
+.container {
+  display: flex;
+  gap: 20px;
+}
+
+.box {
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
+}
+
+.container .box:nth-child(1) { background: #88ce02; }
+.container .box:nth-child(2) { background: #ff6f61; }
+.container .box:nth-child(3) { background: #2196f3; }
+.container .box:nth-child(4) { background: #ffeb3b; }
+.container .box:nth-child(5) { background: #9c27b0; }
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style></head>
+
+<body translate="no">
+  <div class="container">
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+</div>
+
+<button id="play">재생</button>
+<button id="pause">일시정지</button>
+<button id="reverse">역재생</button>
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script id="rendered-js">
+// 1. 마우스 따라다니는 애니메이션
+// 마우스 움직임에 따라 박스가 자연스럽게 따라오게 만들어봅시다.
+//const box = document.querySelector('.box');
+
+// 마우스 움직임 감지
+// window.addEventListener('mousemove', (e) => {
+//   gsap.to(box, {
+//     x: e.clientX - window.innerWidth / 2,
+//     y: e.clientY - window.innerHeight / 2,
+//     duration: 0.5,
+//     ease: "power3.out"
+//   });
+// });
+
+// 여러 박스 적용
+// window.addEventListener('mousemove', (e) => {
+//   gsap.utils.toArray(".box").forEach(box => {
+//     gsap.to(box, {
+//       x: e.clientX - window.innerWidth / 2,
+//       y: e.clientY - window.innerHeight / 2,
+//       duration: 0.5,
+//       ease: 'power3.out',
+//     });
+//   });
+// });
+
+// const tl = gsap.timeline({ paused: true });
+
+// tl.to(".box", { x: 200, duration: 1 })
+//   .to(".box", { y: -100, duration: 1 })
+//   .to(".box", { rotation: 360, duration: 1 });
+
+// document.getElementById('play').onclick = () => tl.play();
+// document.getElementById('pause').onclick = () => tl.pause();
+// document.getElementById('reverse').onclick = () => tl.reverse();
+
+
+// 여러 박스에 각각 다른 타임라인을 적용해보세요.
+const timelines = gsap.utils.toArray(".box").map((box, index) => {
+  const tl = gsap.timeline({ paused: true });
+
+  // 각 박스마다 다른 애니메이션 설정
+  switch (index) {
+    case 0:
+      tl.to(box, { x: 200, duration: 1 });
+      break;
+    case 1:
+      tl.to(box, { y: -100, duration: 1 });
+      break;
+    case 2:
+      tl.to(box, { rotation: 360, duration: 1 });
+      break;
+    case 3:
+      tl.to(box, { scale: 1.5, duration: 1 });
+      break;
+    case 4:
+      tl.to(box, { opacity: 0.5, duration: 1 });
+      break;}
+
+
+  return tl;
+});
+
+document.getElementById('play').onclick = () => timelines.forEach(tl => tl.play());
+document.getElementById('pause').onclick = () => timelines.forEach(tl => tl.pause());
+document.getElementById('reverse').onclick = () => timelines.forEach(tl => tl.reverse());
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

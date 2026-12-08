@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v9x52xtz6jxmv0ervq7n7/2387e32c06f1c82c9976/index.html"><!-- Source and license: /runtime/bulk-01m48v9x52xtz6jxmv0ervq7n7/2387e32c06f1c82c9976/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Content aware dropdown</title>
+
+    <link rel="canonical" href="https://codepen.io/RSH87/pen/QpExRv">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+
+[class*=fontelico-]:before {
+  font-family: "fontelico", sans-serif;
+  color: #58E1E9;
+  font-size: 28px;
+  opacity: 0.8;
+}
+
+* {
+  -webkit-font-smoothing: antialiased !important;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.004);
+}
+
+body {
+  background-color: #1f0743;
+  background-image: url("data:image/svg+xml,%3Csvg width='250' height='150' viewBox='0 0 52 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237352a7' fill-opacity='0.10'%3E%3Cpath d='M10 10c0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4v2c-3.314 0-6-2.686-6-6 0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6zm25.464-1.95l8.486 8.486-1.414 1.414-8.486-8.486 1.414-1.414z' /%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  font-family: "Nunito", sans-serif;
+  height: 100vh;
+  display: flex;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.content {
+  max-width: 1070px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.navigation {
+  height: 70px;
+}
+.navigation__backdrop {
+  background: #f8f8f8;
+  position: absolute;
+  top: 90px;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  border-radius: 3px;
+  z-index: 0;
+}
+.navigation__backdrop:before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  background: #f8f8f8;
+  height: 20px;
+  width: 20px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.navigation__backdrop_active {
+  opacity: 1;
+  transition: all 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.navigation__container {
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.navigation__list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.navigation__item {
+  position: relative;
+  list-style: none;
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 200;
+  font-size: 20px;
+  color: #ffffff;
+}
+.navigation__item-content {
+  position: absolute;
+  padding: 40px;
+  font-size: 14px;
+  top: 80px;
+  left: 50%;
+  color: rgba(0, 0, 0, 0.6);
+  transform: translateX(-50%);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+  display: none;
+}
+.navigation__item-button {
+  padding: 12px 35px 12px 35px;
+  margin-top: 15px;
+  display: inline-block;
+  border-radius: 50px;
+  background: #58E1E9;
+  color: #fff;
+  text-decoration: none;
+}
+.navigation__item-enter .navigation__item-content {
+  display: block;
+}
+.navigation__item-active .navigation__item-content {
+  opacity: 1;
+}
+
+.content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+.content__main {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+}
+.content__main-headline {
+  font-size: calc(2vw + 26px);
+  color: #58E1E9;
+  align-self: center;
+  font-weight: bold;
+}
+.content__main-signoff {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #ffffff;
+}
+
+p {
+  min-width: 150px;
+  margin-top: 10px;
+  white-space: nowrap;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-controls-repair="system-fonts-and-native-symbols-v1">
+/* Native sample symbols replace unavailable external icon-font glyphs. */
+:is(i,span,a,button).fa,:is(i,span,a,button).fas,:is(i,span,a,button).far,:is(i,span,a,button).fal,:is(i,span,a,button).fab,:is(i,span,a,button)[class*="fa-"],:is(i,span,a,button)[class*="entypo-"],:is(i,span,a,button)[class*="fontawesome-"],:is(i,span,a,button)[class*="uil-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}
+:is(i,span,a,button)[class*="fa-"]::before,:is(i,span,a,button)[class*="entypo-"]::before,:is(i,span,a,button)[class*="fontawesome-"]::before,:is(i,span,a,button)[class*="uil-"]::before{content:var(--native-symbol,"◇")!important;font-family:system-ui,sans-serif!important}
+[class*="search"],[class*="magnifying"]{--native-symbol:"⌕"}[class*="close"],[class*="times"],[class*="multiply"]{--native-symbol:"×"}[class*="check"]{--native-symbol:"✓"}[class*="heart"]{--native-symbol:"♥"}[class*="star"]{--native-symbol:"★"}[class*="home"]{--native-symbol:"⌂"}[class*="user"]{--native-symbol:"●"}[class*="calendar"]{--native-symbol:"▦"}[class*="bars"],[class*="menu"]{--native-symbol:"☰"}[class*="arrow-right"]{--native-symbol:"→"}[class*="arrow-left"]{--native-symbol:"←"}[class*="chevron-down"]{--native-symbol:"⌄"}[class*="chevron-up"]{--native-symbol:"⌃"}[class*="plus"]{--native-symbol:"＋"}[class*="minus"]{--native-symbol:"−"}[class*="play"]{--native-symbol:"▶"}[class*="pause"]{--native-symbol:"Ⅱ"}[class*="mail"],[class*="envelope"]{--native-symbol:"✉"}[class*="share"],[class*="twitter"],[class*="facebook"]{--native-symbol:"↗"}[class*="spinner"],[class*="loading"]{--native-symbol:"◌"}[class*="trash"]{--native-symbol:"▥"}[class*="lock"]{--native-symbol:"▣"}[class*="grid"]{--native-symbol:"▦"}[class*="list"]{--native-symbol:"☰"}[class*="bell"]{--native-symbol:"♧"}[class*="download"]{--native-symbol:"↓"}[class*="upload"]{--native-symbol:"↑"}
+</style></head>
+
+<body translate="no">
+  <div class="content">
+  <nav class="navigation">
+    <div class="navigation__backdrop"></div>
+    <div class="navigation__container">
+      <ul class="navigation__list">
+        <li class="navigation__item">Home
+          <div class="navigation__item-content"><span class="fontelico-emo-coffee"></span>
+            <p>This menu is aware of it's own content</p>
+            <p>... Kinda the JS measures the content and</p>
+            <p>makes a backdrop accordingly</p>
+          </div>
+        </li>
+        <li class="navigation__item">Portfolio
+          <div class="navigation__item-content"><span class="fontelico-emo-thumbsup"></span>
+            <p>Have you ever visited stripe.com? </p>
+            <p>There you can see same type, just full fledged</p>
+          </div>
+        </li>
+        <li class="navigation__item">Services
+          <div class="navigation__item-content"><span class="fontelico-emo-beer"></span>
+            <p>Just pop your content into this menu, and let the JS handle the rest.</p>
+            <p>Feel free to use it on your own project</p>
+            <p>Have a look at my other pens</p><a class="navigation__item-button" href="https://codepen.io/RSH87/" target="_blank">here</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div class="content__main">
+    <h2 class="content__main-headline">Content aware dropdown</h2>
+    <h6 class="content__main-signoff">By RSH87</h6>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+class sizeable_dropdown {
+  constructor() {
+    this.x;
+    this.nav_items = document.querySelectorAll('.navigation__item');
+    this.backdrop = document.querySelector('.navigation__backdrop');
+    this.nav_items.forEach(trigger => trigger.addEventListener('mouseenter', cn => this.handle_enter(cn)));
+    this.nav_items.forEach(trigger => trigger.addEventListener('mouseleave', cn => this.handle_leave(cn)));
+  }
+
+  handle_enter(e) {
+    e.target.classList.add('navigation__item-enter');
+    setTimeout(() => e.target.classList.add('navigation__item-active'), 100);
+    let item_content = e.target.querySelector(".navigation__item-content");
+    let w = item_content.offsetWidth;
+    let h = item_content.offsetHeight;
+    this.x = e.target.offsetLeft + e.target.offsetWidth / 2 - w / 2;
+    this.handle_backdrop(w, h);
+  }
+
+  handle_backdrop(w, h) {
+    setTimeout(() => this.backdrop.classList.add('navigation__backdrop_active'), 100);
+    Object.assign(this.backdrop.style, {
+      transform: "translateX(" + this.x + "px)",
+      height: h + "px",
+      width: w + "px" });
+
+  }
+
+  handle_leave(e) {
+    e.target.classList.remove('navigation__item-enter', 'navigation__item-active');
+    setTimeout(() => this.backdrop.classList.remove('navigation__backdrop_active'), 100);
+  }}
+
+
+
+new sizeable_dropdown();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

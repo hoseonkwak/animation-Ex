@@ -5,12 +5,19 @@ import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import catalog from '../../server/reconstructedPreviewCatalog.json'
 import originals from '../../server/internalPreviewCatalog.json'
+import { verifiedAuthoredFeatureRuns } from '../../scripts/authored-feature-proof.mjs'
 
 describe('재구성 예제의 독립 실행 검증', () => {
   it('원본 비교 성공으로 오인하지 않고 반복 통과한 동일 파일만 제공한다', () => {
     const report = JSON.parse(
       readFileSync(
         path.resolve('../../docs/evidence/SELF_HOSTED_RECONSTRUCTION_RELEASE.json'),
+        'utf8',
+      ),
+    )
+    const semantic = JSON.parse(
+      readFileSync(
+        path.resolve('../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
         'utf8',
       ),
     )
@@ -32,6 +39,8 @@ describe('재구성 예제의 독립 실행 검증', () => {
         'reconstruction-dual-viewport-activity-v4',
         'reconstruction-dual-viewport-activity-v7',
         'reconstruction-dual-viewport-activity-v8',
+        'authored-feature-probe-real-clock-v1',
+        'reconstruction-feature-probe-real-clock-v2',
       ]).toContain(proof.validator)
       expect(proof.referenceComparison).toBe('not-verified')
       expect(proof.visual).toBe('not-applicable')
@@ -50,11 +59,36 @@ describe('재구성 예제의 독립 실행 검증', () => {
         expect(view.localErrors).toEqual([])
         expect(view.blockedCodepen).toEqual([])
         expect(view.activityObserved).toBe(true)
-        expect(
-          Math.max(view.activity, view.inputActivity, view.scrollActivity ?? 0),
-        ).toBeGreaterThanOrEqual(0.00002)
-        expect(view.captureSha256.localSecond).toMatch(/^[a-f0-9]{64}$/)
-        expect(view.captureSha256.localInput).toMatch(/^[a-f0-9]{64}$/)
+        if (
+          [
+            'authored-feature-probe-real-clock-v1',
+            'reconstruction-feature-probe-real-clock-v2',
+          ].includes(proof.validator)
+        ) {
+          expect(proof.clockMode).toBe('real-clock')
+          expect(proof.repeatValidation.independentRuns).toEqual([1, 2])
+          expect(view.featureRuns).toEqual(
+            verifiedAuthoredFeatureRuns(
+              semantic,
+              {
+                slug,
+                version: proof.version,
+                artifactSha256: proof.artifactSha256,
+                sourceSignature: proof.reconstruction.sourceSignature,
+              },
+              view,
+            ),
+          )
+          expect(view.featureRuns).toHaveLength(2)
+          expect(view.captureSha256.featureBefore).toMatch(/^[a-f0-9]{64}$/)
+          expect(view.captureSha256.featureAfter).not.toBe(view.captureSha256.featureBefore)
+        } else {
+          expect(
+            Math.max(view.activity, view.inputActivity, view.scrollActivity ?? 0),
+          ).toBeGreaterThanOrEqual(0.00002)
+          expect(view.captureSha256.localSecond).toMatch(/^[a-f0-9]{64}$/)
+          expect(view.captureSha256.localInput).toMatch(/^[a-f0-9]{64}$/)
+        }
       }
       for (const file of proof.files) {
         const bytes = readFileSync(path.join('public/runtime', slug, record.version, file.path))

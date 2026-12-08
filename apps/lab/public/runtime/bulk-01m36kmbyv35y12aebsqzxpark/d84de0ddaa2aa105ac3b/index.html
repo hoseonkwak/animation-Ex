@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmbyv35y12aebsqzxpark/d84de0ddaa2aa105ac3b/index.html"><!-- Source and license: /runtime/bulk-01m36kmbyv35y12aebsqzxpark/d84de0ddaa2aa105ac3b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP 3.0 - SVG Follower</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/mddooGp">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  
+  
+<style>
+html, body, svg {
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#000;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <svg id="container" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.0.1/dist/gsap.min.js"></script>
+<script src="/runtime/bulk-01m36kmbyv35y12aebsqzxpark/d84de0ddaa2aa105ac3b/__codepen_assets__/15b1ab378e41d022afe64101.js"></script>
+    <script id="rendered-js">
+var lines = 20, //also fun with 4 lines and very little wobble
+thickness = Math.min(window.innerWidth / 2, window.innerHeight / 2),
+wobble = 60,
+colorBase = 0,
+mousePos = { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+pts = [];
+
+for (var i = 0; i < lines; i++) {if (window.CP.shouldStopExecution(0)) break;
+  var p = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  document.getElementById("container").appendChild(p);
+  gsap.set(p, { attr: { id: 's' + i, class: 's',
+      opacity: i / lines + 0.05,
+      stroke: 'hsl(' + (colorBase + i / lines * 65) + ',100%, 50%)',
+      'stroke-width': thickness - i / lines * thickness,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      fill: 'none' } });
+
+  pts.push(mousePos.x + ',' + mousePos.y + ' ');
+}window.CP.exitedLoop(0);
+
+window.onmousemove = function (e) {
+  mousePos.x = e.clientX;
+  mousePos.y = e.clientY;
+};
+
+gsap.ticker.add(function () {
+  pts.push(randPt(mousePos.x, mousePos.y, wobble) + ' ');
+  for (var i = 0; i < lines; i++) {if (window.CP.shouldStopExecution(1)) break;gsap.to('#s' + i, { duration: i / lines, attr: { points: pts }, ease: Back.easeOut.config(i / lines) });}window.CP.exitedLoop(1);
+  pts.shift();
+});
+
+function randPt(p1, p2, amt) {
+  return gsap.utils.random(p1 - amt, p1 + amt) + ',' + gsap.utils.random(p2 - amt, p2 + amt);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

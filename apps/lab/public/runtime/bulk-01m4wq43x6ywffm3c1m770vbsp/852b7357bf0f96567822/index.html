@@ -1,0 +1,1301 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq43x6ywffm3c1m770vbsp/852b7357bf0f96567822/index.html"><!-- Source and license: /runtime/bulk-01m4wq43x6ywffm3c1m770vbsp/852b7357bf0f96567822/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mousemove mirror effect  | GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/Zajno/pen/oNPYPQr">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Antic+Didone&amp;display=swap" rel="stylesheet">
+  
+  
+  
+<style>
+@font-face {
+  font-family: "Antic Didone", serif;
+}
+html {
+  font-size: 6.9444444444vw;
+}
+
+:root {
+  --main-font: "Antic Didone", serif;
+  --black: #000;
+  --white: #fff;
+  --grey: #7d7d7d;
+  --greyLight: #cbcbcb;
+}
+
+body {
+  font-size: 14px;
+  font-family: var(--main-font);
+  color: var(--white);
+  background: var(--black);
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+.title {
+  color: var(--black);
+  font-family: var(--main-font);
+  font-size: var(--font-size-h1);
+  font-weight: 300;
+  letter-spacing: var(--letter-spacing-h1);
+  line-height: var(--line-height-h1);
+}
+
+.title-h2 {
+  color: var(--black);
+  font-family: var(--main-font);
+  font-size: var(--font-size-h2);
+  font-weight: normal;
+  letter-spacing: var(--letter-spacing-h2);
+  line-height: var(--line-height-h2);
+}
+
+.up-text {
+  text-transform: uppercase;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  cursor: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+
+img {
+  display: block;
+  user-drag: none;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+button {
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+}
+
+/* extra long transition to hide blue autofill background */
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:focus {
+  -webkit-transition: background-color 100000000000000000000000000000s 0s, color 100000000000000000000000000000s 0s;
+  transition: background-color 100000000000000000000000000000s 0s, color 100000000000000000000000000000s 0s;
+}
+
+/* Remove Safari autofill*/
+input::-webkit-contacts-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+input[type=text],
+input[type=number],
+input[type=email],
+input[type=tel],
+textarea {
+  /* remove autofill blue background */
+  box-shadow: inset 0 0 0 150px rgba(255, 255, 255, 0) !important;
+  -webkit-box-shadow: inset 0 0 0 150px rgba(255, 255, 255, 0) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  background-color: transparent;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.split-line {
+  white-space: nowrap;
+}
+
+.cursor {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 100%;
+  border: 1px solid var(--white);
+  -webkit-transition: all 0.1s;
+  transition: all 0.1s;
+  position: fixed;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  -webkit-transition: width 0.3s, height 0.3s;
+  transition: width 0.3s, height 0.3s;
+  transition-delay: 0.4s;
+  z-index: 999;
+}
+.cursor.click:not(.watch) {
+  width: 0.4rem;
+  height: 0.4rem;
+}
+
+.cursor.watch {
+  width: 1.36rem;
+  height: 1.36rem;
+  transition-delay: 0s;
+}
+
+@-webkit-keyframes sliderLineOne {
+  0% {
+    -webkit-transform: translateX(100%);
+    transform: translateX(100%);
+  }
+  100% {
+    -webkit-transform: translateX(-100%);
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes sliderLineOne {
+  0% {
+    -webkit-transform: translateX(100%);
+    transform: translateX(100%);
+  }
+  100% {
+    -webkit-transform: translateX(-100%);
+    transform: translateX(-100%);
+  }
+}
+@-webkit-keyframes sliderLineTwo {
+  0% {
+    -webkit-transform: translateX(0%);
+    transform: translateX(0%);
+  }
+  100% {
+    -webkit-transform: translateX(-200%);
+    transform: translateX(-200%);
+  }
+}
+@keyframes sliderLineTwo {
+  0% {
+    -webkit-transform: translateX(0%);
+    transform: translateX(0%);
+  }
+  100% {
+    -webkit-transform: translateX(-200%);
+    transform: translateX(-200%);
+  }
+}
+.line-stroke {
+  width: 100%;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+}
+.line-stroke__wrapp {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -ms-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+}
+.line-stroke__item {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -ms-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.line-stroke__item div {
+  display: block;
+  white-space: nowrap;
+  margin-left: 0.1rem;
+}
+.line-stroke__1 {
+  -webkit-animation: sliderLineOne 90s linear infinite;
+  animation: sliderLineOne 90s linear infinite;
+}
+.line-stroke__2 {
+  -webkit-animation: sliderLineTwo 90s -45s linear infinite;
+  animation: sliderLineTwo 90s -45s linear infinite;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  padding: 0.25rem 0.3rem;
+  z-index: 100;
+}
+.header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1.92rem;
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(-77.6%, #111317), color-stop(-65.76%, rgba(17, 19, 23, 0.991353)), color-stop(-53.92%, rgba(17, 19, 23, 0.96449)), color-stop(-42.08%, rgba(17, 19, 23, 0.91834)), color-stop(-30.24%, rgba(17, 19, 23, 0.852589)), color-stop(-18.4%, rgba(17, 19, 23, 0.768225)), color-stop(-6.56%, rgba(17, 19, 23, 0.668116)), color-stop(5.28%, rgba(17, 19, 23, 0.557309)), color-stop(17.12%, rgba(17, 19, 23, 0.442691)), color-stop(28.96%, rgba(17, 19, 23, 0.331884)), color-stop(40.8%, rgba(17, 19, 23, 0.231775)), color-stop(52.64%, rgba(17, 19, 23, 0.147411)), color-stop(64.48%, rgba(17, 19, 23, 0.0816599)), color-stop(76.32%, rgba(17, 19, 23, 0.03551)), color-stop(88.16%, rgba(17, 19, 23, 0.0086472)), to(rgba(17, 19, 23, 0)));
+  background: linear-gradient(180deg, #111317 -77.6%, rgba(17, 19, 23, 0.991353) -65.76%, rgba(17, 19, 23, 0.96449) -53.92%, rgba(17, 19, 23, 0.91834) -42.08%, rgba(17, 19, 23, 0.852589) -30.24%, rgba(17, 19, 23, 0.768225) -18.4%, rgba(17, 19, 23, 0.668116) -6.56%, rgba(17, 19, 23, 0.557309) 5.28%, rgba(17, 19, 23, 0.442691) 17.12%, rgba(17, 19, 23, 0.331884) 28.96%, rgba(17, 19, 23, 0.231775) 40.8%, rgba(17, 19, 23, 0.147411) 52.64%, rgba(17, 19, 23, 0.0816599) 64.48%, rgba(17, 19, 23, 0.03551) 76.32%, rgba(17, 19, 23, 0.0086472) 88.16%, rgba(17, 19, 23, 0) 100%);
+  opacity: 0.8;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  position: absolute;
+  top: 2.7rem;
+  right: -0.5rem;
+  width: 8.41rem;
+  height: 8.41rem;
+  border: 1px solid var(--white);
+  border-radius: 50%;
+  opacity: 0.2;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+}
+.header-logo {
+  width: 0.38rem;
+  margin-top: -0.05rem;
+  margin-left: -0.05rem;
+}
+.header-logo img {
+  margin-bottom: -0.05rem;
+}
+.header-menu {
+  position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  max-width: 11rem;
+  font-size: 0.14rem;
+  margin: 0 0 0 auto;
+}
+.header-menu::before {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  right: -1px;
+  width: 0;
+  height: 100vh;
+  border-left: 1px solid var(--white);
+  opacity: 0.2;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+}
+.header-item {
+  position: relative;
+  min-width: 2.56rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--white);
+}
+.header-item:first-child::before, .header-item:last-child::before {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  left: -1px;
+  width: 0;
+  height: 100vh;
+  border-left: 1px solid var(--white);
+  opacity: 0.2;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+}
+.header-burger {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: end;
+  -ms-flex-align: end;
+  align-items: flex-end;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 0.08rem;
+  width: 0.6rem;
+  background: transparent;
+  border: none;
+}
+.header-burger span {
+  width: 0.32rem;
+  height: 0;
+  border: 1px solid var(--white);
+}
+.header-burger span:first-child {
+  width: 0.16rem;
+}
+
+.hero {
+  position: relative;
+  max-height: 100vh;
+  margin-top: min(2.7rem, 37vh);
+  -webkit-transition: margin 2s;
+  transition: margin 2s;
+}
+.hero.full {
+  margin-top: 0;
+}
+.hero-close {
+  position: absolute;
+  top: 1.8rem;
+  left: 50%;
+  font-size: 0.14rem;
+  color: var(--white);
+  width: 0.7rem;
+  height: 0.7rem;
+  font-size: 0.14rem;
+  font-family: var(--main-font);
+  background: transparent;
+  border: 1px solid var(--white);
+  border-radius: 50%;
+  opacity: 0;
+  user-select: none;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: 0.4s;
+  z-index: 10;
+}
+.hero-close:hover {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-color: #ffffff33;
+}
+.hero-close.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wonderland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+  z-index: 3;
+}
+.wonderland-title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  font-size: 2.15rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.68;
+  -webkit-transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%);
+}
+.wonderland-line {
+  max-width: 100%;
+  font-size: 0.3rem;
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+  opacity: 0.85;
+  overflow: hidden;
+}
+.wonderland-descr {
+  display: block;
+  width: 100%;
+  max-width: 4.3rem;
+  font-size: 0.14rem;
+  line-height: 1.3;
+  margin: min(1.59rem, 16vh) auto 0;
+  opacity: 0.85;
+}
+.wonderland-full {
+  position: relative;
+  font-size: 0.14rem;
+  font-family: var(--main-font);
+  text-transform: uppercase;
+  color: var(--white);
+  background: transparent;
+  border: none;
+  margin-top: 0.27rem;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+  opacity: 1;
+  user-select: none;
+  pointer-events: none;
+}
+.wonderland-cursor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  max-width: 0.9rem;
+  height: 100%;
+  font-size: 0.14rem;
+  font-family: var(--main-font);
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--white);
+  background: transparent;
+  border: none;
+  opacity: 0;
+  margin: 0 auto;
+  transition: 0.4s;
+  transition-delay: 0s;
+}
+.cursor.watch .wonderland-cursor {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+.wonderland-cursor svg {
+  width: 0.11rem;
+  height: auto;
+}
+
+.banner {
+  position: relative;
+  height: calc(100vh - min(3.37rem, 47.7vh));
+  overflow: hidden;
+  -webkit-transition: 2s;
+  transition: 2s;
+}
+.banner-img {
+  position: relative;
+  height: 100vh;
+}
+.banner-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  -o-object-position: center 70%;
+     object-position: center 70%;
+}
+.banner-info {
+  position: absolute;
+  bottom: 0.7rem;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: end;
+  -ms-flex-align: end;
+  align-items: flex-end;
+  -webkit-box-pack: justify;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0.9rem 0 0.3rem;
+  z-index: 2;
+}
+.banner-title {
+  font-size: 1.63rem;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: -0.4rem;
+  margin-left: -0.07rem;
+  opacity: 0;
+  -webkit-transition: 1.2s;
+  transition: 1.2s;
+  -webkit-transition-delay: 0s;
+  transition-delay: 0s;
+}
+.banner-left {
+  position: relative;
+  width: 2.56rem;
+  border: none;
+  background: transparent;
+  margin-bottom: -0.7rem;
+  -webkit-transform: translateY(100%);
+  transform: translateY(100%);
+  -webkit-transition: 1.7s;
+  transition: 1.7s;
+}
+.banner-left img {
+  width: 100%;
+}
+/* .banner-close {
+  position: absolute;
+  bottom: -0.25rem;
+  width: 100%;
+  font-size: 0.14rem;
+  font-family: var(--main-font);
+  color: var(--white);
+  background: transparent;
+  text-align: right;
+  text-transform: capitalize;
+  white-space: nowrap;
+  border: none;
+  -webkit-transform: translateY(100%);
+  transform: translateY(100%);
+  -webkit-transition: 0.6s;
+  transition: 0.6s;
+  -webkit-transition-delay: 0s;
+  transition-delay: 0s;
+} */
+.banner-social {
+  position: absolute;
+  bottom: -0.25rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+.banner-social__item {
+  font-size: 0.14rem;
+  font-family: var(--main-font);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--white);
+  background: transparent;
+  -webkit-transform: translateY(100%);
+  transform: translateY(100%);
+  -webkit-transition: 0.6s;
+  transition: 0.6s;
+  -webkit-transition-delay: 0s;
+  transition-delay: 0s;
+}
+
+.hero.full .banner {
+  height: calc(100vh + 0.6rem);
+  margin-top: -0.6rem;
+}
+.hero.full .banner-title {
+  -webkit-transition-delay: 0.6s;
+  transition-delay: 0.6s;
+  opacity: 1;
+}
+.hero.full .banner-left {
+  margin-bottom: 0;
+  -webkit-transform: translateY(0);
+  transform: translateY(0);
+}
+.hero.full .banner-close {
+  -webkit-transition: 0.8s;
+  transition: 0.8s;
+  -webkit-transition-delay: 1s;
+  transition-delay: 1s;
+}
+
+.mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.mirror img {
+  display: block;
+  width: 100vw;
+  max-width: none;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  -o-object-position: center;
+     object-position: center;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+}
+.mirror-item {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.mirror-img {
+  width: 100%;
+  height: 100%;
+}
+.mirror-main {
+  display: grid;
+  grid-template-columns: 9fr 9fr 4fr;
+  grid-template-rows: 100%;
+  width: 100%;
+  height: 100%;
+}
+.mirror-main .mirror-item {
+  width: calc(100% + 0.3rem);
+  margin-left: -0.3rem;
+}
+.mirror-main .mirror-item:not(:first-child) .mirror-img {
+  margin-left: 0.3rem;
+  overflow: hidden;
+}
+.mirror-main .mirror-item:not(:first-child) .mirror-img__mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.3rem;
+  -webkit-mask-image: url(https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/mask-left_new.png);
+  mask-image: url(https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/mask-left_new.png);
+  -webkit-mask-position: left;
+  mask-position: left;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 0.3rem 100vh;
+  overflow: hidden;
+  margin-left: 0;
+  z-index: 1;
+}
+.mirror-left img {
+  -o-object-position: -30vw 70%;
+     object-position: -30vw 70%;
+}
+.mirror-center img {
+  -o-object-position: -30vw 70%;
+     object-position: -30vw 70%;
+}
+.mirror-right img {
+  -o-object-position: -82vw 70%;
+     object-position: -82vw 70%;
+}
+.mirror-additional {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.mirror-light {
+  display: none;
+}
+.mirror-over {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.mirror-over__left {
+  left: 0;
+  width: 6.4rem;
+  -webkit-transform: translateX(-20%);
+  transform: translateX(-20%);
+  opacity: 0.7;
+}
+.mirror-over__left img {
+  -o-object-position: -30vw 70%;
+     object-position: -30vw 70%;
+}
+.mirror-over__center {
+  left: 47%;
+  width: 2.4rem;
+  -webkit-transform: translateX(-15%);
+  transform: translateX(-15%);
+  opacity: 0.7;
+}
+.mirror-over__center img {
+  -o-object-position: -62vw 70%;
+     object-position: -62vw 70%;
+}
+.mirror-over__right {
+  right: 1.5rem;
+  width: 3.5rem;
+  -webkit-transform: translateX(-10%);
+  transform: translateX(-10%);
+  opacity: 0.7;
+}
+.mirror-over__right img {
+  -o-object-position: -62vw 70%;
+     object-position: -62vw 70%;
+}
+.mirror-over .mirror-img:first-child {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: url(https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/mask-left_new.png);
+  mask-image: url(https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/mask-left_new.png);
+  -webkit-mask-position: left;
+  mask-position: left;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: calc(0.5rem + 1px) 100vh;
+}
+.mirror-over .mirror-img__main {
+  -webkit-clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, calc(100% - 0.5rem) 100%, 0.5rem 100%);
+          clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, calc(100% - 0.5rem) 100%, 0.5rem 100%);
+}
+.mirror-over .mirror-img:last-child {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: url(https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/mask_new.png);
+  mask-image: url(https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/mask_new.png);
+  -webkit-mask-position: right;
+  mask-position: right;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: calc(0.5rem + 1px) 100vh;
+}
+.mirror-over:not(:first-child) .mirror-img__left .mirror-light {
+  position: absolute;
+  top: 0;
+  left: -5px;
+  display: block;
+  width: 0.5rem;
+  height: 100%;
+  background: -webkit-gradient(linear, left top, right top, from(rgba(255, 255, 255, 0)), color-stop(50%, #ffffff), color-stop(70%, #ffffff), to(rgba(255, 255, 255, 0)));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 50%, #ffffff 70%, rgba(255, 255, 255, 0) 100%);
+  -webkit-filter: blur(5px);
+  filter: blur(5px);
+  -webkit-transform: translateX(-100%);
+  transform: translateX(-100%);
+}
+.mirror-over:not(:last-child) .mirror-img__right .mirror-light {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  display: block;
+  width: 0.5rem;
+  height: 100%;
+  background: -webkit-gradient(linear, left top, right top, from(rgba(255, 255, 255, 0)), color-stop(50%, #ffffff), color-stop(70%, #ffffff), to(rgba(255, 255, 255, 0)));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 50%, #ffffff 70%, rgba(255, 255, 255, 0) 100%);
+  -webkit-filter: blur(5px);
+  filter: blur(5px);
+  -webkit-transform: translateX(100%);
+  transform: translateX(100%);
+}
+.mirror-light {
+  display: none;
+}
+.mirror-filter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: -webkit-gradient(linear, right top, left top, from(red), to(transparent));
+  -webkit-mask: linear-gradient(to left, red, transparent);
+  -webkit-filter: blur(8px);
+  filter: blur(8px);
+  z-index: 1;
+}
+.mirror-wrapp.active .mirror-over {
+  -webkit-transform: none;
+  transform: none;
+}
+
+.bottom-info {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: baseline;
+  -ms-flex-align: baseline;
+  align-items: baseline;
+  -webkit-box-pack: justify;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  gap: 3.7rem;
+  width: 100%;
+  font-size: 0.14rem;
+  color: var(--white);
+  padding: 0.25rem 0.9rem 0.25rem 0.3rem;
+  overflow: hidden;
+  z-index: 1;
+}
+.bottom-info__descr {
+  width: 100%;
+  text-transform: capitalize;
+}
+.bottom-info__social {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 48.5vw;
+  margin-top: auto;
+  margin-bottom: 0;
+  -webkit-transition: 0.8s;
+  transition: 0.8s;
+  -webkit-transition-delay: 1s;
+  transition-delay: 1s;
+}
+.bottom-info__item {
+  font-size: 0.14rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--white);
+}
+.bottom-info__scroll {
+  width: 2.56rem;
+  text-transform: capitalize;
+  white-space: nowrap;
+  margin-top: auto;
+  margin-bottom: -0.25rem;
+  -webkit-transform: translateY(100%);
+  transform: translateY(100%);
+  -webkit-transition: 0.6s;
+  transition: 0.6s;
+  -webkit-transition-delay: 0s;
+  transition-delay: 0s;
+}
+.bottom-info.scroll .bottom-info__social {
+  margin-bottom: -0.25rem;
+  -webkit-transform: translateY(100%);
+  transform: translateY(100%);
+  -webkit-transition-delay: 0s;
+  transition-delay: 0s;
+}
+.bottom-info.scroll .bottom-info__scroll {
+  margin-bottom: 0;
+  -webkit-transform: translateY(0);
+  transform: translateY(0);
+  -webkit-transition: 0.8s;
+  transition: 0.8s;
+  -webkit-transition-delay: 1s;
+  transition-delay: 1s;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <header class="header">
+   <a href="#" class="header-logo">
+      <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/logo.svg" alt="">
+   </a>
+   <div class="header-menu">
+      <a href="#" class="header-item">about</a>
+      <a href="#" class="header-item">works</a>
+      <a href="#" class="header-item">blog</a>
+   </div>
+   <button class="header-burger">
+      <span></span>
+      <span></span>
+   </button>
+</header>
+
+<div class="cursor">
+   <button class="wonderland-cursor">
+     watch full series
+     <svg viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M10.1047 6.08511L11 7.05319L5.5 13L1.02459e-06 7.05319L0.895301 6.08511L4.86046 10.3723L4.86046 -1.02689e-06L6.13953 -1.01163e-06L6.13953 10.3723L10.1047 6.08511Z" fill="white"></path>
+</svg>
+
+  </button>
+</div>
+
+<main class="main">
+  <div class="smooth-wrapper">
+    <div id="smooth-content">
+      <section id="hero" class="hero">
+        <button id="close-collection" class="hero-close">Back</button>
+        <div class="wonderland">
+          <h1 class="wonderland-title">wonderland</h1>
+          <div class="wonderland-line line-stroke">
+            <div class="line-stroke__wrapp">
+              <div class="line-stroke__item line-stroke__1">
+                <div>wonderland photo collection / she lost land.</div>
+                <div>wonderland photo collection / she lost land.</div>
+                <div>wonderland photo collection / she lost land.</div>
+              </div>
+              <div class="line-stroke__item line-stroke__2">
+                <div>wonderland photo collection / she lost land.</div>
+                <div>wonderland photo collection / she lost land.</div>
+                <div>wonderland photo collection / she lost land.</div>
+              </div>
+            </div>
+          </div>
+          <div class="wonderland-descr" split-lines="">There have always been a strong connection between humanity and nature. In this photo collection. I`ve tried to show this constant and indissoluble unity between us.</div>
+          <button class="wonderland-full">watch full series</button>
+        </div>
+        <div class="banner mirror-wrapp">
+          <div class="banner-img">
+            <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+          </div>
+          <div class="mirror">
+            <div class="mirror-main">
+              <div class="mirror-item mirror-left">
+                <div class="mirror-img mirror-img__mask">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+                <div class="mirror-img">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+              </div>
+              <div class="mirror-item mirror-center">
+                <div class="mirror-img mirror-img__mask">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+                <div class="mirror-img">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+              </div>
+              <div class="mirror-item mirror-right">
+                <div class="mirror-img mirror-img__mask">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+                <div class="mirror-img">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+              </div>
+            </div>
+            <div class="mirror-additional">
+              <div class="mirror-item mirror-over mirror-over__left">
+                <div class="mirror-img mirror-img__left">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                  <div class="mirror-light"></div>
+                </div>
+                <div class="mirror-img mirror-img__main">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+                <div class="mirror-img mirror-img__right">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                  <div class="mirror-light"></div>
+                </div>
+              </div>
+              <div class="mirror-item mirror-over mirror-over__center">
+                <div class="mirror-img mirror-img__left">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                  <div class="mirror-light"></div>
+                </div>
+                <div class="mirror-img mirror-img__main">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+                <div class="mirror-img mirror-img__right">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                  <div class="mirror-light"></div>
+                </div>
+              </div>
+              <div class="mirror-item mirror-over mirror-over__right">
+                <div class="mirror-img mirror-img__left">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                  <div class="mirror-light"></div>
+                </div>
+                <div class="mirror-img mirror-img__main">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                </div>
+                <div class="mirror-img mirror-img__right">
+                  <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+                  <div class="mirror-light"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="banner-info">
+            <div class="banner-title">She.silent</div>
+            <div class="banner-left">
+              <img src="https://zajno-storage0.s3.us-west-1.amazonaws.com/dev/codepen/wonderland/banner.jpg" alt="">
+              <div class="banner-social">
+                <a href="#" class="banner-social__item">Instagram</a>
+                <a href="#" class="banner-social__item">Twitter</a>
+                <a href="#" class="banner-social__item">Facebook</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="bottom-info" class="bottom-info">
+        <div class="bottom-info__descr">1/2 series. The lost land</div>
+        <div class="bottom-info__social">
+          <a href="#" class="bottom-info__item">Instagram</a>
+          <a href="#" class="bottom-info__item">Twitter</a>
+          <a href="#" class="bottom-info__item">Facebook</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+  <script src="/runtime/bulk-01m4wq43x6ywffm3c1m770vbsp/852b7357bf0f96567822/__gsap_standard__/3.15.0/gsap.min.js"></script>
+<script src="/runtime/bulk-01m4wq43x6ywffm3c1m770vbsp/852b7357bf0f96567822/__gsap_standard__/3.15.0/SplitText.min.js"></script>
+<script src="/runtime/bulk-01m4wq43x6ywffm3c1m770vbsp/852b7357bf0f96567822/__gsap_standard__/3.15.0/ScrollTrigger.min.js"></script><script src="/runtime/bulk-01m4wq43x6ywffm3c1m770vbsp/852b7357bf0f96567822/__gsap_standard__/3.15.0/ScrollSmoother.min.js"></script>
+    <script id="rendered-js">
+// Split text by lines and chars
+new SplitText('[split-lines]', { type: 'lines', linesClass: "split-line" });
+new SplitText('[split-chars]', { type: 'lines chars', linesClass: "split-line", charsClass: "split-char" });
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('load', () => {
+    // cursor animaton
+    const cursor = document.querySelector('.cursor');
+    const banner = document.querySelector('.banner');
+
+    document.addEventListener('mousedown', function () {
+      cursor.classList.add('click');
+    });
+
+    document.addEventListener('mouseup', function () {
+      cursor.classList.remove('click');
+    });
+
+    document.addEventListener('mousemove', e => {
+      cursor.style.transform = `translate3d(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%), 0)`;
+    });
+
+    // mirror animation
+    let mirrorElements = document.querySelectorAll('.mirror-wrapp.active');
+
+    let cursorDirection = 1;
+    let cursorDirectionCurrent = 1;
+
+    function animateMirror(e) {
+      let procentLight = Math.min(Math.max((Math.floor(e.clientX / window.innerWidth * 100) - 20) * 2, 0) - 100, 0);
+
+      gsap.
+      timeline({
+        defaults: {
+          ease: "power1.out" } }).
+
+
+      to(".mirror-over", {
+        duration: 1,
+        x: e.clientX / 7,
+        stagger: e.movementX < 0 ? -0.2 : 0.2,
+        ease: "power1.out" }).
+
+      to(".mirror-over", {
+        duration: 0.5,
+        alpha: .9,
+        stagger: e.movementX < 0 ? -0.17 : 0.17,
+        ease: "power1.out" },
+      '<').
+      to(".mirror-over", {
+        duration: 0.5,
+        alpha: 1,
+        stagger: e.movementX < 0 ? -0.2 : 0.2,
+        ease: "power1.out" },
+      '<0.5').
+      to(".mirror-img__left .mirror-light", {
+        duration: 0.7,
+        x: procentLight,
+        stagger: e.movementX < 0 ? -0.1 : 0.1 },
+      '<-0.2').
+      to(".mirror-img__right .mirror-light", {
+        duration: 0.7,
+        x: -procentLight,
+        stagger: e.movementX < 0 ? -0.1 : 0.1 },
+      '<-0.2');
+    }
+
+    function setWidthMirror() {
+      mirrorElements.forEach(mirror => {
+        let widthMirror = mirror.offsetWidth + 'px';
+        mirror.querySelectorAll('img').forEach(mirrorImg => {
+          mirrorImg.style.width = widthMirror;
+        });
+      });
+    }
+
+    setWidthMirror();
+
+    // resize window
+    window.addEventListener('resize', () => {
+      setWidthMirror();
+    });
+
+    // open collection
+    banner.addEventListener('click', () => {
+      if (!document.getElementById('hero').classList.contains('full')) {
+        document.getElementById('hero').classList.add('full');
+        document.getElementById('bottom-info').classList.add('scroll');
+        cursor.classList.remove('watch');
+
+        gsap.
+        timeline({
+          defaults: {
+            ease: 'none' },
+
+          onComplete: () => {
+            document.querySelector('.hero-close').classList.add('active');
+          } }).
+
+        to(".wonderland-descr .split-line", {
+          scaleY: 0,
+          alpha: 0,
+          ease: "sine.in",
+          transformOrigin: "top",
+          duration: 0.8 },
+        '<').
+        to(".wonderland-full", {
+          scaleY: 0,
+          alpha: 0,
+          ease: "sine.in",
+          transformOrigin: "top",
+          duration: 0.8 },
+        '<').
+        to(".mirror-over", {
+          duration: 2,
+          x: 0,
+          alpha: 1,
+          ease: "power1.out" },
+        '<').
+        call(() => {
+          document.getElementById('hero').querySelector('.mirror-wrapp').classList.add('active');
+          mirrorElements = document.querySelectorAll('.mirror-wrapp.active');
+          mirrorElements.forEach(mirrorElement => {
+            mirrorElement.addEventListener('mousemove', animateMirror, true);
+          });
+        });
+      }
+    });
+
+    // close collection
+    document.querySelector('.hero-close').addEventListener('click', event => {
+      event.stopPropagation();
+      document.getElementById('hero').classList.remove('full');
+      document.getElementById('bottom-info').classList.remove('scroll');
+
+      mirrorElements.forEach(mirrorElement => {
+        mirrorElement.removeEventListener('mousemove', animateMirror, true);
+        mirrorElement.classList.remove('active');
+      });
+
+      document.querySelector('.hero-close').classList.remove('active');
+
+      gsap.
+      timeline({
+        defaults: {
+          ease: 'none' },
+
+        onComplete: () => {
+          document.getElementById('hero').querySelector('.mirror-wrapp').classList.remove('active');
+        } }).
+
+      to(".mirror-over", {
+        duration: 2,
+        x: '-10%',
+        alpha: .7,
+        overwrite: true,
+        ease: "power1.out" },
+      '<').
+      to(".wonderland-descr .split-line", {
+        scaleY: 1,
+        alpha: 1,
+        ease: "sine.in",
+        transformOrigin: "top",
+        duration: 0.5 },
+      '<+0.5').
+      to(".wonderland-full", {
+        scaleY: 1,
+        alpha: 1,
+        ease: "sine.in",
+        transformOrigin: "top",
+        duration: 0.5 },
+      '<').
+      to(".mirror-img__left .mirror-light", {
+        duration: 0.7,
+        x: '-100%',
+        stagger: 0.1 },
+      '<').
+      to(".mirror-img__right .mirror-light", {
+        duration: 0.7,
+        x: '100%',
+        stagger: 0.1 },
+      '<');
+    });
+
+    banner.addEventListener('mouseenter', () => {
+      if (!document.getElementById('hero').classList.contains('full')) {
+        cursor.classList.add('watch');
+        gsap.to(".wonderland-full", {
+          alpha: 0,
+          ease: "sine.in",
+          duration: 0.4 });
+
+      }
+    });
+
+    banner.addEventListener('mouseleave', () => {
+      cursor.classList.remove('watch');
+      gsap.to(".wonderland-full", {
+        alpha: 1,
+        ease: "sine.in",
+        duration: 0.4 });
+
+    });
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

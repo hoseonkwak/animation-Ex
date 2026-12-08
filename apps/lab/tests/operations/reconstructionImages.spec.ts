@@ -24,4 +24,24 @@ describe('재구성 샘플 이미지의 제한된 교체', () => {
       'UNSUPPORTED_RECONSTRUCTION_IMAGE',
     )
   })
+  it('새 placeholder 방식만 URL의 실제 비율을 쓰고 기존 패키지는 유지한다', () => {
+    for (const [url, width, height] of [
+      ['https://picsum.photos/id/237/200/300', 200, 300],
+      ['https://picsum.photos/seed/demo/320/240', 320, 240],
+      ['https://placehold.co/640x360/png', 640, 360],
+      ['https://i.pravatar.cc/120', 120, 120],
+    ] as const) {
+      expect(reconstructionImage(url, 'sized-placeholder-v2').bytes.toString()).toContain(
+        'width="' + width + '" height="' + height + '"',
+      )
+    }
+    const url = 'https://picsum.photos/200/300'
+    expect(reconstructionImage(url, 'landscape-v1').bytes.toString()).toContain(
+      'width="900" height="600"',
+    )
+    expect(() =>
+      reconstructionImage('https://picsum.photos.evil.test/200/300', 'sized-placeholder-v2'),
+    ).toThrow()
+    expect(() => reconstructionImage(url, 'unknown')).toThrow('UNSUPPORTED_SAMPLE_GENERATOR')
+  })
 })

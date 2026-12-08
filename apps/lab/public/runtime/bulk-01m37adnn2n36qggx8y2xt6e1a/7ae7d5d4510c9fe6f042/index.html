@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37adnn2n36qggx8y2xt6e1a/7ae7d5d4510c9fe6f042/index.html"><!-- Source and license: /runtime/bulk-01m37adnn2n36qggx8y2xt6e1a/7ae7d5d4510c9fe6f042/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>3D Card Hover</title>
+
+    <link rel="canonical" href="https://codepen.io/gayane-gasparyan/pen/wvxewXO">
+  
+  
+  
+  
+<style>
+:root {
+  --card-height: 300px;
+  --card-width: calc(var(--card-height) / 1.5);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #191c29;
+}
+.card {
+  width: var(--card-width);
+  height: var(--card-height);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 36px;
+  perspective: 2500px;
+  margin: 0 50px;
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wrapper {
+  transition: all 0.5s;
+  position: absolute;
+  width: 100%;
+  z-index: -1;
+}
+
+.card:hover .wrapper {
+  transform: perspective(900px) translateY(-5%) rotateX(25deg) translateZ(0);
+  box-shadow: 2px 35px 32px -8px rgba(0, 0, 0, 0.75);
+  -webkit-box-shadow: 2px 35px 32px -8px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 2px 35px 32px -8px rgba(0, 0, 0, 0.75);
+}
+
+.wrapper::before,
+.wrapper::after {
+  content: "";
+  opacity: 0;
+  width: 100%;
+  height: 80px;
+  transition: all 0.5s;
+  position: absolute;
+  left: 0;
+}
+.wrapper::before {
+  top: 0;
+  height: 100%;
+  background-image: linear-gradient(
+    to top,
+    transparent 46%,
+    rgba(12, 13, 19, 0.5) 68%,
+    rgba(12, 13, 19) 97%
+  );
+}
+.wrapper::after {
+  bottom: 0;
+  opacity: 1;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 46%,
+    rgba(12, 13, 19, 0.5) 68%,
+    rgba(12, 13, 19) 97%
+  );
+}
+
+.card:hover .wrapper::before,
+.wrapper::after {
+  opacity: 1;
+}
+
+.card:hover .wrapper::after {
+  height: 120px;
+}
+.title {
+  width: 100%;
+  transition: transform 0.5s;
+}
+.card:hover .title {
+  transform: translate3d(0%, -50px, 100px);
+}
+
+.character {
+  width: 100%;
+  opacity: 0;
+  transition: all 0.5s;
+  position: absolute;
+  z-index: -1;
+}
+
+.card:hover .character {
+  opacity: 1;
+  transform: translate3d(0%, -30%, 100px);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style><script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <a href="https://www.mythrillfiction.com/the-dark-rider" alt="Mythrill" target="_blank">
+  <div class="card">
+    <div class="wrapper">
+      <img src="https://ggayane.github.io/css-experiments/cards/dark_rider-cover.jpg" class="cover-image">
+    </div>
+    <img src="https://ggayane.github.io/css-experiments/cards/dark_rider-title.png" class="title">
+    <img src="https://ggayane.github.io/css-experiments/cards/dark_rider-character.webp" class="character">
+  </div>
+</a>
+
+<a href="https://www.mythrillfiction.com/force-mage" alt="Mythrill" target="_blank">
+  <div class="card">
+    <div class="wrapper">
+      <img src="https://ggayane.github.io/css-experiments/cards/force_mage-cover.jpg" class="cover-image">
+    </div>
+    <img src="https://ggayane.github.io/css-experiments/cards/force_mage-title.png" class="title">
+    <img src="https://ggayane.github.io/css-experiments/cards/force_mage-character.webp" class="character">
+  </div>
+</a>
+  
+  
+  
+
+
+
+</body></html>

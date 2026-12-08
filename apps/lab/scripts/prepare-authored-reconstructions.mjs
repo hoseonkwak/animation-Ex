@@ -19,7 +19,8 @@ export async function prepareAuthoredReconstructions({ root, stage, plans }) {
       if (!['/index.html', '/main.css', '/main.js'].includes(file.path))
         throw new Error('INVALID_AUTHORED_FILE')
       const bytes = await readFile(path.join(sourceDirectory, file.path))
-      if (hash(bytes) !== file.sha256) throw new Error('AUTHORED_SOURCE_HASH_MISMATCH')
+      if (hash(bytes) !== file.sha256)
+        throw new Error('AUTHORED_SOURCE_HASH_MISMATCH: ' + plan.slug + file.path)
       files.push({ ...file, bytes })
     }
     if (files.length !== 3 || new Set(files.map((file) => file.path)).size !== 3)

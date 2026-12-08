@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36encnrnr3w2c1ra9p68snh/d4922b8da877de7959d0/index.html"><!-- Source and license: /runtime/bulk-01m36encnrnr3w2c1ra9p68snh/d4922b8da877de7959d0/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Preview slider</title>
+
+    <link rel="canonical" href="https://codepen.io/karlovidek/pen/reemvP">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/jquery.slick/1.5.9/slick.css">
+  
+<style>
+.slider-wraper {
+  width: 100vw;
+  height: 100vh;
+}
+
+.slider--item {
+  width: 100vw;
+  height: 100vh;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.slick-slide {
+  position: relative;
+  outline: none;
+  z-index: 1;
+}
+.slick-slide.slick-current {
+  z-index: 2;
+}
+
+.slick-arrow {
+  position: absolute;
+  width: 150px;
+  top: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background-color: rgba(255, 255, 255, 0);
+  text-indent: -9999px;
+  z-index: 999;
+  cursor: pointer;
+}
+.slick-arrow:before {
+  content: "";
+  position: absolute;
+  display: block;
+  width: 42px;
+  height: 42px;
+  top: 50%;
+  margin-top: -21px;
+  -webkit-transition: all, 0.3s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -khtml-transition: all, 0.3s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -moz-transition: all, 0.3s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -ms-transition: all, 0.3s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -o-transition: all, 0.3s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  transition: all, 0.3s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+}
+.slick-arrow:after {
+  content: "";
+  position: absolute;
+  display: block;
+  height: 2px;
+  width: 160px;
+  top: 50%;
+  background-color: white;
+  -webkit-transition: all, 0.4s 0.1s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -khtml-transition: all, 0.4s 0.1s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -moz-transition: all, 0.4s 0.1s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -ms-transition: all, 0.4s 0.1s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  -o-transition: all, 0.4s 0.1s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  transition: all, 0.4s 0.1s, cubic-bezier(0.55, 0, 0.1, 1) 1s ease-in-out;
+  opacity: 0;
+}
+.slick-arrow.slick-prev {
+  left: 0;
+}
+.slick-arrow.slick-prev:before {
+  border-top: 2px solid white;
+  border-left: 2px solid white;
+  left: 50px;
+  -webkit-transform: rotate(-45deg);
+  -khtml-transform: rotate(-45deg);
+  -moz-transform: rotate(-45deg);
+  -ms-transform: rotate(-45deg);
+  -o-transform: rotate(-45deg);
+  transform: rotate(-45deg);
+}
+.slick-arrow.slick-prev:after {
+  left: 300px;
+}
+.slick-arrow.slick-prev:hover:before {
+  left: 120px;
+}
+.slick-arrow.slick-prev:hover:after {
+  left: 113px;
+  opacity: 1;
+  width: 80px;
+}
+.slick-arrow.slick-next {
+  right: 0;
+}
+.slick-arrow.slick-next:before {
+  border-bottom: 2px solid white;
+  border-right: 2px solid white;
+  right: 50px;
+  -webkit-transform: rotate(-45deg);
+  -khtml-transform: rotate(-45deg);
+  -moz-transform: rotate(-45deg);
+  -ms-transform: rotate(-45deg);
+  -o-transform: rotate(-45deg);
+  transform: rotate(-45deg);
+}
+.slick-arrow.slick-next:after {
+  right: 300px;
+}
+.slick-arrow.slick-next:hover:before {
+  right: 120px;
+}
+.slick-arrow.slick-next:hover:after {
+  right: 113px;
+  opacity: 1;
+  width: 80px;
+}
+
+.slick-dots {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  position: absolute;
+  bottom: 30px;
+  text-align: center;
+}
+.slick-dots li {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 6px;
+}
+.slick-dots li.slick-active button {
+  background-color: white;
+  height: 14px;
+  width: 14px;
+}
+.slick-dots li.slick-active button:hover {
+  background-color: white;
+}
+.slick-dots li button {
+  outline: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid white;
+  background-color: rgba(255, 255, 255, 0);
+  text-indent: -9999px;
+  border-radius: 100%;
+  cursor: pointer;
+  -webkit-transition: all, 0.2s, ease-in 1s ease-in-out;
+  -khtml-transition: all, 0.2s, ease-in 1s ease-in-out;
+  -moz-transition: all, 0.2s, ease-in 1s ease-in-out;
+  -ms-transition: all, 0.2s, ease-in 1s ease-in-out;
+  -o-transition: all, 0.2s, ease-in 1s ease-in-out;
+  transition: all, 0.2s, ease-in 1s ease-in-out;
+}
+.slick-dots li button:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <div class="slider-wrapper">
+  <div class="slider">
+    <div class="slider--item" style="background-image: url(/runtime/bulk-01m36encnrnr3w2c1ra9p68snh/d4922b8da877de7959d0/reconstructed-images/51f0deb4332f714d9a90.svg)">
+    </div>
+    <div class="slider--item" style="background-image: url(/runtime/bulk-01m36encnrnr3w2c1ra9p68snh/d4922b8da877de7959d0/reconstructed-images/0b0ee5b571eb77dec463.svg)">
+    </div>
+    <div class="slider--item" style="background-image: url(/runtime/bulk-01m36encnrnr3w2c1ra9p68snh/d4922b8da877de7959d0/reconstructed-images/ea8d6bf47ac7fc3a52ca.svg)">
+      
+    </div>
+    <div class="slider--item" style="background-image: url(/runtime/bulk-01m36encnrnr3w2c1ra9p68snh/d4922b8da877de7959d0/reconstructed-images/f9105c2ff9b8d98e5c2f.svg)">
+    </div>
+  </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/jquery.slick/1.5.9/slick.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.2/TweenMax.min.js"></script>
+    <script id="rendered-js">
+var $slider = $('.slider');
+
+var $slickTrack = $('.slick-track');
+var $slickCurrent = $('.slick-current');
+
+var slideDuration = 900;
+
+//RESET ANIMATIONS
+// On init slide change
+$slider.on('init', function (slick) {
+  TweenMax.to($('.slick-track'), 0.9, {
+    marginLeft: 0 });
+
+  TweenMax.to($('.slick-active'), 0.9, {
+    x: 0,
+    zIndex: 2 });
+
+});
+// On before slide change
+$slider.on('beforeChange', function (event, slick, currentSlide, nextSlide) {
+  TweenMax.to($('.slick-track'), 0.9, {
+    marginLeft: 0 });
+
+  TweenMax.to($('.slick-active'), 0.9, {
+    x: 0 });
+
+});
+
+// On after slide change
+$slider.on('afterChange', function (event, slick, currentSlide) {
+  TweenMax.to($('.slick-track'), 0.9, {
+    marginLeft: 0 });
+
+  $('.slick-slide').css('z-index', '1');
+  TweenMax.to($('.slick-active'), 0.9, {
+    x: 0,
+    zIndex: 2 });
+
+});
+
+//SLICK INIT
+$slider.slick({
+  speed: slideDuration,
+  dots: true,
+  waitForAnimate: true,
+  useTransform: true,
+  cssEase: 'cubic-bezier(0.455, 0.030, 0.130, 1.000)' });
+
+
+//PREV
+$('.slick-prev').on('mouseenter', function () {
+  TweenMax.to($('.slick-track'), 0.6, {
+    marginLeft: "180px",
+    ease: Quad.easeOut });
+
+  TweenMax.to($('.slick-current'), 0.6, {
+    x: -100,
+    ease: Quad.easeOut });
+
+});
+
+$('.slick-prev').on('mouseleave', function () {
+  TweenMax.to($('.slick-track'), 0.4, {
+    marginLeft: 0,
+    ease: Sine.easeInOut });
+
+  TweenMax.to($('.slick-current'), 0.4, {
+    x: 0,
+    ease: Sine.easeInOut });
+
+});
+
+//NEXT
+$('.slick-next').on('mouseenter', function () {
+
+  TweenMax.to($('.slick-track'), 0.6, {
+    marginLeft: "-180px",
+    ease: Quad.easeOut });
+
+  TweenMax.to($('.slick-current'), 0.6, {
+    x: 100,
+    ease: Quad.easeOut });
+
+});
+
+$('.slick-next').on('mouseleave', function () {
+  TweenMax.to($('.slick-track'), 0.4, {
+    marginLeft: 0,
+    ease: Quad.easeInOut });
+
+  TweenMax.to($('.slick-current'), 0.4, {
+    x: 0,
+    ease: Quad.easeInOut });
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

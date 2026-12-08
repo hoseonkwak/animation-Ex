@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m379xa0nq0gm8nyanc8hrz48/1c30ddfcb2792bd2f972/index.html"><!-- Source and license: /runtime/bulk-01m379xa0nq0gm8nyanc8hrz48/1c30ddfcb2792bd2f972/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>loader #1</title>
+
+    <link rel="canonical" href="https://codepen.io/SofiaSergio/pen/OOrEgr">
+  
+  
+  
+  
+<style>
+body {
+  background-color: #292929;
+}
+.container {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.circle-container {
+  width: 400px;
+  height: 160px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.circle-container:after {
+  content: "";
+  width: 20px;
+  height: 5px;
+  position: absolute;
+  background-color: black;
+  border-radius: 50%;
+  bottom: 0;
+  left: 50%;
+  animation: shadow 2s linear infinite;
+  opacity: 0.6;
+  filter: blur(2.5px);  
+}
+.circle-container:nth-child(2):after {
+  animation-delay: -0.3s;
+}
+.circle-container:nth-child(3):after {
+  animation-delay: -0.6s;
+}
+.circle {
+  width: 15px;
+  height: 15px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-color: yellowgreen;
+  border-radius: 50%;  
+  animation: anim 2s linear infinite;
+}
+.circle-container:nth-child(2) .circle{
+  animation-delay: -0.3s;
+}
+.circle-container:nth-child(3) .circle{
+  animation-delay: -0.6s;
+}
+@keyframes anim {
+  0% {
+    transform-origin: 400% 50%;
+    transform: rotate(0deg);
+  }
+  50% {
+    transform-origin: 400% 50%;
+    transform: rotate(360deg);
+  }
+  50.1% {
+    transform-origin: -300% 50%;
+    transform: rotate(0deg);
+  }
+  100% {
+    transform-origin: -300% 50%;
+    transform: rotate(-360deg);
+  }
+}
+@keyframes shadow {
+  0% {}
+  12.5% {
+    transform: translate(50px) scale(0.5);
+  }
+  25% {
+    transform: translate(110px);
+  }
+  37.5% {
+    transform: translate(50px) scale(1.4);
+  }
+  50% {
+    transform: translate(0);
+  }
+  62.5% {
+    transform: translate(-50px) scale(0.5);
+  }
+  75% {
+    transform: translate(-110px);
+  }
+  87.5% {
+    transform: translate(-50px) scale(1.4);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+
+#link {
+  bottom: 20px;
+  color: #fff;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#link p {font-size: 20px; margin: 0; margin-left: 5px;}
+#link:hover {opacity: 1;}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style><script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <div class="container">
+  <div class="circle-container">
+    <div class="circle"></div>
+  </div>
+  <div class="circle-container">
+    <div class="circle"></div>
+  </div>
+  <div class="circle-container">
+    <div class="circle"></div>
+  </div>  
+</div>
+
+<a href="https://codepen.io/SofiaSergio/" target="_blank">
+  <div id="link">
+    <i class="fab fa-codepen"></i>
+    <p>watch other pens</p>
+  </div>
+</a>
+  <script src="https://use.fontawesome.com/releases/v5.0.6/js/all.js"></script>
+  
+  
+
+
+
+</body></html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36eamzmgjj7bytadg26b5cs/f2626a9d429056cced4f/index.html"><!-- Source and license: /runtime/bulk-01m36eamzmgjj7bytadg26b5cs/f2626a9d429056cced4f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Minimal vanilla-js hover Carousel</title>
+
+    <link rel="canonical" href="https://codepen.io/vsync/pen/YzZBWa">
+  
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/reset-2.0.min.css">
+
+  
+  
+<style>
+@charset "UTF-8";
+.carousel {
+  display: block;
+  font-size: 0;
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  background: white;
+  transform: translateZ(0);
+  height: 200px;
+  -webkit-overflow-scrolling: touch;
+  /* for tablets */
+}
+.touch .carousel {
+  overflow: auto;
+}
+.carousel[data-at*=left] > .wrap::before {
+  opacity: 1;
+  text-indent: -50px;
+}
+.carousel[data-at*=right] > .wrap::after {
+  opacity: 1;
+  text-indent: -50px;
+}
+.carousel::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  bottom: -4px;
+  left: 0;
+  background: #D82B6A;
+  height: 4px;
+  border-radius: 4px;
+  opacity: 0;
+  width: var(--scrollWidth, 0);
+  left: var(--scrollLleft, 0);
+  transition: opacity 0.2s, bottom 0.2s;
+}
+.carousel:hover::after {
+  opacity: 1;
+  bottom: -10px;
+}
+.carousel > .wrap {
+  overflow: hidden;
+  border-radius: 4px;
+}
+.carousel > .wrap::before, .carousel > .wrap::after {
+  content: "‹";
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 50px;
+  font-size: 80px;
+  text-indent: -30px;
+  line-height: 200px;
+  font-family: monospace;
+  color: #555;
+  font-weight: bold;
+  border-radius: 8px;
+  pointer-events: none;
+  transition: 0.2s ease-out;
+  background: linear-gradient(to right, white 20%, transparent);
+}
+.carousel > .wrap::after {
+  transform: rotate(180deg);
+  left: auto;
+  right: 0;
+}
+.carousel > .wrap > ul {
+  list-style: none;
+  white-space: nowrap;
+  height: 200px;
+}
+.carousel > .wrap > ul > li {
+  display: inline-block;
+  vertical-align: middle;
+  height: 100%;
+  margin: 0 0 0 5px;
+  position: relative;
+  overflow: hidden;
+  transition: 0.25s ease-out;
+}
+.carousel > .wrap > ul > li:first-child {
+  margin: 0;
+}
+.carousel > .wrap > ul > li > img {
+  display: block;
+  height: 100%;
+  margin: auto;
+  vertical-align: bottom;
+  position: relative;
+  z-index: 1;
+  transition: 1s ease;
+}
+
+body {
+  background: #EEE;
+}
+
+.carousel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  max-width: 900px;
+  min-width: 550px;
+  margin: auto;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="mobile-horizontal-pan-v1">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style><script data-motion-layout="fit-design-canvas-v1">(function fitDesignCanvas() {
+  const html = document.documentElement
+  const body = document.body
+  if (!body) {
+    addEventListener('DOMContentLoaded', fitDesignCanvas, { once: true })
+    return
+  }
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'transform',
+    'translate',
+    'margin-left',
+    'margin-right',
+  ]
+  const original = new Map(
+    [html, body].map((element) => [
+      element,
+      properties.map((property) => [
+        property,
+        element.style.getPropertyValue(property),
+        element.style.getPropertyPriority(property),
+      ]),
+    ]),
+  )
+  let pending = false
+  const fit = () => {
+    pending = false
+    for (const [element, values] of original) {
+      for (const [property, value, priority] of values) {
+        if (value) element.style.setProperty(property, value, priority)
+        else element.style.removeProperty(property)
+      }
+    }
+    delete html.dataset.motionCanvasFit
+    if (innerWidth > 640) return
+    const visibleBounds = () => {
+      const bounds = [...body.querySelectorAll('*')]
+        .filter((element) => !['SCRIPT', 'STYLE', 'LINK', 'META'].includes(element.tagName))
+        .map((element) => ({
+          element,
+          rect: element.getBoundingClientRect(),
+          style: getComputedStyle(element),
+        }))
+        .filter(
+          ({ rect, style }) =>
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden',
+        )
+      return {
+        left: Math.min(0, ...bounds.map(({ rect }) => rect.left)),
+        right: Math.max(innerWidth, ...bounds.map(({ rect }) => rect.right)),
+      }
+    }
+    const before = visibleBounds()
+    if (html.scrollWidth <= innerWidth + 2) return
+    const width = Math.ceil(Math.max(innerWidth, html.scrollWidth, before.right - before.left))
+    // Keep extremely large/unmeasurable scenes held for a source-specific repair.
+    if (!Number.isFinite(width) || width > 4096 || width < 1) return
+    let ratio = Math.min(1, (innerWidth - 2) / width)
+    html.style.setProperty('width', width + 'px', 'important')
+    html.style.setProperty('min-width', '0', 'important')
+    html.style.setProperty('max-width', 'none', 'important')
+    html.style.setProperty('zoom', String(ratio), 'important')
+    body.style.setProperty('width', width + 'px', 'important')
+    body.style.setProperty('min-width', '0', 'important')
+    body.style.setProperty('max-width', 'none', 'important')
+    body.style.setProperty('min-height', Math.ceil(innerHeight / ratio) + 'px', 'important')
+    // A containing block preserves fixed-position artwork inside the fitted scene.
+    if (getComputedStyle(body).transform === 'none')
+      body.style.setProperty('transform', 'translateZ(0)')
+    body.style.setProperty('margin-left', '0')
+    body.style.setProperty('margin-right', '0')
+    for (let iteration = 0; iteration < 4; iteration++) {
+      const after = visibleBounds()
+      if (after.left < -1) {
+        const shift = Number.parseFloat(body.style.translate) || 0
+        body.style.setProperty('translate', shift - after.left / ratio + 'px 0')
+      }
+      const extent = after.right - Math.min(0, after.left)
+      if (extent <= innerWidth + 1) break
+      ratio *= (innerWidth - 2) / extent
+      html.style.setProperty('zoom', String(ratio), 'important')
+    }
+    html.dataset.motionCanvasFit = JSON.stringify({
+      strategy: 'fit-design-canvas-v1',
+      width,
+      ratio,
+    })
+  }
+  const schedule = () => {
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+})()</script></head>
+
+<body translate="no">
+  <div class="carousel">
+  <div class="wrap">
+    <ul>
+      <li> <img src="https://cdn.pixabay.com/photo/2016/10/13/00/03/girl-1736419__340.jpg"></li>
+      <li> <img src="https://img.freepik.com/free-photo/young-sexy-woman-black-lingerie-posing-bed_273443-2462.jpg"></li>
+      <li> <img src="https://cdn.pixabay.com/photo/2018/03/06/22/57/portrait-3204843_1280.jpg"></li>
+      <li> <img src="https://cdn.pixabay.com/photo/2024/04/14/03/38/woman-8694743_960_720.png"></li>
+      <li> <img src="https://img.freepik.com/free-photo/fashion-portrait-young-rich-stylish-european-woman-black-trendy-swimsuit-sunglasses-lace-cape-outside-villa-tropical-background-sunset-warm-light_343596-3686.jpg"></li>
+      <li> <img src="https://cdn.pixabay.com/photo/2017/09/21/07/47/girl-2771001__340.jpg"></li>
+      <li> <img src="https://cdn.pixabay.com/photo/2018/03/12/12/32/woman-3219507__340.jpg"></li>
+      <li> <img src="https://img.freepik.com/free-photo/pretty-young-woman-outdoor_624325-3094.jpg"></li>
+    </ul>
+  </div>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script id="rendered-js">
+// Hover-Carousel component
+// By Yair Even-Or
+// written in jQuery 2013 -> refactored to vanilla 2020
+// https://github.com/yairEO/hover-carousel
+
+function HoverCarousel(elm, settings) {
+  this.DOM = {
+    scope: elm,
+    wrap: elm.querySelector('ul').parentNode };
+
+
+  this.settings = {
+    sensitivity: 2,
+    ...settings };
+
+
+  this.containerWidth = 0;
+  this.scrollWidth = 0;
+  this.posFromLeft = 0; // Stripe position from the left of the screen
+  this.stripePos = 0; // When relative mouse position inside the thumbs stripe
+  this.animated = null;
+  this.callbacks = {};
+
+  this.init();
+}
+
+HoverCarousel.prototype = {
+  init() {
+    this.bind();
+  },
+
+  destroy() {
+    this.DOM.scope.removeEventListener('mouseenter', this.callbacks.onMouseEnter);
+    this.DOM.scope.removeEventListener('mousemove', this.callbacks.onMouseMove);
+  },
+
+  bind() {
+    this.callbacks.onMouseEnter = this.onMouseEnter.bind(this);
+    this.callbacks.onMouseMove = e => {
+      if (this.mouseMoveRAF)
+      cancelAnimationFrame(this.mouseMoveRAF);
+
+      this.mouseMoveRAF = requestAnimationFrame(this.onMouseMove.bind(this, e));
+    };
+
+    this.DOM.scope.addEventListener('mouseenter', this.callbacks.onMouseEnter);
+    this.DOM.scope.addEventListener('mousemove', this.callbacks.onMouseMove);
+  },
+
+  // calculate the thumbs container width
+  onMouseEnter(e) {
+    this.nextMore = this.prevMore = false; // reset
+
+    this.containerWidth = this.DOM.wrap.clientWidth;
+    this.scrollWidth = this.DOM.wrap.scrollWidth;
+    // padding in percentage of the area which the mouse movement affects
+    this.padding = 0.2 * this.containerWidth;
+    this.posFromLeft = this.DOM.wrap.getBoundingClientRect().left;
+    var stripePos = e.pageX - this.padding - this.posFromLeft;
+    this.pos = stripePos / (this.containerWidth - this.padding * 2);
+    this.scrollPos = (this.scrollWidth - this.containerWidth) * this.pos;
+
+    // temporary add smoothness to the scroll 
+    this.DOM.wrap.style.scrollBehavior = 'smooth';
+
+    if (this.scrollPos < 0)
+    this.scrollPos = 0;
+
+    if (this.scrollPos > this.scrollWidth - this.containerWidth)
+    this.scrollPos = this.scrollWidth - this.containerWidth;
+
+    this.DOM.wrap.scrollLeft = this.scrollPos;
+    this.DOM.scope.style.setProperty('--scrollWidth', this.containerWidth / this.scrollWidth * 100 + '%');
+    this.DOM.scope.style.setProperty('--scrollLleft', this.scrollPos / this.scrollWidth * 100 + '%');
+
+    // lock UI until mouse-enter scroll is finihsed, after aprox 200ms
+    clearTimeout(this.animated);
+    this.animated = setTimeout(() => {
+      this.animated = null;
+      this.DOM.wrap.style.scrollBehavior = 'auto';
+    }, 200);
+
+    return this;
+  },
+
+  // move the stripe left or right according to mouse position
+  onMouseMove(e) {
+    // don't move anything until inital movement on 'mouseenter' has finished
+    if (this.animated) return;
+
+    this.ratio = this.scrollWidth / this.containerWidth;
+
+    // the mouse X position, "normalized" to the carousel position
+    var stripePos = e.pageX - this.padding - this.posFromLeft;
+
+    if (stripePos < 0)
+    stripePos = 0;
+
+    // calculated position between 0 to 1
+    this.pos = stripePos / (this.containerWidth - this.padding * 2);
+
+    // calculate the percentage of the mouse position within the carousel
+    this.scrollPos = (this.scrollWidth - this.containerWidth) * this.pos;
+
+    this.DOM.wrap.scrollLeft = this.scrollPos;
+
+    // update scrollbar
+    if (this.scrollPos < this.scrollWidth - this.containerWidth)
+    this.DOM.scope.style.setProperty('--scrollLleft', this.scrollPos / this.scrollWidth * 100 + '%');
+
+    // check if element has reached an edge
+    this.prevMore = this.DOM.wrap.scrollLeft > 0;
+    this.nextMore = this.scrollWidth - this.containerWidth - this.DOM.wrap.scrollLeft > 5;
+
+    this.DOM.scope.setAttribute('data-at',
+    (this.prevMore ? 'left ' : ' ') + (
+    this.nextMore ? 'right' : ''));
+
+  } };
+
+
+var carouselElm = document.querySelector('.carousel');
+new HoverCarousel(carouselElm);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
