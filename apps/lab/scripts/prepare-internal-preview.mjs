@@ -600,6 +600,8 @@ if (reconstructionMode) {
     'IMAGES_SECOND',
     'PERSPECTIVE',
     'IMAGES_THIRD',
+    'IMAGES_NAV',
+    'IMAGES_LAST_TWO',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(

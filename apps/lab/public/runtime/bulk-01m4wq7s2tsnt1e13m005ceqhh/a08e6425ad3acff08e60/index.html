@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq7s2tsnt1e13m005ceqhh/a08e6425ad3acff08e60/"><!-- Source and license: /runtime/bulk-01m4wq7s2tsnt1e13m005ceqhh/a08e6425ad3acff08e60/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP Flip: Card Sorting</title>
+
+    <link rel="canonical" href="https://codepen.io/cmalven/pen/eYdbvgN">
+  
+  
+
+  
+  
+<style>
+:root {
+  --background-color: #fff;
+  --selection-color: ;
+}
+
+html,
+body {
+  min-height: 100vh;
+  background-color: var(--background-color);
+}
+
+html {
+  font-size: 62.5%;
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+::-moz-selection {
+  background: var(--selection-color);
+  color: white;
+  text-shadow: none;
+}
+
+::selection {
+  background: var(--selection-color);
+  color: white;
+  text-shadow: none;
+}
+
+:root {
+  --background-color: #a009ff;
+}
+
+body {
+  overflow: hidden;
+}
+
+.wrapper {
+  width: 80%;
+  max-width: 500px;
+  display: grid;
+  grid-gap: 20px;
+  margin: auto 0;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.card {
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: white;
+  grid-column: span 3;
+  box-shadow: 0 2.8px 2.2px rgba(0, 0, 0, 0.017), 0 6.7px 5.3px rgba(0, 0, 0, 0.024), 0 12.5px 10px rgba(0, 0, 0, 0.03), 0 22.3px 17.9px rgba(0, 0, 0, 0.036), 0 41.8px 33.4px rgba(0, 0, 0, 0.043), 0 100px 80px rgba(0, 0, 0, 0.06);
+  height: 150px;
+  padding: 20px;
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+  position: relative;
+}
+.card:after {
+  content: "";
+  display: block;
+  width: 50px;
+  height: 50px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: contain;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  transition: 0.3s;
+  transition-property: opacity, transform;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.card__heading,
+.card__text {
+  height: 15px;
+  width: 100%;
+  border-radius: 4px;
+  background-color: var(--background-color);
+}
+
+.card__heading {
+  opacity: 0.1;
+  width: 50%;
+}
+
+.card__text {
+  opacity: 0.2;
+  margin-top: 10px;
+}
+
+.card.is-active {
+  grid-row: 1;
+  grid-column: 1/span 6;
+  height: 200px;
+  order: 0;
+}
+.card.is-active:after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card.is-inactive {
+  grid-column: span 2;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}.card:after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2250%22%20height%3D%2250%22%20viewBox%3D%220%200%2050%2050%22%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2225%22%20r%3D%2222%22%20fill%3D%22%237254c9%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2220%22%20r%3D%222%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M14%2029q11%2014%2022%200%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")}@media(max-width:500px){.card{padding:12px}.wrapper{width:90%;grid-gap:10px}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="wrapper">
+  <div class="card">
+    <div class="card__heading"></div>
+    <div class="card__text"></div>
+  </div>
+  <div class="card">
+    <div class="card__heading"></div>
+    <div class="card__text"></div>
+  </div>
+  <div class="card">
+    <div class="card__heading"></div>
+    <div class="card__text"></div>
+  </div>
+  <div class="card">
+    <div class="card__heading"></div>
+    <div class="card__text"></div>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m4wq7s2tsnt1e13m005ceqhh/a08e6425ad3acff08e60/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m4wq7s2tsnt1e13m005ceqhh/a08e6425ad3acff08e60/__gsap_vendor__/Flip.min.js"></script>
+
+    <script id="rendered-js">
+gsap.registerPlugin(Flip);
+
+const activeClass = "is-active";
+const inactiveClass = "is-inactive";
+const cards = document.querySelectorAll(".card");
+
+cards.forEach((card, idx) => {
+  card.addEventListener("click", () => {
+    const state = Flip.getState(cards);
+    const isCardActive = card.classList.contains(activeClass);
+
+    cards.forEach((otherCard, otherIdx) => {
+      otherCard.classList.remove(activeClass);
+      otherCard.classList.remove(inactiveClass);
+      if (!isCardActive && idx !== otherIdx)
+      otherCard.classList.add(inactiveClass);
+    });
+
+    if (!isCardActive) {
+      card.classList.add(activeClass);
+    }
+
+    Flip.from(state, {
+      duration: 1,
+      ease: "expo.out",
+      absolute: true });
+
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

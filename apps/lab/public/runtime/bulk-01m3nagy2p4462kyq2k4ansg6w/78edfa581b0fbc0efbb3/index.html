@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3nagy2p4462kyq2k4ansg6w/78edfa581b0fbc0efbb3/"><!-- Source and license: /runtime/bulk-01m3nagy2p4462kyq2k4ansg6w/78edfa581b0fbc0efbb3/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Download Animation (SVG)</title>
+
+    <link rel="canonical" href="https://codepen.io/suez/pen/MjjYOR">
+  
+  
+  
+  
+<style>
+*, *:before, *:after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #006cc7;
+  font-family: "Roboto", Helvetica, Arial, sans-serif;
+}
+
+.dl-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 250px;
+  padding: 20px;
+  margin-left: -180px;
+  margin-top: -125px;
+}
+
+.dl-svg {
+  overflow: visible;
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+}
+.dl-svg:not(.s--animating) {
+  cursor: pointer;
+}
+.dl-svg path {
+  fill: none;
+  stroke-width: 6px;
+  stroke-linecap: round;
+}
+.dl-svg__circle {
+  stroke: #4c99d9;
+}
+.dl-svg__arrow {
+  stroke: #fff;
+}
+.dl-svg__rotater {
+  stroke: #fff;
+  opacity: 0;
+}
+.dl-svg__triangle {
+  stroke: #fff;
+  opacity: 0;
+}
+.dl-svg__triangle-piece {
+  stroke: #fff;
+  opacity: 0;
+}
+.dl-svg__progress-plc {
+  stroke: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+}
+.dl-svg__progress, .dl-svg__progress-vert, .dl-svg__checkmark {
+  stroke: #fff;
+  opacity: 0;
+}
+
+.dl-status {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: absolute;
+  left: 0;
+  top: 90px;
+  width: 100%;
+  color: #4c99d9;
+  opacity: 0;
+  transition: 0.6s;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+.dl-status.s--active {
+  opacity: 1;
+  transform: scale(1);
+}
+.dl-status__numbers {
+  width: 95px;
+  line-height: 1;
+  font-size: 55px;
+  font-weight: bold;
+  text-align: center;
+  transition: 0.3s;
+}
+.dl-status.s--active .dl-status__numbers {
+  color: #fff;
+}
+.dl-status__perc {
+  font-size: 25px;
+}
+
+.dl-reset {
+  position: absolute;
+  left: 50%;
+  top: 110%;
+  width: 140px;
+  height: 50px;
+  margin-left: -70px;
+  font-size: 24px;
+  text-transform: uppercase;
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 4px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+}
+.dl-reset.s--visible {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.particles {
+  position: absolute;
+  height: 1px;
+}
+.particles__p {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  transition: all 0.6s;
+}
+.particles__p:before, .particles__p:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: inherit;
+  transition: all 0.6s;
+}
+.particles__p:nth-child(1) {
+  left: 5%;
+  transform: translate(-0.5px, 0.5px);
+}
+.particles__p:nth-child(1):before {
+  transform: rotate(219deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(1):before {
+  transform: rotate(219deg) translateX(15px);
+}
+.particles__p:nth-child(1):after {
+  transform: rotate(86deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(1):after {
+  transform: rotate(86deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(1) {
+  animation: fadeParticle 0.6s 0.05s ease-in-out;
+  transform: translate(14.5px, -14.5px);
+}
+.particles__p:nth-child(2) {
+  left: 15%;
+  transform: translate(1.5px, 1.5px);
+}
+.particles__p:nth-child(2):before {
+  transform: rotate(331deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(2):before {
+  transform: rotate(331deg) translateX(15px);
+}
+.particles__p:nth-child(2):after {
+  transform: rotate(48deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(2):after {
+  transform: rotate(48deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(2) {
+  animation: fadeParticle 0.6s 0.1s ease-in-out;
+  transform: translate(16.5px, -13.5px);
+}
+.particles__p:nth-child(3) {
+  left: 25%;
+  transform: translate(0.5px, 0.5px);
+}
+.particles__p:nth-child(3):before {
+  transform: rotate(55deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(3):before {
+  transform: rotate(55deg) translateX(15px);
+}
+.particles__p:nth-child(3):after {
+  transform: rotate(327deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(3):after {
+  transform: rotate(327deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(3) {
+  animation: fadeParticle 0.6s 0.15s ease-in-out;
+  transform: translate(15.5px, -14.5px);
+}
+.particles__p:nth-child(4) {
+  left: 35%;
+  transform: translate(1.5px, 1.5px);
+}
+.particles__p:nth-child(4):before {
+  transform: rotate(248deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(4):before {
+  transform: rotate(248deg) translateX(15px);
+}
+.particles__p:nth-child(4):after {
+  transform: rotate(262deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(4):after {
+  transform: rotate(262deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(4) {
+  animation: fadeParticle 0.6s 0.2s ease-in-out;
+  transform: translate(16.5px, -13.5px);
+}
+.particles__p:nth-child(5) {
+  left: 45%;
+  transform: translate(0.5px, 0.5px);
+}
+.particles__p:nth-child(5):before {
+  transform: rotate(182deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(5):before {
+  transform: rotate(182deg) translateX(15px);
+}
+.particles__p:nth-child(5):after {
+  transform: rotate(126deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(5):after {
+  transform: rotate(126deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(5) {
+  animation: fadeParticle 0.6s 0.25s ease-in-out;
+  transform: translate(15.5px, -14.5px);
+}
+.particles__p:nth-child(6) {
+  left: 55%;
+  transform: translate(0.5px, -0.5px);
+}
+.particles__p:nth-child(6):before {
+  transform: rotate(346deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(6):before {
+  transform: rotate(346deg) translateX(15px);
+}
+.particles__p:nth-child(6):after {
+  transform: rotate(73deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(6):after {
+  transform: rotate(73deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(6) {
+  animation: fadeParticle 0.6s 0.3s ease-in-out;
+  transform: translate(15.5px, -15.5px);
+}
+.particles__p:nth-child(7) {
+  left: 65%;
+  transform: translate(-0.5px, 1.5px);
+}
+.particles__p:nth-child(7):before {
+  transform: rotate(52deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(7):before {
+  transform: rotate(52deg) translateX(15px);
+}
+.particles__p:nth-child(7):after {
+  transform: rotate(117deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(7):after {
+  transform: rotate(117deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(7) {
+  animation: fadeParticle 0.6s 0.35s ease-in-out;
+  transform: translate(14.5px, -13.5px);
+}
+.particles__p:nth-child(8) {
+  left: 75%;
+  transform: translate(-0.5px, -0.5px);
+}
+.particles__p:nth-child(8):before {
+  transform: rotate(237deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(8):before {
+  transform: rotate(237deg) translateX(15px);
+}
+.particles__p:nth-child(8):after {
+  transform: rotate(190deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(8):after {
+  transform: rotate(190deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(8) {
+  animation: fadeParticle 0.6s 0.4s ease-in-out;
+  transform: translate(14.5px, -15.5px);
+}
+.particles__p:nth-child(9) {
+  left: 85%;
+  transform: translate(1.5px, 1.5px);
+}
+.particles__p:nth-child(9):before {
+  transform: rotate(132deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(9):before {
+  transform: rotate(132deg) translateX(15px);
+}
+.particles__p:nth-child(9):after {
+  transform: rotate(276deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(9):after {
+  transform: rotate(276deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(9) {
+  animation: fadeParticle 0.6s 0.45s ease-in-out;
+  transform: translate(16.5px, -13.5px);
+}
+.particles__p:nth-child(10) {
+  left: 95%;
+  transform: translate(1.5px, 0.5px);
+}
+.particles__p:nth-child(10):before {
+  transform: rotate(268deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(10):before {
+  transform: rotate(268deg) translateX(15px);
+}
+.particles__p:nth-child(10):after {
+  transform: rotate(320deg) translateX(5px);
+}
+.particles.s--active .particles__p:nth-child(10):after {
+  transform: rotate(320deg) translateX(15px);
+}
+.particles.s--active .particles__p:nth-child(10) {
+  animation: fadeParticle 0.6s 0.5s ease-in-out;
+  transform: translate(16.5px, -14.5px);
+}
+.particles.m--stage-2 {
+  left: 241px;
+  top: 50px;
+  width: 200px;
+  transform-origin: 0 0;
+  transform: rotate(63deg);
+}
+.particles.m--stage-3 {
+  left: 340px;
+  top: 210px;
+  width: 300px;
+  transform-origin: 0 0;
+  transform: rotate(180deg);
+}
+
+@keyframes fadeParticle {
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.icon-link {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  width: 32px;
+}
+.icon-link img {
+  width: 100%;
+  vertical-align: top;
+}
+.icon-link--twitter {
+  left: auto;
+  right: 5px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="dl-box">
+  <svg class="dl-svg" viewBox="0 0 160 160">
+    <path class="dl-svg__circle" d="M80,3 a77,77 0 1,0 0,154 a77,77 0 1,0 0,-154 a77,77 0 1,0 0,154 a77,77 0 1,0 0,-154"></path>
+    <path class="dl-svg__arrow dl-svg__arrow-main" d="M80,47 v66"></path>
+    <path class="dl-svg__arrow dl-svg__arrow-side" d="M56,85 80,115"></path>
+    <path class="dl-svg__arrow dl-svg__arrow-side" d="M104,85 80,115"></path>
+    <path class="dl-svg__rotater" d="M80,3 a77,77 0 0,1 0,154 a77,77 0 0,1 0,-154"></path>
+    <path class="dl-svg__progress-plc" d="M-77,207 h314"></path>
+    <path class="dl-svg__triangle" d="M80,3 Q180,10 225,207 h-302"></path>
+    <path class="dl-svg__triangle-piece" d="M225,207 h15"></path>
+    <path class="dl-svg__progress" d="M-77,207 h314"></path>
+    <path class="dl-svg__progress-vert" d="M80,207 80,3"></path>
+    <path class="dl-svg__checkmark" d="M7,56 l74,52 l44,-56"></path>
+  </svg>
+  <div class="dl-status">
+    <p class="dl-status__numbers">0</p>
+    <span class="dl-status__perc">%</span>
+  </div>
+  <div class="particles m--stage-2">
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+  </div>
+  <div class="particles m--stage-3">
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+    <div class="particles__p"></div>
+  </div>
+  <button type="button" class="dl-reset">Reset</button>
+</div>
+
+<a href="https://dribbble.com/shots/2939772--Daily-UI-Download" target="_blank" class="icon-link">
+  <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E">
+</a>
+<a href="https://twitter.com/NikolayTalanov" target="_blank" class="icon-link icon-link--twitter">
+  <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%23dce5f8%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2275%22%20r%3D%2238%22%20fill%3D%22%23f5c96f%22%2F%3E%3Cpath%20d%3D%22m0%20290%20150-135%20140%2095%20135-120%20215%20160v70H0%22%20fill%3D%22%237691b5%22%2F%3E%3Cpath%20d%3D%22m0%20330%20220-100%20180%2090%20240-80v120H0%22%20fill%3D%22%23455c87%22%2F%3E%3C%2Fsvg%3E">
+</a>
+  <script src="/runtime/bulk-01m3nagy2p4462kyq2k4ansg6w/78edfa581b0fbc0efbb3/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m3nagy2p4462kyq2k4ansg6w/78edfa581b0fbc0efbb3/__gsap_vendor__/DrawSVGPlugin.min.js"></script>
+
+    <script id="rendered-js">
+(function () {
+  function $$(selector, context) {
+    var context = context || document;
+    var elements = context.querySelectorAll(selector);
+    var nodesArr = [].slice.call(elements);
+    return nodesArr.length === 1 ? nodesArr[0] : nodesArr;
+  };
+
+  var $status = $$('.dl-status');
+  var $statusNumbers = $$('.dl-status__numbers');
+
+  var $dlSVG = $$('.dl-svg');
+
+  var $circle = $$('.dl-svg__circle');
+  var $arrMain = $$('.dl-svg__arrow-main');
+  var $arrSides = $$('.dl-svg__arrow-side');
+  var $rotater = $$('.dl-svg__rotater');
+  var $tri = $$('.dl-svg__triangle');
+  var $triPiece = $$('.dl-svg__triangle-piece');
+  var $plc = $$('.dl-svg__progress-plc');
+  var $progress = $$('.dl-svg__progress');
+  var $prVert = $$('.dl-svg__progress-vert');
+  var $check = $$('.dl-svg__checkmark');
+
+  var $resetBtn = $$('.dl-reset');
+  var $particles = $$('.particles');
+  var $particlesStage2 = $$('.particles.m--stage-2');
+  var $particlesStage3 = $$('.particles.m--stage-3');
+
+  var arrInitAT = 0.5;
+  var dotFadeAT = 0.1;
+  var rtRotationAT = 1.4;
+  var triAT = 1.1;
+  var rtDelay = arrInitAT + dotFadeAT;
+  var triPhase2Delay = triAT * 0.6;
+
+  var progressDelay = 0.2;
+  var progressAT = 1;
+  var prCollapseAT = 0.5;
+  var prMoveAT = 0.4;
+
+  var circleAT = 0.6;
+
+  var checkAT = 0.5;
+
+  function resetDl() {
+    $dlSVG.classList.remove('s--animating');
+    $resetBtn.classList.remove('s--visible');
+    $particles.forEach(function ($part) {
+      $part.classList.remove('s--active');
+    });
+
+    TweenMax.set($arrMain, { drawSVG: '100%', y: 0, opacity: 1 });
+    TweenMax.set($arrSides, { drawSVG: '100%' });
+    TweenMax.set($circle, { transformOrigin: '50% 50%' });
+    TweenMax.set($rotater, { opacity: 0, transformOrigin: '50% 50%', drawSVG: '0.5px', rotation: 0 });
+    TweenMax.set($tri, { opacity: 0, drawSVG: '1px' });
+    TweenMax.set($triPiece, { opacity: 0, drawSVG: 0 });
+    TweenMax.set($plc, { opacity: 0, drawSVG: '305px 305px' });
+    TweenMax.set($progress, { opacity: 0, drawSVG: 0 });
+    TweenMax.set($prVert, { opacity: 0, drawSVG: 0, transformOrigin: '50% 77px', rotation: 0 });
+    TweenMax.set($check, { opacity: 0, drawSVG: 0 });
+  };
+
+  resetDl();
+
+  function checkmarkAnim() {
+    TweenMax.set($check, { opacity: 1 });
+    TweenMax.set($prVert, { opacity: 0 });
+    TweenMax.to($check, checkAT * 0.7, { drawSVG: '100% 40%' });
+    TweenMax.to($check, checkAT * 0.3, { drawSVG: '95% 35%', delay: checkAT * 0.7,
+      onComplete: function () {
+        $resetBtn.classList.add('s--visible');
+      } });
+  };
+
+  function successAnim() {
+    $statusNumbers.innerHTML = 0;
+
+    TweenMax.set($circle, { opacity: 1, drawSVG: 0, scale: 1 });
+    TweenMax.to($circle, circleAT, { drawSVG: '60%' });
+    TweenMax.to($prVert, circleAT, { rotation: -432, onComplete: checkmarkAnim });
+  };
+
+  function afterProgressAnim() {
+    $status.classList.remove('s--active');
+
+    TweenMax.set($plc, { opacity: 0 });
+    TweenMax.to($progress, prCollapseAT, { drawSVG: '157px 156px' });
+    TweenMax.set($progress, { opacity: 0, delay: prCollapseAT });
+    TweenMax.set($prVert, { opacity: 1, delay: prCollapseAT });
+    TweenMax.to($prVert, prMoveAT * 0.8, { drawSVG: '100% 70%', delay: prCollapseAT });
+    TweenMax.to($prVert, prMoveAT * 0.2, { drawSVG: '100% 99%', delay: prCollapseAT + prMoveAT * 0.5,
+      onComplete: successAnim });
+  };
+
+  function progressAnim() {
+    var status = { p: 0 };
+    TweenMax.set($progress, { opacity: 1, delay: progressDelay });
+    TweenMax.to(status, progressAT, { p: 100, delay: progressDelay, ease: Power1.easeInOut,
+      onComplete: afterProgressAnim,
+      onUpdate: function () {
+        var _p = Math.ceil(status.p);
+        $statusNumbers.innerHTML = _p;
+        TweenMax.to($progress, 0.05, { drawSVG: _p + '%', ease: Power1.easeInOut });
+      } });
+  };
+
+  function trinagleAnim() {
+    $status.classList.add('s--active');
+
+    TweenMax.to($rotater, 0.1, { opacity: 0 });
+    TweenMax.to($tri, 0.2, { opacity: 1 });
+    TweenMax.to($tri, triAT * 0.15, { drawSVG: '20%', ease: Power1.easeInOut,
+      onComplete: function () {
+        $particlesStage2.classList.add('s--active');
+        setTimeout(function () {
+          $particlesStage3.classList.add('s--active');
+        }, triAT * 0.3 * 1000);
+      } });
+    TweenMax.to($tri, triAT * 0.65, { drawSVG: '90% 50%', delay: triAT * 0.15, ease: Power1.easeOut });
+    TweenMax.to($tri, triAT * 0.4, { drawSVG: '105% 100%', opacity: 0, delay: triPhase2Delay, ease: Power1.easeOut,
+      onComplete: progressAnim });
+    TweenMax.to($circle, 0.3, { scale: 0.8, opacity: 0, delay: triPhase2Delay });
+    TweenMax.set($triPiece, { opacity: 1, delay: triPhase2Delay - triAT * 0.2 });
+    TweenMax.to($triPiece, triAT * 0.3, { drawSVG: '100% 25%', delay: triPhase2Delay - triAT * 0.2 });
+    TweenMax.to($triPiece, triAT * 0.2, { drawSVG: '100% 100%', delay: triPhase2Delay });
+    TweenMax.set($plc, { opacity: 1, delay: triPhase2Delay });
+    TweenMax.to($plc, triAT * 0.2, { drawSVG: '100% 0', delay: triPhase2Delay });
+  };
+
+  function initDlAnim() {
+    $dlSVG.classList.add('s--animating');
+
+    TweenMax.to($arrMain, arrInitAT, { drawSVG: '0.5px', y: -45 });
+    TweenMax.to($arrSides, arrInitAT, { drawSVG: '100% 100%' });
+    TweenMax.to($arrMain, dotFadeAT, { opacity: 0, delay: arrInitAT * 1.1 });
+
+    TweenMax.to($rotater, dotFadeAT, { opacity: 1, delay: arrInitAT });
+    TweenMax.to($rotater, rtRotationAT, { rotation: 720, delay: rtDelay, ease: Power1.easeInOut });
+    TweenMax.to($rotater, rtRotationAT * 0.2, { drawSVG: '20px', opacity: 0.4, delay: rtDelay });
+    TweenMax.to($rotater, rtRotationAT * 0.15, { drawSVG: '0.5px', opacity: 1, delay: rtDelay + rtRotationAT * 0.85,
+      onComplete: trinagleAnim });
+  };
+
+  $dlSVG.addEventListener('click', function () {
+    if ($dlSVG.classList.contains('s--animating')) return;
+    initDlAnim();
+  });
+
+  $resetBtn.addEventListener('click', resetDl);
+
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

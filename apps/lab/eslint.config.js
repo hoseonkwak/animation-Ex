@@ -121,6 +121,7 @@ export default tseslint.config(
       'scripts/verify-existing-visuals.mjs',
       'scripts/authored-feature-proof.mjs',
       'scripts/adopt-authored-proofs.mjs',
+      'scripts/reviewed-clip-boundaries.mjs',
       'scripts/reconstruction-layout*.mjs',
       'scripts/verify-parallel-visuals.mjs',
       'scripts/parallel-controls-preview.mjs',

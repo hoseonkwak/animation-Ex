@@ -1,0 +1,640 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wqcy6gc1bsbf5m6pvk1vxw/c317e7d1cc9b9253c721/"><!-- Source and license: /runtime/bulk-01m4wqcy6gc1bsbf5m6pvk1vxw/c317e7d1cc9b9253c721/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mail form with attachment</title>
+
+    <link rel="canonical" href="https://codepen.io/nicolasjesenberger/pen/MWZJWEe">
+  
+  
+  <link rel="stylesheet" href="/runtime/bulk-01m4wqcy6gc1bsbf5m6pvk1vxw/c317e7d1cc9b9253c721/__observed_assets__/7ece439700e6dc1cab1000fdd965e1bc87ab4bf04fdc7f8b9946e6261c0a5544.css">
+  
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #fafafa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Open Sans", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.mail-wrapper {
+  position: relative;
+}
+
+.mail {
+  position: relative;
+  border-radius: 8px;
+  padding: calc(1em + 8px);
+  width: 520px;
+  background-color: #fff;
+  box-shadow: inset 0 0 1px 1px rgba(9, 0, 80, 0.2), inset 0 -2px 1px rgba(9, 0, 80, 0.1), 0 1px 2px rgba(9, 0, 80, 0.2), 0 1px 8px rgba(9, 0, 80, 0.1);
+  overflow: hidden;
+}
+.mail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: repeating-linear-gradient(45deg, transparent 0 16px, #d51122 0 32px, transparent 0 48px, #2770cb 0 64px);
+  clip-path: polygon(0% 0%, 0% 100%, 8px 100%, 8px 8px, calc(100% - 8px) 8px, calc(100% - 8px) calc(100% - 8px), 8px calc(100% - 8px), 8px 100%, 100% 100%, 100% 0%);
+}
+
+.mail-title {
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: #2770cb;
+}
+
+.mail-field {
+  display: block;
+  width: 100%;
+  font-style: italic;
+}
+.mail-field:not(.content) {
+  margin-bottom: 8px;
+  background-image: linear-gradient(#a2a0ae 0 1px);
+  background-position-y: bottom;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+}
+.mail-field.content {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.5em - 1px), #a2a0ae calc(1.5em - 1px) 1.5em);
+  background-attachment: local;
+  resize: none;
+}
+.mail-field::placeholder {
+  font-style: normal;
+  color: #b5b2c6;
+}
+
+.mail-content-section {
+  display: flex;
+  column-gap: 1.5em;
+  align-items: stretch;
+  margin-top: 1.5em;
+}
+
+.mail-attachment-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  border: 1px dashed #a2a0ae;
+  border-radius: 4px;
+  padding: 4px 8px;
+  width: 110px;
+  height: 110px;
+  transition-property: border-color, background-color;
+  transition-duration: 0.2s;
+}
+.mail-attachment-container:not(.filled):hover, .mail-attachment-container.drag-over {
+  border-color: #2770cb;
+  background-color: rgba(39, 112, 203, 0.1);
+}
+
+.mail-attachment-label-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  text-align: center;
+  font-size: 0.5em;
+  font-weight: 500;
+  color: #b5b2c6;
+  transition-property: color;
+  transition-duration: 0.2s;
+}
+.mail-attachment-container:not(.filled):hover .mail-attachment-label-container, .mail-attachment-container.drag-over .mail-attachment-label-container {
+  color: #2770cb;
+}
+
+.mail-attachment-label-icon {
+  width: 28px;
+  height: 28px;
+  stroke: currentColor;
+}
+
+.mail-attachment-wrapper {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1) rotate(-15deg);
+  filter: drop-shadow(0 1px 2px rgba(9, 0, 80, 0.2)) drop-shadow(0 1px 8px rgba(9, 0, 80, 0.1));
+  transition-property: transform, opacity;
+  transition-duration: 0.4s, 0.2s;
+}
+.mail-attachment-wrapper.hidden {
+  transform: scale(0) rotate(0);
+  opacity: 0;
+}
+
+.mail-attachment {
+  --corner-size: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  clip-path: polygon(calc(100% - var(--corner-size)) 0, 100% var(--corner-size), 100% 100%, 0 100%, 0 0);
+  overflow: hidden;
+}
+.mail-attachment::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 100%;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  transform: translate(calc(var(--corner-size) * -1), var(--corner-size));
+  background-image: linear-gradient(45deg, #fff, #b4b2c6);
+  box-shadow: -1px 1px 2px rgba(9, 0, 80, 0.2), -1px 1px 8px rgba(9, 0, 80, 0.1);
+}
+
+.mail-attachment-image {
+  border-radius: 4px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  object-fit: contain;
+}
+.mail-attachment-image.hidden {
+  display: none;
+}
+
+.mail-attachment-extension {
+  color: #b4b2c6;
+}
+.mail-attachment-extension.hidden {
+  display: none;
+}
+
+.mail-attachment-remove-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  z-index: 4;
+  top: -10px;
+  right: -10px;
+  border-radius: 50%;
+  padding: 4px;
+  background-color: #fff;
+  opacity: 0;
+  box-shadow: 0 1px 2px rgba(9, 0, 80, 0.2), 0 1px 8px rgba(9, 0, 80, 0.1);
+  transition-property: transform, opacity;
+  transition-duration: 0.2s;
+}
+.mail-attachment-container:hover .mail-attachment-remove-button {
+  opacity: 1;
+}
+.mail-attachment-remove-button.hidden {
+  display: none;
+}
+
+.mail-attachment-remove-button-icon {
+  width: 12px;
+  height: 12px;
+  fill: #a1a1ad;
+}
+
+.mail-attachment-input {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.mail-attachment-input::file-selector-button {
+  display: none;
+}
+.mail-attachment-input.hidden {
+  display: none;
+}
+
+.mail-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5em;
+}
+
+.mail-signature {
+  font-style: italic;
+}
+
+.mail-button {
+  border: 1px solid #1f5cbf;
+  border-radius: 4px;
+  padding: 4px 12px;
+  background-color: #2770cb;
+  color: #fff;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1), inset 0 -1px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(9, 0, 80, 0.2), 0 1px 8px rgba(9, 0, 80, 0.1);
+  transition-property: transform, background-color;
+  transition-duration: 0.2s;
+}
+@media (hover: hover) {
+  .mail-button:hover {
+    background-color: #215cbd;
+  }
+}
+.mail-button:active {
+  transform: scale(0.96);
+}
+
+.mail-paperclip {
+  position: absolute;
+  top: 60%;
+  right: -12px;
+  width: 80px;
+  transform: rotate(-15deg);
+  transition-property: transform, opacity;
+  transition-duration: 0.4s;
+  filter: drop-shadow(0 1px 2px rgba(9, 0, 80, 0.2)) drop-shadow(0 1px 8px rgba(9, 0, 80, 0.1));
+}
+.mail-paperclip.front {
+  z-index: 2;
+}
+.mail-paperclip.back {
+  z-index: -1;
+}
+.mail-paperclip.hidden {
+  transform: translateX(100%) rotate(15deg);
+  opacity: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="mail-wrapper">
+  <form class="mail">
+    <h1 class="mail-title">Send a mail:</h1>
+    <input class="mail-field" type="email" placeholder="Email">
+    <input class="mail-field" type="text" placeholder="Subject">
+    <div class="mail-content-section">
+      <textarea class="mail-field content" rows="4" placeholder="Body"></textarea>
+      <div class="mail-attachment-container">
+        <div class="mail-attachment-label-container">
+          <svg class="mail-attachment-label-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21.438 11.662l-9.19 9.19a6.003 6.003 0 11-8.49-8.49l9.19-9.19a4.002 4.002 0 015.66 5.66l-9.2 9.19a2.001 2.001 0 11-2.83-2.83l8.49-8.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <label for="file">Add attachment</label>
+        </div>
+        <div class="mail-attachment-wrapper hidden">          
+          <div class="mail-attachment">
+            <img class="mail-attachment-image hidden" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221%22%20height%3D%221%22%20viewBox%3D%220%200%201%201%22%3E%3C%2Fsvg%3E" alt="">
+            <p class="mail-attachment-extension hidden"></p>
+          </div>
+        </div>
+        <input class="mail-attachment-input" id="file" type="file">
+        <button class="mail-attachment-remove-button hidden" type="button">
+          <svg class="mail-attachment-remove-button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
+            <path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <footer class="mail-footer">
+      <p class="mail-signature">— Nicolas Jesenberger</p>
+      <button class="mail-button" type="submit" onclick="event.preventDefault();">Send mail</button>
+    </footer>
+  </form>
+  <img class="mail-paperclip front hidden" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22%23b76b63%22%3E%3Cpath%20d%3D%22M30%2075V30a20%2020%200%200%201%2040%200v45a13%2013%200%200%201-26%200V30%22%20fill%3D%22none%22%20stroke%3D%22%23b76b63%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="">
+  <img class="mail-paperclip back hidden" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20fill%3D%22%23b76b63%22%3E%3Cpath%20d%3D%22M30%2075V30a20%2020%200%200%201%2040%200v45a13%2013%200%200%201-26%200V30%22%20fill%3D%22none%22%20stroke%3D%22%23b76b63%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt=""> 
+</div>
+  <script src="/runtime/bulk-01m4wqcy6gc1bsbf5m6pvk1vxw/c317e7d1cc9b9253c721/__observed_assets__/0c44d047567be1f4397edb23a928438fb12e9a678c5541db11c101e3b3d3cb5b.js"></script>
+    <script id="rendered-js">
+const mailAttachmentInput = document.querySelector('.mail-attachment-input');
+const mailAttachmentWrapper = document.querySelector('.mail-attachment-wrapper');
+const mailAttachmentContainer = document.querySelector('.mail-attachment-container');
+const mailAttachmentImage = document.querySelector('.mail-attachment-image');
+const mailAttachmentExtension = document.querySelector('.mail-attachment-extension');
+const mailAttachmentRemoveButton = document.querySelector('.mail-attachment-remove-button');
+const mailPaperclipFront = document.querySelector('.mail-paperclip.front');
+const mailPaperclipBack = document.querySelector('.mail-paperclip.back');
+
+const removeImage = () => {
+  mailAttachmentImage.classList.add('hidden');
+  mailAttachmentImage.src = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221%22%20height%3D%221%22%20viewBox%3D%220%200%201%201%22%3E%3C%2Fsvg%3E";
+};
+
+mailAttachmentInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+
+  mailAttachmentRemoveButton.classList.remove('hidden');
+  mailAttachmentInput.classList.add('hidden');
+  mailAttachmentContainer.classList.add('filled');
+
+  reader.addEventListener('load', e => {
+    mailAttachmentImage.src = e.target.result;
+    mailAttachmentImage.classList.remove('hidden');
+    mailAttachmentWrapper.classList.remove('hidden');
+    mailPaperclipFront.classList.remove('hidden');
+    mailPaperclipBack.classList.remove('hidden');
+  });
+
+  if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+    mailAttachmentExtension.classList.add('hidden');
+    reader.readAsDataURL(e.target.files[0]);
+  } else {
+    removeImage();
+    mailAttachmentWrapper.classList.remove('hidden');
+    mailPaperclipFront.classList.remove('hidden');
+    mailPaperclipBack.classList.remove('hidden');
+    const fileExtension = file.name.split('.').pop().toUpperCase();
+    mailAttachmentExtension.textContent = `.${fileExtension}`;
+    mailAttachmentExtension.classList.remove('hidden');
+  }
+});
+
+mailAttachmentRemoveButton.addEventListener('click', () => {
+  mailAttachmentInput.classList.remove('hidden');
+  mailAttachmentRemoveButton.classList.add('hidden');
+  mailAttachmentWrapper.classList.add('hidden');
+  mailAttachmentContainer.classList.remove('filled');
+  mailPaperclipFront.classList.add('hidden');
+  mailPaperclipBack.classList.add('hidden');
+  mailAttachmentWrapper.addEventListener('transitionend', () => {
+    mailAttachmentInput.value = '';
+    removeImage();
+  }, { once: true });
+});
+
+mailAttachmentInput.addEventListener('dragenter', () => {
+  mailAttachmentContainer.classList.add('drag-over');
+});
+
+mailAttachmentInput.addEventListener('dragleave', () => {
+  mailAttachmentContainer.classList.remove('drag-over');
+});
+
+mailAttachmentInput.addEventListener('drop', () => {
+  console.log('test');
+  mailAttachmentContainer.classList.remove('drag-over');
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

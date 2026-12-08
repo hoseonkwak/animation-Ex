@@ -1,3 +1,8 @@
+import {
+  reviewedClipType,
+  acceptReviewedClip,
+  measureReviewedClip,
+} from './reviewed-clip-boundaries.mjs'
 import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -19,6 +24,9 @@ const report = JSON.parse(await readFile(releaseReportPath, 'utf8'))
 if (!report.complete) throw new Error('INCOMPLETE_OTHER_VERIFICATION')
 const semantic = JSON.parse(
   await readFile(path.join(evidenceRoot, 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'), 'utf8'),
+)
+const clipReview = JSON.parse(
+  await readFile(path.join(evidenceRoot, 'SELF_HOSTED_VISUAL_CLIP_REVIEW_V1.json'), 'utf8'),
 )
 if (!semantic.complete) throw new Error('INCOMPLETE_FEATURE_REPORT')
 const targets = Object.entries(catalog).filter(
@@ -159,6 +167,16 @@ try {
               overflow:
                 Math.max(document.documentElement.scrollWidth, body.scrollWidth) > innerWidth + 2,
             }))
+            const clipType = reviewedClipType(slug)
+            if (content.overflow && clipType) {
+              const current = await scope.locator('body').evaluate(measureReviewedClip, clipType)
+              content.intentionalClipReview = acceptReviewedClip(
+                clipReview,
+                identity,
+                viewport,
+                current,
+              )
+            }
             const bytes = await page.locator('iframe').screenshot()
             const png = PNG.sync.read(bytes)
             let foreground = 0
@@ -174,7 +192,7 @@ try {
             if (
               errors.length ||
               blocked.length ||
-              content.overflow ||
+              (content.overflow && !content.intentionalClipReview) ||
               !content.children ||
               foreground < 32
             )
