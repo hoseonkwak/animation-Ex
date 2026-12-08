@@ -1,6 +1,7 @@
 import {
   reviewedClipType,
   acceptReviewedClip,
+  clipReviewFor,
   measureReviewedClip,
 } from './reviewed-clip-boundaries.mjs'
 import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
@@ -27,6 +28,12 @@ const semantic = JSON.parse(
 )
 const clipReview = JSON.parse(
   await readFile(path.join(evidenceRoot, 'SELF_HOSTED_VISUAL_CLIP_REVIEW_V1.json'), 'utf8'),
+)
+const sceneReview = JSON.parse(
+  await readFile(
+    path.join(evidenceRoot, 'SELF_HOSTED_EXISTING_VISUALS_LOCAL_V6_BEHAVIOR.json'),
+    'utf8',
+  ),
 )
 if (!semantic.complete) throw new Error('INCOMPLETE_FEATURE_REPORT')
 const targets = Object.entries(catalog).filter(
@@ -171,7 +178,7 @@ try {
             if (content.overflow && clipType) {
               const current = await scope.locator('body').evaluate(measureReviewedClip, clipType)
               content.intentionalClipReview = acceptReviewedClip(
-                clipReview,
+                clipReviewFor([clipReview, sceneReview], identity),
                 identity,
                 viewport,
                 current,

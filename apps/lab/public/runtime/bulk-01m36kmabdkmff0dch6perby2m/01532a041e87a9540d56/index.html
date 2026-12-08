@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmabdkmff0dch6perby2m/01532a041e87a9540d56/"><!-- Source and license: /runtime/bulk-01m36kmabdkmff0dch6perby2m/01532a041e87a9540d56/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Pop! (w/ gsap + svg)</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/WNvZMXz">
+  
+  
+
+  
+  
+<style>
+html, body, svg {
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#000;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0}svg{display:block} body::after{content:"화면을 클릭해 파티클을 만들어 보세요";position:fixed;left:16px;right:16px;bottom:28px;text-align:center;color:#e2e8f0;font:14px/1.5 system-ui,sans-serif;pointer-events:none;z-index:2}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <mask id="masker">
+      <circle class="m" fill="#fff" cx="0" cy="0" r="0"></circle>
+    </mask>
+  </defs>
+  
+  <circle class="follower" fill="#222" cx="0" cy="0" r="30"></circle>  
+  <g id="container" mask="url(#masker)"></g>
+    
+</svg>
+  <script src="/runtime/bulk-01m36kmabdkmff0dch6perby2m/01532a041e87a9540d56/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+let n = 80,
+color,
+cx = window.innerWidth / 2,
+cy = window.innerHeight / 2,
+r,
+isTweening = true,
+container = document.getElementById("container");
+
+//create svg circles
+for (let i = 0; i < n; i++) {if (window.CP.shouldStopExecution(0)) break;
+  let c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute('class', 'c');
+  container.appendChild(c);
+}window.CP.exitedLoop(0);
+
+gsap.set('.m, .follower', { attr: { cx: cx, cy: cy }, onComplete: burst }); //initial setup + burst
+
+window.onmousemove = window.ontouchstart = e => {
+  if (!isTweening) {
+    gsap.to('.follower', { duration: 0.2, opacity: 1, attr: { cx: e.clientX, cy: e.clientY } });
+    if (e.type === "touchstart") {
+      cx = e.clientX = e.touches[0].clientX;
+      cy = e.clientY = e.touches[0].clientY;
+      gsap.set('.follower', { attr: { r: 0 } }); //no need for follower on touch screen      
+    }
+  }
+};
+
+
+window.onclick = window.ontouchend = e => {
+  if (!isTweening) {
+    isTweening = true;
+    if (e.type === "click") {
+      cx = e.clientX;
+      cy = e.clientY;
+    }
+    burst();
+  }
+};
+
+function burst() {
+
+  color = gsap.utils.random(0, 360); //random HSL color
+
+  r = Math.min(window.innerWidth, window.innerHeight) / 2; //set the radius
+
+  gsap.timeline({ defaults: { duration: 0.6 }, onComplete: () => {isTweening = false;} }).
+  to('.follower', { opacity: 0 }, 0).
+  set('.c', { y: 0, attr: { cx: cx, cy: cy, r: r, fill: i => 'hsl(' + gsap.utils.random(color - 40, color + 40) + ',100%, 50%)' } }, 0).
+  fromTo('.m', { attr: { r: 30, cx: cx, cy: cy } }, { duration: 0.4, attr: { fill: '#fff', r: r }, ease: Expo.easeOut }, 0).
+  add('startAnim', 0.3).
+  to('.m', { duration: 0.25, yoyo: true, repeat: 1, attr: { r: 0 }, ease: Expo.easeIn }, 'startAnim').
+  to('.c', { ease: Expo.easeOut, attr: { r: 0 } }, 'startAnim').
+  to('.c', { ease: Expo.easeInOut, attr: { cx: i => gsap.utils.random(cx - r, cx + r), cy: i => gsap.utils.random(cy - r, cy + r) } }, 'startAnim');
+  // .to('.c',         {duration:1.5, y:(i)=>window.innerHeight*(i/n*10), ease:Expo.easeIn}, 'startAnim') //adds a little gravity
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

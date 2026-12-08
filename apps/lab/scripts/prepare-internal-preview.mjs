@@ -1,3 +1,7 @@
+import { prepareOfflineControlsV23 } from './offline-controls-v23.mjs'
+import { prepareOfflineControlsV18 } from './offline-controls-v18.mjs'
+import { prepareOfflineControlsV15 } from './offline-controls-v15.mjs'
+import { prepareOfflineControlsV13 } from './offline-controls-v13.mjs'
 import { detectRuntimeEntryDocument } from '../src/shared/internalPreviewDocument.ts'
 import { prepareOfflineControlsV11 } from './offline-controls-v11.mjs'
 import { prepareOfflineControlsV8 } from './offline-controls-v8.mjs'
@@ -159,6 +163,10 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV8 ||
     reconstruction?.offlineControlsRepairV9 ||
     reconstruction?.offlineControlsRepairV11 ||
+    reconstruction?.offlineControlsRepairV13 ||
+    reconstruction?.offlineControlsRepairV15 ||
+    reconstruction?.offlineControlsRepairV18 ||
+    reconstruction?.offlineControlsRepairV23 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -603,6 +611,8 @@ if (reconstructionMode) {
     'IMAGES_THIRD',
     'IMAGES_NAV',
     'IMAGES_LAST_TWO',
+    'OFFICIAL_FIRST',
+    'OFFICIAL_SECOND',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(
@@ -637,6 +647,66 @@ if (reconstructionMode) {
       root,
       stage,
       plans: reconstructions.filter((plan) => plan.offlineControlsRepairV11),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV13({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV13),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV15({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV15),
+    }),
+  )
+  const rootHoverPlan = JSON.parse(
+    await readFile(
+      path.join(root, '../../docs/evidence/SELF_HOSTED_ROOT_HOVER_V1_REPAIRS.json'),
+      'utf8',
+    ),
+  )
+  Object.assign(
+    candidates,
+    await packageResponsiveV3Prototypes({
+      appRoot: root,
+      stageDirectory: stage,
+      repairPlan: rootHoverPlan,
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV18({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV18),
+    }),
+  )
+  const rootHoverV2 = JSON.parse(
+    await readFile(
+      path.join(root, '../../docs/evidence/SELF_HOSTED_ROOT_HOVER_V2_REPAIRS.json'),
+      'utf8',
+    ),
+  )
+  Object.assign(
+    candidates,
+    await packageResponsiveV3Prototypes({
+      appRoot: root,
+      stageDirectory: stage,
+      repairPlan: rootHoverV2,
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV23({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV23),
     }),
   )
   const responsiveSecond = JSON.parse(

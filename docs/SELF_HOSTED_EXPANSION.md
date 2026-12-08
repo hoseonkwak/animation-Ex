@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,992 |
-| 확보 코드 조정 재구성 | 430 |
+| 확보 코드 조정 재구성 | 478 |
 | 독립 제작 재구성 | 100 |
-| 로컬 공개 패키지 합계 | 2,522 |
-| 미전환 | 487 |
+| 로컬 공개 패키지 합계 | 2,570 |
+| 미전환 | 439 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -256,3 +256,10 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 
 - `50936123`의 [자동 배포 48074013343](https://github.com/hoseonkwak/animation-Ex/actions/runs/48074013343)가 성공했다. [운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_SIXTH_2026-12-08.json)는 재구성 530개 API·실제 파일 2,701개·CSP·썸네일 및 12개 UI 시나리오를 확인했다. 원본 활성 1,992개를 합친 운영 자체 실행은 2,522개, 미전환은 487개다.
 - D-082는 콘텐츠 파일을 바꾸지 않는 주소 수선이다. [2,522개 index 실제 SHA·첫 base 분류](evidence/SELF_HOSTED_RUNTIME_ENTRY_DOCUMENT_AUDIT.json) 및 [PC/모바일 기존 404 재현·수정 후 무재로드 모달 열기/닫기](evidence/SELF_HOSTED_RUNTIME_FRAGMENT_BROWSER.json)를 별도로 기록했다. routingPassed는 신규 콘텐츠 원본 비교 통과가 아니다.
+
+### 2,570개 로컬 묶음
+
+- 기존 `d9aa6a8d`의 [자동 배포 48075871026](https://github.com/hoseonkwak/animation-Ex/actions/runs/48075871026)와 [530개 API·2,701개 파일 및 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_SEVENTH_2026-12-08.json)는 folder/index 진입 URL 호환 수정의 운영 반영도 확인했다. 이 시점 운영 자체 실행은 2,522개다.
+- 다음 로컬 묶음은 재구성 578개 + 원본 활성 1,992개 = 2,570개이며 운영 배포 증거와 구분한다. 원본 CSS hover가 일반 검사 타깃에서 빠졌던 6개는 실제 hover·스타일·픽셀·마우스 이탈·무스크롤 조건으로 네 번 확인했다. 위치만 변하는 글자는 관측 속성에 top/right 등이 빠졌던 하니스 문제를 교정했으며 예제 코드를 바꾸어 성공을 꾸미지 않았다.
+- 자동차의 원래 장식 actor와 케찹의 전환막은 source/artifact와 실제 scene/복귀 경계를 따로 검토했다. raw scrollWidth를 정상 폭으로 바꾸지 않고 정확한 원본/버전의 경우만 연결한다. 초기 빈 SVG burst에는 관련 사용 안내를 추가한 별도 버전을 확인했다.
+- 반응형 공식 두 번째 묶음 4개는 exact-origin GET/HEAD 요청 기록을 남긴 새 strict 기능 검사로 재결합하고 공용 표면도 다시 검사했다. 이전 hostname 기반 라우팅 검사를 exact-origin 검사로 소급해 주장하지 않으며 원래 snapshot CSP 제한과 실제 오류 없음의 사실은 보존한다. 다른 기존 묶음의 강화 재검사는 새 파일로 별도 누적한다.
