@@ -2,20 +2,20 @@
 
 기준일: 2026-12-03. D-078에 따라 파일럿의 수량 제한을 해제한다. **전체 확대 착수는 전체 전환 완료를 뜻하지 않는다.**
 
-## 최신 상태 · 2026-12-04
+## 최신 상태 · 2026-12-08
 
 | 구분                     |  수량 |
 | ------------------------ | ----: |
 | 공개 예제 전체           | 3,009 |
 | 원본 코드 확보           | 2,913 |
-| 검증 통과 자체 실행      | 1,981 |
-| 미전환                   | 1,028 |
+| 검증 통과 자체 실행      | 2,002 |
+| 미전환                   | 1,007 |
 | └ 원본 미확보            |    96 |
-| └ 실행 보류              |   668 |
-| └ 실행 후 화면 비교 보류 |   264 |
+| └ 실행 보류              |   675 |
+| └ 실행 후 화면 비교 보류 |   236 |
 
-- 이번 수선으로 자체 실행은 1,557개에서 1,981개로 424개 증가했다. 남은 1,452개 전환 요청 중 1,028개는 여전히 미해결이다. 공개 전체 수가 늘었다는 뜻은 아니다.
-- 마지막 구현 커밋은 `1840bb5`이며 작업 브랜치와 master에 푸시했다. [CI·운영 자동 배포 47298098480](https://github.com/hoseonkwak/animation-Ex/actions/runs/47298098480)와 [Firefox 47298098452](https://github.com/hoseonkwak/animation-Ex/actions/runs/47298098452)이 성공했다. [최종 운영 대조](evidence/SELF_HOSTED_CATALOG_FINAL_REPAIRS_PRODUCTION.json)에서 전체 1,981개 연결과 실행 파일 4,735개·썸네일·CSP를 확인했다.
+- 누적 수선으로 자체 실행은 1,557개에서 2,002개로 445개 증가했다. 남은 1,452개 전환 요청 중 1,007개는 여전히 미해결이다. 공개 전체 수가 늘었다는 뜻은 아니다.
+- 마지막 구현 커밋은 `c323b5d`이며 작업 브랜치와 master에 푸시했다. [CI·운영 자동 배포 47949343711](https://github.com/hoseonkwak/animation-Ex/actions/runs/47949343711)와 [Firefox 연습 화면 검사 47949343751](https://github.com/hoseonkwak/animation-Ex/actions/runs/47949343751)이 성공했다. [최종 운영 대조](evidence/SELF_HOSTED_CATALOG_TIMING_PRODUCTION_2026-12-08.json)에서 2,002개 연결·실행 파일 4,790개·CSP·썸네일을 확인했다.
 - 검증 통과 버전은 미리보기·상세에서 자체 실행하고, 보류 버전은 기존 CodePen 실행을 유지한다. 원본 링크와 제작자·라이선스 고지는 보존한다. 판정 기준을 낮춰 미전환 항목을 성공으로 집계하지 않는다.
 - 최신 개별 원인은 [미전환 분석](evidence/SELF_HOSTED_CATALOG_REPAIR_TRIAGE.json), 버전·파일 해시는 [배포 검증](evidence/SELF_HOSTED_CATALOG_RELEASE.json)에서 확인한다. 원인 분류 수량은 중복을 포함한다. 404만으로 원본 삭제를 확정하지 않는다.
 
@@ -197,3 +197,10 @@ node apps/lab/scripts/self-hosted-catalog.mjs publish
 ```powershell
 node apps/lab/scripts/capture-font-vendors.mjs capture
 ```
+
+### 2026-12-08 운영 반영 증거
+
+- 구현 `c323b5d`를 작업 브랜치와 master에 푸시했다. [CI·Preview·Production 배포 47949343711](https://github.com/hoseonkwak/animation-Ex/actions/runs/47949343711)와 [Firefox 연습 화면 검사 47949343751](https://github.com/hoseonkwak/animation-Ex/actions/runs/47949343751)이 모두 성공했다. 로컬 format·lint·typecheck·build와 193개 단위·계약·수집 검사를 통과했다.
+- [운영 증거](evidence/SELF_HOSTED_CATALOG_TIMING_PRODUCTION_2026-12-08.json)는 전체 2,002개 API의 내부 실행 URL·버전·canonical, 실행 파일 4,790개 SHA-256·sandbox CSP와 썸네일 해시를 대조한다. 첫 대조는 공개 엔드포인트 읽기 시간 초과로 중단됐고 완료로 기록하지 않았다. 요청 URL을 남기는 제한된 재시도·항목별 체크포인트를 갖춘 검사로 전체를 다시 확인했다.
+- YIKES!, 3D Dancing Bugs, 뮤직 버튼 예제의 Chromium PC 1280×800·모바일 390×844에서 상세·모달 실행과 닫기 후 iframe 제거를 확인했다. CodePen 실행 도메인을 차단한 상태에서 내부 실행의 CodePen 요청은 0건이다. 3D 회전 버튼·음악 예제의 테마 체크박스와 버튼 활성 상태 전환도 두 viewport에서 실제 클릭으로 확인했다. iframe의 실제 문서 로드와 바깥 프레임 스크롤을 기다린 뒤 검사했으며, 이를 모든 브라우저·모든 예제의 모든 상호작용 검수로 표현하지 않는다.
+- 운영 공개 전체는 3,009개로 유지된다. 추가 21개 전환 후 자체 실행은 2,002개이고 미전환 1,007개는 개별 실패 기록과 기존 CodePen 연결을 유지한다. 전체 전환은 여전히 미완료다. 임시 패키지 검증 서버는 종료했고 원본 캐시와 기존 사용자 `.tmp/`는 보존했다.
