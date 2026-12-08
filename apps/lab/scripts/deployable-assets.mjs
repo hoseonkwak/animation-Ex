@@ -3,9 +3,16 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { atomicJson } from './atomic-json.mjs'
 import { appRoot, evidenceRoot } from './self-hosted-paths.mjs'
-const marker = /DO NOT DEPLOY THIS FILE|This is a trial version that only works locally/i
+const marker =
+  /DO NOT DEPLOY THIS FILE|This is a trial version that only works locally|CSSTransform\s+is\s+a\s+Club\s+GreenSock\s+membership\s+benefit/i
+const restrictedSha256 = new Set([
+  '05941c1fcb96c4035bb383052651741220816df1b031175b7a643cd9ed4b20b6',
+])
 export function nonDeployableLibrary(bytes) {
-  return marker.test(Buffer.isBuffer(bytes) ? bytes.toString('utf8') : bytes)
+  return (
+    marker.test(Buffer.isBuffer(bytes) ? bytes.toString('utf8') : bytes) ||
+    restrictedSha256.has(createHash('sha256').update(bytes).digest('hex'))
+  )
 }
 export async function assertDeployableFiles(directory, files) {
   for (const file of files) {

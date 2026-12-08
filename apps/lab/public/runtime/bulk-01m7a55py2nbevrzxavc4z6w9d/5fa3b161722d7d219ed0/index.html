@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}button,input,optgroup,select,textarea{font:inherit}</style><base href="/runtime/bulk-01m7a55py2nbevrzxavc4z6w9d/5fa3b161722d7d219ed0/"><!-- Source and license: /runtime/bulk-01m7a55py2nbevrzxavc4z6w9d/5fa3b161722d7d219ed0/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Circle of Lights</title>
+
+    <link rel="canonical" href="https://codepen.io/Mamboleoo/pen/JjGZBqL">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  background: black;
+}
+
+canvas {
+  margin: auto;
+  touch-action: none;
+  filter: drop-shadow(0px 0px 3px rgba(0, 228, 233, 0.7));
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body,input,button,select,textarea{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  
+  
+<script src="/runtime/bulk-01m7a55py2nbevrzxavc4z6w9d/5fa3b161722d7d219ed0/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+/* Independent Canvas2D support for the observed Circle of Lights source.
+ * This is not p5.js and does not claim the rest of the p5 API.
+ * Copyright (c) 2026 Kwak Motion Lab
+ * SPDX-License-Identifier: MIT
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ * of the Software, and to permit persons to whom the Software is furnished to do
+ * so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+/* global window, document */
+function installCircleLightsCanvasBridge() {
+  const state = {
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+    touches: [],
+    frames: 0,
+    stroke: true,
+    blend: 'source-over',
+  }
+  let canvas,
+    context,
+    animation,
+    active = true
+  const resize = (width, height) => {
+    if (!(width > 0 && height > 0)) throw new Error('CIRCLE_CANVAS_DIMENSIONS_REQUIRED')
+    state.width = width
+    state.height = height
+    const density = window.devicePixelRatio || 1
+    canvas.width = Math.round(width * density)
+    canvas.height = Math.round(height * density)
+    canvas.style.width = width + 'px'
+    canvas.style.height = height + 'px'
+    context.setTransform(density, 0, 0, density, 0, 0)
+    context.globalCompositeOperation = state.blend
+  }
+  const create = (width, height) => {
+    if (canvas) throw new Error('CIRCLE_CANVAS_ALREADY_CREATED')
+    canvas = document.createElement('canvas')
+    canvas.className = 'motion-lab-circle-canvas'
+    canvas.style.display = 'block'
+    document.body.appendChild(canvas)
+    context = canvas.getContext('2d')
+    if (!context) throw new Error('CIRCLE_CANVAS_CONTEXT_REQUIRED')
+    resize(width, height)
+    return canvas
+  }
+  const position = (point) => {
+    const rect = canvas.getBoundingClientRect()
+    return {
+      x: ((point.clientX - rect.x) * state.width) / rect.width,
+      y: ((point.clientY - rect.y) * state.height) / rect.height,
+    }
+  }
+  const random = (first, last) => {
+    if (Array.isArray(first)) return first[Math.floor(Math.random() * first.length)]
+    if (last === undefined) return Math.random() * first
+    return first + Math.random() * (last - first)
+  }
+  Object.assign(window, {
+    TWO_PI: Math.PI * 2,
+    SCREEN: 'screen',
+    cos: Math.cos,
+    sin: Math.sin,
+    floor: Math.floor,
+    random,
+    pow: Math.pow,
+    min: Math.min,
+    atan2: Math.atan2,
+    abs: Math.abs,
+    createCanvas: create,
+    resizeCanvas: resize,
+    noStroke() {
+      state.stroke = false
+    },
+    blendMode(mode) {
+      if (mode !== 'screen' && mode !== 'source-over')
+        throw new Error('UNSUPPORTED_CIRCLE_BLEND_MODE')
+      state.blend = mode
+      context.globalCompositeOperation = mode
+    },
+    fill(color) {
+      context.fillStyle = color
+    },
+    circle(x, y, diameter) {
+      context.beginPath()
+      context.arc(x, y, diameter / 2, 0, Math.PI * 2)
+      context.fill()
+      if (state.stroke) context.stroke()
+    },
+    clear() {
+      context.save()
+      context.setTransform(1, 0, 0, 1, 0, 0)
+      context.clearRect(0, 0, canvas.width, canvas.height)
+      context.restore()
+    },
+  })
+  for (const [name, getter] of Object.entries({
+    width: () => state.width,
+    height: () => state.height,
+    windowWidth: () => window.innerWidth,
+    windowHeight: () => window.innerHeight,
+    mouseX: () => state.x,
+    mouseY: () => state.y,
+    touches: () => state.touches,
+  })) {
+    Object.defineProperty(window, name, { configurable: true, get: getter })
+  }
+  window.addEventListener('mousemove', (event) => {
+    if (!canvas) return
+    const point = position(event)
+    state.x = point.x
+    state.y = point.y
+    window.mouseMoved?.()
+  })
+  window.addEventListener(
+    'touchmove',
+    (event) => {
+      if (!canvas) return
+      state.touches = [...event.touches].map(position)
+      window.touchMoved?.()
+    },
+    { passive: true },
+  )
+  window.addEventListener('resize', () => window.windowResized?.())
+  window.addEventListener(
+    'load',
+    () => {
+      if (typeof window.setup !== 'function' || typeof window.draw !== 'function')
+        throw new Error('CIRCLE_SOURCE_CALLBACKS_REQUIRED')
+      window.setup()
+      const tick = () => {
+        if (!active) return
+        window.draw()
+        ++state.frames
+        animation = window.requestAnimationFrame(tick)
+      }
+      animation = window.requestAnimationFrame(tick)
+    },
+    { once: true },
+  )
+  window.addEventListener(
+    'pagehide',
+    () => {
+      active = false
+      window.cancelAnimationFrame(animation)
+    },
+    { once: true },
+  )
+  return {
+    get canvas() {
+      return canvas
+    },
+    get context() {
+      return context
+    },
+    get frames() {
+      return state.frames
+    },
+  }
+}
+
+const motionLabCircleCanvas=installCircleLightsCanvasBridge();
+
+console.clear();
+const particles = [];
+const amount = innerWidth < 600 || innerHeight < 600 ? 1000 : 2000;
+const durationShrink = 8;
+const durationGrow = 8;
+const total = durationShrink + durationGrow;
+const theme = ['#393e46', '#00adb5', '#393e46', '#00adb5', '#e6eeef'];
+
+// we'll tween the values in this proxy object. "progress" is for the overall progress of the movement around the circle, and "val" is for the individual grow/shrink stuff.
+// This technique was kindly provided by Jack from Greensock
+const proxy = {
+  progress: 1,
+  val: 0 };
+
+// for the movement around the circle
+const progress = gsap.to(proxy, {
+  progress: 0,
+  ease: "none",
+  duration: total,
+  repeat: -1 });
+
+// for the interpolation of each dot's movement (resuse)
+const interpolator = gsap.timeline({
+  paused: true,
+  reverse: true }).
+to(proxy, {
+  val: 1,
+  duration: durationShrink,
+  ease: 'elastic.in(1.5, 0.15)' }).
+to(proxy, {
+  val: 0,
+  duration: durationGrow,
+  ease: 'back.in(3)' });
+
+
+class P {
+  constructor(i) {
+    this.i = i;
+    this.cos = cos(i * TWO_PI);
+    this.sin = sin(i * TWO_PI);
+    this.r = floor(random(2, 8));
+    this.offset = pow(random(1, 2), 2.5) * random(-0.015, 0.015);
+    this.color = random(theme);
+  }
+  draw() {
+    interpolator.progress((proxy.progress + this.i) % 1);
+    let r = width * (0.35 + proxy.val * this.offset);
+    let x = this.cos * r + width / 2;
+    let y = this.sin * r + width / 2;
+    fill(this.color);
+    circle(x, y, this.r);
+  }}
+
+
+function setup() {
+  const size = min(windowWidth, windowHeight);
+  createCanvas(size, size);
+  noStroke();
+  if (navigator.userAgent.indexOf('Firefox') < 0) {
+    blendMode(SCREEN);
+  }
+  for (let i = 0; i < amount; i++) {if (window.CP.shouldStopExecution(0)) break;
+    particles.push(new P(i / amount));
+  }window.CP.exitedLoop(0);
+}
+function windowResized() {
+  const size = min(windowWidth, windowHeight);
+  resizeCanvas(size, size);
+}
+function touchMoved() {
+  if (touches.length === 0) return;
+  onMove(touches[0].x, touches[0].y);
+}
+function mouseMoved() {
+  onMove(mouseX, mouseY);
+}
+function onMove(x, y) {
+  let mouseAngle = atan2(y - height / 2, x - width / 2);
+  mouseAngle = mouseAngle < 0 ? mouseAngle + TWO_PI : mouseAngle;
+  mouseAngle = abs(mouseAngle / TWO_PI) * total;
+  progress.time(mouseAngle);
+}
+
+function draw() {
+  clear();
+  particles.forEach(p => {
+    p.draw();
+  });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

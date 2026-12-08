@@ -1,3 +1,11 @@
+import { prepareOfflineControlsV38 } from './offline-controls-v38.mjs'
+import { prepareOfflineControlsV37 } from './offline-controls-v37.mjs'
+import { prepareOfflineControlsV35 } from './offline-controls-v35.mjs'
+import { prepareOfflineControlsV34 } from './offline-controls-v34.mjs'
+import { prepareOfflineControlsV32 } from './offline-controls-v32.mjs'
+import { prepareOfflineControlsV30 } from './offline-controls-v30.mjs'
+import { prepareOfflineControlsV29 } from './offline-controls-v29.mjs'
+import { prepareOfflineControlsV25 } from './offline-controls-v25.mjs'
 import { prepareOfflineControlsV23 } from './offline-controls-v23.mjs'
 import { prepareOfflineControlsV18 } from './offline-controls-v18.mjs'
 import { prepareOfflineControlsV15 } from './offline-controls-v15.mjs'
@@ -167,6 +175,14 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV15 ||
     reconstruction?.offlineControlsRepairV18 ||
     reconstruction?.offlineControlsRepairV23 ||
+    reconstruction?.offlineControlsRepairV25 ||
+    reconstruction?.offlineControlsRepairV29 ||
+    reconstruction?.offlineControlsRepairV30 ||
+    reconstruction?.offlineControlsRepairV32 ||
+    reconstruction?.offlineControlsRepairV34 ||
+    reconstruction?.offlineControlsRepairV35 ||
+    reconstruction?.offlineControlsRepairV37 ||
+    reconstruction?.offlineControlsRepairV38 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -613,6 +629,7 @@ if (reconstructionMode) {
     'IMAGES_LAST_TWO',
     'OFFICIAL_FIRST',
     'OFFICIAL_SECOND',
+    'OFFICIAL_SCROLL',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(
@@ -707,6 +724,85 @@ if (reconstructionMode) {
       root,
       stage,
       plans: reconstructions.filter((plan) => plan.offlineControlsRepairV23),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV25({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV25),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV29({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV29),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV30({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV30),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV32({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV32),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV34({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV34),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV35({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV35),
+    }),
+  )
+  for (const part of ['FIRST5', 'NEXT4', 'SECOND5', 'THIRD7', 'FOURTH3']) {
+    const repairPlan = JSON.parse(
+      await readFile(
+        path.join(
+          root,
+          '../../docs/evidence/SELF_HOSTED_RESPONSIVE_TRANSFER_V4_' + part + '_REPAIRS.json',
+        ),
+        'utf8',
+      ),
+    )
+    Object.assign(
+      candidates,
+      await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage, repairPlan }),
+    )
+  }
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV37({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV37),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV38({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.offlineControlsRepairV38),
     }),
   )
   const responsiveSecond = JSON.parse(

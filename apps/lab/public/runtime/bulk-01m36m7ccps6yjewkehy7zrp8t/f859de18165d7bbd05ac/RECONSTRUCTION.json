@@ -1,0 +1,63 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/ricardoolivaalonso/pen/JjYqQGQ",
+  "sourceSignature": "f95a753ba078b4f81651cf224f0cc02d947cdb1e42c366ac75c93733b98d5458",
+  "baseVersion": "275ac03402f8d710d51f",
+  "baseArtifactSha256": "85eb2c39dc324a2d821c188a3bcadf29410d6f78a205ba0cd7a66c66bdd22fc7",
+  "existingVisualRepair": {
+    "method": "source-syntax-repair-v1",
+    "removeScriptUrls": [],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "<link rel=\"stylesheet\" type=\"text/css\" href=\"main.css\">",
+        "after": "",
+        "expectedCount": 1,
+        "basis": "Complete authored original CSS/JS is inline; remove redundant nonexistent export-local references."
+      },
+      {
+        "path": "/index.html",
+        "before": "<script src=\"main.js\"></script>",
+        "after": "",
+        "expectedCount": 1,
+        "basis": "Complete authored original CSS/JS is inline; remove redundant nonexistent export-local references."
+      },
+      {
+        "path": "/index.html",
+        "before": "<source src=\"https://raw.githubusercontent.com/ricardoolivaalonso/recursos/master/radio/radio.mp3\" type=\"audio/mpeg\">",
+        "after": "",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "let a = document.querySelector(\"#audio\");",
+        "after": "let a = createMotionLabSampleSound();",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "<script id=\"rendered-js\">",
+        "after": "<script id=\"rendered-js\">\n/* Independent sample sound, not the original recording.\n * Copyright (c) 2026 Kwak Motion Lab\n * SPDX-License-Identifier: MIT\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\n * of the Software, and to permit persons to whom the Software is furnished to do\n * so, subject to the following conditions:\n * The above copyright notice and this permission notice shall be included in all\n * copies or substantial portions of the Software.\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n * SOFTWARE.\n */\n/* global AudioContext, window */\nfunction createMotionLabSampleSound() {\n  let context, oscillator, gain, analyser, interval\n  let playing = false\n  let epoch = 0\n  let note = 0\n  const frequencies = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23]\n  const clearNodes = () => {\n    window.clearInterval(interval)\n    if (oscillator) {\n      oscillator.stop()\n      oscillator.disconnect()\n      oscillator = undefined\n    }\n    gain?.disconnect()\n    analyser?.disconnect()\n  }\n  const player = {\n    loop: true,\n    get paused() {\n      return !playing\n    },\n    get context() {\n      return context\n    },\n    get analyser() {\n      return analyser\n    },\n    get currentTime() {\n      return context?.currentTime ?? 0\n    },\n    set currentTime(value) {\n      if (value === 0) note = 0\n    },\n    play() {\n      if (playing) return Promise.resolve()\n      playing = true\n      const run = ++epoch\n      context ??= new AudioContext()\n      return context\n        .resume()\n        .then(() => {\n          if (!playing || run !== epoch) return\n          oscillator = context.createOscillator()\n          gain = context.createGain()\n          analyser = context.createAnalyser()\n          analyser.fftSize = 1024\n          gain.gain.value = 0.018\n          oscillator.type = 'sine'\n          oscillator.frequency.setValueAtTime(\n            frequencies[note % frequencies.length],\n            context.currentTime,\n          )\n          oscillator.connect(gain)\n          gain.connect(analyser)\n          analyser.connect(context.destination)\n          oscillator.start()\n          interval = window.setInterval(() => {\n            oscillator?.frequency.setTargetAtTime(\n              frequencies[++note % frequencies.length],\n              context.currentTime,\n              0.04,\n            )\n          }, 350)\n        })\n        .catch((error) => {\n          if (run !== epoch || context.state === 'closed') return\n          playing = false\n          clearNodes()\n          throw error\n        })\n    },\n    pause() {\n      playing = false\n      ++epoch\n      clearNodes()\n      if (context?.state === 'running') context.suspend().catch(() => undefined)\n    },\n  }\n  window.addEventListener(\n    'pagehide',\n    () => {\n      player.pause()\n      context?.close()\n    },\n    { once: true },\n  )\n  return player\n}\n\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "</body>",
+        "after": "<p class=\"motion-lab-sample-sound\">클릭하여 샘플 소리 켜기 / 끄기</p></body>",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [],
+      "noiseImages": [],
+      "baselineCss": "html,body,input,button,select,textarea{font-family:Arial,system-ui,sans-serif}.motion-lab-sample-sound{position:fixed;left:16px;right:16px;bottom:12px;text-align:center;font:12px/1.4 Arial,system-ui,sans-serif;z-index:20000;pointer-events:none}",
+      "prependCss": "*,*:before,*:after{box-sizing:border-box}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}button,input,optgroup,select,textarea{font:inherit}"
+    }
+  }
+}

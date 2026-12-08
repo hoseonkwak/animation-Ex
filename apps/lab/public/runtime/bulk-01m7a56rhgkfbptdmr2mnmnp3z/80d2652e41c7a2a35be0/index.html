@@ -1,0 +1,1419 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/"><!-- Source and license: /runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Particle UI. HTML -&gt; SVG -&gt; Canvas -&gt; getImageData</title>
+
+    <link rel="canonical" href="https://codepen.io/jcoulterdesign/pen/VJyWNx">
+  
+  
+  
+  
+<style>
+
+canvas {
+  position: absolute;
+  background: transparent;
+  transition: all 1.2s 0.3s cubic-bezier(0.6, 0.005, 0.525, 0.99);
+  left: 0;
+  pointer-events: none;
+}
+
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: 230px;
+  left: 390px;
+  z-index: 100;
+  cursor: pointer;
+  cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  height: 40px;
+  width: 40px;
+  border-radius: 40px;
+  transition: all 0.6s;
+  animation: pulse 1s infinite;
+}
+.arrow:hover {
+  border: 2px solid white;
+}
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0px white;
+  }
+  to {
+    box-shadow: 0 0 0 20px rgba(255, 255, 255, 0);
+  }
+}
+.arrow img {
+  width: 20px;
+  position: relative;
+  top: 10px;
+  left: 10px;
+}
+
+.coverA {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  transition: all 1.2s 0.2s cubic-bezier(0.6, 0.005, 0.525, 0.99);
+  background-size: cover !important;
+  background-position: center;
+  clip-path: polygon(100% 0, 100% 0, 100% 98%, 100% 100%);
+}
+
+.coverOne {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E");
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+.coverTwo {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23b76b63%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2071%3C%2Ftext%3E%3C%2Fsvg%3E");
+}
+
+.coverThree {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.coverFour {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.coverFive {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.logo {
+  color: white;
+  position: absolute;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  z-index: 10;
+  font-size: 12px;
+  top: 20px;
+  left: 25px;
+  opacity: 0.6;
+}
+
+.cover {
+  position: fixed;
+  height: 400px;
+  background: linear-gradient(-90deg, #0d040e 52%, transparent);
+  width: 20%;
+  z-index: 11;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%) translateZ(100px);
+}
+
+body {
+  overflow: hidden;
+  margin: 0;
+  background: #0d040e;
+}
+
+canvas {
+  transform: translateZ(10px);
+}
+
+canvas#textOne, canvas#textOne--pre {
+  transform: translateY(-70px) translateZ(13px);
+  position: absolute;
+}
+
+canvas#textTwo, canvas#textTwo--pre {
+  transform: translateY(-227px) translateZ(13px);
+  position: absolute;
+  opacity: 0;
+}
+
+canvas#textThree, canvas#textThree--pre {
+  transform: translateY(-384px) translateZ(13px);
+  position: absolute;
+  opacity: 0;
+}
+
+canvas#textFour, canvas#textFour--pre {
+  transform: translateY(-541px) translateZ(13px);
+  position: absolute;
+  opacity: 0;
+}
+
+canvas#textFive, canvas#textFive--pre {
+  transform: translateY(-698px) translateZ(13px);
+  position: absolute;
+  opacity: 0;
+}
+
+canvas#slide_one, canvas#slide_one--pre,
+canvas#slide_two, canvas#slide_two--pre,
+canvas#slide_three, canvas#slide_three--pre,
+canvas#slide_four, canvas#slide_four--pre,
+canvas#slide_five, canvas#slide_five--pre {
+  transform: translateZ(30px);
+}
+
+.scene {
+  height: 100vh;
+  opacity: 0;
+  transition: opacity 1s;
+}
+.scene_inner {
+  width: 900px;
+  box-shadow: 0 0 60px rgba(210, 49, 230, 0.0784313725);
+  height: 500px;
+  border-radius: 8px;
+  position: absolute;
+  -webkit-box-reflect: below 10px linear-gradient(to top, white -120%, rgba(255, 255, 255, 0) 25%);
+  left: 0;
+  right: 0;
+  margin: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.scene_inner__left {
+  width: 60%;
+  height: 100%;
+  float: left;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+.scene_inner__left .overlay {
+  opacity: 0.8;
+  position: fixed;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  width: 60%;
+  height: 100%;
+  background: #0a0415;
+  z-index: 1;
+}
+.scene_inner__left .wrap {
+  position: absolute;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+.scene_inner__left .left {
+  width: 30%;
+  left: 60px;
+  width: 400px;
+}
+.scene_inner__left .left_title {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.scene_inner__left .left_description {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.scene_inner__left .left_cta {
+  padding: 10px 20px 12px 20px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: white;
+  background: black;
+  display: inline-block;
+  margin-top: 20px;
+}
+.scene_inner__right {
+  width: 40%;
+  background: #fff;
+  height: 100%;
+  transform-style: preserve-3d;
+  float: left;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+.scene_inner__right h4 {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: absolute;
+  font-size: 20px;
+  transform: translateZ(20px) translateY(80px) translateX(25px);
+}
+.scene_inner__right .menu {
+  width: 18px;
+  height: 2px;
+  background: #111114;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+.scene_inner__right .menu:after {
+  content: "";
+  display: block;
+  position: relative;
+  top: 2px;
+  width: 18px;
+  height: 2px;
+  background: #111114;
+}
+.scene_inner__right .menu:before {
+  content: "";
+  display: block;
+  position: relative;
+  top: 9px;
+  width: 10px;
+  height: 2px;
+  background: #111114;
+}
+.scene_inner__slider {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: -560px;
+  width: 1000px;
+}
+.scene_inner__slider .slide {
+  background: #f5e0bf;
+  width: 150px;
+  height: 180px;
+  border-radius: 8px;
+  color: white;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: inline-block;
+  margin-right: 10px;
+}
+.scene_inner__slider .slide_title {
+  font-size: 14px;
+  padding: 70px 20px 0 20px;
+}
+.scene_inner__slider .slide_text {
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 20px 0 20px;
+  opacity: 0.8;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="scene" data-deep-ui="true">
+  <div class="cover"></div>
+  <div class="scene_inner">
+    <div class="arrow">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22550%22%20viewBox%3D%220%200%20400%20550%22%3E%3Crect%20width%3D%22400%22%20height%3D%22550%22%20fill%3D%22%23476b9a%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22190%22%20r%3D%22105%22%20fill%3D%22%23f6d386%22%2F%3E%3Cpath%20d%3D%22M0%20500%20170%20220%20400%20470v80H0%22%20fill%3D%22%23253d54%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2270%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%3EMOTION%20STUDIES%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22510%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%3ESample%20Edition%2042%3C%2Ftext%3E%3C%2Fsvg%3E">
+    </div>
+    <div class="logo">
+      MOVIZ
+    </div>
+    <div class="scene_inner__left">
+      <div class="overlay"></div>
+      <div class="coverOne coverA"></div>
+      <div class="coverTwo coverA"></div>
+      <div class="coverThree coverA"></div>
+      <div class="coverFour coverA"></div>
+      <div class="wrap">
+        <div class="left textOne" xmlns="http://www.w3.org/1999/xhtml">
+          <div class="left_title">
+            Avengers: Endgame
+          </div>
+          <div class="left_description">
+            Twenty-three days after Thanos used the Infinity Gauntlet to disintegrate half of all life in the universe, Carol Danvers rescues Tony Stark and Nebula from deep space and returns them to Earth.
+          </div>
+          <div class="left_cta">
+            Read more
+          </div>
+        </div>
+        <div class="left textTwo" xmlns="http://www.w3.org/1999/xhtml">
+          <div class="left_title">
+            Ready Player One
+          </div>
+          <div class="left_description">
+            When the creator of a virtual reality called the OASIS dies, he makes a posthumous challenge to all OASIS users to find his Easter Egg, which will give the finder his fortune and control of his world.
+          </div>
+          <div class="left_cta">
+            Read more
+          </div>
+        </div>
+        <div class="left textThree" xmlns="http://www.w3.org/1999/xhtml">
+          <div class="left_title">
+            Annabelle Comes Home
+          </div>
+          <div class="left_description">
+            While babysitting the daughter of Ed and Lorraine Warren, a teenager and her friend unknowingly awaken an evil spirit trapped in a doll
+          </div>
+          <div class="left_cta">
+            Read more
+          </div>
+        </div>
+        <div class="left textFour" xmlns="http://www.w3.org/1999/xhtml">
+          <div class="left_title">
+            X-Men: Dark Phoenix
+          </div>
+          <div class="left_description">
+            Jean Grey begins to develop incredible powers that corrupt and turn her into a Dark Phoenix. Now the X-Men will have to decide if the life of a team member is worth more than all of humanity.
+          </div>
+          <div class="left_cta">
+            Read more
+          </div>
+        </div>
+        <div class="left textFive" xmlns="http://www.w3.org/1999/xhtml">
+          <div class="left_title">
+            Avengers: Age of ultron
+          </div>
+          <div class="left_description">
+            Twenty-three days after Thanos used the Infinity Gauntlet to disintegrate half of all life in the universe, Carol Danvers rescues Tony Stark and Nebula from deep space and returns them to Earth.
+          </div>
+          <div class="left_cta">
+            Read more
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scene_inner__right">
+      <h4>Featured movies</h4>
+      <div class="menu"></div>
+    </div>
+    <div class="scene_inner__slider">
+      <div class="slide slide_one" xmlns="http://www.w3.org/1999/xhtml">
+        <h2 class="slide_title">Avengers: Endgame</h2>
+        <p class="slide_text">An absolute epic movie out in 2019</p>
+      </div>
+      <div class="slide slide_two" xmlns="http://www.w3.org/1999/xhtml">
+        <h2 class="slide_title">Ready Player One</h2>
+        <p class="slide_text">An absolute epic movie out in 2019</p>
+      </div>
+      <div class="slide slide_three" xmlns="http://www.w3.org/1999/xhtml">
+        <h2 class="slide_title">Annabelle Comes Home</h2>
+        <p class="slide_text">An absolute epic movie out in 2019</p>
+      </div>
+      <div class="slide slide_four" xmlns="http://www.w3.org/1999/xhtml">
+        <h2 class="slide_title">X-Men: Dark Phoenix</h2>
+        <p class="slide_text">An absolute epic movie out in 2019</p>
+      </div>
+      <div class="slide slide_five" xmlns="http://www.w3.org/1999/xhtml">
+        <h2 class="slide_title">Avengers: Age of ultron</h2>
+        <p class="slide_text">An absolute epic movie out in 2019</p>
+      </div>
+    </div>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/__responsive_vendors__/jquery-3.4.1/jquery.min.js"></script>
+<script src="/runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/__codepen_assets__/56c08c300615cf8f6e6689e3.js"></script>
+<script src="/runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/__codepen_assets__/28a9fd1c87a8e63c0c1d5e08.js"></script>
+<script src="/runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/__codepen_assets__/23be8f8559b5e92782fbcbb7.js"></script>
+    <script id="rendered-js">
+setTimeout(function () {
+  $('.scene').css('opacity', 1);
+}, 1000);
+
+// ## Deep-ui | 3D User interface builder
+// ## Depths can be defined on the html element as data-depth.
+// ## Depth is calculated from the parent element with depth-ui set as true.
+// ## Set data-deep-animate & data-deep-animate-time to true on parent to animate to point.
+
+function deep_ui() {
+
+  // Options
+  var global_perspective = 800; // Global perspective set to parent
+  var pivot = 80; // The higher this number the more subtle the pivot effect
+  var debug = false; // Shows various debug information
+  var animation_delay = 100; // Delay before animation starts cannot be 0. In ms.
+  var animation_easing = 'ease'; // Animation easing
+
+  // Variables
+  var deep_parent = $('*[data-deep-ui="true"]'); // Parent with deep active
+  var deep_element = $('[data-depth]'); // Elements with depth
+  var count = 0;
+
+  // Set perspective
+  deep_parent.each(function () {
+
+    $(this).css({
+      'perspective': global_perspective + 'px',
+      'transform-style': 'preserve-3d',
+      'transform': 'translateY(-50%) tra' });
+    // Set perspective of parent
+
+    // If animation else is turned on, set the transition
+
+    if ($(this).data('deep-animate') == true) {
+      set_depth_animation(); // Set depths
+    } else {
+      set_depth(); // Set depths
+    }
+
+  });
+
+  // Set the depths of each child element
+  function set_depth() {
+    // Set element depth
+    deep_element.each(function () {
+      $(this).css({
+        'transform': 'translatez(' +
+        $(this).data('depth') +
+        'px) translateY(-0%)',
+        'transform-style': 'preserve-3d' // Set CSS to all elements
+      });
+    });
+  }
+
+  function set_depth_animation() {
+    // Set element depth
+
+    deep_element.each(function () {
+      $(this).css({
+        'transform': 'translatez(1000px) translateY(-0%)',
+        'transform-style': 'preserve-3d' // Set CSS to all elements
+      });
+      var deep_animate = 2;
+      $(this).css('transition', 'all ' + 1.4 + 's ' + .3 * count + 's ' + animation_easing); // Set the transition on elements
+      count++;
+    });
+  }
+  // Pivot
+  $(document).on('mousemove', function (e) {
+    var x = -($(window).innerWidth() / 2 - e.pageX) / pivot; // Get current mouse x
+    var y = ($(window).innerHeight() / 2 - e.pageY) / pivot; // Get current mouse y
+    deep_parent.css('transform', 'rotateY(' + x + 'deg) rotateX(' + y + 'deg) translateY(-0%)'); // Set parent element rotation
+  });
+
+  // Debug
+  function deep_debug() {
+    deep_element.each(function () {
+      $(this).append('<span class="d_label">Depth: ' + $(this).data('depth') + '</span>'); // Append depth tags
+    });
+    deep_parent.each(function () {
+      $(this).append('<span class="d_b_label">Deep parent</span>'); // Append parent tags
+    });
+  }
+
+  // Run debug if true
+  if (debug) {
+    deep_debug();
+  }
+}
+
+// Init
+deep_ui();
+!function () {"use strict";var o = [],n = 0,e = 0,t = { window: "object" == typeof window, module: "object" == typeof module && "object" == typeof module.exports, amd: "function" == typeof define && define.amd, global: "object" == typeof global },r = { defineProp: "undefined" != typeof Object.defineProperty },a = { valuesCount: 1e4, randomInterval: 30, removeOptions: !0 },d = {};t.window && window.fastrandomOptions ? d = window.fastrandomOptions : t.global && global.fastrandomOptions ? d = global.fastrandomOptions : "object" == typeof fastrandomOptions && (d = fastrandomOptions);for (var i in a) a.hasOwnProperty(i) && !d.hasOwnProperty(i) && (d[i] = a[i]);d.removeOptions && (t.window && window.fastrandomOptions ? delete window.fastrandomOptions : t.global && global.fastrandomOptions && delete global.fastrandomOptions);var f = function (e) {return e ? o[e] : (n == d.valuesCount && (n = 0), o[n++]);};f.randomChanger = function () {e == d.valuesCount && (e = 0), o[e++] = Math.random();};for (var s = 0; s < d.valuesCount; s++) f.randomChanger();d.randomInterval && setInterval(f.randomChanger, d.randomInterval), f.valueOf = f, f.options = d, r.defineProp && (Object.defineProperty(f, "random", { get: function () {return f();} }), Object.defineProperty(f, "randomArray", { get: function () {return o;} }), Object.defineProperty(f, "currentRandomIndex", { get: function () {return n;} })), t.module ? module.exports = f : t.amd && define("fastrandom", [], function () {return f;}), t.window && (window.random = f);}();
+
+class ParticulateUI {
+  constructor() {
+    this.elements = [];
+  }
+
+  add(el, render) {
+    // Add the element to the particulate class ready for render
+    el.height = Math.floor($(el.elem).outerHeight());
+    el.width = Math.floor($(el.elem).outerWidth());
+    el.html = $(el.elem).get(0).outerHTML;
+    el.render = render;
+    el.positionX = $(el.elem)[0].getBoundingClientRect().left + $(window)['scrollLeft']();
+    el.positionY = $(el.elem)[0].getBoundingClientRect().top + $(window)['scrollTop']();
+    el.pixels = [];
+    el.data = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${el.width}" height="${el.height}"><foreignObject width="100%" height="100%">${el.html}</foreignObject><defs><style type="text/css">@font-face {font-family: "${primaryFont}"}</style></defs></svg>`;
+
+    this.elements.push(el);
+
+
+
+  }
+
+  render() {
+    // Render the elements
+
+    this.elements.forEach(function (element) {
+      // For each elements create a precursor canvas and append it the body
+      var preCanvasElement = $('<canvas id="' + element.elem.split('.')[1] + '--pre"/>');
+      $('.scene').append(preCanvasElement);
+
+      // Get the context of this pre canvas
+      var preCanvas = document.getElementById(element.elem.split('.')[1] + '--pre');
+      var preCanvasCtx = preCanvas.getContext('2d');
+
+      // Hide the pre canvas
+      if (!element.render) {
+        $('canvas#' + element.elem.split('.')[1] + '--pre').hide();
+      }
+
+      $('canvas#' + element.elem.split('.')[1] + '--pre').css({ 'left': element.positionX, 'top': element.positionY });
+
+      // Set the height of the canvas to match the rendered element
+      preCanvas.height = element.height;
+      preCanvas.width = element.width;
+
+      // Create BLOB from the elements data
+      var DOMURL = window.URL || window.webkitURL || window;
+      var img = new Image();
+      var svg = new Blob([element.data], { type: 'image/svg+xml;charset=utf-8' });
+
+
+
+      // Read and draw onto our preCanvas
+      var reader = new FileReader();
+      reader.readAsDataURL(svg);
+      reader.onloadend = function () {
+
+        img.src = reader.result;
+
+        img.onload = function () {
+
+          // Draw the SVG onto the canvas
+          preCanvasCtx.drawImage(img, 0, 0);
+
+          // Now get the pixel data
+          for (var y = 0; y < img.height; y += 1.6) {
+            for (var x = 0; x < img.width; x += 1.6) {
+
+              // Get current pixel
+              let pixel = preCanvasCtx.getImageData(x, y, 1, 1).data;
+
+              // Get r,g,b values from pixel
+              let r = pixel[0],
+              g = pixel[1],
+              b = pixel[2],
+              a = pixel[3];
+
+              if (a !== 0) {
+                // Create a pixel object and stroe that information to it
+                let pixelData = {
+                  x: x,
+                  y: y,
+                  r: r,
+                  g: g,
+                  b: b,
+                  a: 255,
+                  yv: (random() - 0.5) * 0.8,
+                  xv: (random() - 0.5) * 0.8,
+                  sx: x,
+                  sy: y,
+                  initX: x + $(window).width() / 2 - 50,
+                  initY: y + $(window).height() / 2 - 50,
+                  life: random() * 100 };
+
+
+
+                // Push this object to a pixel data array
+                element.pixels.push(pixelData);
+              }
+            }
+          }
+
+          console.log(element.pixels.length + ' Total particles');
+
+          // Now we have the pixel data, lets create a second canvas and draw on the pixels
+
+          // So now we have an array filled with all the pixels in the canvas. We can now draw all of them onto a
+          // fresh canvas and animate them as we please.
+
+          // Let's start off by creating a canvas element and appending it to the target
+          if (element.render) {
+            let canvas = document.createElement('canvas');
+            let ctx = canvas.getContext("2d");
+
+            canvas.id = element.elem.split('.')[1];
+
+            canvas.width = $(window).width() * 2;
+            canvas.height = $(window).height() * 2;
+
+            // Append the dynamically generated canvas to the target element.
+            $('.scene').append(canvas);
+
+            $('.scene_inner__slider, .wrap').hide();
+          }
+        };
+      };
+    });
+  }}
+
+
+class ParticulateElement {
+  constructor(elem) {
+    this.elem = elem;
+    this.children = [];
+    this.render = true;
+    this.isDispersing = false;
+    var that = this;
+    this.draw = function (pixel) {
+
+      let canvas = $('#' + that.elem.split('.')[1]).get(0);
+      let ctx = canvas.getContext("2d");
+      // ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      let x = pixel.x + that.positionX;
+      let y = pixel.y + that.positionY;
+      let r = pixel.r;
+      let g = pixel.g;
+      let b = pixel.b;
+      let a = pixel.a;
+      ctx.fillRect(x, y, 2, 2);
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`; // rgba(10, 10, 10, 255)
+      ctx.fill();
+
+    };
+
+    this.morphTo = function (to) {
+      for (let i = 0; i < this.pixels.length; i++) {
+        var p = this.pixels[i];
+        var t = to['pixels'][i];
+        TweenLite.fromTo(p, 1.78, {
+          x: p.x,
+          y: p.y },
+        {
+          x: t.x,
+          y: t.y,
+          ease: Elastic.easeOut.config(1.2, .35),
+          onUpdateParams: [p],
+          delay: .0002 * i,
+          onUpdate: this.draw });
+
+      }
+    };
+
+
+
+    this.disperse = function () {
+      let canvas = $('#' + this.elem.split('.')[1]).get(0);
+      let ctx = canvas.getContext("2d");
+
+      setInterval(function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        $('canvas#' + this.elem.split('.')[1] + '--pre').hide();
+        $('canvas#' + this.elem.split('.')[1]).show();
+
+        for (let i = 0; i < this.pixels.length; i++) {
+          var p = this.pixels[i];
+
+          if (p.life > 0) {
+            p.life -= 1;
+            p.x += p.xv * Math.sin((150 - p.sx + 1) / (180 / Math.PI));
+            p.y += p.yv * Math.sin((150 - p.sx + 1) / (180 / Math.PI));
+            p.yv += (random() - 0.5) * 8 / 2.4;
+            p.xv += (random() - 0.5) * 8 / 2.4;
+            p.a = ~~p.life;
+          }
+        }
+
+        this.pixels.forEach(function (pixel) {
+          if (pixel.life > 0) {
+
+            ctx.beginPath();
+            let x = pixel.x + this.positionX;
+            let y = pixel.y + this.positionY;
+            let r = pixel.r;
+            let g = pixel.g;
+            let b = pixel.b;
+            let a = pixel.a;
+
+            ctx.fillRect(x, y, 2, 2);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`; // rgba(10, 10, 10, 255)
+            ctx.fill();
+          }
+        }.bind(this));
+      }.bind(this), 1000 / 60);
+    };
+  }
+
+  style(styles) {
+
+    // Style the root element
+    this.styles = styles;
+    Object.keys(styles).forEach(function (key) {
+      let property = key;
+      let value = styles[property];
+      $(this.elem).css(property, value);
+    }.bind(this));
+  }
+
+  addChildren(addChildren) {
+    let children = addChildren.split(',');
+
+    children.forEach(function (child) {
+      this.children[child] = [];
+      this.children[child].push(child);
+    }.bind(this));
+  }
+
+  styleChild(elem, styles) {
+    this.children[elem]['style'] = styles;
+
+    // Style child
+    Object.keys(this.children[elem]['style']).forEach(function (key) {
+      let property = key;
+      let value = this.children[elem]['style'][property];
+      $(this.elem + ' ' + this.children[elem][0]).css(property, value);
+    }.bind(this));
+  }}
+
+
+/* =========================================================================
+
+Add html to particulateUI 
+
+============================================================================ */
+
+// Instanstiate particulateUI
+ParticulateUI = new ParticulateUI();
+
+const tileOne = new ParticulateElement('.slide_one');
+const tileTwo = new ParticulateElement('.slide_two');
+const tileThree = new ParticulateElement('.slide_three');
+const tileFour = new ParticulateElement('.slide_four');
+const tileFive = new ParticulateElement('.slide_five');
+
+tileOne.style({
+  'background': '#000',
+  'width': '150px',
+  'height': '180px',
+  'border-radius': '8px',
+  'color': 'white',
+  'font-family': 'Lato',
+  'display': 'inline-block',
+  'margin-right': '10px',
+  'background': 'black',
+  'background-repeat': 'no-repeat',
+  'background-image': "url(" + avengersImage + ")" });
+
+
+tileOne.addChildren('.slide_title,.slide_text');
+
+tileOne.styleChild('.slide_title', {
+  'font-size': '15px',
+  'padding': '70px 20px 0 20px' });
+
+
+tileOne.styleChild('.slide_text', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'padding': '0 20px 0 20px',
+  'opacity': '0.8' });
+
+
+tileTwo.style({
+  'background': '#000',
+  'width': '150px',
+  'height': '180px',
+  'border-radius': '8px',
+  'color': 'white',
+  'font-family': 'Lato',
+  'display': 'inline-block',
+  'margin-right': '10px',
+  'background': 'black',
+  'background-repeat': 'no-repeat',
+  'background-image': "url(" + readyPlayerOne + ")" });
+
+
+tileTwo.addChildren('.slide_title,.slide_text');
+
+tileTwo.styleChild('.slide_title', {
+  'font-size': '15px',
+  'padding': '70px 20px 0 20px' });
+
+
+tileTwo.styleChild('.slide_text', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'padding': '0 20px 0 20px',
+  'opacity': '0.8' });
+
+
+ParticulateUI.add(tileTwo, true);
+
+tileThree.style({
+  'background': '#000',
+  'width': '150px',
+  'height': '180px',
+  'border-radius': '8px',
+  'color': 'white',
+  'font-family': 'Lato',
+  'display': 'inline-block',
+  'margin-right': '10px',
+  'background': 'black',
+  'background-repeat': 'no-repeat',
+  'background-image': "url(" + annabelle + ")" });
+
+
+tileThree.addChildren('.slide_title,.slide_text');
+
+tileThree.styleChild('.slide_title', {
+  'font-size': '15px',
+  'padding': '70px 20px 0 20px' });
+
+
+tileThree.styleChild('.slide_text', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'padding': '0 20px 0 20px',
+  'opacity': '0.8' });
+
+
+tileFour.style({
+  'background': '#000',
+  'width': '150px',
+  'height': '180px',
+  'border-radius': '8px',
+  'color': 'white',
+  'font-family': 'Lato',
+  'display': 'inline-block',
+  'margin-right': '10px',
+  'background': 'black',
+  'background-repeat': 'no-repeat',
+  'background-image': "url(" + phoenix + ")" });
+
+
+tileFour.addChildren('.slide_title,.slide_text');
+
+tileFour.styleChild('.slide_title', {
+  'font-size': '15px',
+  'padding': '70px 20px 0 20px' });
+
+
+tileFour.styleChild('.slide_text', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'padding': '0 20px 0 20px',
+  'opacity': '0.8' });
+
+
+tileFive.style({
+  'background': '#000',
+  'width': '150px',
+  'height': '180px',
+  'border-radius': '8px',
+  'color': 'white',
+  'font-family': 'Lato',
+  'display': 'inline-block',
+  'margin-right': '10px',
+  'background': 'black',
+  'background-repeat': 'no-repeat',
+  'background-image': "url(" + avengersImage + ")" });
+
+
+tileFive.addChildren('.slide_title,.slide_text');
+
+tileFive.styleChild('.slide_title', {
+  'font-size': '15px',
+  'padding': '70px 20px 0 20px' });
+
+
+tileFive.styleChild('.slide_text', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'padding': '0 20px 0 20px',
+  'opacity': '0.8' });
+
+
+ParticulateUI.add(tileOne, true);
+
+ParticulateUI.add(tileThree, true);
+ParticulateUI.add(tileFour, true);
+ParticulateUI.add(tileFive, true);
+
+
+const textOne = new ParticulateElement('.textOne');
+
+textOne.style({
+  'width': '300px',
+  'font-family': 'lato',
+  'left': '60px',
+  'padding-left': '60px',
+  'color': 'white' });
+
+
+textOne.addChildren('.left_title,.left_description,.left_cta');
+
+textOne.styleChild('.left_title', {
+  'font-size': '20px',
+  'margin-bottom': '10px' });
+
+
+textOne.styleChild('.left_description', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'opacity': '0.7' });
+
+
+textOne.styleChild('.left_cta', {
+  'padding': '10px 20px 12px 20px',
+  'border-radius': '4px',
+  'font-size': '14px',
+  'color': 'white',
+  'border': '2px solid white',
+  'display': 'inline-block',
+  'margin-top': '20px' });
+
+
+ParticulateUI.add(textOne, true);
+
+const textTwo = new ParticulateElement('.textTwo');
+
+textTwo.style({
+  'width': '300px',
+  'font-family': 'lato',
+  'left': '60px',
+  'padding-left': '60px',
+  'color': 'white' });
+
+
+textTwo.addChildren('.left_title,.left_description,.left_cta');
+
+textTwo.styleChild('.left_title', {
+  'font-size': '20px',
+  'margin-bottom': '10px' });
+
+
+textTwo.styleChild('.left_description', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'opacity': '0.7' });
+
+
+textTwo.styleChild('.left_cta', {
+  'padding': '10px 20px 12px 20px',
+  'border-radius': '4px',
+  'font-size': '14px',
+  'color': 'white',
+  'border': '2px solid white',
+  'display': 'inline-block',
+  'margin-top': '20px' });
+
+
+ParticulateUI.add(textTwo, true);
+
+const textThree = new ParticulateElement('.textThree');
+
+textThree.style({
+  'width': '300px',
+  'font-family': 'lato',
+  'left': '60px',
+  'padding-left': '60px',
+  'color': 'white' });
+
+
+textThree.addChildren('.left_title,.left_description,.left_cta');
+
+textThree.styleChild('.left_title', {
+  'font-size': '20px',
+  'margin-bottom': '10px' });
+
+
+textThree.styleChild('.left_description', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'opacity': '0.7' });
+
+
+textThree.styleChild('.left_cta', {
+  'padding': '10px 20px 12px 20px',
+  'border-radius': '4px',
+  'font-size': '14px',
+  'color': 'white',
+  'border': '2px solid white',
+  'display': 'inline-block',
+  'margin-top': '20px' });
+
+
+ParticulateUI.add(textThree, true);
+
+const textFour = new ParticulateElement('.textFour');
+
+textFour.style({
+  'width': '300px',
+  'font-family': 'lato',
+  'left': '60px',
+  'padding-left': '60px',
+  'color': 'white' });
+
+
+textFour.addChildren('.left_title,.left_description,.left_cta');
+
+textFour.styleChild('.left_title', {
+  'font-size': '20px',
+  'margin-bottom': '10px' });
+
+
+textFour.styleChild('.left_description', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'opacity': '0.7' });
+
+
+textFour.styleChild('.left_cta', {
+  'padding': '10px 20px 12px 20px',
+  'border-radius': '4px',
+  'font-size': '14px',
+  'color': 'white',
+  'border': '2px solid white',
+  'display': 'inline-block',
+  'margin-top': '20px' });
+
+
+ParticulateUI.add(textFour, true);
+
+const textFive = new ParticulateElement('.textFive');
+
+textFive.style({
+  'width': '300px',
+  'font-family': 'lato',
+  'left': '60px',
+  'padding-left': '60px',
+  'color': 'white' });
+
+
+textFive.addChildren('.left_title,.left_description,.left_cta');
+
+textFive.styleChild('.left_title', {
+  'font-size': '20px',
+  'margin-bottom': '10px' });
+
+
+textFive.styleChild('.left_description', {
+  'font-size': '12px',
+  'line-height': '16px',
+  'opacity': '0.7' });
+
+
+textFive.styleChild('.left_cta', {
+  'padding': '10px 20px 12px 20px',
+  'border-radius': '4px',
+  'font-size': '14px',
+  'color': 'white',
+  'border': '2px solid white',
+  'display': 'inline-block',
+  'margin-top': '20px' });
+
+
+ParticulateUI.add(textFive, true);
+// Instanstiate a new particulate element class and attach to DOM node
+ParticulateUI.render();
+
+var sliderProgress = 0;
+var canClick = true;
+
+$('.arrow').click(function () {
+  if (canClick) {
+    canClick = false;
+    if (sliderProgress < 4) {
+
+
+      sliderProgress++;
+      $('#slide_one, #slide_one--pre,#slide_two, #slide_two--pre,#slide_three, #slide_three--pre,#slide_four, #slide_four--pre,#slide_five, #slide_five--pre').css('transform', 'translateX(-' + sliderProgress * 162 + 'px)  translateZ(30px)');
+    }
+    //textOne.morphTo(textTwo)
+    if (sliderProgress == 1) {
+      $('.coverTwo').css('clip-path', 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)');
+      setTimeout(function () {
+        tileOne.disperse();
+      }, 300);
+      setTimeout(function () {
+
+        $('canvas#textTwo, canvas#textTwo--pre').css('opacity', '1');
+      }, 500);
+      setTimeout(function () {
+        canClick = true;
+      }, 1000);
+
+      textOne.disperse();
+    }
+
+    if (sliderProgress == 2) {
+      $('.coverThree').css('clip-path', 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)');
+      setTimeout(function () {
+        tileTwo.disperse();
+      }, 300);
+      setTimeout(function () {
+        $('canvas#textThree, canvas#textThree--pre').css('opacity', '1');
+      }, 500);
+      setTimeout(function () {
+        canClick = true;
+      }, 1000);
+      textTwo.disperse();
+    }
+
+    if (sliderProgress == 3) {
+      $('.coverFour').css('clip-path', 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)');
+      setTimeout(function () {
+        tileThree.disperse();
+      }, 300);
+      setTimeout(function () {
+        $('canvas#textFour, canvas#textFour--pre').css('opacity', '1');
+      }, 500);
+      setTimeout(function () {
+        canClick = true;
+      }, 1000);
+      textThree.disperse();
+    }
+
+    if (sliderProgress == 4) {
+      $('.coverFive').css('clip-path', 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)');
+      setTimeout(function () {
+        tileFour.disperse();
+      }, 300);
+      setTimeout(function () {
+        $('canvas#textFive, canvas#textFive--pre').css('opacity', '1');
+      }, 500);
+      setTimeout(function () {
+        canClick = true;
+      }, 1000);
+
+      textFour.disperse();
+    }
+  }
+});
+
+
+$(window).bind('resize', function () {
+  //window.location.href = window.location.href;
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

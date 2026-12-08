@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}body{margin:0}</style><base href="/runtime/bulk-01m7a706txd0gj2az8recvaa6p/2b1a5acbf1b1fbbbf8ca/"><!-- Source and license: /runtime/bulk-01m7a706txd0gj2az8recvaa6p/2b1a5acbf1b1fbbbf8ca/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Image zoom</title>
+
+    <link rel="canonical" href="https://codepen.io/suhajdab/pen/AaGJJQ">
+  
+  
+  
+  
+<style>
+body {
+  overflow: hidden;
+  margin: 0;
+  
+  background: #222;
+}
+
+body.active img {
+  -webkit-filter: grayscale(1);
+}
+
+img {
+  display: block;
+  margin: 20px auto;
+  
+  border: 1px solid rgba(255,255,255,0.2);
+  -webkit-transition: -webkit-filter 500ms;
+}
+
+#zoom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 250px;
+  height: 250px;
+  margin: -125px 0 0 -125px;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 2px rgba(255,0,0,0.5),
+    5px 5px 10px 5px rgba(0,0,0,0.2);
+  border-radius: 50%;
+  opacity: 0;
+  -webkit-transform: scale(0);
+  -webkit-transition: opacity 500ms, -webkit-transform 500ms;
+  pointer-events: none;
+}
+
+.active #zoom {
+  opacity: 1;
+  -webkit-transform: scale(1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} img{max-width:calc(100vw - 32px);max-height:calc(100vh - 40px);width:min(480px,calc(100vw - 32px));height:auto}</style></head>
+
+<body translate="no">
+  <img height="750" src="/runtime/bulk-01m7a706txd0gj2az8recvaa6p/2b1a5acbf1b1fbbbf8ca/__sample_visual_images__/9936a93fff87a2e26e67.svg">
+  <div id="zoom"></div>
+  
+    <script id="rendered-js">
+(function () {
+  var zoom = document.getElementById('zoom'),
+  Zw = zoom.offsetWidth,
+  Zh = zoom.offsetHeight,
+  img = document.querySelector('img');
+
+
+  var timeout, ratio, Ix, Iy;
+
+  function activate() {
+    document.body.classList.add('active');
+  }
+
+  function deactivate() {
+    document.body.classList.remove('active');
+  }
+
+  function updateMagnifier(x, y) {
+    zoom.style.top = y + 'px';
+    zoom.style.left = x + 'px';
+    zoom.style.backgroundPosition = (Ix - x) * ratio + Zw / 2 + 'px ' + ((Iy - y) * ratio + Zh / 2) + 'px';
+  }
+
+  function onLoad() {
+    ratio = img.naturalWidth / img.width;
+    zoom.style.backgroundImage = 'url(' + img.src + ')';
+    Ix = img.offsetLeft;
+    Iy = img.offsetTop;
+  }
+
+  function onMousemove(e) {
+    clearTimeout(timeout);
+    activate();
+    updateMagnifier(e.x, e.y);
+    timeout = setTimeout(deactivate, 2500);
+  }
+
+  function onMouseleave() {
+    deactivate();
+  }
+
+  img.addEventListener('load', onLoad);
+  img.addEventListener('mousemove', onMousemove);
+  img.addEventListener('mouseleave', onMouseleave);
+
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

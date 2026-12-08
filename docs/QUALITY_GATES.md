@@ -149,3 +149,5 @@ Production에서는 2026-10-21에 D-043의 반복 승인 없는 GSAP 자동 게�
 ### 재구성 메타데이터와 확인된 정적 스타일
 
 RECONSTRUCTION.json은 최상위 decision=D-080, referenceStatus=not-verified, sourceCanonicalUrl=해당 원본 canonical을 명시한다. kind와 sourceSignature도 새 생성기에 기록한다. 라이선스와 실행 파일의 실제 바이트를 저장소 줄바꿈 변환으로 바꾸지 않는다. 확인 가능한 원문이 정적 CSS라면 원래 스타일을 보존한 문구 편집·원래 3D 표지 회전 등 관련 연습 입력을 새로 추가할 수 있다. 원문에 움직임이 없었던 진단과 새 입력이라는 설명을 따로 남기며, 무관한 카운터/재생 버튼의 변화로 애니메이션 성공을 대신하지 않는다.
+
+배포 제한 파일 차단은 오래된 CSSTransform Club 회원 전용 고지와 확인된 해당 파일 SHA-256도 포함한다. 이 파일을 재명명하거나 고지를 제거해 배포하지 않는다. 공식 GSAP 3.15의 CSSPlugin을 사용하는 수선은 별도 파일·라이선스·버전으로 검증한다.

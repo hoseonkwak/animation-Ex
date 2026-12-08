@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a77pr7fq5qw7fesjmm9q7a/7ba143f02df4fc0218c9/"><!-- Source and license: /runtime/bulk-01m7a77pr7fq5qw7fesjmm9q7a/7ba143f02df4fc0218c9/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Changing Background Color on Scroll</title>
+
+    <link rel="canonical" href="https://codepen.io/jackharner/pen/bdPmQM">
+  
+  
+  <link rel="stylesheet" href="/runtime/bulk-01m7a77pr7fq5qw7fesjmm9q7a/7ba143f02df4fc0218c9/__codepen_assets__/5c617e109c2f8cd4f03299cd.css">
+  
+<style>
+
+body {
+  background: #10e88a;
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  transition: all 200ms;
+  will-change: background;
+}
+
+article {
+  display: block;
+  width: 100%;
+  text-align: right;
+  height: 100vh;
+  margin: 6em 0 0 0;
+}
+
+h1 {
+  font-size: 15em;
+  font-weight: 900;
+  margin: 0 0.1em;
+}
+
+article p {
+  width: 50%;
+  float: right;
+  font-size: 1.1em;
+  margin: 0 2em;
+}
+
+.clear {
+  clear: both;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{margin:0;padding:0}.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <article id="one" data-color="#10e88a"><h1>Lorem</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent consequat pretium odio ac vulputate. Nullam vitae diam id erat interdum dignissim. Nam eget faucibus metus. Pellentesque vitae nibh non mi ultrices rhoncus. Aliquam vestibulum ut massa vitae congue. Aliquam mauris neque, eleifend sit amet elit ut, placerat iaculis velit. Suspendisse potenti. Cras interdum interdum porttitor. Aenean ac enim vitae metus fringilla malesuada. Duis pharetra enim nulla, non eleifend ante lobortis ac. Duis quis purus lorem. Sed mattis massa ac nisl faucibus sagittis. Ut posuere velit massa, et malesuada elit condimentum ut. Integer lacinia risus ut ante cursus, sed porttitor nisl suscipit. Aliquam non ultricies massa. Donec vehicula sem at nisl lacinia ultrices.</p> <div class="clear"></div></article>
+<article id="two" data-color="#7f3995"><h1>Ipsum</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent consequat pretium odio ac vulputate. Nullam vitae diam id erat interdum dignissim. Nam eget faucibus metus. Pellentesque vitae nibh non mi ultrices rhoncus. Aliquam vestibulum ut massa vitae congue. Aliquam mauris neque, eleifend sit amet elit ut, placerat iaculis velit. Suspendisse potenti. Cras interdum interdum porttitor. Aenean ac enim vitae metus fringilla malesuada. Duis pharetra enim nulla, non eleifend ante lobortis ac. Duis quis purus lorem. Sed mattis massa ac nisl faucibus sagittis. Ut posuere velit massa, et malesuada elit condimentum ut. Integer lacinia risus ut ante cursus, sed porttitor nisl suscipit. Aliquam non ultricies massa. Donec vehicula sem at nisl lacinia ultrices.</p> <div class="clear"></div> </article>
+<article id="three" data-color="#0d78e7"><h1>Dolor</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent consequat pretium odio ac vulputate. Nullam vitae diam id erat interdum dignissim. Nam eget faucibus metus. Pellentesque vitae nibh non mi ultrices rhoncus. Aliquam vestibulum ut massa vitae congue. Aliquam mauris neque, eleifend sit amet elit ut, placerat iaculis velit. Suspendisse potenti. Cras interdum interdum porttitor. Aenean ac enim vitae metus fringilla malesuada. Duis pharetra enim nulla, non eleifend ante lobortis ac. Duis quis purus lorem. Sed mattis massa ac nisl faucibus sagittis. Ut posuere velit massa, et malesuada elit condimentum ut. Integer lacinia risus ut ante cursus, sed porttitor nisl suscipit. Aliquam non ultricies massa. Donec vehicula sem at nisl lacinia ultrices.</p> <div class="clear"></div> </article>
+<article id="four" data-color="#f88f18"><h1>Sit</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent consequat pretium odio ac vulputate. Nullam vitae diam id erat interdum dignissim. Nam eget faucibus metus. Pellentesque vitae nibh non mi ultrices rhoncus. Aliquam vestibulum ut massa vitae congue. Aliquam mauris neque, eleifend sit amet elit ut, placerat iaculis velit. Suspendisse potenti. Cras interdum interdum porttitor. Aenean ac enim vitae metus fringilla malesuada. Duis pharetra enim nulla, non eleifend ante lobortis ac. Duis quis purus lorem. Sed mattis massa ac nisl faucibus sagittis. Ut posuere velit massa, et malesuada elit condimentum ut. Integer lacinia risus ut ante cursus, sed porttitor nisl suscipit. Aliquam non ultricies massa. Donec vehicula sem at nisl lacinia ultrices.</p> <div class="clear"></div> </article>
+<article id="five" data-color="#E91E63"><h1>Amet</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent consequat pretium odio ac vulputate. Nullam vitae diam id erat interdum dignissim. Nam eget faucibus metus. Pellentesque vitae nibh non mi ultrices rhoncus. Aliquam vestibulum ut massa vitae congue. Aliquam mauris neque, eleifend sit amet elit ut, placerat iaculis velit. Suspendisse potenti. Cras interdum interdum porttitor. Aenean ac enim vitae metus fringilla malesuada. Duis pharetra enim nulla, non eleifend ante lobortis ac. Duis quis purus lorem. Sed mattis massa ac nisl faucibus sagittis. Ut posuere velit massa, et malesuada elit condimentum ut. Integer lacinia risus ut ante cursus, sed porttitor nisl suscipit. Aliquam non ultricies massa. Donec vehicula sem at nisl lacinia ultrices.</p> <div class="clear"></div> </article>
+
+
+
+
+
+
+
+
+
+
+
+
+
+	<button class="toggle"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E"></button>
+
+
+
+
+<div id="signature" class="">
+
+
+
+
+
+
+
+
+
+	<button id="close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080"><path id="close_1" d="M219.64 160.17l700.183 700.182-59.464 59.464-700.182-700.183z"></path><path id="close_2" d="M160.17 860.36l700.182-700.183 59.464 59.464-700.183 700.182z"></path></svg></button>
+
+
+
+
+
+
+
+
+
+ <span class="icon"><a href="https://harnerdesigns.com/?utm_source=codepen&amp;utm_medium=2019signature" target="_blank"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E"></a></span>
+
+
+
+
+	<h2>Out Of This World Web Design</h2>
+
+
+
+
+	<section class="links">
+
+
+
+
+		<ul>
+
+
+
+
+			<li><a href="https://harnerdesigns.com/?utm_source=codepen&amp;utm_medium=2019signature" target="_blank"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M178.75 16c4.375 0 8.094 1.531 11.156 4.594s4.594 6.781 4.594 11.156v105c0 4.375-1.531 8.094-4.594 11.156s-6.781 4.594-11.156 4.594h-63l5.25 15.75h23.625c2.188 0 4.047.766 5.578 2.297s2.297 3.391 2.297 5.578-.766 4.047-2.297 5.578-3.39 2.297-5.578 2.297h-89.25c-2.188 0-4.047-.766-5.578-2.297s-2.297-3.391-2.297-5.578.766-4.047 2.297-5.578 3.391-2.297 5.578-2.297H79l5.25-15.75h-63c-4.375 0-8.094-1.531-11.156-4.594S5.5 141.125 5.5 136.75v-105c0-4.375 1.531-8.094 4.594-11.156S16.875 16 21.25 16h157.5zm-5.25 115.5V37h-147v94.5h147z"></path></svg> Portfolio</a></li>
+
+
+
+
+			<li><a href="https://harnerdesigns.com/blog?utm_source=codepen&amp;utm_medium=2019signature" target="_blank"><svg aria-hidden="true" data-prefix="fas" data-icon="pencil-alt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="svg-inline--fa fa-pencil-alt fa-w-16 fa-9x"><path fill="currentColor" d="M497.9 142.1l-46.1 46.1c-4.7 4.7-12.3 4.7-17 0l-111-111c-4.7-4.7-4.7-12.3 0-17l46.1-46.1c18.7-18.7 49.1-18.7 67.9 0l60.1 60.1c18.8 18.7 18.8 49.1 0 67.9zM284.2 99.8L21.6 362.4.4 483.9c-2.9 16.4 11.4 30.6 27.8 27.8l121.5-21.3 262.6-262.6c4.7-4.7 4.7-12.3 0-17l-111-111c-4.8-4.7-12.4-4.7-17.1 0zM124.1 339.9c-5.5-5.5-5.5-14.3 0-19.8l154-154c5.5-5.5 14.3-5.5 19.8 0s5.5 14.3 0 19.8l-154 154c-5.5 5.5-14.3 5.5-19.8 0zM88 424h48v36.3l-64.5 11.3-31.1-31.1L51.7 376H88v48z"></path></svg>Blog</a></li>
+
+
+
+
+			<li><a href="https://harnerdesigns.com/shop?utm_source=codepen&amp;utm_medium=2019signature" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M178.764 114.766c-.438 1.969-1.367 3.5-2.789 4.594s-3.008 1.64-4.758 1.64H75.076l1.969 10.5h88.266c2.406 0 4.375.984 5.906 2.953s2.078 4.156 1.641 6.563l-1.969 8.203c3.281 1.531 5.852 3.773 7.711 6.727s2.789 6.18 2.789 9.68c0 5.031-1.805 9.352-5.414 12.961S168.045 184 163.014 184s-9.352-1.805-12.961-5.414-5.414-7.984-5.414-13.125 1.859-9.461 5.578-12.961H81.311c3.719 3.5 5.578 7.82 5.578 12.961s-1.805 9.516-5.414 13.125S73.545 184 68.514 184s-9.352-1.805-12.961-5.414-5.414-7.93-5.414-12.961c0-3.281.82-6.344 2.461-9.188s3.883-5.141 6.727-6.891L36.357 37H13.389c-2.188 0-4.047-.766-5.578-2.297s-2.297-3.391-2.297-5.578v-5.25c0-2.188.766-4.047 2.297-5.578S11.201 16 13.389 16h33.797c1.75 0 3.336.602 4.758 1.805s2.352 2.68 2.789 4.43L57.686 37h128.953c2.625 0 4.703.984 6.234 2.953s1.969 4.156 1.313 6.563l-15.422 68.25z"></path></svg> Shop</a></li>
+
+
+
+
+			
+
+
+
+
+		</ul>
+
+
+
+
+	</section>
+
+
+
+
+	
+
+
+
+
+	
+
+
+
+
+	<p>Made With <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" title="Love"><path fill="red" d="M172.884 31.742c7.316 6.135 12.382 13.677 15.214 22.643 2.829 8.965 3.248 17.987 1.237 27.065-2.011 9.079-6.304 16.927-12.915 23.529l-68.283 70.752c-2.364 2.362-5.065 3.538-8.137 3.538s-5.772-1.176-8.137-3.538L23.58 105.333C16.969 98.49 12.676 90.529 10.665 81.45c-2.011-9.078-1.592-18.1 1.237-27.065 2.832-8.966 7.897-16.508 15.214-22.643 6.37-5.429 13.558-8.846 21.583-10.261 8.025-1.416 15.92-.829 23.703 1.769 7.785 2.598 14.62 6.956 20.521 13.09L100 43.417l7.076-7.077c5.901-6.135 12.736-10.493 20.521-13.09 7.783-2.597 15.678-3.184 23.703-1.769 8.026 1.415 15.215 4.832 21.584 10.261z"></path></svg> by <strong><a href="https://harnerdesigns.com/?utm_source=codepen&amp;utm_medium=2019signature" target="_blank">Harner Designs</a></strong></p>
+
+
+
+
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+  <script src="/runtime/bulk-01m7a77pr7fq5qw7fesjmm9q7a/7ba143f02df4fc0218c9/__responsive_vendors__/jquery-2.1.3/jquery.min.js"></script>
+
+<script src="/runtime/bulk-01m7a77pr7fq5qw7fesjmm9q7a/7ba143f02df4fc0218c9/__responsive_vendors__/gsap-3.15.0/gsap.min.js"></script>
+    <script id="rendered-js">
+var one = "#10e88a",
+two = "#7f3995",
+three = "#0d78e7",
+four = "#f88f18",
+five = "#bb6774";
+
+$(window).on("scroll touchmove", function () {
+  if ($(document).scrollTop() >= $("#one").position().top) {
+    $('body').css('background', $("#one").attr("data-color"));
+
+  };
+  if ($(document).scrollTop() > $("#two").position().top) {
+    $('body').css('background', $("#two").attr("data-color"));
+  };
+  if ($(document).scrollTop() > $("#three").position().top) {
+
+    $('body').css('background', $("#three").attr("data-color"));
+  };
+  if ($(document).scrollTop() > $("#four").position().top) {
+
+    $('body').css('background', $("#four").attr("data-color"));
+  };
+  if ($(document).scrollTop() >= $("#five").position().top) {
+    $('body').css('background', $("#five").attr("data-color"));
+  };
+});
+
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

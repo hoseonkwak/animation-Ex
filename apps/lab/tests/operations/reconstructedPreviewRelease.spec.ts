@@ -42,6 +42,7 @@ describe('재구성 예제의 독립 실행 검증', () => {
         'authored-feature-probe-real-clock-v1',
         'reconstruction-feature-probe-real-clock-v2',
         'reconstruction-feature-probe-real-clock-v3',
+        'reconstruction-feature-probe-real-clock-v4',
       ]).toContain(proof.validator)
       expect(proof.referenceComparison).toBe('not-verified')
       expect(proof.visual).toBe('not-applicable')
@@ -65,6 +66,7 @@ describe('재구성 예제의 독립 실행 검증', () => {
             'authored-feature-probe-real-clock-v1',
             'reconstruction-feature-probe-real-clock-v2',
             'reconstruction-feature-probe-real-clock-v3',
+            'reconstruction-feature-probe-real-clock-v4',
           ].includes(proof.validator)
         ) {
           expect(proof.clockMode).toBe('real-clock')

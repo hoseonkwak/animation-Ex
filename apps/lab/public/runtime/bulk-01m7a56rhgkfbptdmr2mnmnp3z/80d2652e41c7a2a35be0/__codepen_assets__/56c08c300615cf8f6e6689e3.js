@@ -1,0 +1,1 @@
+const primaryFont = "Lato;src: url(/runtime/bulk-01m7a56rhgkfbptdmr2mnmnp3z/80d2652e41c7a2a35be0/__embedded_fonts__/65256cb17f08aab002cdde87ccc4e9009dd359e6da4bb4dead554c33f67b1016.woff) format('woff');font-weight: normal;font-style: normal;"

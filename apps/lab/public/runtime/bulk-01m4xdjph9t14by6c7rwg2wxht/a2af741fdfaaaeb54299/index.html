@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}body{margin:0}</style><base href="/runtime/bulk-01m4xdjph9t14by6c7rwg2wxht/a2af741fdfaaaeb54299/"><!-- Source and license: /runtime/bulk-01m4xdjph9t14by6c7rwg2wxht/a2af741fdfaaaeb54299/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Love hypnosis</title>
+
+    <link rel="canonical" href="https://codepen.io/natszafraniec/pen/dyVZEQd">
+  
+  
+  
+  
+<style>
+html, body {
+	height: 100%;
+}
+
+body {
+	background: #2c2c54;
+	display: grid;
+	place-items: center;
+}
+
+svg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" viewBox="0 0 300 300">
+</svg>
+  <script src="/runtime/bulk-01m4xdjph9t14by6c7rwg2wxht/a2af741fdfaaaeb54299/__codepen_assets__/1eba9997e5720a4984ceb78e.js"></script>
+<script src="/runtime/bulk-01m4xdjph9t14by6c7rwg2wxht/a2af741fdfaaaeb54299/__gsap_vendor__/gsap.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+    <script id="rendered-js">
+(function () {
+  const svg = document.querySelector("svg");
+  const settings = {
+    animation: {
+      duration: 7.5,
+      circleCount: 10,
+      heartCount: 8 },
+
+    circle: {
+      x: 150,
+      y: 150,
+      r: 150 } };
+
+
+  let layers = [];
+
+  draw();
+  animate();
+
+
+  function draw() {
+    for (let i = 0; i <= settings.animation.circleCount; i++) {if (window.CP.shouldStopExecution(0)) break;
+      let layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+
+      circle.setAttribute("cx", settings.circle.x);
+      circle.setAttribute("cy", settings.circle.y);
+      circle.setAttribute("r", settings.circle.r);
+
+      svg.append(layer);
+      layer.append(circle);
+
+      const length = circle.getTotalLength();
+      const lengthDelta = circle.getTotalLength() / settings.animation.heartCount;
+      let hearts = [];
+      let offset = lengthDelta * (i % 2) / 2;
+
+      for (let j = 0; j < settings.animation.heartCount; j++) {if (window.CP.shouldStopExecution(1)) break;
+        let point = circle.getPointAtLength(offset + lengthDelta * j);
+        let heart = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+        heart.setAttribute("d", `M ${point.x - 40},${point.y - 20} a 10,-10 0,0,1 40,0 a 10,-10 0,0,1 40,0 q 0,30 -40,60 q -40,-30 -40,-60 z`);
+
+        hearts.push(heart);
+        layer.append(heart);
+      }window.CP.exitedLoop(1);
+
+      layers.push({
+        group: layer,
+        circle: circle,
+        hearts: hearts });
+
+    }window.CP.exitedLoop(0);
+  }
+
+  function animate() {
+    let tl = gsap.timeline();
+
+    layers.forEach((layer, i) => {
+      let direction = i % 2 ? 1 : -1;
+
+      // Setting things
+
+      gsap.set([layer.group, ...layer.hearts], {
+        transformOrigin: "50% 50%",
+        scale: 0 });
+
+
+      gsap.set([...layer.hearts], {
+        fill: "#ff5252" });
+
+
+      // Animating things
+
+      gsap.set(layer.circle, {
+        strokeWidth: 0,
+        stroke: "#40407a",
+        fill: "none" });
+
+
+      tl.to(layer.group, {
+        duration: settings.animation.duration,
+        scale: Math.SQRT2,
+        delay: -settings.animation.duration / settings.animation.circleCount,
+        repeat: -1,
+        ease: "Power3.easeIn" },
+      "<");
+
+      tl.to(layer.circle, {
+        duration: settings.animation.duration,
+        strokeWidth: 30,
+        repeat: -1,
+        ease: "Power3.easeOut" },
+      "<");
+
+      tl.to([...layer.hearts], {
+        keyframes: [
+        {
+          scale: 1,
+          rotation: 360 * direction,
+          duration: settings.animation.duration / 2,
+          fill: "#ff5252" },
+
+        {
+          scale: 0,
+          rotation: 720 * direction,
+          duration: settings.animation.duration / 2,
+          fill: "#ffda79" }],
+
+
+        ease: "linear",
+        delay: 0,
+        repeat: -1 },
+      "<");
+    });
+  }
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

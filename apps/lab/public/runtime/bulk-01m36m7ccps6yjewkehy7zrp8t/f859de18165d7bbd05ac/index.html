@@ -1,0 +1,1873 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}button,input,optgroup,select,textarea{font:inherit}</style><base href="/runtime/bulk-01m36m7ccps6yjewkehy7zrp8t/f859de18165d7bbd05ac/"><!-- Source and license: /runtime/bulk-01m36m7ccps6yjewkehy7zrp8t/f859de18165d7bbd05ac/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Music</title>
+
+    <link rel="canonical" href="https://codepen.io/ricardoolivaalonso/pen/JjYqQGQ">
+  
+  
+  
+  
+<style>
+/***********************/
+/***********************/
+/************************/
+/* Mixin para crear cubo ( Caras siempre al frente ) */
+/************************/
+/***********************/
+/***********************/
+/**/
+*, *::after, *::before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Generic */
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-image: linear-gradient(120deg, #f6afbf, #F498AD, #f07390);
+  cursor: pointer;
+}
+
+.face {
+  position: absolute;
+}
+
+.svgs {
+  position: absolute;
+  left: 50%;
+  bottom: 50px;
+  transform: translateX(-50%);
+}
+
+.svg-icon {
+  width: 30px;
+  height: 30px;
+}
+.svg-icon:hover {
+  transform: scale(1.1);
+}
+
+.svg-icon path,
+.svg-icon polygon,
+.svg-icon rect {
+  fill: #f2f2f2;
+}
+
+.svg-icon circle {
+  stroke: white;
+  stroke-width: 1;
+}
+
+.s {
+  display: none;
+}
+
+/***************/
+.radio {
+  position: relative;
+  width: 28vw;
+  height: 9vw;
+  transform: perspective(10000px) rotateX(55deg) rotateZ(33deg) scale(0.8) translateZ(-9vw);
+}
+
+.radio-a {
+  animation: radio-a infinite 1s alternate 1.5s;
+}
+
+/******************/
+.m {
+  margin-top: 1.5vw;
+  transform-origin: top left;
+  transform: rotateX(10deg);
+}
+
+.line {
+  width: 0.5vw;
+  height: 1vw;
+  position: absolute;
+  top: 0;
+  transform: translateZ(8vw);
+}
+.line__front {
+  width: 0.5vw;
+  height: 9vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(-7vw);
+}
+.line__back {
+  width: 0.5vw;
+  height: 9vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-0.5vw) translateY(-9vw);
+}
+.line__right {
+  width: 2vw;
+  height: 9vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(0.5vw) translateX(-2vw) translateY(-9vw);
+}
+.line__left {
+  width: 2vw;
+  height: 9vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-9vw);
+}
+.line__top {
+  width: 0.5vw;
+  height: 2vw;
+  transform-origin: top left;
+  transform: translateZ(9vw);
+}
+.line__bottom {
+  width: 0.5vw;
+  height: 2vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-0.5vw);
+}
+.line:nth-of-type(1) {
+  right: -0.5vw;
+}
+.line:nth-of-type(2) {
+  left: -0.5vw;
+}
+.line__front {
+  background-color: #5669d5;
+}
+.line__back {
+  background-color: #3d52c3;
+}
+.line__right {
+  background-color: #3d52c3;
+}
+.line__right::before {
+  content: "";
+  position: absolute;
+  width: 1vw;
+  height: 1vw;
+  bottom: 0.75vw;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background-color: #f2f2f2;
+}
+.line__left {
+  background-color: #3d52c3;
+}
+.line__top {
+  background-color: #6e82ed;
+}
+.line__bottom {
+  background-color: #3d52c3;
+}
+
+.bar {
+  width: 29vw;
+  height: 1vw;
+  position: absolute;
+  top: 0;
+  left: -0.5vw;
+  transform: translateZ(16.5vw);
+}
+.bar__front {
+  width: 29vw;
+  height: 0.5vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(1.5vw);
+}
+.bar__back {
+  width: 29vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-29vw) translateY(-0.5vw);
+}
+.bar__right {
+  width: 2vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(29vw) translateX(-2vw) translateY(-0.5vw);
+}
+.bar__left {
+  width: 2vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.5vw);
+}
+.bar__top {
+  width: 29vw;
+  height: 2vw;
+  transform-origin: top left;
+  transform: translateZ(0.5vw);
+}
+.bar__bottom {
+  width: 29vw;
+  height: 2vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-29vw);
+}
+.bar__front {
+  background-color: #5669d5;
+}
+.bar__back {
+  background-color: #3d52c3;
+}
+.bar__right {
+  background-color: #3d52c3;
+}
+.bar__left {
+  background-color: #6e82ed;
+}
+.bar__top {
+  background-color: #6e82ed;
+}
+.bar__bottom {
+  background-color: #3d52c3;
+}
+
+/******************/
+.base {
+  width: 26vw;
+  height: 4vw;
+  position: absolute;
+  top: 0.5vw;
+  left: 1vw;
+}
+.base__front {
+  width: 26vw;
+  height: 0.75vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(7.25vw);
+}
+.base__back {
+  width: 26vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-26vw) translateY(-0.75vw);
+}
+.base__right {
+  width: 8vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(26vw) translateX(-8vw) translateY(-0.75vw);
+}
+.base__left {
+  width: 8vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.75vw);
+}
+.base__top {
+  width: 26vw;
+  height: 8vw;
+  transform-origin: top left;
+  transform: translateZ(0.75vw);
+}
+.base__bottom {
+  width: 26vw;
+  height: 8vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-26vw);
+}
+.base__front {
+  background-image: linear-gradient(to right, #16d2c8, #11a097);
+}
+.base__back {
+  background-color: #1fa595;
+}
+.base__right {
+  background-color: #1fa595;
+}
+.base__left {
+  background-color: #1fa595;
+}
+.base__top {
+  background-color: #1fa595;
+}
+.base__bottom {
+  background-color: #1fa595;
+}
+
+.bb {
+  width: 28vw;
+  height: 1vw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateZ(1vw);
+}
+.bb__front {
+  width: 28vw;
+  height: 12vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(-10vw);
+}
+.bb__back {
+  width: 28vw;
+  height: 12vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-28vw) translateY(-12vw);
+}
+.bb__right {
+  width: 2vw;
+  height: 12vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(28vw) translateX(-2vw) translateY(-12vw);
+}
+.bb__left {
+  width: 2vw;
+  height: 12vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-12vw);
+}
+.bb__top {
+  width: 28vw;
+  height: 2vw;
+  transform-origin: top left;
+  transform: translateZ(12vw);
+}
+.bb__bottom {
+  width: 28vw;
+  height: 2vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-28vw);
+}
+.bb__front {
+  background-image: linear-gradient(to bottom, #00DBCD 2.8vw, #119b93 3.4vw);
+}
+.bb__back {
+  background-color: #23BAA8;
+}
+.bb__right {
+  background-image: linear-gradient(to bottom, #23BAA8, #12a9a0);
+}
+.bb__left {
+  background-color: #00FFF0;
+}
+.bb__top {
+  background-image: linear-gradient(to right, #99fff9, #00FFF0);
+}
+.bb__bottom {
+  background-color: #23BAA8;
+}
+
+.bf {
+  width: 27.5vw;
+  height: 3.5vw;
+  position: absolute;
+  top: 2vw;
+  left: 0.25vw;
+  transform: translateZ(1vw);
+}
+.bf__front {
+  width: 27.5vw;
+  height: 9vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(-2vw);
+}
+.bf__back {
+  width: 27.5vw;
+  height: 9vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-27.5vw) translateY(-9vw);
+}
+.bf__right {
+  width: 7vw;
+  height: 9vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(27.5vw) translateX(-7vw) translateY(-9vw);
+}
+.bf__left {
+  width: 7vw;
+  height: 9vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-9vw);
+}
+.bf__top {
+  width: 27.5vw;
+  height: 7vw;
+  transform-origin: top left;
+  transform: translateZ(9vw);
+}
+.bf__bottom {
+  width: 27.5vw;
+  height: 7vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-27.5vw);
+}
+.bf__front {
+  background-color: #00DBCD;
+}
+.bf__back {
+  background-color: #23BAA8;
+}
+.bf__right {
+  background-image: linear-gradient(to bottom, #23BAA8, #12a9a0);
+}
+.bf__left {
+  background-color: #00FFF0;
+}
+.bf__top {
+  background-image: linear-gradient(to right, #99fff9, #00FFF0);
+}
+.bf__bottom {
+  background-color: #23BAA8;
+}
+
+/****************/
+/****************/
+.screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 0.5vw;
+  left: 0.5vw;
+  width: 27vw;
+  height: 2vw;
+  overflow: hidden;
+  box-shadow: inset 0.15vw -0.25vw 0.1vw #00FFF0, inset -0.15vw 0.15vw 0.1vw #00c2b5;
+  background-color: rgba(0, 219, 205, 0.5);
+}
+.screen::before {
+  content: "";
+  position: absolute;
+  width: 90%;
+  height: 0.2vw;
+  background-color: #f2f2f2;
+  box-shadow: 0.05vw 0.05vw 0.075vw #00a89d, -0.05vw -0.05vw 0.075vw #00a89d, -0.05vw 0.05vw 0.075vw #00a89d, 0.05vw -0.05vw 0.075vw #00a89d;
+}
+.screen::after {
+  content: "";
+  position: absolute;
+  width: 0.2vw;
+  height: 1vw;
+  background-color: #5a6dd6;
+  box-shadow: 0.05vw 0.05vw 0.075vw #00a89d, -0.05vw -0.05vw 0.075vw #00a89d, -0.05vw 0.05vw 0.075vw #00a89d, 0.05vw -0.05vw 0.075vw #00a89d;
+  animation: indicator 8s infinite alternate;
+}
+
+.shadow {
+  position: absolute;
+  width: 120%;
+  height: 200%;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+.shadow::before, .shadow::after {
+  content: "";
+  position: absolute;
+  width: 28vw;
+  height: 100%;
+  bottom: 0;
+  left: 0;
+  transform-origin: bottom left;
+  transform: skewX(-15deg);
+  background-image: linear-gradient(to right, #be4e67, #b1415a);
+}
+.shadow::after {
+  height: 100%;
+  bottom: 0;
+  left: 9%;
+  transform: skewX(-15deg) skewY(8deg);
+}
+
+.keys {
+  display: flex;
+  position: absolute;
+  height: 1.1vw;
+  bottom: 1vw;
+  background-color: #23BAA8;
+}
+.keys::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 120%;
+  transform-origin: left bottom;
+  transform: skewX(-10deg);
+  background-color: #23BAA8;
+  animation: key-shadow 3s infinite;
+}
+.keys--1 {
+  left: 50%;
+  transform: translateZ(10vw) translateX(-50%);
+}
+.keys--2 {
+  left: 2vw;
+  transform: translateZ(10vw);
+}
+.keys--3 {
+  right: 2vw;
+  transform: translateZ(10vw);
+}
+
+.key {
+  width: 1.25vw;
+  height: 0.5vw;
+  margin: 0 0.125vw;
+}
+.key__front {
+  width: 1.25vw;
+  height: 0.75vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(0.25vw);
+}
+.key__back {
+  width: 1.25vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-1.25vw) translateY(-0.75vw);
+}
+.key__right {
+  width: 1vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(1.25vw) translateX(-1vw) translateY(-0.75vw);
+}
+.key__left {
+  width: 1vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.75vw);
+}
+.key__top {
+  width: 1.25vw;
+  height: 1vw;
+  transform-origin: top left;
+  transform: translateZ(0.75vw);
+}
+.key__bottom {
+  width: 1.25vw;
+  height: 1vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-1.25vw);
+}
+.key__front {
+  background-color: #dddddd;
+}
+.key__back {
+  background-color: #b3b3b3;
+}
+.key__right {
+  background-color: #b3b3b3;
+}
+.key__left {
+  background-color: #f2f2f2;
+}
+.key__top {
+  background-color: #f2f2f2;
+}
+.key__bottom {
+  background-color: #b3b3b3;
+}
+.key:nth-of-type(2) .key__top {
+  animation: key 1s infinite;
+}
+.key--cta .key__front {
+  background-color: #d6c35a;
+  animation: grow-front-key 5s infinite ease;
+}
+@keyframes grow-front-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1.25vw;
+    height: 0.75vw;
+    transform-origin: bottom left;
+    transform: rotateX(-90deg) translateZ(0.25vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1.25vw;
+    height: 0.5vw;
+    transform-origin: bottom left;
+    transform: rotateX(-90deg) translateZ(0.5vw);
+  }
+}
+.key--cta .key__back {
+  background-color: #bba83a;
+  animation: grow-back-key 5s infinite ease;
+}
+@keyframes grow-back-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1.25vw;
+    height: 0.75vw;
+    transform-origin: top left;
+    transform: rotateX(-90deg) rotateY(180deg) translateX(-1.25vw) translateY(-0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1.25vw;
+    height: 0.5vw;
+    transform-origin: top left;
+    transform: rotateX(-90deg) rotateY(180deg) translateX(-1.25vw) translateY(-0.5vw);
+  }
+}
+.key--cta .key__right {
+  background-color: #bba83a;
+  animation: grow-right-key 5s infinite ease;
+}
+@keyframes grow-right-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1vw;
+    height: 0.75vw;
+    transform-origin: top left;
+    transform: rotateY(90deg) rotateZ(-90deg) translateZ(1.25vw) translateX(-1vw) translateY(-0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1vw;
+    height: 0.5vw;
+    transform-origin: top left;
+    transform: rotateY(90deg) rotateZ(-90deg) translateZ(1.25vw) translateX(-1vw) translateY(-0.5vw);
+  }
+}
+.key--cta .key__left {
+  background-color: #EEDB73;
+  animation: grow-left-key 5s infinite ease;
+}
+@keyframes grow-left-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1vw;
+    height: 0.75vw;
+    transform-origin: top left;
+    transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1vw;
+    height: 0.5vw;
+    transform-origin: top left;
+    transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.5vw);
+  }
+}
+.key--cta .key__top {
+  background-color: #EEDB73;
+  animation: grow-top-key 5s infinite ease;
+}
+@keyframes grow-top-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1.25vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: translateZ(0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1.25vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: translateZ(0.5vw);
+  }
+}
+.key--cta .key__bottom {
+  background-color: #bba83a;
+}
+.key--cta:nth-of-type(2) .key__front {
+  animation: grow-front-key 3s infinite ease;
+}
+@keyframes grow-front-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1.25vw;
+    height: 0.75vw;
+    transform-origin: bottom left;
+    transform: rotateX(-90deg) translateZ(0.25vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1.25vw;
+    height: 0.5vw;
+    transform-origin: bottom left;
+    transform: rotateX(-90deg) translateZ(0.5vw);
+  }
+}
+.key--cta:nth-of-type(2) .key__back {
+  animation: grow-back-key 3s infinite ease;
+}
+@keyframes grow-back-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1.25vw;
+    height: 0.75vw;
+    transform-origin: top left;
+    transform: rotateX(-90deg) rotateY(180deg) translateX(-1.25vw) translateY(-0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1.25vw;
+    height: 0.5vw;
+    transform-origin: top left;
+    transform: rotateX(-90deg) rotateY(180deg) translateX(-1.25vw) translateY(-0.5vw);
+  }
+}
+.key--cta:nth-of-type(2) .key__right {
+  animation: grow-right-key 3s infinite ease;
+}
+@keyframes grow-right-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1vw;
+    height: 0.75vw;
+    transform-origin: top left;
+    transform: rotateY(90deg) rotateZ(-90deg) translateZ(1.25vw) translateX(-1vw) translateY(-0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1vw;
+    height: 0.5vw;
+    transform-origin: top left;
+    transform: rotateY(90deg) rotateZ(-90deg) translateZ(1.25vw) translateX(-1vw) translateY(-0.5vw);
+  }
+}
+.key--cta:nth-of-type(2) .key__left {
+  animation: grow-left-key 3s infinite ease;
+}
+@keyframes grow-left-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1vw;
+    height: 0.75vw;
+    transform-origin: top left;
+    transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1vw;
+    height: 0.5vw;
+    transform-origin: top left;
+    transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.5vw);
+  }
+}
+.key--cta:nth-of-type(2) .key__top {
+  animation: grow-top-key 3s infinite ease;
+}
+@keyframes grow-top-key {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 1.25vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: translateZ(0.75vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 1.25vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: translateZ(0.5vw);
+  }
+}
+.key--cta2 {
+  transform: scaleZ(0.5);
+}
+.key--cta2 .key__front {
+  background-color: #5a6dd6;
+}
+.key--cta2 .key__back {
+  background-color: #4155c4;
+}
+.key--cta2 .key__right {
+  background-color: #4155c4;
+}
+.key--cta2 .key__left {
+  background-color: #7386ee;
+}
+.key--cta2 .key__top {
+  background-color: #7386ee;
+}
+.key--cta2 .key__bottom {
+  background-color: #4155c4;
+}
+
+.speakers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.speaker {
+  position: absolute;
+  top: 1.5vw;
+}
+.speaker__front {
+  width: 6vw;
+  height: 0.6vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(5.4vw);
+}
+.speaker__back {
+  width: 6vw;
+  height: 0.6vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-6vw) translateY(-0.6vw);
+}
+.speaker__right {
+  width: 6vw;
+  height: 0.6vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(6vw) translateX(-6vw) translateY(-0.6vw);
+}
+.speaker__left {
+  width: 6vw;
+  height: 0.6vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.6vw);
+}
+.speaker__top {
+  width: 6vw;
+  height: 6vw;
+  transform-origin: top left;
+  transform: translateZ(0.6vw);
+}
+.speaker__bottom {
+  width: 6vw;
+  height: 6vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-6vw);
+}
+.speaker::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6.35vw;
+  height: 6.65vw;
+  background-color: rgba(35, 186, 168, 0.5);
+  animation: speaker-shadow 1s infinite;
+}
+.speaker--1 {
+  left: calc(100% - 8vw);
+}
+.speaker--2 {
+  right: calc(100% - 2vw);
+}
+.speaker__front {
+  background-color: #b3b3b3;
+}
+.speaker__back {
+  background-color: #f2f2f2;
+}
+.speaker__right {
+  background-color: #b3b3b3;
+}
+.speaker__left {
+  background-color: #f2f2f2;
+}
+.speaker__top {
+  background-image: linear-gradient(to right, #eaeaea, #dddddd);
+}
+.speaker__bottom {
+  background-color: #b3b3b3;
+}
+
+.sfa {
+  animation: grow-front-speaker 1s infinite ease;
+}
+@keyframes grow-front-speaker {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 6vw;
+    height: 0.6vw;
+    transform-origin: bottom left;
+    transform: rotateX(-90deg) translateZ(5.4vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 6vw;
+    height: 1vw;
+    transform-origin: bottom left;
+    transform: rotateX(-90deg) translateZ(5vw);
+  }
+}
+
+.sba {
+  animation: grow-back-speaker 1s infinite ease;
+}
+@keyframes grow-back-speaker {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 6vw;
+    height: 0.6vw;
+    transform-origin: top left;
+    transform: rotateX(-90deg) rotateY(180deg) translateX(-6vw) translateY(-0.6vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 6vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: rotateX(-90deg) rotateY(180deg) translateX(-6vw) translateY(-1vw);
+  }
+}
+
+.sra {
+  animation: grow-right-speaker 1s infinite ease;
+}
+@keyframes grow-right-speaker {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 6vw;
+    height: 0.6vw;
+    transform-origin: top left;
+    transform: rotateY(90deg) rotateZ(-90deg) translateZ(6vw) translateX(-6vw) translateY(-0.6vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 6vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: rotateY(90deg) rotateZ(-90deg) translateZ(6vw) translateX(-6vw) translateY(-1vw);
+  }
+}
+
+.sla {
+  animation: grow-left-speaker 1s infinite ease;
+}
+@keyframes grow-left-speaker {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 6vw;
+    height: 0.6vw;
+    transform-origin: top left;
+    transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.6vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 6vw;
+    height: 1vw;
+    transform-origin: top left;
+    transform: rotateY(-90deg) rotateZ(90deg) translateY(-1vw);
+  }
+}
+
+.sta {
+  animation: grow-top-speaker 1s infinite ease;
+}
+@keyframes grow-top-speaker {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    width: 6vw;
+    height: 6vw;
+    transform-origin: top left;
+    transform: translateZ(0.6vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    width: 6vw;
+    height: 6vw;
+    transform-origin: top left;
+    transform: translateZ(1vw);
+  }
+}
+
+.controls {
+  display: flex;
+  position: absolute;
+  top: 2vw;
+  width: 5vw;
+  height: 2.5vw;
+  transform: translateZ(10vw);
+}
+.controls:nth-of-type(1) {
+  left: 2vw;
+}
+.controls:nth-of-type(2) {
+  right: 1vw;
+}
+.controls:nth-of-type(3) {
+  left: 45%;
+}
+
+.control {
+  display: flex;
+  justify-content: center;
+  width: 0.35vw;
+  height: 2.25vw;
+  margin: 0 0.3vw;
+  background-color: rgba(35, 186, 168, 0.35);
+  border-radius: 1vw;
+}
+.control__front {
+  width: 0.5vw;
+  height: 0.25vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(0.25vw);
+}
+.control__back {
+  width: 0.5vw;
+  height: 0.25vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-0.5vw) translateY(-0.25vw);
+}
+.control__right {
+  width: 0.5vw;
+  height: 0.25vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(0.5vw) translateX(-0.5vw) translateY(-0.25vw);
+}
+.control__left {
+  width: 0.5vw;
+  height: 0.25vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.25vw);
+}
+.control__top {
+  width: 0.5vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: translateZ(0.25vw);
+}
+.control__bottom {
+  width: 0.5vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-0.5vw);
+}
+.control::before {
+  content: "";
+  position: absolute;
+  width: 0.6vw;
+  height: 0.6vw;
+  background-color: #23BAA8;
+  box-shadow: inset 0.15vw -0.25vw 0.1vw #00FFF0, inset -0.15vw 0.15vw 0.1vw #00c2b5;
+  background-color: rgba(0, 219, 205, 0.5);
+}
+.control__front {
+  background-color: #d6c35a;
+}
+.control__back {
+  background-color: #bba83a;
+}
+.control__right {
+  background-color: #bba83a;
+}
+.control__left {
+  background-color: #EEDB73;
+}
+.control__top {
+  background-color: #EEDB73;
+}
+.control__bottom {
+  background-color: #bba83a;
+}
+.control--cta {
+  align-items: center;
+}
+.control--cta .control__front {
+  background-color: #dddddd;
+}
+.control--cta .control__back {
+  background-color: #b3b3b3;
+}
+.control--cta .control__right {
+  background-color: #b3b3b3;
+}
+.control--cta .control__left {
+  background-color: #f2f2f2;
+}
+.control--cta .control__top {
+  background-color: #f2f2f2;
+}
+.control--cta .control__bottom {
+  background-color: #b3b3b3;
+}
+.control--ct2 .control__front {
+  background-color: #5a6dd6;
+}
+.control--ct2 .control__back {
+  background-color: #4155c4;
+}
+.control--ct2 .control__right {
+  background-color: #4155c4;
+}
+.control--ct2 .control__left {
+  background-color: #7386ee;
+}
+.control--ct2 .control__top {
+  background-color: #7386ee;
+}
+.control--ct2 .control__bottom {
+  background-color: #4155c4;
+}
+
+.cas {
+  position: absolute;
+  top: 1.5vw;
+  left: 10vw;
+}
+.cas__front {
+  width: 7vw;
+  height: 0.5vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(4vw);
+}
+.cas__back {
+  width: 7vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-7vw) translateY(-0.5vw);
+}
+.cas__right {
+  width: 4.5vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(7vw) translateX(-4.5vw) translateY(-0.5vw);
+}
+.cas__left {
+  width: 4.5vw;
+  height: 0.5vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.5vw);
+}
+.cas__top {
+  width: 7vw;
+  height: 4.5vw;
+  transform-origin: top left;
+  transform: translateZ(0.5vw);
+}
+.cas__bottom {
+  width: 7vw;
+  height: 4.5vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-7vw);
+}
+.cas::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7.25vw;
+  height: 5vw;
+  background-color: rgba(35, 186, 168, 0.5);
+}
+.cas__front {
+  background-color: #b3b3b3;
+}
+.cas__back {
+  background-color: #f2f2f2;
+}
+.cas__right {
+  background-color: #b3b3b3;
+}
+.cas__left {
+  background-color: #f2f2f2;
+}
+.cas__top {
+  background-color: #dddddd;
+}
+.cas__bottom {
+  background-color: #b3b3b3;
+}
+
+.cass {
+  position: absolute;
+  width: 80%;
+  height: 70%;
+  left: 10%;
+  top: 10%;
+  border: 0.75vw solid #4155c4;
+}
+.cass::before, .cass::after {
+  content: "";
+  position: absolute;
+  height: 1vw;
+  width: 1vw;
+  top: 0.35vw;
+  left: 0.35vw;
+  background-color: #4155c4;
+  border-radius: 50%;
+}
+.cass::after {
+  left: calc(100% - 1.5vw);
+}
+
+.buttons {
+  display: flex;
+  position: absolute;
+  bottom: 1.5vw;
+  left: 10vw;
+  width: 7vw;
+  height: 1vw;
+  transform-origin: top left;
+}
+.buttons::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7.25vw;
+  height: 1.9vw;
+  background-color: rgba(35, 186, 168, 0.5);
+}
+
+.button {
+  width: 1.25vw;
+  height: 0.5vw;
+  margin: 0 0.125vw;
+}
+.button__front {
+  width: 1.25vw;
+  height: 0.75vw;
+  transform-origin: bottom left;
+  transform: rotateX(-90deg) translateZ(0.25vw);
+}
+.button__back {
+  width: 1.25vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateX(-90deg) rotateY(180deg) translateX(-1.25vw) translateY(-0.75vw);
+}
+.button__right {
+  width: 1vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(1.25vw) translateX(-1vw) translateY(-0.75vw);
+}
+.button__left {
+  width: 1vw;
+  height: 0.75vw;
+  transform-origin: top left;
+  transform: rotateY(-90deg) rotateZ(90deg) translateY(-0.75vw);
+}
+.button__top {
+  width: 1.25vw;
+  height: 1vw;
+  transform-origin: top left;
+  transform: translateZ(0.75vw);
+}
+.button__bottom {
+  width: 1.25vw;
+  height: 1vw;
+  transform-origin: top left;
+  transform: rotateY(180deg) translateX(-1.25vw);
+}
+.button:nth-of-type(1) {
+  animation: key-down-white 0.5s infinite alternate 0.0666666667s;
+}
+.button:nth-of-type(2) {
+  animation: key-down-white 0.5s infinite alternate 0.1333333333s;
+}
+.button:nth-of-type(3) {
+  animation: key-down-white 0.5s infinite alternate 0.2s;
+}
+.button:nth-of-type(4) {
+  animation: key-down-white 0.5s infinite alternate 0.2666666667s;
+}
+.button:nth-of-type(5) {
+  animation: key-down-white 0.5s infinite alternate 0.3333333333s;
+}
+.button:nth-of-type(6) {
+  animation: key-down-white 0.5s infinite alternate 0.4s;
+}
+.button:nth-of-type(7) {
+  animation: key-down-white 0.5s infinite alternate 0.4666666667s;
+}
+.button:nth-of-type(8) {
+  animation: key-down-white 0.5s infinite alternate 0.5333333333s;
+}
+.button:nth-of-type(9) {
+  animation: key-down-white 0.5s infinite alternate 0.6s;
+}
+.button:nth-of-type(10) {
+  animation: key-down-white 0.5s infinite alternate 0.6666666667s;
+}
+.button:nth-of-type(11) {
+  animation: key-down-white 0.5s infinite alternate 0.7333333333s;
+}
+.button:nth-of-type(12) {
+  animation: key-down-white 0.5s infinite alternate 0.8s;
+}
+.button:nth-of-type(13) {
+  animation: key-down-white 0.5s infinite alternate 0.8666666667s;
+}
+.button:nth-of-type(14) {
+  animation: key-down-white 0.5s infinite alternate 0.9333333333s;
+}
+.button:nth-of-type(15) {
+  animation: key-down-white 0.5s infinite alternate 1s;
+}
+.button:nth-of-type(16) {
+  animation: key-down-white 0.5s infinite alternate 1.0666666667s;
+}
+.button:nth-of-type(17) {
+  animation: key-down-white 0.5s infinite alternate 1.1333333333s;
+}
+.button:nth-of-type(18) {
+  animation: key-down-white 0.5s infinite alternate 1.2s;
+}
+.button:nth-of-type(19) {
+  animation: key-down-white 0.5s infinite alternate 1.2666666667s;
+}
+.button:nth-of-type(20) {
+  animation: key-down-white 0.5s infinite alternate 1.3333333333s;
+}
+.button:nth-of-type(21) {
+  animation: key-down-white 0.5s infinite alternate 1.4s;
+}
+.button__front {
+  background-color: #b3b3b3;
+}
+.button__back {
+  background-color: #f2f2f2;
+}
+.button__right {
+  background-color: #b3b3b3;
+}
+.button__left {
+  background-color: #f2f2f2;
+}
+.button__top {
+  background-image: linear-gradient(to right, #e2e2e2, #dddddd);
+}
+.button__bottom {
+  background-color: #b3b3b3;
+}
+
+/*******************/
+/*******************/
+@keyframes speaker-shadow {
+  0%, 25%, 45%, 60%, 62%, 68%, 92%, 100% {
+    width: 6.35vw;
+    height: 6.65vw;
+  }
+  30%, 40%, 58%, 64%, 70%, 90% {
+    width: 6.4vw;
+    height: 6.7vw;
+  }
+}
+@keyframes key-shadow {
+  0%, 25%, 45%, 60%, 62%, 68%, 92%, 100% {
+    width: 100%;
+    height: 120%;
+  }
+  30%, 40%, 58%, 64%, 70%, 90% {
+    width: 100%;
+    height: 110%;
+  }
+}
+@keyframes indicator {
+  0%, 10%, 70% {
+    transform: translateX(-4vw);
+  }
+  20%, 30%, 80%, 90%, 100% {
+    transform: translateX(0vw);
+  }
+  25%, 60%, 95% {
+    transform: translateX(-1vw);
+  }
+  35%, 50% {
+    transform: translateX(2vw);
+  }
+  38%, 45%, 52% {
+    transform: translateX(4vw);
+  }
+}
+@keyframes key {
+  0%, 20% {
+    background-color: #EEDB73;
+  }
+  100% {
+    background-color: #f6edb7;
+  }
+}
+@keyframes key-down-white {
+  0% {
+    transform: translateY(0);
+    transform-origin: center;
+  }
+  30%, 100% {
+    transform: translateY(0.25vw);
+    transform-origin: center;
+  }
+}
+@keyframes radio-a {
+  0%, 15%, 45%, 60%, 62%, 68% {
+    transform: perspective(10000px) rotateX(55deg) rotateZ(33deg) scale(0.8) translateZ(-9vw);
+  }
+  20%, 40%, 58%, 64%, 70%, 100% {
+    transform: perspective(10000px) rotateX(53deg) rotateZ(33deg) scale(0.8) translateZ(-9vw);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body,input,button,select,textarea{font-family:Arial,system-ui,sans-serif}.motion-lab-sample-sound{position:fixed;left:16px;right:16px;bottom:12px;text-align:center;font:12px/1.4 Arial,system-ui,sans-serif;z-index:20000;pointer-events:none}</style></head>
+
+<body translate="no">
+  
+
+  
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+    <meta charset="utf-8">
+    
+  
+  
+    <audio id="audio">
+      
+    </audio>
+    <div class="svgs">
+      <svg class="svg-icon s" viewBox="0 0 20 20" id="son">
+        <path d="M17.969,10c0,1.707-0.5,3.366-1.446,4.802c-0.076,0.115-0.203,0.179-0.333,0.179c-0.075,0-0.151-0.022-0.219-0.065c-0.184-0.122-0.233-0.369-0.113-0.553c0.86-1.302,1.314-2.812,1.314-4.362s-0.454-3.058-1.314-4.363c-0.12-0.183-0.07-0.43,0.113-0.552c0.186-0.12,0.432-0.07,0.552,0.114C17.469,6.633,17.969,8.293,17.969,10 M15.938,10c0,1.165-0.305,2.319-0.88,3.339c-0.074,0.129-0.21,0.201-0.347,0.201c-0.068,0-0.134-0.016-0.197-0.052c-0.191-0.107-0.259-0.351-0.149-0.542c0.508-0.9,0.776-1.918,0.776-2.946c0-1.028-0.269-2.046-0.776-2.946c-0.109-0.191-0.042-0.434,0.149-0.542c0.193-0.109,0.436-0.042,0.544,0.149C15.634,7.681,15.938,8.834,15.938,10 M13.91,10c0,0.629-0.119,1.237-0.354,1.811c-0.063,0.153-0.211,0.247-0.368,0.247c-0.05,0-0.102-0.01-0.151-0.029c-0.203-0.084-0.301-0.317-0.217-0.521c0.194-0.476,0.294-0.984,0.294-1.508s-0.1-1.032-0.294-1.508c-0.084-0.203,0.014-0.437,0.217-0.52c0.203-0.084,0.437,0.014,0.52,0.217C13.791,8.763,13.91,9.373,13.91,10 M11.594,3.227v13.546c0,0.161-0.098,0.307-0.245,0.368c-0.05,0.021-0.102,0.03-0.153,0.03c-0.104,0-0.205-0.04-0.281-0.117l-3.669-3.668H2.43c-0.219,0-0.398-0.18-0.398-0.398V7.012c0-0.219,0.179-0.398,0.398-0.398h4.815l3.669-3.668c0.114-0.115,0.285-0.149,0.435-0.087C11.496,2.92,11.594,3.065,11.594,3.227 M7.012,7.41H2.828v5.18h4.184V7.41z M10.797,4.189L7.809,7.177v5.646l2.988,2.988V4.189z"></path>
+      </svg>
+      <svg class="svg-icon" viewBox="0 0 20 20" id="soff">
+        <path d="M18.084,11.639c0.168,0.169,0.168,0.442,0,0.611c-0.084,0.084-0.195,0.127-0.306,0.127c-0.111,0-0.221-0.043-0.306-0.127l-1.639-1.639l-1.639,1.639c-0.084,0.084-0.195,0.127-0.306,0.127c-0.111,0-0.222-0.043-0.307-0.127c-0.168-0.169-0.168-0.442,0-0.611L15.223,10l-1.64-1.639c-0.168-0.168-0.168-0.442,0-0.61c0.17-0.169,0.442-0.169,0.612,0l1.639,1.639l1.639-1.639c0.169-0.169,0.442-0.169,0.611,0c0.168,0.168,0.168,0.442,0,0.61L16.445,10L18.084,11.639z M12.161,2.654v14.691c0,0.175-0.105,0.333-0.267,0.4c-0.054,0.021-0.109,0.032-0.166,0.032c-0.111,0-0.223-0.043-0.305-0.127l-3.979-3.979H2.222c-0.237,0-0.432-0.194-0.432-0.432V6.759c0-0.237,0.195-0.432,0.432-0.432h5.222l3.979-3.978c0.123-0.125,0.309-0.163,0.471-0.095C12.056,2.322,12.161,2.479,12.161,2.654 M7.192,7.192H2.654v5.617h4.538V7.192z M11.296,3.698l-3.24,3.241v6.123l3.24,3.24V3.698z"></path>
+      </svg>
+    </div>
+    <div class="radio" id="radio">
+      <div class="m"> 
+        <div class="line">
+          <div class="line__front face"> </div>
+          <div class="line__back face"> </div>
+          <div class="line__right face"> </div>
+          <div class="line__left face"> </div>
+          <div class="line__top face"> </div>
+          <div class="line__bottom face"> </div>
+        </div>
+        <div class="line">
+          <div class="line__front face"> </div>
+          <div class="line__back face"> </div>
+          <div class="line__right face"> </div>
+          <div class="line__left face"> </div>
+          <div class="line__top face"> </div>
+          <div class="line__bottom face"> </div>
+        </div>
+        <div class="bar">
+          <div class="bar__front face"> </div>
+          <div class="bar__back face"> </div>
+          <div class="bar__right face"> </div>
+          <div class="bar__left face"> </div>
+          <div class="bar__top face"> </div>
+          <div class="bar__bottom face"> </div>
+        </div>
+      </div>
+      <div class="shadow"></div>
+      <div class="base">
+        <div class="base__front face"> </div>
+        <div class="base__back face"> </div>
+        <div class="base__right face"> </div>
+        <div class="base__left face"> </div>
+        <div class="base__top face"> </div>
+        <div class="base__bottom face"> </div>
+      </div>
+      <div class="bb">
+        <div class="bb__front face"> 
+          <div class="screen"></div>
+        </div>
+        <div class="bb__back face"> </div>
+        <div class="bb__right face"> </div>
+        <div class="bb__left face"> </div>
+        <div class="bb__top face"> </div>
+        <div class="bb__bottom face"> </div>
+      </div>
+      <div class="bf">
+        <div class="bf__front face"> 
+          <div class="speakers">
+            <div class="speaker speaker--1">
+              <div class="speaker__front face sa"> </div>
+              <div class="speaker__back face sa"> </div>
+              <div class="speaker__right face sa"> </div>
+              <div class="speaker__left face sa"> </div>
+              <div class="speaker__top face sa"></div>
+              <div class="speaker__bottom face sa"> </div>
+            </div>
+            <div class="speaker speaker--2">
+              <div class="speaker__front face sa"> </div>
+              <div class="speaker__back face sa"> </div>
+              <div class="speaker__right face sa"> </div>
+              <div class="speaker__left face sa"> </div>
+              <div class="speaker__top face sa"> </div>
+              <div class="speaker__bottom face sa"> </div>
+            </div>
+            <div class="cas">
+              <div class="cas__front face"> </div>
+              <div class="cas__back face"> </div>
+              <div class="cas__right face"> </div>
+              <div class="cas__left face"> </div>
+              <div class="cas__top face"> 
+                <div class="cass"></div>
+              </div>
+              <div class="cas__bottom face"> </div>
+            </div>
+            <div class="buttons">
+              <div class="button"> 
+                <div class="button__front face"> </div>
+                <div class="button__back face"> </div>
+                <div class="button__right face"> </div>
+                <div class="button__left face"> </div>
+                <div class="button__top face"> </div>
+                <div class="button__bottom face">    </div>
+              </div>
+              <div class="button"> 
+                <div class="button__front face"> </div>
+                <div class="button__back face"> </div>
+                <div class="button__right face"> </div>
+                <div class="button__left face"> </div>
+                <div class="button__top face"> </div>
+                <div class="button__bottom face">    </div>
+              </div>
+              <div class="button"> 
+                <div class="button__front face"> </div>
+                <div class="button__back face"> </div>
+                <div class="button__right face"> </div>
+                <div class="button__left face"> </div>
+                <div class="button__top face"> </div>
+                <div class="button__bottom face">    </div>
+              </div>
+              <div class="button"> 
+                <div class="button__front face"> </div>
+                <div class="button__back face"> </div>
+                <div class="button__right face"> </div>
+                <div class="button__left face"> </div>
+                <div class="button__top face"> </div>
+                <div class="button__bottom face">    </div>
+              </div>
+              <div class="button"> 
+                <div class="button__front face"> </div>
+                <div class="button__back face"> </div>
+                <div class="button__right face"> </div>
+                <div class="button__left face"> </div>
+                <div class="button__top face"> </div>
+                <div class="button__bottom face">    </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bf__back face"> </div>
+        <div class="bf__right face"> </div>
+        <div class="bf__left face"> </div>
+        <div class="bf__top face"> </div>
+        <div class="bf__bottom face"> </div>
+      </div>
+      <div class="c">
+        <div class="controls">
+          <div class="control control--cta">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control control--cta">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control control--cta">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control control--cta">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control control--cta">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+          <div class="control control--ct2">
+            <div class="control__front face"> </div>
+            <div class="control__back face"> </div>
+            <div class="control__right face"> </div>
+            <div class="control__left face"> </div>
+            <div class="control__top face"> </div>
+            <div class="control__bottom face"> </div>
+          </div>
+        </div>
+      </div>
+      <div class="keys keys--1">
+        <div class="key"> 
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+        <div class="key"> 
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+        <div class="key"> 
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+        <div class="key"> 
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+        <div class="key key--cta">
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+      </div>
+      <div class="keys keys--2">
+        <div class="key key--cta">
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+        <div class="key key--cta">
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+      </div>
+      <div class="keys keys--3">
+        <div class="key key--cta2">
+          <div class="key__front face"> </div>
+          <div class="key__back face"> </div>
+          <div class="key__right face"> </div>
+          <div class="key__left face"> </div>
+          <div class="key__top face"> </div>
+          <div class="key__bottom face"> </div>
+        </div>
+      </div>
+    </div>
+    
+  
+
+  
+    <script id="rendered-js">
+/* Independent sample sound, not the original recording.
+ * Copyright (c) 2026 Kwak Motion Lab
+ * SPDX-License-Identifier: MIT
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ * of the Software, and to permit persons to whom the Software is furnished to do
+ * so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+/* global AudioContext, window */
+function createMotionLabSampleSound() {
+  let context, oscillator, gain, analyser, interval
+  let playing = false
+  let epoch = 0
+  let note = 0
+  const frequencies = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23]
+  const clearNodes = () => {
+    window.clearInterval(interval)
+    if (oscillator) {
+      oscillator.stop()
+      oscillator.disconnect()
+      oscillator = undefined
+    }
+    gain?.disconnect()
+    analyser?.disconnect()
+  }
+  const player = {
+    loop: true,
+    get paused() {
+      return !playing
+    },
+    get context() {
+      return context
+    },
+    get analyser() {
+      return analyser
+    },
+    get currentTime() {
+      return context?.currentTime ?? 0
+    },
+    set currentTime(value) {
+      if (value === 0) note = 0
+    },
+    play() {
+      if (playing) return Promise.resolve()
+      playing = true
+      const run = ++epoch
+      context ??= new AudioContext()
+      return context
+        .resume()
+        .then(() => {
+          if (!playing || run !== epoch) return
+          oscillator = context.createOscillator()
+          gain = context.createGain()
+          analyser = context.createAnalyser()
+          analyser.fftSize = 1024
+          gain.gain.value = 0.018
+          oscillator.type = 'sine'
+          oscillator.frequency.setValueAtTime(
+            frequencies[note % frequencies.length],
+            context.currentTime,
+          )
+          oscillator.connect(gain)
+          gain.connect(analyser)
+          analyser.connect(context.destination)
+          oscillator.start()
+          interval = window.setInterval(() => {
+            oscillator?.frequency.setTargetAtTime(
+              frequencies[++note % frequencies.length],
+              context.currentTime,
+              0.04,
+            )
+          }, 350)
+        })
+        .catch((error) => {
+          if (run !== epoch || context.state === 'closed') return
+          playing = false
+          clearNodes()
+          throw error
+        })
+    },
+    pause() {
+      playing = false
+      ++epoch
+      clearNodes()
+      if (context?.state === 'running') context.suspend().catch(() => undefined)
+    },
+  }
+  window.addEventListener(
+    'pagehide',
+    () => {
+      player.pause()
+      context?.close()
+    },
+    { once: true },
+  )
+  return player
+}
+
+
+/*
+		Designed by: Emil Ismailov
+		Original image: https://dribbble.com/shots/5089813-90-s-Music-Player
+*/
+
+
+let b = document.body;
+let radio = document.querySelector("#radio");
+let a = createMotionLabSampleSound();
+
+let sfa = document.querySelectorAll(".speaker__front");
+let sta = document.querySelectorAll(".speaker__top");
+let sba = document.querySelectorAll(".speaker__back");
+let sla = document.querySelectorAll(".speaker__left");
+let sra = document.querySelectorAll(".speaker__right");
+
+let son = document.querySelector("#son");
+let soff = document.querySelector("#soff");
+
+
+/*******************/
+let playAudio = () => {
+  a.loop = true;
+
+  if (a.paused) a.play();else
+  {
+    a.pause();
+    a.currentTime = 0;
+  }
+  sfa.forEach(f => f.classList.toggle("sfa"));
+  sta.forEach(f => f.classList.toggle("sta"));
+  sba.forEach(f => f.classList.toggle("sba"));
+  sla.forEach(f => f.classList.toggle("sla"));
+  sra.forEach(f => f.classList.toggle("sra"));
+
+  radio.classList.toggle("radio-a");
+
+  son.classList.toggle("s");
+  soff.classList.toggle("s");
+};
+
+/*******************/
+b.addEventListener("click", playAudio);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p class="motion-lab-sample-sound">클릭하여 샘플 소리 켜기 / 끄기</p></body></html>

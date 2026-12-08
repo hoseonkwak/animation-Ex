@@ -10,6 +10,10 @@ describe('배포 제한 의존성 차단', () => {
     expect(nonDeployableLibrary('/* *** DO NOT DEPLOY THIS FILE *** */')).toBe(true)
     expect(nonDeployableLibrary('/* This is a trial version that only works locally */')).toBe(true)
     expect(nonDeployableLibrary('/* GSAP 3.15.0, Standard No Charge license */')).toBe(false)
+    expect(nonDeployableLibrary('/* CSSTransform is a Club GreenSock membership benefit */')).toBe(
+      true,
+    )
+    expect(nonDeployableLibrary('/* CSSPlugin 3.15.0, Standard No Charge license */')).toBe(false)
   })
   it('격리한 버전은 제공하지 않고 모든 활성 코드 파일은 배포 제한 문구가 없어야 한다', () => {
     const quarantine = JSON.parse(

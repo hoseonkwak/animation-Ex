@@ -1,0 +1,544 @@
+import { runtimeDocumentPath } from '../src/shared/internalPreviewDocument.ts'
+import { isAllowedResponsiveFeatureRequest } from './responsive-feature-policy-v1.mjs'
+/* global document, innerWidth, scrollY */
+import process from 'node:process'
+import console from 'node:console'
+import { URL } from 'node:url'
+import { Buffer } from 'node:buffer'
+import { setTimeout, clearTimeout } from 'node:timers'
+import { assertReconstructionMetadata, assertDeployableFiles } from './deployable-assets.mjs'
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { chromium } from '@playwright/test'
+import { PNG } from 'pngjs'
+import pixelmatch from 'pixelmatch'
+if (process.argv.includes('--help')) {
+  console.log(
+    '로컬 stage의 정확한 아티팩트를 opaque sandbox·동일 origin GET/HEAD 정책으로 반복 검사합니다.\n환경: RESPONSIVE_V3_STAGE, RESPONSIVE_V3_ORIGIN, RESPONSIVE_V3_REPORT, RESPONSIVE_V3_SLUGS\n서버는 /verify 와 해당 stage /runtime/ 파일을 제공해야 합니다. 기본 서버: http://127.0.0.1:5176',
+  )
+  process.exit(0)
+}
+const appRoot = path.resolve(import.meta.dirname, '..'),
+  workspaceRoot = path.resolve(appRoot, '../..'),
+  origin = process.env.RESPONSIVE_V3_ORIGIN ?? 'http://127.0.0.1:5176',
+  originUrl = new URL(origin)
+if (
+  originUrl.protocol !== 'http:' ||
+  !['127.0.0.1', 'localhost'].includes(originUrl.hostname) ||
+  originUrl.origin !== origin
+)
+  throw Error('LOCAL_EXACT_ORIGIN_REQUIRED')
+const evidenceRunId = new Date().toISOString().replace(/[^0-9]/g, ''),
+  reportPath = path.resolve(
+    process.env.RESPONSIVE_V3_REPORT ??
+      path.join(workspaceRoot, 'docs/evidence', 'RESPONSIVE_FEATURE_' + evidenceRunId + '.json'),
+  )
+const hash = (b) => createHash('sha256').update(b).digest('hex'),
+  stage = path.resolve(
+    process.env.RESPONSIVE_V3_STAGE ?? path.join(appRoot, '.wrangler/responsive-v3'),
+  ),
+  catalog = JSON.parse(await readFile(stage + '/catalog.json', 'utf8')),
+  b = await chromium.launch(),
+  report = {
+    checkedAt: new Date().toISOString(),
+    complete: false,
+    validator: 'responsive-features-v5-d082-semantic-text-exact-origin-get-head',
+    validatorSha256: hash((await readFile(import.meta.filename, 'utf8')).replaceAll('\r\n', '\n')),
+    stage: path.relative(workspaceRoot, stage).replaceAll('\\', '/'),
+    origin,
+    allowedMethods: ['GET', 'HEAD'],
+    policySha256: hash(
+      (
+        await readFile(new URL('./responsive-feature-policy-v1.mjs', import.meta.url), 'utf8')
+      ).replaceAll('\r\n', '\n'),
+    ),
+    evidenceRunId,
+    originalComparison: 'not-verified',
+    visual: 'not-applicable',
+    items: [],
+  }
+let cursor = 0,
+  saves = Promise.resolve()
+const persist = () =>
+  (saves = saves.then(() => writeFile(reportPath, JSON.stringify(report, null, 2) + '\n')))
+const geometry = () => ({
+  documentWidth: document.documentElement.scrollWidth,
+  bodyWidth: document.body.scrollWidth,
+  innerWidth,
+  children: document.body.children.length,
+  text: document.body.innerText.slice(0, 100),
+  brokenImages: [...document.images].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src),
+  fit: document.documentElement.dataset.motionRootCanvasV3 ?? null,
+  bodyBounds: document.body.getBoundingClientRect().toJSON(),
+  contentBounds: [...document.body.children]
+    .filter((e) => !['SCRIPT', 'STYLE', 'LINK'].includes(e.tagName))
+    .map((e) => ({
+      tag: e.tagName,
+      className: e.className,
+      rect: e.getBoundingClientRect().toJSON(),
+    })),
+  activeStates: [
+    ...document.querySelectorAll(
+      '.active,.active-text,[aria-selected=true],.highlight,.processing',
+    ),
+  ].map((e) => ({
+    tag: e.tagName,
+    className: e.className,
+    style: e.getAttribute('style'),
+    text: e.textContent.slice(0, 80),
+  })),
+})
+async function capture(slug, item, viewport, run) {
+  const p = await b.newPage({ viewport }),
+    errors = [],
+    blocked = [],
+    allowedRequests = [],
+    view = { ...viewport, run, errors, blocked, allowedRequests }
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  p.on('response', (r) => {
+    if (r.status() >= 400) errors.push('HTTP_' + r.status() + ': ' + r.url())
+  })
+  let timedOut = false
+  const watchdog = setTimeout(() => {
+    timedOut = true
+    void p.close().catch(() => {})
+  }, 45000)
+  await p.route('**/*', (r) => {
+    if (
+      isAllowedResponsiveFeatureRequest({
+        origin,
+        runtimePrefix: `/runtime/${slug}/${item.version}/`,
+        url: r.request().url(),
+        method: r.request().method(),
+      })
+    ) {
+      allowedRequests.push({ method: r.request().method(), url: r.request().url() })
+      return r.continue()
+    }
+    blocked.push(r.request().url())
+    return r.abort()
+  })
+  try {
+    const documentPath = runtimeDocumentPath(slug, item.version, item.entryDocument)
+    const url = origin + documentPath
+    await p.goto(origin + '/verify')
+    await p.locator('iframe').evaluate((e, u) => (e.src = u), url)
+    const frame = await (await p.locator('iframe').elementHandle()).contentFrame()
+    await frame.waitForURL(
+      (actual) => actual.origin === origin && actual.pathname === documentPath,
+      { waitUntil: 'load', timeout: 25000 },
+    )
+    const scope = p.frameLocator('iframe'),
+      body = scope.locator('body')
+    await p.waitForTimeout(item.reconstruction.probe?.initialWaitMs ?? 2500)
+    view.before = await body.evaluate(geometry)
+    const first = await p.locator('iframe').screenshot()
+    await p.waitForTimeout(650)
+    const second = await p.locator('iframe').screenshot()
+    if (item.reconstruction.probe?.action === 'audio-playback') {
+      await scope.locator(item.reconstruction.probe.selector).click()
+      await p.waitForTimeout(700)
+      view.sourceAudio = await body.evaluate(() =>
+        [...document.querySelectorAll('audio')].map((a) => ({
+          paused: a.paused,
+          currentTime: a.currentTime,
+          volume: a.volume,
+          duration: a.duration,
+          src: a.currentSrc,
+          readyState: a.readyState,
+        })),
+      )
+      if (
+        !view.sourceAudio.some(
+          (a) => a.currentTime > 0 && a.volume > 0 && Number.isFinite(a.duration),
+        )
+      )
+        throw Error('AUTHORED_AUDIO_PLAYBACK_NOT_OBSERVED')
+      view.interaction =
+        'native original audio control; decoded playback time and nonzero volume observed'
+    } else if (item.reconstruction.probe?.action === 'password-state') {
+      await scope.locator(item.reconstruction.probe.selector).fill('password')
+      await scope.locator('.ui-submit').click()
+      await p.waitForTimeout(2200)
+      view.sourcePasswordState = await scope.locator('#app').getAttribute('data-state')
+      if (view.sourcePasswordState !== 'success')
+        throw Error('PASSWORD_STATE_NOT_SUCCESS ' + view.sourcePasswordState)
+      view.interaction =
+        'native password input and submit button; original XState validating to success observed'
+    } else if (item.reconstruction.probe?.action === 'mail-attachment') {
+      const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" fill="#b9d9ef"/><circle cx="180" cy="40" r="23" fill="#ffd27d"/><path d="m0 160 80-100 70 70 30-30 60 60" fill="#518779"/></svg>',
+        buffer = Buffer.from(svg)
+      await scope
+        .locator(item.reconstruction.probe.selector)
+        .setInputFiles({ name: 'motion-lab-cc0-sample.svg', mimeType: 'image/svg+xml', buffer })
+      await scope.locator('.mail-attachment-image').evaluate((e) => e.decode())
+      view.sourceUpload = {
+        name: 'motion-lab-cc0-sample.svg',
+        sha256: hash(buffer),
+        filled: await scope
+          .locator('.mail-attachment-container')
+          .evaluate((e) => e.classList.contains('filled')),
+      }
+      if (!view.sourceUpload.filled) throw Error('SOURCE_ATTACHMENT_NOT_FILLED')
+      view.interaction =
+        'real FileReader upload of authored CC0 sample; original attachment preview and paperclips observed'
+    } else if (item.reconstruction.probe?.action === 'pointer-path') {
+      const box = await scope.locator(item.reconstruction.probe.selector).first().boundingBox()
+      await p.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1)
+      await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.8, { steps: 12 })
+      view.interaction = 'native mouse path across source parallax artwork'
+      view.sourceTransform = await scope
+        .locator(item.reconstruction.probe.selector)
+        .first()
+        .evaluate((e) => e.style.transform)
+    } else if (item.reconstruction.probe?.action === 'point-click') {
+      const box = await scope.locator(item.reconstruction.probe.selector).first().boundingBox()
+      await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      view.interaction = 'native click at actual source artwork coordinates'
+    } else if (item.reconstruction.probe?.action === 'emoji-search') {
+      const input = scope.locator(item.reconstruction.probe.selector)
+      await input.fill('coffee')
+      await p.waitForTimeout(450)
+      const button = scope.locator('.result .button').first()
+      const label = await button.textContent()
+      if (label !== '☕') throw Error('LOCAL_EMOJI_SEARCH_RESULT_MISMATCH')
+      await button.click()
+      const value = await input.inputValue()
+      if (!value.includes('coffee') || !value.includes('☕'))
+        throw Error('SOURCE_EMOJI_INSERTION_FAILED')
+      view.sourceEmoji = { query: 'coffee', button: label, value }
+      view.interaction = 'real local keyword search and original result-button insertion'
+    } else if (item.reconstruction.probe?.action === 'vertical-drag') {
+      view.sourceSwiperBefore = await scope
+        .locator(item.reconstruction.probe.selector)
+        .evaluate((e) => ({ activeIndex: e.swiper?.activeIndex, translate: e.swiper?.translate }))
+      const box = await scope.locator(item.reconstruction.probe.selector).first().boundingBox()
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await p.mouse.down()
+      await p.mouse.move(
+        box.x + box.width / 2,
+        box.y + box.height / 2 + (item.reconstruction.probe.distance ?? 160),
+        { steps: 15 },
+      )
+      await p.mouse.up()
+      await p.waitForTimeout(700)
+      view.sourceSwiperAfter = await scope
+        .locator(item.reconstruction.probe.selector)
+        .evaluate((e) => ({ activeIndex: e.swiper?.activeIndex, translate: e.swiper?.translate }))
+      if (view.sourceSwiperBefore.activeIndex === view.sourceSwiperAfter.activeIndex)
+        throw Error('SOURCE_VERTICAL_SLIDE_UNCHANGED')
+      view.interaction = 'native vertical drag changes actual Swiper active slide'
+    } else if (item.reconstruction.probe?.action === 'horizontal-drag') {
+      const box = await scope.locator(item.reconstruction.probe.selector).first().boundingBox()
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await p.mouse.down()
+      await p.mouse.move(
+        box.x + box.width / 2 + (item.reconstruction.probe.distance ?? 90),
+        box.y + box.height / 2,
+        { steps: 15 },
+      )
+      await p.mouse.up()
+      view.interaction = 'native horizontal drag of source image-comparison thumb'
+    } else if (item.reconstruction.probe?.action === 'native-scroll') {
+      await p.mouse.move(250, 300)
+      await p.mouse.wheel(0, item.reconstruction.probe.distance ?? 650)
+      await p.waitForTimeout(item.reconstruction.probe.scrollObservationDelayMs ?? 250)
+      view.sourceScrollTop = await body.evaluate(() => scrollY)
+      view.interaction = 'native browser wheel in source document'
+    } else if (item.reconstruction.probe?.action === 'point-hover') {
+      const box = await scope.locator(item.reconstruction.probe.selector).first().boundingBox()
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      if (item.reconstruction.probe.selector.includes('.tree')) {
+        view.sourceLights = await scope.locator('.bauble.light').count()
+        if (!view.sourceLights) throw Error('SOURCE_LIGHTS_NOT_TRIGGERED')
+      }
+      view.interaction = 'native pointer moved over actual source artwork'
+    } else if (item.reconstruction.probe?.action === 'type-keyup') {
+      const input = scope.locator(item.reconstruction.probe.selector)
+      await input.pressSequentially('Motion Lab')
+      view.interaction = 'native typing with real keyup'
+      view.sourceText = await scope
+        .locator(item.reconstruction.probe.sourceTextSelector ?? 'h1 span.text')
+        .textContent()
+      if (view.sourceText !== 'Motion Lab') throw Error('SOURCE_TEXT_UNCHANGED')
+    } else if (item.reconstruction.probe?.action === 'contextmenu') {
+      await body.click({ button: 'right', position: { x: 100, y: 100 } })
+      view.interaction = 'native right-click source contextmenu'
+      view.contextVisible = await scope
+        .locator('.context:not(.sub):not(.context--sub)')
+        .evaluate((e) => e.classList.contains('is-visible'))
+      if (!view.contextVisible) throw Error('CONTEXT_MENU_NOT_VISIBLE')
+    } else if (item.reconstruction.probe?.action === 'pull-menu') {
+      const box = await scope.locator(item.reconstruction.probe.selector).boundingBox()
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await p.mouse.down()
+      await p.mouse.move(
+        box.x + box.width / 2,
+        box.y + box.height / 2 + (item.reconstruction.probe.distance ?? 90),
+        { steps: 15 },
+      )
+      await p.mouse.up()
+      view.interaction = 'native mouse drag of source pull-menu header'
+    } else if (item.reconstruction.probe?.action === 'type-and-submit') {
+      const input = scope.locator(item.reconstruction.probe.selector)
+      await input.fill('Motion Lab')
+      await input.press('Enter')
+      view.processingObserved = await scope
+        .locator('.finder')
+        .evaluate((e) => e.classList.contains('processing'))
+      view.interaction = 'native search focus, real typing and source form submit'
+    } else if (item.reconstruction.probe?.action === 'edit-and-bold') {
+      const editor = scope.locator('.rich_text')
+      await editor.fill('Motion Lab')
+      await editor.press('ControlOrMeta+A')
+      await scope.locator('.boldify').click()
+      view.editorHtml = await editor.innerHTML()
+      view.editorBold = /<(?:b|strong)>/.test(view.editorHtml)
+      view.interaction =
+        'source WYSIWYG typing, preserved selection, real document.execCommand bold'
+    } else if (item.reconstruction.practice) {
+      const practice = item.reconstruction.practice
+      if (practice.kind === 'typography-text') {
+        await scope.locator(practice.selector).first().fill('Motion Lab', { timeout: 3000 })
+        view.interaction = 'authored related static typography editing'
+        view.practiceText = await scope.locator(practice.selector).first().textContent()
+      } else {
+        const slider = scope.locator('[data-motion-practice-controls] input[type=range]')
+        await slider.press('End')
+        view.practiceValue = await slider.inputValue()
+        view.interaction = 'authored related ' + practice.kind + ' with native range End'
+      }
+    } else {
+      let target = item.reconstruction.probe?.selector
+      if (!target) {
+        const selectors = await body.evaluate(() =>
+          [...document.querySelectorAll('style')].flatMap((e) =>
+            [...e.textContent.matchAll(/([^{}]+):hover[^{}]*\{/g)].map((m) =>
+              m[1]
+                .split(',')
+                .pop()
+                .trim()
+                .replace(/::(?:before|after).*$/, ''),
+            ),
+          ),
+        )
+        for (const s of selectors) {
+          try {
+            if (await scope.locator(s).first().isVisible()) {
+              target = s
+              break
+            }
+          } catch {
+            /* Non-queryable original CSS selectors are excluded from automatic hover discovery. */
+          }
+        }
+      }
+      view.interaction = 'real-clock-source-animation'
+      if (target) {
+        const t = scope.locator(target).first()
+        if (await t.isVisible()) {
+          await t.hover({ timeout: 2500 })
+          view.interaction = 'hover ' + target
+          if (item.reconstruction.probe?.action === 'click') {
+            await t.click({ timeout: 2500 })
+            view.interaction = 'click ' + target
+          }
+        }
+      } else {
+        const input = scope
+          .locator(
+            'input[type="checkbox"],input[type="radio"]:not(:checked),input[type="text"],input[type="search"],input:not([type]),textarea,[contenteditable]:not([contenteditable="false"])',
+          )
+          .first()
+        if (await input.count()) {
+          const type = await input.getAttribute('type')
+          if (['checkbox', 'radio'].includes(type)) {
+            if (await input.isVisible()) {
+              await input.check({ timeout: 2500 })
+              view.interaction = 'native ' + type + ' checked'
+            } else {
+              const id = await input.getAttribute('id')
+              if (id) {
+                const label = scope.locator('label[for="' + id + '"]')
+                if (await label.first().isVisible()) {
+                  await label.first().click({ timeout: 2500 })
+                  view.interaction = 'native source label ' + id
+                }
+              }
+            }
+          } else if (await input.isVisible()) {
+            await input.fill('Motion Lab', { timeout: 2500 })
+            view.interaction = 'text input'
+          }
+        }
+      }
+      if (view.interaction === 'real-clock-source-animation') {
+        await p.mouse.move(viewport.width / 2, viewport.height / 2)
+        view.interaction = 'native pointer moved onto source artwork'
+      }
+    }
+    await p.waitForTimeout(item.reconstruction.probe?.settleMs ?? 1100)
+    const inputCapture = await p.locator('iframe').screenshot()
+    view.after = await body.evaluate(geometry)
+    view.sandbox = await p.locator('iframe').getAttribute('sandbox')
+    const a = PNG.sync.read(first),
+      c = PNG.sync.read(second),
+      d = PNG.sync.read(inputCapture)
+    const diff = (x, y) =>
+      pixelmatch(x.data, y.data, null, x.width, x.height, {
+        threshold: item.reconstruction.probe?.pixelThreshold ?? 0.15,
+      }) /
+      (x.width * x.height)
+    view.pixelThreshold = item.reconstruction.probe?.pixelThreshold ?? 0.15
+    view.activity = { timed: diff(a, c), input: diff(c, d) }
+    let foreground = 0
+    for (let i = 0; i < d.data.length && foreground < 32; i += 4)
+      if (
+        Math.abs(d.data[i] - d.data[0]) +
+          Math.abs(d.data[i + 1] - d.data[1]) +
+          Math.abs(d.data[i + 2] - d.data[2]) >
+        24
+      )
+        foreground++
+    view.foregroundPixelsAtLeast = foreground
+    let initialForeground = 0
+    for (let i = 0; i < a.data.length && initialForeground < 32; i += 4)
+      if (
+        Math.abs(a.data[i] - a.data[0]) +
+          Math.abs(a.data[i + 1] - a.data[1]) +
+          Math.abs(a.data[i + 2] - a.data[2]) >
+        24
+      )
+        initialForeground++
+    view.initialForegroundPixelsAtLeast = initialForeground
+    view.overflow =
+      Math.max(
+        view.before.documentWidth,
+        view.before.bodyWidth,
+        view.after.documentWidth,
+        view.after.bodyWidth,
+      ) >
+      viewport.width + 2
+    view.behaviorPassed = Math.max(...Object.values(view.activity)) >= 0.00002
+    view.passed =
+      (item.reconstruction.probe?.action !== 'type-and-submit' || view.processingObserved) &&
+      (item.reconstruction.probe?.action !== 'edit-and-bold' || view.editorBold) &&
+      !errors.length &&
+      !blocked.length &&
+      !view.overflow &&
+      !view.after.brokenImages.length &&
+      foreground >= 32 &&
+      initialForeground >= 32 &&
+      view.behaviorPassed &&
+      view.sandbox === 'allow-scripts'
+    view.captureSha256 = { first: hash(first), second: hash(second), input: hash(inputCapture) }
+    const folder = path.join(stage, 'evidence', slug, item.version, evidenceRunId)
+    await mkdir(folder, { recursive: true })
+    for (const [name, data] of [
+      ['first', first],
+      ['second', second],
+      ['input', inputCapture],
+    ]) {
+      const target = path.join(folder, `${name}-${viewport.width}-${run}.png`)
+      await writeFile(target, data)
+      ;(view.capturePaths ??= {})[name] = path.relative(workspaceRoot, target).replaceAll('\\', '/')
+    }
+  } catch (e) {
+    view.failure = e.stack
+    view.timedOut = timedOut
+    view.passed = false
+  } finally {
+    clearTimeout(watchdog)
+    await p.close().catch(() => {})
+  }
+  return view
+}
+async function worker() {
+  const chosen = process.env.RESPONSIVE_V3_SLUGS?.split(',')
+  const entries = Object.entries(catalog).filter(([slug]) => !chosen || chosen.includes(slug))
+  while (cursor < entries.length) {
+    const [slug, item] = entries[cursor++]
+    if (!/^[a-z0-9-]+$/i.test(slug) || !/^[a-f0-9]{20}$/.test(item.version))
+      throw Error('INVALID_SNAPSHOT_IDENTITY')
+    if (
+      item.hashes.some(
+        (f) =>
+          !f.path.startsWith('/') ||
+          f.path.includes('\\') ||
+          f.path.split('/').includes('..') ||
+          f.path.includes('\0'),
+      )
+    )
+      throw Error('UNSAFE_SNAPSHOT_FILE_PATH')
+    const record = {
+      slug,
+      title: item.title,
+      version: item.version,
+      entryDocument: item.entryDocument ?? 'index',
+      documentPath: runtimeDocumentPath(slug, item.version, item.entryDocument),
+      sourceSignature: item.sourceSignature,
+      artifactSha256: hash(JSON.stringify(item.hashes)),
+      moduleSha256: item.reconstruction.moduleSha256,
+      proofBasis: item.reconstruction.proofBasis ?? 'original-source-motion-or-native-input',
+      originalStatic: !!item.reconstruction.originalStatic,
+      files: item.hashes,
+      views: [],
+    }
+    for (const file of item.hashes)
+      if (
+        hash(await readFile(path.join(stage, 'runtime', slug, item.version, file.path))) !==
+        file.sha256
+      )
+        throw Error('INPUT_ARTIFACT_MISMATCH')
+    assertReconstructionMetadata(
+      JSON.parse(
+        await readFile(
+          path.join(stage, 'runtime', slug, item.version, 'RECONSTRUCTION.json'),
+          'utf8',
+        ),
+      ),
+      item.canonicalUrl,
+    )
+    await assertDeployableFiles(path.join(stage, 'runtime', slug, item.version), item.hashes)
+    report.items.push(record)
+    for (const v of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ])
+      for (const run of [1, 2]) record.views.push(await capture(slug, item, v, run))
+    record.passed = record.views.every((v) => v.passed)
+    record.entryComplete = true
+    console.log(
+      slug,
+      record.passed,
+      record.views
+        .filter((v) => !v.passed)
+        .map((v) => ({
+          w: v.width,
+          overflow: v.overflow,
+          errors: v.errors,
+          blocked: v.blocked,
+          activity: v.activity,
+        })),
+    )
+    await persist()
+  }
+}
+try {
+  await Promise.all(
+    Array.from(
+      { length: Math.min(2, Math.max(1, Number(process.env.RESPONSIVE_V3_WORKERS) || 1)) },
+      worker,
+    ),
+  )
+  report.complete = true
+  await persist()
+  console.log('passed', report.items.filter((i) => i.passed).length, '/', report.items.length)
+} finally {
+  await b.close()
+}

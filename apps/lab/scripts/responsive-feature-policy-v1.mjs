@@ -1,0 +1,17 @@
+import { URL } from 'node:url'
+
+export function isAllowedResponsiveFeatureRequest({ origin, runtimePrefix, url, method }) {
+  if (!['GET', 'HEAD'].includes(method)) return false
+  if (!/^\/runtime\/[a-z0-9-]+\/[a-f0-9]{20}\/$/i.test(runtimePrefix)) return false
+  try {
+    const target = new URL(url)
+    return (
+      target.origin === origin &&
+      !target.username &&
+      !target.password &&
+      (target.pathname === '/verify' || target.pathname.startsWith(runtimePrefix))
+    )
+  } catch {
+    return false
+  }
+}

@@ -1,3 +1,4 @@
+import { runtimeDocumentPath } from '../src/shared/internalPreviewDocument.ts'
 import {
   reviewedClipType,
   acceptReviewedClip,
@@ -92,7 +93,8 @@ try {
         files: item.hashes,
         clockMode: 'real-clock',
         surfaceWaitMs: 2500,
-        validator: 'reconstruction-feature-probe-real-clock-v3',
+        entryDocument: item.entryDocument ?? 'index',
+        validator: 'reconstruction-feature-probe-real-clock-v4',
         reconstruction: item.reconstruction,
         referenceComparison: 'not-verified',
         runtime: 'failed',
@@ -154,7 +156,8 @@ try {
           })
           try {
             await page.goto('http://127.0.0.1:5175/__verify__')
-            const url = `http://127.0.0.1:5175/runtime/${slug}/${item.version}/index.html`
+            const url =
+              'http://127.0.0.1:5175' + runtimeDocumentPath(slug, item.version, item.entryDocument)
             await page.locator('iframe').evaluate((element, url) => {
               element.src = url
             }, url)
@@ -283,6 +286,7 @@ console.log(
         'authored-feature-probe-real-clock-v1',
         'reconstruction-feature-probe-real-clock-v2',
         'reconstruction-feature-probe-real-clock-v3',
+        'reconstruction-feature-probe-real-clock-v4',
       ].includes(row.validator) && row.reconstructionPassed,
   ).length,
 )
