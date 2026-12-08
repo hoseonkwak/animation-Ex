@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/d238cba7f0163fc2950d/__responsive_vendors__/legacy-gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/d238cba7f0163fc2950d/"><!-- Source and license: /runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/d238cba7f0163fc2950d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>♥HEART ATTACK♥</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/vGpErz">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+body {
+  background-color:#000;
+  overflow:hidden;
+}
+
+body,
+html {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.container{
+  position:absolute;
+  width:100%;
+ 
+}
+
+svg{
+  visibility:hidden;
+  overflow:visible;
+ 
+}
+
+.particle{
+  /*mix-blend-mode:overlay;*/
+}
+
+.ring{
+  vector-effect: non-scaling-stroke;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="container">
+  <svg class="heartSVG" xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<defs>
+  <path id="heart" stroke="none" class="particle" d="M7.3,0C6.3,0,5.5,0.5,5,1.2C4.5,0.5,3.7,0,2.8,0C1.2,0,0,1.2,0,2.8C0,6.5,3.9,10,5,10	s5-3.5,5-7.3C10,1.2,8.8,0,7.3,0z"></path>
+  <circle id="dot" fill="none" stroke-width="1" class="particle" cx="4" cy="4" r="2"></circle>
+ <circle id="ring" fill="none" class="ring" cx="4" cy="4" r="100"></circle>
+
+
+</defs>
+<g class="pContainer">
+  </g>
+
+</svg>
+
+
+</div>
+  
+<script src="/runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/d238cba7f0163fc2950d/__responsive_vendors__/legacy-gsap-3.15.0/Physics2DPlugin.min.js"></script>
+    <script id="rendered-js">
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+container = select('.container'),
+pContainer = select('.pContainer'),
+heartPool = 600,
+heartPoolArray = [],
+numHearts = 14,
+heartCount = 0,
+step = 360 / numHearts,
+isDevice = /android|webos|iphone|ipad|ipod|blackberry/i.test(navigator.userAgent.toLowerCase()),
+destParticle,
+strokeColors = ['#E187D2', '#E0A3FF', '#F5BB30', '#9ECA98', '#35A0F0', '#BADAB0', '#33B6E9'];
+
+
+//center the container cos it's pretty an' that
+TweenMax.set(container, {
+  position: 'absolute',
+  top: '50%',
+  left: '50%',
+  xPercent: -50,
+  yPercent: -50 });
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+
+function createHeartPool() {
+  //console.log('createHeartPool');
+
+  var i = heartPool,p;
+  while (--i > -1) {if (window.CP.shouldStopExecution(0)) break;
+
+    p = document.createElementNS(xmlns, 'use');
+    pContainer.appendChild(p);
+
+    //console.log(i % 2)
+    destParticle = i % 2 ? '#heart' : '#dot';
+    p.setAttributeNS(xlinkns, "xlink:href", destParticle);
+    p.setAttributeNS(null, 'fill', "#ef2341");
+    p.setAttributeNS(null, 'stroke', strokeColors[randomBetween(0, 6)]);
+
+    //heartArr.push(p);
+    resetParticle(p);
+
+    heartPoolArray.push(p);
+  }
+  //tl.play()
+  window.CP.exitedLoop(0);
+}
+
+function createExplosion(x, y) {
+
+  var max = heartCount + numHearts,p;
+
+  for (var i = heartCount; i < max; i++) {if (window.CP.shouldStopExecution(1)) break;
+    p = heartPoolArray[i], localCount = i % numHearts;
+    var radians = step * localCount * (Math.PI / 180);
+    var deg = radians * (180 / Math.PI);
+    //var px = Math.atan2(e.offsetY - 300, e.offsetX - 300)
+    //console.log(radians,deg)
+    TweenMax.set(p, {
+      x: x,
+      y: y,
+      rotation: deg - 90 });
+
+    //console.log(i)
+    var tl = new TimelineMax({ paused: false });
+    tl.to(p, 2, {
+      //cycle:{
+      physics2D: {
+        gravity: 0,
+        //velocity:randomBetween(60, 200),
+        velocity: 300,
+        angle: deg },
+
+      //rotation:randomBetween(0, 360),
+      fill: "hsl(=" + 360 / (step * (localCount + 1)) + ", +=0%, +=100%)",
+      alpha: 0.6,
+      ease: Expo.easeInOut,
+      scale: 0,
+      onComplete: resetParticle,
+      onCompleteParams: [p] });
+
+
+    heartCount++;
+  }
+
+  //if(heartCount)
+  //console.log('heartCount: ' + heartCount);
+  window.CP.exitedLoop(1);if (heartCount + numHearts >= heartPool) {
+    heartCount = 0;
+  }
+
+
+
+}
+
+function createHeartRing(x, y) {
+
+  var h = document.createElementNS(xmlns, 'use');
+  var d = document.createElementNS(xmlns, 'use');
+  pContainer.appendChild(h);
+  pContainer.appendChild(d);
+
+  h.setAttributeNS(xlinkns, "xlink:href", '#heart');
+  h.setAttributeNS(null, 'fill', "#FFF"),
+  d.setAttributeNS(xlinkns, "xlink:href", '#ring');
+  d.setAttributeNS(null, 'stroke', strokeColors[randomBetween(0, 6)]);
+  d.setAttributeNS(null, 'stroke-width', 2);
+
+
+
+  TweenMax.set([h, d], {
+    scale: 1,
+    transformOrigin: '50% 50%',
+    x: x,
+    y: y,
+    fill: '#ef2341' });
+
+  //heartArr.push(p);
+  TweenMax.to(h, 4, {
+
+    alpha: 0,
+    fill: '#000',
+    scale: 10,
+    //ease:Back.easeIn.config(5),
+    ease: Back.easeOut,
+    onComplete: function () {
+      pContainer.removeChild(h);
+    } });
+
+  TweenMax.to(d, 0.5, {
+
+    alpha: 0,
+    //fill:'#FFF',
+    scale: 0,
+    //rotation:-720,
+    stroke: '#ef2341',
+    strokeWidth: 1,
+    ease: Back.easeIn.config(3),
+    //ease:Circ.easeOut,
+    onComplete: function () {
+      pContainer.removeChild(d);
+      createExplosion(x, y);
+
+    } });
+
+}
+
+
+function resetParticle(p) {
+
+  TweenMax.set(p, {
+    scale: 2,
+    transformOrigin: '50% 50%',
+    x: -100,
+    y: -100,
+    alpha: 1,
+    fill: '#ef2341' });
+
+}
+//createHeartPool(-100, -100);
+
+
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
+
+container.onclick = function (e) {
+  var x = isDevice ? e.touches[0].pageX : e.offsetX;
+  var y = isDevice ? e.touches[0].pageY + 48 : e.offsetY;
+  createHeartRing(x, y);
+  //console.log(x, y)
+
+};
+
+container.addEventListener('touchstart', container.onclick);
+createHeartPool();
+/* TweenMax.staggerTo([{l:0},{l:0},{l:0}], 0.1, {
+  onComplete:function(){
+    createExplosion(400,400)
+  }
+},0.1) */
+function autoExplosion() {
+
+  createHeartRing(randomBetween(10, window.innerWidth), randomBetween(10, window.innerHeight));
+  TweenMax.delayedCall(0.1666, autoExplosion);
+
+}
+
+autoExplosion();
+//TweenMax.globalTimeScale(0.15)
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

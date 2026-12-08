@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,967 |
-| 확보 코드 조정 재구성 | 567 |
+| 확보 코드 조정 재구성 | 608 |
 | 독립 제작 재구성 | 102 |
-| 로컬 공개 패키지 합계 | 2,636 |
-| 미전환 | 373 |
+| 로컬 공개 패키지 합계 | 2,677 |
+| 미전환 | 332 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -283,3 +283,9 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 `ebb4d999` [CI·운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48105956260) 후 [재구성 656개 운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_NINTH_2026-12-09.json)에서 API656·실행 파일3,380·CSP/썸네일·PC/모바일 상세/모달12개 시나리오를 통과했다. [격리 운영 대조](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_PRODUCTION_2026-12-09.json)는31개 API의 CodePen 연결, 기존 index31개와 제한JS36개404를 확인했다. [로컬 재감사](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_POST_QUARANTINE_2026-12-09.json)에서 추가 제한 문구0건이다.
 
 후속 로컬669개 재구성에는 정상 신규6개와 격리 복구7개를 포함한다. 복구는 기존 버전의 승인 기록을 되돌리지 않고 정식 새 라이브러리/불필요한 제한파일 전체 제외 후 새 버전으로 실제 기능을 검사했다. 현재 로컬2,636개이며 미전환373개다. 이 새 묶음의 운영 연결은 별도 후속 배포·대조 대상이다.
+
+### 후속 41개 공통 검증 · 2026-12-09
+
+`bc7d3015` [운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48108994630)는 성공했다. [변경 선별](evidence/SELF_HOSTED_RECONSTRUCTION_DELTA_SELECTION_BC7_2026-12-09.json)은 API/런타임/UI 코드가 기준선과 같고 기존656개 snapshot/아티팩트가 같음을 비교했다. [신규13개 운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_DELTA_BC7_2026-12-09.json)에서 실제API13·파일77·신규2예제의PC/모바일상세/모달4시나리오를 확인했다. 기존656개 파일을 이 실행에서 새로 조회한 것처럼 집계하지 않는다. 가상 DOM으로 아직 화면에 없는 카드에 대한 검증기는 실제스크롤·렌더안정화 뒤 example ID로 클릭하도록 고쳤고 [진단](evidence/SELF_HOSTED_PRODUCTION_UI_SAMPLE_SELECTION_DIAGNOSTIC_2026-12-09.json)을 보존했다. 제품 가상화 코드는 바꾸지 않았다.
+
+다음41개 공통검사 통과로 로컬 재구성710개/활성원본1,967개/합계2,677개, 미전환332개다. 격리31개 중27개는 새 버전의원문제한파일부재·기능4회·공통실행검사를 통과했다. 남은4개는 별도소유작업중이며 공개로 세지 않는다. [반복배경clip검토](evidence/SELF_HOSTED_SCOPED_PATTERN_CLIP_REVIEW_2026-12-09.json)는 실제소스SHA·같은아티팩트·두viewport전환전후범위·컨트롤분리·상호작용자식0을 결합했으며 일반overflow Gate를 완화하지 않았다.

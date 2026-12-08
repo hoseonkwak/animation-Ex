@@ -1,3 +1,5 @@
+import { prepareOfflineControlsV60 } from './offline-controls-v60.mjs'
+import { prepareOfflineControlsV55 } from './offline-controls-v55.mjs'
 import { reconstructionOrigins } from './reconstruction-network-policy.mjs'
 import { prepareOfflineControlsV45 } from './offline-controls-v45.mjs'
 import { prepareOfflineControlsV46 } from './offline-controls-v46.mjs'
@@ -189,6 +191,8 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV38 ||
     reconstruction?.offlineControlsRepairV45 ||
     reconstruction?.offlineControlsRepairV46 ||
+    reconstruction?.offlineControlsRepairV55 ||
+    reconstruction?.offlineControlsRepairV60 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -791,6 +795,7 @@ if (reconstructionMode) {
     'BUBBLE1',
     'SCENE3',
     'INTERFACE3',
+    'OFFICIAL8',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(
@@ -844,6 +849,22 @@ if (reconstructionMode) {
       root,
       stage,
       plans: reconstructions.filter((p) => p.offlineControlsRepairV46),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV55({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV55),
+    }),
+  )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV60({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV60),
     }),
   )
   const responsiveSecond = JSON.parse(
@@ -980,6 +1001,19 @@ if (reconstructionMode) {
       plans: reconstructions.filter((plan) => plan.offlineControlsRepair),
     }),
   )
+  for (const file of [
+    'SELF_HOSTED_LEGACY_RESPONSIVE_FIRST6_REPAIRS.json',
+    'SELF_HOSTED_LEGACY_RESPONSIVE_SECOND4_REPAIRS.json',
+    'SELF_HOSTED_LEGACY_RESPONSIVE_GALLERY1_REPAIRS.json',
+  ]) {
+    const repairPlan = JSON.parse(
+      await readFile(path.join(root, '../../docs/evidence', file), 'utf8'),
+    )
+    Object.assign(
+      candidates,
+      await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage, repairPlan }),
+    )
+  }
 }
 await mkdir(stage, { recursive: true })
 for (const [slug, item] of Object.entries(candidates)) {

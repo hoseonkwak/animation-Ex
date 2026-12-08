@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/__responsive_vendors__/legacy-gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/"><!-- Source and license: /runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Smart Home Temperature Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/vjNNew">
+  
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+body {
+ background-color: #FCEFD6;
+ overflow: hidden;
+ text-align:center;
+}
+body,
+html {
+ height: 100%;
+ width: 100%;
+ margin: 0;
+ padding: 0;
+ overflow: hidden;
+}
+
+svg {
+ 
+ width: 100%;
+ height: 100%;
+ 
+}
+
+.label{
+ fill:#FFFCF9;
+ font-size:1.8em;
+ font-family: "din-condensed-web", sans-serif;
+ /* font-family: "filson-soft", sans-serif; */
+ text-anchor:middle;
+ letter-spacing:1.2px;
+}
+
+
+ .tubeLabel{
+ fill:#FCEFD6;
+ font-size:1.4em;
+ font-family: "din-condensed-web", sans-serif;
+ /* font-family: "filson-soft", sans-serif; */
+ text-anchor:middle;
+}
+.dragger{
+ -webkit-tap-highlight-color:transparent;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="liquidGrad" x1="557" y1="150" x2="557" y2="546" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF0909"></stop>
+      <stop offset="0.2" stop-color="#F3481A"></stop>
+      <stop offset="0.5" stop-color="#FABA2C"></stop>
+      <stop offset="1" stop-color="#00BCF2"></stop>
+    </linearGradient>
+<rect id="tube" x="357" y="150" width="86" height="400" rx="43" ry="43"></rect>   
+    <clipPath id="liquidMask">
+        <use xlink:href="#tube" class="liquidMask"></use>
+    </clipPath>
+   <clipPath id="tubeMask">
+        <use xlink:href="#tube" class="liquidMask"></use>
+    </clipPath>
+   <path id="liquid" d="M757,552v490H357V552c50,0,50,20,100,20s50-20,100-20,50,20,100,20S707,552,757,552Z"></path>
+<mask id="gradMask">   
+
+      <use xlink:href="#liquid" class="liquid" x="0" fill="#FCEFD6"></use>
+      <use xlink:href="#liquid" class="liquid" x="0" fill="#EEE" opacity="0.7"></use>
+ 
+    </mask>
+  </defs>
+  
+  
+    <g class="whole" transform="translate(0, -40)">
+
+           <use xlink:href="#tube" class="tubeBg" fill="#C8D9D3" opacity="0.61"></use>
+   
+      <g class="dragger" transform="translate(-6, 0)">
+        <circle cx="294" cy="540" r="36" fill="#3A3335"></circle>
+        <path class="dragTip" d="M315.5,556.76,299.24,540.5l16.26-16.26,36.26,16.26Z" fill="#3A3335"></path>
+        <text class="label" x="294" y="551">100</text>
+<!--  <path id="dragShine" d="M330,540c-26,2-18-44-72,0a36,36,0,0,1,72,0Z" fill="#E9E9E9" opacity="0.052"/>    -->    
+      </g>       
+     
+    
+ <g mask="url(#gradMask)">
+        <use xlink:href="#tube" fill="url(#liquidGrad)"></use>
+  </g>
+  <line class="tubeShine" x1="371" y1="200" x2="371" y2="443" fill="none" stroke="#FFF" stroke-linecap="round" stroke-miterlimit="10" stroke-width="8" opacity="0.21" stroke-dasharray="153 30" stroke-dashoffset="-20"></line>
+ <!--        <text class="tubeLabel" x="400" y="180">100°</text>
+        <text class="tubeLabel" x="400" y="356">50°</text>
+        <text class="tubeLabel" x="400" y="540">0°</text> -->
+      <g class="measurements" fill="none" stroke="#FCEFD6" stroke-width="3" stroke-linecap="round" opacity="1">
+        <line x1="358" y1="196" x2="370" y2="196"></line>
+        <line x1="358" y1="234" x2="370" y2="234"></line>
+        <line x1="358" y1="273" x2="370" y2="273"></line>
+        <line x1="358" y1="311" x2="370" y2="311"></line>
+        <line x1="358" y1="350" x2="370" y2="350"></line>
+        <line x1="358" y1="388" x2="370" y2="388"></line>
+        <line x1="358" y1="426" x2="370" y2="426"></line>
+        <line x1="358" y1="465" x2="370" y2="465"></line>
+        <line x1="358" y1="503" x2="370" y2="503"></line>
+      </g>
+     
+<!--  <rect class="tubeShine" x="372" y="162" width="56" height="364.02" rx="31.5" ry="31.5" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="8" stroke-linecap="round" stroke-dasharray="15 30" opacity="0.31"/> -->
+  <circle class="follower" cx="400" cy="540" r="0" fill="#62B6CB" fill-opacity="1" stroke="#FCEFD6" stroke-width="0"></circle>
+
+     
+ 
+     
+ </g>   
+</svg>
+  
+<script src="/runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/__responsive_vendors__/legacy-gsap-3.15.0/Draggable.min.js"></script>
+<script src="/runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/__responsive_vendors__/legacy-gsap-3.15.0/MorphSVGPlugin.min.js"></script>
+<script src="/runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/__responsive_vendors__/legacy-gsap-3.15.0/InertiaPlugin.min.js"></script>
+<script src="/runtime/bulk-01m36mcv9nh0fwymsm6hj8whk8/3b61cf4a052d545a58d5/__responsive_vendors__/legacy-gsap-3.15.0/DrawSVGPlugin.min.js"></script>
+
+    <script id="rendered-js">
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+liquid = selectAll('.liquid'),
+tubeShine = select('.tubeShine'),
+label = select('.label'),
+follower = select('.follower'),
+dragger = select('.dragger'),
+dragTip = select('.dragTip'),
+minDragY = -380,
+liquidId = 0,
+step = Math.abs(minDragY / 100),
+snap = Math.abs(minDragY / 10),
+followerVY = 0;
+
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+
+TweenMax.set(dragTip, {
+  transformOrigin: '20% 50%' });
+
+
+var tl = new TimelineMax();
+tl.staggerTo(liquid, 0.7, {
+  x: '-=200',
+  ease: Linear.easeNone,
+  repeat: -1 },
+0.9);
+
+tl.time(100);
+
+document.addEventListener("touchmove", function (event) {
+  event.preventDefault();
+});
+Draggable.create(dragger, {
+  type: 'y',
+  bounds: { minY: minDragY, maxY: 0 },
+  onDrag: onUpdate,
+  inertia: true,
+  throwResistance: 2300,
+  onThrowUpdate: onUpdate,
+  overshootTolerance: 0,
+  snap: function (value) {
+    //Use this to snap the values to steps of 10
+    //return Math.round(value/snap) * snap
+  } });
+
+
+function onUpdate() {
+  liquidId = Math.abs(Math.round(gsap.getProperty(dragger,'y') / step));
+
+  label.textContent = liquidId + '°';
+  TweenMax.to(liquid, 1.3, {
+    y: gsap.getProperty(dragger,'y') * 1.12,
+    ease: Elastic.easeOut.config(1, 0.4) });
+
+
+}
+
+TweenMax.to(follower, 1, {
+  y: '+=0',
+  repeat: -1,
+  modifiers: {
+    y: function (y, count) {
+      followerVY += (gsap.getProperty(dragger,'y') - gsap.getProperty(follower,'y')) * 0.23;
+      followerVY *= 0.69;
+      return gsap.getProperty(follower,'y') + followerVY;
+    } } });
+
+
+
+TweenMax.to(dragTip, 1, {
+  rotation: '+=0',
+  repeat: -1,
+  modifiers: {
+    rotation: function (rotation, count) {
+      return rotation - followerVY;
+    } } });
+
+
+
+TweenMax.to(label, 1, {
+  y: '+=0',
+  repeat: -1,
+  modifiers: {
+    y: function (y, count) {
+      return y - followerVY * 0.5;
+    } } });
+
+
+
+
+TweenMax.to(dragger, 1.4, {
+  y: minDragY / 2,
+  onUpdate: onUpdate,
+  ease: Expo.easeInOut });
+
+
+
+//ScrubGSAPTimeline(tl);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m7a56wjhv0p30e960sbvq1zw/e02a4d609580629979eb/__responsive_vendors__/legacy-gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a56wjhv0p30e960sbvq1zw/e02a4d609580629979eb/"><!-- Source and license: /runtime/bulk-01m7a56wjhv0p30e960sbvq1zw/e02a4d609580629979eb/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Zdog Windmill</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/PvVzRG">
+  
+  
+  
+  
+<style>
+body {
+ background-color: #6290C3;
+ overflow: hidden;
+ text-align:center;
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+}
+
+body,
+html {
+ height: 100%;
+ width: 100%;
+ margin: 0;
+ padding: 0;
+}
+
+.zdog-svg {
+	width: 100%;
+	height: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <svg class="zdog-svg" viewBox="0 0 480 480">
+
+</svg>
+  
+<script src="/runtime/bulk-01m7a56wjhv0p30e960sbvq1zw/e02a4d609580629979eb/__responsive_vendors__/zdog-1.0.1/zdog.dist.js"></script>
+<script src="/runtime/bulk-01m7a56wjhv0p30e960sbvq1zw/e02a4d609580629979eb/__responsive_vendors__/legacy-gsap-3.15.0/MorphSVGPlugin.min.js"></script>
+<script src="/runtime/bulk-01m7a56wjhv0p30e960sbvq1zw/e02a4d609580629979eb/__codepen_assets__/01ca2bf9ef5fce6d0b044314.js"></script>
+    <script id="rendered-js">function legacyZdogBezierPointsV1(
+  path,
+  options = {},
+  parser = globalThis.MorphSVGPlugin?.stringToRawPath,
+) {
+  if (typeof parser !== 'function') throw new Error('CURRENT_MORPH_PATH_PARSER_REQUIRED')
+  const raw = parser(path)
+  if (
+    !Array.isArray(raw) ||
+    raw.length !== 1 ||
+    !Array.isArray(raw[0]) ||
+    raw[0].length < 8 ||
+    (raw[0].length - 2) % 6 !== 0
+  )
+    throw new Error('SINGLE_CUBIC_SUBPATH_REQUIRED')
+  const offsetX = options.offsetX ?? 0,
+    offsetY = options.offsetY ?? 0
+  if (!Number.isFinite(offsetX) || !Number.isFinite(offsetY) || !raw[0].every(Number.isFinite))
+    throw new Error('FINITE_PATH_COORDINATES_REQUIRED')
+  const points = []
+  for (let i = 0; i < raw[0].length; i += 2)
+    points.push({ x: raw[0][i] + offsetX, y: raw[0][i + 1] + offsetY })
+  return points
+}
+function radiansToDegrees(_val) {
+  return _val * (Math.PI / 180);
+}
+
+function makeZdogBezier(_path) {
+  let arr = [];
+  arr[0] = { x: _path[0].x, y: _path[0].y };
+  for (let i = 1; i < _path.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+    if (i % 3 == 0) {
+      var key = "bezier";
+      var obj = {};
+      obj[key] = [
+      { x: _path[i - 2].x, y: _path[i - 2].y },
+      { x: _path[i - 1].x, y: _path[i - 1].y },
+      { x: _path[i].x, y: _path[i].y }];
+
+      arr.push(obj);
+    }
+  }window.CP.exitedLoop(0);
+  return arr;
+}
+let svg = document.querySelector('.zdog-svg');
+
+let animationObject = { zoom: 1, paddleRotationZ: 0, sceneRotationY: 0, sunRotationZ: 0 };
+let windowBezier = legacyZdogBezierPointsV1('M17,8.5v7.6H0V8.5C0,3.8,3.8,0,8.5,0c2.3,0,4.5,1,6,2.5C16,4,17,6.1,17,8.5z', {
+  offsetX: 0,
+  offsetY: 0 });
+
+let doorBezier = legacyZdogBezierPointsV1('M28.5,14.3V27H0V14.3C0,6.4,6.4,0,14.3,0c3.9,0,7.5,1.6,10.1,4.2C26.9,6.8,28.5,10.3,28.5,14.3z', {
+  offsetX: 0,
+  offsetY: 0 });
+
+
+let scene = new Zdog.Anchor({
+  translate: { x: 240, y: 240 },
+  scale: 1 });
+
+
+var mainBody = new Zdog.Group({
+  addTo: scene,
+  translate: { y: 0, z: 0 } });
+
+
+var windmillGroup = new Zdog.Group({
+  addTo: scene,
+  translate: { y: 0, z: 0 } });
+
+var platformGroup = new Zdog.Anchor({
+  addTo: scene,
+  translate: { y: 0, z: 0 } });
+
+
+var windMillAnchor = new Zdog.Anchor({
+  addTo: windmillGroup,
+  translate: { y: -20, z: 40 },
+  rotate: { z: radiansToDegrees(animationObject.paddleRotationZ) } });
+
+
+let cone = new Zdog.Cone({
+  addTo: scene,
+  diameter: 70,
+  translate: { y: -60 },
+  rotate: { x: radiansToDegrees(90) },
+  length: 50,
+  stroke: false,
+  color: '#904E55',
+  backface: '#713E43' });
+
+let can = new Zdog.Cylinder({
+  addTo: mainBody,
+  diameter: 60,
+  rotate: { x: radiansToDegrees(-90) },
+  length: 120,
+  stroke: false,
+  color: '#F2C8AD' });
+
+
+
+
+var windowAnchor = new Zdog.Anchor({
+  addTo: mainBody,
+  rotate: { y: radiansToDegrees(160) },
+  translate: { y: 0, z: 0 } });
+
+
+var windowAnchor2 = new Zdog.Anchor({
+  addTo: scene,
+  rotate: { y: radiansToDegrees(200) },
+  translate: { y: 0, z: 0 } });
+
+
+let windowShape = new Zdog.Shape({
+  addTo: windowAnchor,
+  path: makeZdogBezier(windowBezier),
+  translate: { x: -8, y: -30, z: 30 },
+  rotate: { y: 0 },
+  stroke: false,
+  fill: true,
+  color: '#A87494',
+  backface: false });
+
+let windowShape2 = new Zdog.Shape({
+  addTo: windowAnchor2,
+  path: makeZdogBezier(windowBezier),
+  translate: { x: -8, y: 20, z: 30 },
+  rotate: { y: 0 },
+  stroke: false,
+  fill: true,
+  color: '#A87494' });
+
+var doorAnchor = new Zdog.Anchor({
+  addTo: mainBody,
+  rotate: { y: 0 },
+  translate: { y: 0, z: 0 } });
+
+
+let doorShape = new Zdog.Shape({
+  addTo: doorAnchor,
+  path: makeZdogBezier(doorBezier),
+  translate: { x: -15, y: 28, z: 30 },
+  rotate: { y: 0 },
+  scale: 1,
+  stroke: false,
+  fill: true,
+  color: '#A87494',
+  backface: false });
+
+
+var spokeAnchor = new Zdog.Anchor({
+  addTo: windMillAnchor,
+  translate: { y: 0, z: 0 } });
+
+
+
+
+let spoke = new Zdog.Shape({
+  addTo: spokeAnchor,
+  translate: { x: 0, y: -0, z: 0 },
+  stroke: 3,
+  fill: false,
+  path: [
+  { x: 0, y: -13 },
+  { x: 0, y: -18 }],
+
+  color: '#564E58' });
+
+
+spoke.copyGraph({
+  rotate: { z: radiansToDegrees(90) } });
+
+
+spoke.copyGraph({
+  rotate: { z: radiansToDegrees(180) } });
+
+spoke.copyGraph({
+  rotate: { z: radiansToDegrees(270) } });
+
+
+var paddleAnchor = new Zdog.Anchor({
+  addTo: windMillAnchor,
+  translate: { y: 0, z: 0 } });
+
+let platformShape = new Zdog.Cylinder({
+  addTo: platformGroup,
+  diameter: 160,
+  rotate: { x: radiansToDegrees(90) },
+  translate: { y: 60, z: -0 },
+  length: 6,
+  stroke: false,
+  color: '#B88D7E',
+  backface: '#9BBBAE' });
+
+
+
+let paddle = new Zdog.Rect({
+  addTo: paddleAnchor,
+  width: 48,
+  height: 11,
+  translate: { x: 40, y: -0 },
+  stroke: 3,
+  fill: true,
+  color: '#785964' });
+
+
+paddleAnchor.copyGraph({
+  rotate: { z: radiansToDegrees(90) } });
+
+
+
+paddleAnchor.copyGraph({
+  rotate: { z: radiansToDegrees(180) } });
+
+
+
+paddleAnchor.copyGraph({
+  rotate: { z: radiansToDegrees(270) } });
+
+
+
+let centreBit = new Zdog.Cylinder({
+  addTo: windMillAnchor,
+  translate: { x: 0, y: -0, z: -0 },
+  diameter: 16,
+  length: 3,
+  stroke: 4,
+  fill: true,
+  color: '#9E94A0',
+  backface: '#564E58' });
+
+
+
+var sunAnchor = new Zdog.Anchor({
+  addTo: scene,
+  translate: { x: -120, y: -100, z: -30 } });
+
+
+let sun = new Zdog.Ellipse({
+  addTo: scene,
+  width: 30,
+  height: 30,
+  translate: { x: -120, y: -100, z: -30 },
+  fill: true,
+  stroke: 4,
+  color: '#F3B61F' });
+
+
+let sunLine = new Zdog.Shape({
+  addTo: sunAnchor,
+  path: [
+  { x: 0, y: -23 },
+  { x: 0, y: -28 }],
+
+  color: '#F3B61F',
+  stroke: 4 });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(30) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(60) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(90) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(120) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(150) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(180) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(210) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(240) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(270) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(300) } });
+
+sunLine.copyGraph({
+  rotate: { z: radiansToDegrees(330) } });
+
+
+
+var cloudAnchor = new Zdog.Anchor({
+  addTo: scene,
+  translate: { x: -50, y: -40, z: 0 } });
+
+
+
+let cloudShape = new Zdog.Shape({
+  addTo: cloudAnchor,
+  translate: { x: -50, y: -50, z: -3 },
+  // no path set, default to single point
+  stroke: 40,
+  color: '#F5F5F3' });
+
+cloudShape.copyGraph({
+  translate: { x: -50, y: -46, z: 3 },
+  stroke: 36,
+  color: '#FAFAF8' });
+
+
+cloudShape.copyGraph({
+  translate: { x: -30, y: -44 },
+  stroke: 30,
+  color: '#FAFAF8' });
+
+
+cloudShape.copyGraph({
+  translate: { x: -66, y: -40 },
+  stroke: 20,
+  color: '#FAFAF8' });
+
+
+let cloud2 = cloudAnchor.copyGraph({
+  translate: { x: 150, y: 0, z: 0 } });
+
+
+
+scene.rotate.x = radiansToDegrees(-8);
+function animate() {
+
+  windMillAnchor.rotate.z = radiansToDegrees(animationObject.paddleRotationZ);
+  sunAnchor.rotate.z = radiansToDegrees(animationObject.sunRotationZ);
+
+  scene.updateGraph();
+  render();
+}
+
+function render() {
+  empty(svg);
+  scene.renderGraphSvg(svg);
+}
+
+function empty(element) {
+  while (element.firstChild) {if (window.CP.shouldStopExecution(1)) break;
+    element.removeChild(element.firstChild);
+  }window.CP.exitedLoop(1);
+}
+var tl = new TimelineMax({ onUpdate: animate });
+tl.to(animationObject, 6, {
+  paddleRotationZ: 360,
+  ease: Linear.easeNone,
+  repeat: -1 }).
+
+staggerTo(sunAnchor.children, 0.5, {
+  color: '#F87514',
+  repeat: -1,
+  yoyo: true },
+0.0833333333333333, 0).
+to(animationObject, 20, {
+  sunRotationZ: -360,
+  ease: Linear.easeNone,
+  repeat: -1 },
+0).
+to(animationObject, 5, {
+  sceneRotationY: 360,
+  onUpdate: function () {
+    scene.rotate.y = radiansToDegrees(animationObject.sceneRotationY);
+  },
+  ease: Sine.easeInOut },
+1);
+
+// ----- drag ----- //
+let isSpinning = true;
+const TAU = Zdog.TAU;
+// click drag to rotate
+let dragStartRX, dragStartRY;
+let minSize = Math.min(480, 480);
+
+// add drag-rotatation with Dragger
+new Zdog.Dragger({
+  startElement: svg,
+  onDragStart: function () {
+    isSpinning = false;
+    dragStartRX = scene.rotate.x;
+    dragStartRY = scene.rotate.y;
+  },
+  onDragMove: function (pointer, moveX, moveY) {
+    scene.rotate.x = dragStartRX - moveY / minSize * TAU;
+    scene.rotate.y = dragStartRY - moveX / minSize * TAU;
+  } });
+
+
+//console.log(sunAnchor)
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

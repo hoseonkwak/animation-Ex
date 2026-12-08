@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m36mjccjbskaad2jvkb16dcr/aa85dc4f9bf07a80cb0b/__responsive_vendors__/legacy-gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36mjccjbskaad2jvkb16dcr/aa85dc4f9bf07a80cb0b/"><!-- Source and license: /runtime/bulk-01m36mjccjbskaad2jvkb16dcr/aa85dc4f9bf07a80cb0b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Sleeping Panda #codepenchallenge</title>
+
+    <link rel="canonical" href="https://codepen.io/kdbkapsere/pen/qQXdvq">
+  
+  
+
+  
+  
+<style>
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #66D3CD;
+}
+
+svg {
+  width: 100%;
+  visibility: hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 600" xml:space="preserve">
+  <filter id="shadowBlur" x="0%" y="0%" width="275%" height="150%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2"></feGaussianBlur>
+  </filter>    
+  <g id="shadow" opacity="0.4" filter="url(#shadowBlur)">
+    <ellipse fill="#54AEA7" cx="394.676" cy="343.597" rx="65" ry="8"></ellipse>
+  </g>
+  <g id="body">
+    <path id="frontPawR" fill="#303030" d="M369,338.5c0,3.59-6.716,6.5-15,6.5c-11,0-16-3.41-16-7s1-6,16-6C362.284,332,369,334.91,369,338.5z"></path>
+    <path fill="#FFFFFF" d="M417.562,346l13.759-0.251c7.796-1.072,14.679-6.179,14.679-14.11v0c0-13.608-11.473-24.64-25.625-24.64H394v16.344C394,335.857,394,346,417.562,346z"></path>
+    <path fill="#EBEBEB" d="M410.441,332.708c0,0,10.042,7.749,17.507,0.97c7.465-6.779,15.351-13.06,15.351-13.06l0.549,1.078
+                            c1.604,3.148,2.363,6.659,2.202,10.189L446,333c0,0-3.22,7.407-9.409,11.173c-2.231,1.357-6.845,1.88-9.024,1.921
+                            c-12.467,0.236-17.187-0.479-17.187-0.479l-3.517-7.829L410.441,332.708z"></path>
+    <path fill="#303030" d="M445.981,332.269c0,0-0.629,1.396-1.693,2.21c-2.136,1.633-4.56,1.549-4.56,1.549l4.319,1.844
+                            c0.776,0.646,1.953,0.095,1.953-0.915L445.981,332.269z"></path>
+    <path id="backPaw" fill="#303030" d="M452,343c0,3-5.149,3-11.5,3c-5.268,0-8.23,0-9.823-0.512c-1.28-0.411-1.677-1.152-1.677-2.488c0-4,7-7,11.5-7C446.851,336,452,340.239,452,343z"></path>
+  </g>
+  <g id="head">
+    <path fill="#303030" d="M343,316c0,7.732,5.791,14,8,14s0-6.268,0-14s-0.791-14-3-14S343,308.268,343,316z"></path>
+    <path fill="#FFFFFF" d="M383.9,279.5h-4.3c-18.28,0-33.1,14.819-33.1,33.1v4.958c0,1.512,0.124,2.995,0.355,4.442h-0.14
+                            c-3.882,0-4.939,2.615-4.819,6.698c0.217,7.382,1.104,16.802,32.615,16.802h9.589c18.17,0,32.9-14.73,32.9-32.9v0
+                            C417,294.319,402.181,279.5,383.9,279.5z"></path>
+    <path fill="#EBEBEB" d="M381.186,279.5h2.896c18.281,0,33.1,14.819,33.1,33.1v0c0,11.356-5.754,21.369-14.505,27.281
+                            C402.677,339.881,411.009,298.46,381.186,279.5z"></path>
+    <g id="snout">
+      <path fill="#231D1D" d="M348.974,328.117c-0.546,0.459-1.402,0.459-1.948,0l-1.603-1.348l0,0
+                              c-0.928-0.781-0.305-2.167,0.974-2.167H348h1.603c1.279,0,1.902,1.386,0.974,2.167l0,0L348.974,328.117z"></path>
+      <ellipse fill="#231D1D" cx="348.003" cy="325.855" rx="3.018" ry="1.717"></ellipse>
+    </g>
+    <path id="mouth" fill="none" stroke="#231D1D" stroke-width="2" stroke-linecap="round" stroke-miterlimit="10" d="M348,327v2.036c0,0,0,3.016,2.587,3.016c1.807,0,2.333-1.988,2.333-1.988"></path>
+    <g id="ear">
+      <path fill="#231D1D" d="M416.259,314.576L416.259,314.576c6.679-6.187,7.078-16.616,0.891-23.295l-3.126-3.374
+                              c-6.173-6.664-16.579-7.062-23.242-0.889l0,0c-3.892,3.605-4.124,9.683-0.519,13.575l12.475,13.467
+                              C406.328,317.936,412.382,318.167,416.259,314.576z"></path>
+      <ellipse transform="matrix(0.7071 -0.7071 0.7071 0.7071 -95.1679 373.1731)" fill="#3E3E3E" cx="402.876" cy="301.464" rx="11.926" ry="18.708"></ellipse>
+      <path fill="#3E3E3E" d="M416.43,314.417L416.43,314.417c4.294-3.977,4.55-10.682,0.573-14.976l-11.127-12.012
+                              c-3.963-4.278-10.645-4.534-14.923-0.571l-0.916,0.849c-3.48,3.224-3.688,8.659-0.464,12.14l13.006,14.04
+                              C406.257,317.859,412.459,318.096,416.43,314.417z"></path>
+    </g>
+    <g>
+      <path fill="#EBEBEB" d="M355.5,317.014c0.084,2.508,0.581,15.98,16.458,18.427c3.678,0.567,7.472,0.262,10.927-1.118
+                              c0.766-0.306,1.53-0.667,2.234-1.091c5.302-3.195,4.881-13.996,4.881-13.996c0-12.265-7.66-22.207-23.902-22.207
+                              C356.756,297.027,355.5,307,355.5,317.014z"></path>
+      <path fill="#302F2E" d="M355.5,315.5c0,9.665,3,16,16,16c12,0,14.5-4.335,14.5-14s-6.5-18-20.25-17.5
+                              C356.781,300.326,355.5,305.835,355.5,315.5z"></path>
+    </g>
+    <g id="EyeGroup">
+      <ellipse id="eyeBot" fill="#FFFFFF" cx="365.752" cy="320.027" rx="5.164" ry="5.053"></ellipse>
+      <circle id="eyeTop" fill="#302F2E" cx="365.752" cy="320.027" r="5.5"></circle>
+    </g>
+  </g>
+  <path id="frontPawL" fill="#303030" d="M417,340.5c0,4.142-5,5.5-12.5,5.5c-6.904,0-12.5,0-12.5-5.5c0-4.142,5.596-7.5,12.5-7.5S417,336.358,417,340.5z"></path>
+  <g id="sleep">
+    <polyline fill="none" stroke="#303030" stroke-width="0.725" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="370.913,265.143 374.848,265.143 370.662,269.56 375.408,269.56"></polyline>
+    <polyline fill="none" stroke="#303030" stroke-width="0.725" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="377.959,261.272 381.894,261.272 377.708,265.688 382.454,265.688"></polyline>
+    <polyline fill="none" stroke="#303030" stroke-width="0.725" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="385.469,256.856 389.404,256.856 385.218,261.272 389.964,261.272"></polyline>
+  </g>
+</svg>
+  
+<script src="/runtime/bulk-01m36mjccjbskaad2jvkb16dcr/aa85dc4f9bf07a80cb0b/__responsive_vendors__/legacy-gsap-3.15.0/DrawSVGPlugin.min.js"></script>
+    <script id="rendered-js">
+// https://dribbble.com/shots/3084995-Fluent-Panda
+const body = document.querySelector('#body'),
+head = document.querySelector('#head'),
+mouth = document.querySelector('#mouth'),
+eye = document.querySelector('#eyeTop'),
+ear = document.querySelector('#ear');
+zzz = document.querySelectorAll('#sleep polyline');
+TweenMax.set('svg', { visibility: 'visible' });
+TweenMax.set(zzz, { opacity: 0 });
+TweenMax.set(ear, { rotation: 3, transformOrigin: "bottom center" });
+
+
+function breathe() {
+  const tl = new TimelineMax({});
+  tl.to(body, 1.28, { scaleY: 1.2, transformOrigin: "bottom center", ease: Power1.easeOut }, 'in').
+  to(body, 1.12, { scaleY: 1, ease: Linear.easeNone }, 'out').
+  to(head, 1.28, { scaleY: 1.045, transformOrigin: "bottom center", ease: Power1.easeOut }, 'in').
+  to(head, 1.12, { scaleY: 1, ease: Linear.easeNone }, 'out').
+  to(ear, 1, { rotation: 7, transformOrigin: "bottom center" }, 'in')
+  // Eyes 
+  .to(eye, 0.8, { y: 2 }, 'in+=0.32').
+  to(eye, 0.8, { y: 0 }, 'in+=1.28');
+  return tl;
+}
+
+function earTwitch() {
+  const tl = new TimelineMax({});
+  // Ear twitch
+  tl.to(ear, 0.16, { y: 1.5, x: -2, ease: Power1.easeIn, transformOrigin: "bottom center", rotation: 15 }).
+  to(ear, 0.16, { y: 0, x: 0, ease: Power1.easeInOut, transformOrigin: "bottom center", rotation: 3 });
+  return tl;
+}
+function earTwitch2() {
+  const tl = new TimelineMax({});
+  // Ear twitch2 
+  tl.to(ear, 0.12, { y: -0.5, transformOrigin: "bottom center", rotation: 5 }).
+  to(ear, 0.12, { y: 0.5, transformOrigin: "bottom center", rotation: 10 }).
+  to(ear, 0.12, { y: -0.5, transformOrigin: "bottom center", rotation: 5 }).
+  to(ear, 0.12, { y: 0.5, transformOrigin: "bottom center", rotation: 10 }).
+  to(ear, 0.24, { y: 0, transformOrigin: "bottom center", rotation: 7 });
+  return tl;
+}
+function zzzText() {
+  const tl = new TimelineMax({});
+  tl.staggerFromTo(zzz, 0.24, { opacity: 0 }, { opacity: 1 }, 0.16).
+  staggerFromTo(zzz, 0.24, { opacity: 1, immediateRender: false }, { opacity: 0 }, 0.16);
+  return tl;
+}
+function mouthMove() {
+  const tl = new TimelineMax({});
+  tl.to(mouth, 0.72, { drawSVG: '0% 65%', y: -0.5, transformOrigin: "top center" }).
+  to(mouth, 0.72, { drawSVG: '0% 100%', y: 0, transformOrigin: "top center", ease: Power1.easeOut });
+  return tl;
+}
+
+const masterTl = new TimelineMax({ repeat: -1 });
+
+masterTl.
+add(breathe(), 'start').
+add(zzzText(), 'start+=1.60').
+add(earTwitch2(), 'start+=2.4').
+add(breathe(), 'start+=3.12').
+add(zzzText(), 'start+=4.72').
+add(mouthMove(), 'start+=5.82').
+add(breathe(), 'start+=6.12').
+add(zzzText(), 'start+=7.72').
+add(earTwitch(), 'start+=7.24');
+//GSDevTools.create();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

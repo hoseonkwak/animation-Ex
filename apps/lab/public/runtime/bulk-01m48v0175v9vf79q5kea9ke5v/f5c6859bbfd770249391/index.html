@@ -1,0 +1,687 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m48v0175v9vf79q5kea9ke5v/f5c6859bbfd770249391/__responsive_vendors__/legacy-gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m48v0175v9vf79q5kea9ke5v/f5c6859bbfd770249391/"><!-- Source and license: /runtime/bulk-01m48v0175v9vf79q5kea9ke5v/f5c6859bbfd770249391/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mobile navigation animation using GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/microfront/pen/LdwbaV">
+      
+  
+
+  
+  
+<style>
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh;
+  background-image: linear-gradient(135deg, #8f24ed 30%, #107cb3 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media only screen and (max-width: 600px) {
+  body {
+    display: block;
+  }
+}
+
+* {
+  outline: none;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
+}
+
+*,
+:after,
+:before {
+  box-sizing: border-box;
+}
+
+.menu {
+  width: 320px;
+  height: 568px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 0px 12px rgba(0, 0, 0, 0.1), 0 0 1px 1px rgba(0, 0, 0, 0.1), inset 0 0 0 12px white;
+  overflow: hidden;
+  position: relative;
+  background-color: #eaecef;
+  margin: 30px auto;
+}
+.menu__trigger {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  cursor: pointer;
+}
+.menu__trigger:after {
+  position: absolute;
+  content: "";
+  width: 100%;
+  height: 12px;
+  left: 0;
+  transform: translateX(-7px);
+  top: 8px;
+  background-image: linear-gradient(0deg, #ee43bd 0%, #ffd779 100%);
+  transition: all 0.2s ease;
+  will-change: transform;
+}
+.menu__trigger span {
+  position: relative;
+  z-index: 1;
+  font-weight: 900;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  font-size: 16px;
+}
+.menu__trigger:hover:after {
+  transform: translateX(0);
+}
+.menu__trigger--close {
+  visibility: hidden;
+  opacity: 0;
+}
+.menu__logo {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  padding: 5px;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.menu__logo svg {
+  width: 185px;
+  margin: 0 auto;
+  display: block;
+}
+.menu__logo h1 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 36px;
+  text-align: center;
+  letter-spacing: -1.5px;
+  line-height: 28px;
+}
+.menu__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+.menu__inner-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0;
+}
+.menu__inner-background li {
+  position: relative;
+  display: inline-block;
+  height: 100%;
+  overflow: hidden;
+}
+.menu__inner-background li:first-child {
+  width: 21px;
+}
+.menu__inner-background li:nth-child(2) {
+  width: calc(33.33% - 14px);
+}
+.menu__inner-background li:nth-child(3) {
+  width: calc(33.33% - 14px);
+}
+.menu__inner-background li:nth-child(4) {
+  width: calc(33.33% - 14px);
+}
+.menu__inner-background li:last-child {
+  width: 21px;
+}
+.menu__inner-background li i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  opacity: 0;
+  visibility: hidden;
+}
+.menu__inner-background li i:after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 1px;
+  background: #edeff5;
+  z-index: 2;
+}
+.menu__items-wrapper {
+  position: relative;
+  padding-left: 22px;
+}
+.menu__items-list {
+  position: relative;
+  z-index: 1;
+}
+.menu__items-list li {
+  margin-bottom: 8px;
+}
+.menu__items-list li a {
+  color: #282828;
+  text-decoration: none;
+  font-size: 50px;
+  line-height: 50px;
+  text-transform: uppercase;
+  display: block;
+  letter-spacing: -1.2px;
+  font-weight: 900;
+}
+.menu__items-shape {
+  position: absolute;
+  left: -32px;
+  top: -60px;
+}
+.menu__items-shape svg {
+  position: relative;
+  display: block;
+  width: 140px;
+  height: 140px;
+  min-height: 150px;
+  margin: 0 auto;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no"><script>document.addEventListener('click',event=>{if(event.target.closest('a[href="#"],a[href=""],a[href="#0"]'))event.preventDefault()})</script>
+  <!--Menu-->
+<div class="menu">
+  <!--Trigger-->
+  <div class="menu__trigger js-menu-trigger"><span>MENU</span></div>
+  <!--/Trigger-->
+
+  <!--Logo-->
+  <div class="menu__logo">
+    <svg viewBox="0 0 500 500">
+            <defs>
+                <linearGradient id="main-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#EE43BD;stop-opacity:1"></stop>
+                    <stop offset="100%" style="stop-color:#FFD779;stop-opacity:1"></stop>
+                </linearGradient>
+            </defs>
+            <path class="js-logo-shape" fill="url(#main-gradient)" d="M 378.1,121.2 C 408.4,150 417.2,197.9 411,245.8 404.8,293.7 383.5,341.7 353.4,370.7 303.2,419.1 198.7,427.7 144.5,383.8 86.18,336.5 67.13,221.3 111.9,161 138.6,125 188.9,99.62 240.7,90.92 292.4,82.24 345.6,90.32 378.1,121.2 Z"></path>
+        </svg>
+    <h1>MICRO FRONT</h1>
+  </div>
+  <!--Logo-->
+
+  <!--Inner-->
+  <div class="menu__inner js-menu-inner">
+    <!--Inner background-->
+    <ul class="menu__inner-background js-menu-inner-background">
+      <li><i></i></li>
+      <li><i></i></li>
+      <li><i></i></li>
+      <li><i></i></li>
+      <li><i></i></li>
+    </ul>
+    <!--/Inner background-->
+
+    <div class="menu__items-wrapper js-menu-items-wrapper">
+      <ul class="menu__items-list js-menu-items-list">
+        <li class="js-menu-item is-active" data-morph="M 418.1,159.8 C 460.9,222.9 497,321.5 452.4,383.4 417.2,432.4 371.2,405.6 271.3,420.3 137.2,440 90.45,500.6 42.16,442.8 -9.572,381 86.33,289.1 117.7,215.5 144.3,153.4 145.7,54.21 212.7,36.25 290.3,15.36 373.9,94.6 418.1,159.8 Z">
+          <a href="#">Home</a>
+        </li>
+        <li class="js-menu-item" data-morph="M 402.7,215.5 C 433.9,280.4 488.1,367.2 447.7,426.8 410.1,482.2 316.7,460.2 249.7,460.6 182.8,461.1 88.08,485.5 51.26,429.5 10.29,367.3 73.19,279.4 106.9,213 141.8,144 176.6,33.65 253.9,33.7 332.2,33.75 368.8,144.9 402.7,215.5 Z">
+          <a href="#">About</a>
+        </li>
+        <li class="js-menu-item" data-morph="M 451.5,185.8 C 441.5,266.2 339.6,305 272.3,350.2 207.7,393.6 226.7,444.7 182.6,447.9 132.8,451.4 83.97,399.9 66.37,353.1 34.6,268.4 41.16,141.8 112,85.44 186.1,26.329999999999984 313.8,54.099999999999994 396,101.4 425.2,118.2 455.6,152.4 451.5,185.8 Z">
+          <a href="#">Hover Me</a>
+        </li>
+        <li class="js-menu-item" data-morph="M 378.1,121.2 C 408.4,150 417.2,197.9 411,245.8 404.8,293.7 383.5,341.7 353.4,370.7 303.2,419.1 198.7,427.7 144.5,383.8 86.18,336.5 67.13,221.3 111.9,161 138.6,125 188.9,99.62 240.7,90.92 292.4,82.24 345.6,90.32 378.1,121.2 Z">
+          <a href="#">Contact</a>
+        </li>
+      </ul>
+      <div class="menu__items-shape js-menu-items-shape">
+        <svg id="circle" viewBox="0 0 500 500">
+                    <path id="object" class="js-items-shape-path" fill="url(#main-gradient)" d="M 418.1,159.8 C 460.9,222.9 497,321.5 452.4,383.4 417.2,432.4 371.2,405.6 271.3,420.3 137.2,440 90.45,500.6 42.16,442.8 -9.572,381 86.33,289.1 117.7,215.5 144.3,153.4 145.7,54.21 212.7,36.25 290.3,15.36 373.9,94.6 418.1,159.8 Z"></path>
+                </svg>
+      </div>
+
+    </div>
+
+    <!--Trigger-->
+    <div class="menu__trigger menu__trigger--close js-menu-close"><span>Close</span></div>
+    <!--/Trigger-->
+  </div>
+  <!--/Inner-->
+
+</div>
+<!--/Menu-->
+  <script src="/runtime/bulk-01m48v0175v9vf79q5kea9ke5v/f5c6859bbfd770249391/__responsive_vendors__/jquery-3.2.1/jquery.min.js"></script>
+
+<script src="/runtime/bulk-01m48v0175v9vf79q5kea9ke5v/f5c6859bbfd770249391/__responsive_vendors__/legacy-gsap-3.15.0/MorphSVGPlugin.min.js"></script>
+    <script id="rendered-js">
+function menu() {
+  var menuInner = $(".js-menu-inner"),
+  menuTrigger = $(".js-menu-trigger"),
+  menuInnerBackgroundItem = $(".js-menu-inner-background").find("i"),
+  menuItem = $(".js-menu-items-list").find("li"),
+  menuItemsShape = $(".js-menu-items-shape"),
+  menuClose = $(".js-menu-close"),
+  timeline = new TimelineMax({
+    paused: true }),
+
+  logoShape = $(".js-logo-shape"),
+  logoShapePath =
+  "M 189,80.37 C 243,66.12 307.3,87.28 350.9,124.1 389.3,156.6 417,211.2 418.1,263.4 419.1,305.7 401.8,355.6 368.5,379.1 298.8,428 179.2,446.4 117.6,386.3 65.4,335.3 78.55,230.3 105.5,160.5 119.7,123.6 152.6,89.85 189,80.37 Z",
+  _self,
+  linksWrapper = $(".js-menu-items-wrapper"),
+  linksItems = $(".js-menu-items-list").find("li"),
+  activeItem = $(".js-menu-item.is-active"),
+  activeItemPosition = activeItem.position().top,
+  menuItemsShapePath = $(".js-items-shape-path"),
+  topOffset = 8;
+
+  timeline.
+  to(
+  menuInner,
+  1,
+  {
+    autoAlpha: 1,
+    ease: Power4.easeOut },
+
+  "start").
+
+  fromTo(
+  menuInnerBackgroundItem,
+  0.25,
+  {
+    x: "-100%",
+    autoAlpha: 0 },
+
+  {
+    x: "0%",
+    autoAlpha: 1,
+    ease: Power1.easeOut },
+
+  "start").
+
+  staggerFromTo(
+  menuItem,
+  0.4,
+  {
+    x: -30,
+    autoAlpha: 0 },
+
+  {
+    x: 0,
+    autoAlpha: 1,
+    delay: 0.35,
+    ease: Back.easeOut.config(1) },
+
+  0.15,
+  "start").
+
+  fromTo(
+  menuItemsShape,
+  0.25,
+  {
+    scale: 0.7,
+    autoAlpha: 0 },
+
+  {
+    scale: 1,
+    autoAlpha: 1,
+    delay: 0.95,
+    ease: Back.easeOut.config(1.7) },
+
+  "start").
+
+  fromTo(
+  menuClose,
+  0.2,
+  {
+    x: -10,
+    autoAlpha: 0 },
+
+  {
+    x: 0,
+    autoAlpha: 1,
+    delay: 1,
+    ease: Power1.easeOut },
+
+  "start");
+
+
+  function _logoShapeAnimation() {
+    TweenMax.to(logoShape, 3, {
+      attr: { d: logoShapePath },
+      repeat: -1,
+      yoyo: true,
+      ease: Power0.easeNone });
+
+  }
+
+  function _hoverAnimation() {
+    TweenMax.set(menuItemsShape, {
+      y: activeItemPosition + topOffset });
+
+
+    linksItems.on({
+      mouseenter: function () {
+        _self = $(this);
+        var selfParent = _self.closest(linksWrapper),
+        targetCircle = selfParent.find(menuItemsShape),
+        circlePosition = _self.position().top;
+
+        TweenMax.to(targetCircle, 0.4, {
+          y: circlePosition + topOffset,
+          ease: Power2.easeOut });
+
+
+        TweenMax.to(menuItemsShapePath, 1, { morphSVG: this.dataset.morph });
+      } });
+
+
+    linksWrapper.on({
+      mouseleave: function () {
+        _self = $(this);
+        var selfParent = _self.closest(linksWrapper),
+        activeLink = selfParent.find(activeItem),
+        targetCircle = selfParent.find(menuItemsShape),
+        activeLinkPosition = activeLink.position().top;
+
+        TweenMax.to(targetCircle, 0.4, {
+          y: activeLinkPosition + topOffset,
+          ease: Power2.easeOut });
+
+
+        TweenMax.to(menuItemsShapePath, 1, { morphSVG: menuItemsShapePath });
+      } });
+
+  }
+
+  menuTrigger.on("click", function () {
+    timeline.play();
+  });
+
+  menuClose.on("click", function () {
+    timeline.timeScale(1.25);
+    timeline.reverse();
+  });
+
+  _logoShapeAnimation();
+  _hoverAnimation();
+}
+
+menu();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
