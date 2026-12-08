@@ -63,6 +63,8 @@ const compact = (item) => ({
       ? {
           activity: view.activity,
           inputActivity: view.inputActivity,
+          scrollActivity: view.scrollActivity,
+          scrollEvidence: view.scrollEvidence,
           activityObserved: view.activityObserved,
         }
       : {}),

@@ -54,6 +54,11 @@ const status = {
   total: inventory.total,
   originalCompared: Object.keys(originals).length,
   reconstructed: Object.keys(reconstructions).length,
+  authored: Object.values(reconstructions).filter((item) => item.reconstruction.kind === 'authored')
+    .length,
+  adaptedOriginal: Object.values(reconstructions).filter(
+    (item) => item.reconstruction.kind === 'adapted-original',
+  ).length,
   converted: converted.size,
   remaining: remaining.length,
   expansionComplete: remaining.length === 0,

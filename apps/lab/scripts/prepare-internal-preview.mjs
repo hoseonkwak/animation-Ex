@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
+import { prepareAuthoredReconstructions } from './prepare-authored-reconstructions.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { validateFontVendorAssets } from './capture-font-vendors.mjs'
@@ -445,6 +446,10 @@ for (const item of manifest.items.filter(
       : {}),
   }
 }
+Object.assign(
+  candidates,
+  await prepareAuthoredReconstructions({ root, stage, plans: reconstructions }),
+)
 await mkdir(stage, { recursive: true })
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
 
@@ -553,6 +558,27 @@ if (process.argv[2] === 'serve') {
       !(reconstructionMode ? decision.reconstructionPassed : decision.visual === 'passed')
     )
       throw new Error('RELEASE_GATE_FAILED: ' + decision.slug)
+    if (reconstructionMode && item.reconstruction.kind === 'authored') {
+      const behavior = JSON.parse(
+        await readFile(
+          path.join(root, '../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
+          'utf8',
+        ),
+      )
+      const exact = behavior.items.filter(
+        (proof) =>
+          proof.slug === decision.slug &&
+          proof.version === item.version &&
+          proof.sourceSignature === item.reconstruction.sourceSignature &&
+          proof.passed &&
+          !proof.errors.length,
+      )
+      if (
+        !behavior.complete ||
+        ![1280, 390].every((width) => exact.some((proof) => proof.width === width))
+      )
+        throw new Error('AUTHORED_BEHAVIOR_PROOF_REQUIRED: ' + decision.slug)
+    }
     const directory = path.join(root, 'public/runtime', decision.slug, item.version)
     for (const file of item.files) {
       const output = path.join(directory, file)

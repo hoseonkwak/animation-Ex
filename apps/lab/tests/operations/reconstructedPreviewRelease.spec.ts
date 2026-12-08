@@ -28,7 +28,11 @@ describe('재구성 예제의 독립 실행 검증', () => {
     for (const [slug, record] of Object.entries(catalog)) {
       expect(Object.hasOwn(originals, slug)).toBe(false)
       const proof = approved.find((item: { slug: string }) => item.slug === slug)
-      expect(proof.validator).toBe('reconstruction-dual-viewport-activity-v4')
+      expect([
+        'reconstruction-dual-viewport-activity-v4',
+        'reconstruction-dual-viewport-activity-v7',
+        'reconstruction-dual-viewport-activity-v8',
+      ]).toContain(proof.validator)
       expect(proof.referenceComparison).toBe('not-verified')
       expect(proof.visual).toBe('not-applicable')
       expect(record.version).toBe(proof.version)
@@ -46,13 +50,35 @@ describe('재구성 예제의 독립 실행 검증', () => {
         expect(view.localErrors).toEqual([])
         expect(view.blockedCodepen).toEqual([])
         expect(view.activityObserved).toBe(true)
-        expect(Math.max(view.activity, view.inputActivity)).toBeGreaterThanOrEqual(0.00002)
+        expect(
+          Math.max(view.activity, view.inputActivity, view.scrollActivity ?? 0),
+        ).toBeGreaterThanOrEqual(0.00002)
         expect(view.captureSha256.localSecond).toMatch(/^[a-f0-9]{64}$/)
         expect(view.captureSha256.localInput).toMatch(/^[a-f0-9]{64}$/)
       }
       for (const file of proof.files) {
         const bytes = readFileSync(path.join('public/runtime', slug, record.version, file.path))
         expect(createHash('sha256').update(bytes).digest('hex'), slug + file.path).toBe(file.sha256)
+      }
+      if (record.reconstruction.kind === 'authored') {
+        const behavior = JSON.parse(
+          readFileSync(
+            path.resolve('../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
+            'utf8',
+          ),
+        )
+        expect(behavior.complete).toBe(true)
+        for (const width of [1280, 390])
+          expect(
+            behavior.items.find(
+              (item: { slug: string; version: string; width: number }) =>
+                item.slug === slug && item.version === record.version && item.width === width,
+            ),
+          ).toMatchObject({
+            passed: true,
+            sourceSignature: proof.reconstruction.sourceSignature,
+            errors: [],
+          })
       }
       const directory = path.join('public/runtime', slug, record.version)
       const reconstruction = JSON.parse(

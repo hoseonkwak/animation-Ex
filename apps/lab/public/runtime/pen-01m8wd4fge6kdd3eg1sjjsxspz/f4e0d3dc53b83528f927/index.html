@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><base href="/runtime/pen-01m8wd4fge6kdd3eg1sjjsxspz/f4e0d3dc53b83528f927/index.html"><!-- Source and license: /runtime/pen-01m8wd4fge6kdd3eg1sjjsxspz/f4e0d3dc53b83528f927/LICENSE.txt -->
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="&Toc" />
+    <title>Stacked Card Scroll Effect</title>
+</head>
+
+<body>
+    <div class="hero-title" id="heroTitle">
+        <h1>&Toc</h1>
+        <p>on Codepen</p>
+        <p class="petit">presents</p>
+    </div>
+
+    <div class="viewport-stage" id="stage"></div>
+
+    <div class="unsplash-cta-wrapper" id="unsplash-cta">
+        <a href="https://unsplash.com/fr/@alireza_skndari" target="_blank" rel="noopener noreferrer" class="unsplash-cta">
+            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.5 6.75V0h9v6.75h-9zm9 3.75H24V24H0V10.5h7.5v6.75h9V10.5z" />
+            </svg>
+            <span>Images by Alireza Skndari on Unsplash</span>
+        </a>
+    </div>
+
+    <div id="scroll-track"></div>
+
+    <div class="scroll-hint" id="scrollHint">
+        <span>Scroll to end</span>
+        <span>↓</span>
+    </div>
+
+    <div class="btn-top-wrapper">
+        <button id="btn-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div class="copy">&Toc</div>
+
+    <script src="./script.js"></script>
+
+    <script>
+        (function() {
+            const expandIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
+            const compressIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`;
+
+            function createButton() {
+                const fullscreenBtn = document.createElement('button');
+                fullscreenBtn.setAttribute('aria-label', 'Fullscreen');
+
+                Object.assign(fullscreenBtn.style, {
+                    all: 'unset',
+                    position: 'fixed',
+                    bottom: '20px',
+                    left: '20px',
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '50%',
+                    background: 'rgba(0, 0, 0, 0.6)',
+                    backdropFilter: 'blur(10px)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    color: 'white',
+                    cursor: 'pointer',
+                    zIndex: '1000',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.3s ease'
+                });
+
+                fullscreenBtn.innerHTML = expandIcon;
+
+                fullscreenBtn.addEventListener('mouseenter', () => {
+                    fullscreenBtn.style.background = 'rgba(0, 0, 0, 0.2)';
+                });
+
+                fullscreenBtn.addEventListener('mouseleave', () => {
+                    fullscreenBtn.style.background = 'rgba(0, 0, 0, 0.6)';
+                });
+
+                function toggleFullscreen() {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen()
+                            .then(() => updateIcon(true, fullscreenBtn))
+                            .catch(err => console.error(`Fullscreen error: ${err.message}`));
+                    } else {
+                        document.exitFullscreen()
+                            .then(() => updateIcon(false, fullscreenBtn))
+                            .catch(err => console.error(`Exit fullscreen error: ${err.message}`));
+                    }
+                }
+
+                fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+                document.addEventListener('fullscreenchange', () => {
+                    updateIcon(!!document.fullscreenElement, fullscreenBtn);
+                });
+
+                document.body.appendChild(fullscreenBtn);
+            }
+
+            function updateIcon(isFullscreen, btn) {
+                btn.innerHTML = isFullscreen ? compressIcon : expandIcon;
+                btn.setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Fullscreen');
+            }
+
+            createButton();
+        })();
+    </script>
+</body>
+
+</html>

@@ -2,7 +2,13 @@ import { createHash } from 'node:crypto'
 
 export function reconstructionImage(url) {
   const parsed = new URL(url)
-  if (parsed.hostname !== 'source.unsplash.com' || !['http:', 'https:'].includes(parsed.protocol))
+  if (
+    !(
+      parsed.hostname === 'source.unsplash.com' ||
+      /[.](png|jpe?g|webp|avif)$/i.test(parsed.pathname)
+    ) ||
+    !['http:', 'https:'].includes(parsed.protocol)
+  )
     throw new Error('UNSUPPORTED_RECONSTRUCTION_IMAGE')
   const id = createHash('sha256').update(url).digest('hex')
   const hue = Number.parseInt(id.slice(0, 4), 16) % 360

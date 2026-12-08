@@ -21,7 +21,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   ...vue.configs['flat/recommended'],
   {
-    files: ['src/**/*.{ts,vue}'],
+    files: ['src/**/*.{ts,vue}', 'content/reconstructions/**/*.js'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
@@ -79,6 +79,8 @@ export default tseslint.config(
       'scripts/capture-font-vendors.mjs',
       'scripts/repeat-internal-preview.mjs',
       'scripts/reconstruction-images.mjs',
+      'scripts/prepare-authored-reconstructions.mjs',
+      'scripts/reconstruction-activity.mjs',
       'scripts/summarize-reconstructed-preview.mjs',
     ],
     languageOptions: {

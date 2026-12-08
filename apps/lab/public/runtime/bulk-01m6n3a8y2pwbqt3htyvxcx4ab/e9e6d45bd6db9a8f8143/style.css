@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+
+body {
+  height: 300vh;
+  padding: 24px;
+
+  color: #222;
+  background-color: #ececec;
+
+  font-size: clamp(1rem, 2vw + 0.5rem, 2rem);
+  font-family: 'Space Grotesk', sans-serif;
+  font-smoothing: antialiased;
+}
+
+.title {
+  padding: 24px;
+  width: fit-content;
+  margin: auto;
+}
+
+.list {
+  perspective: 2000px;
+  perspective-origin: 50% 50vh; /* tweak the angle (tho it's stil not perfect 💭 */
+  transform-style: preserve-3d;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50vh;
+
+  transform: rotateX(0deg) rotateY(var(--rotate-y)) translateY(var(--translate-y));
+  animation: rotate linear both;
+  animation-timeline: scroll();
+}
+
+.box {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+
+  width: 100px;
+  aspect-ratio: 4/3;
+  background: var(--src) no-repeat center / cover;
+
+  --i: calc(sibling-index() - 1);
+  --total: 8;
+  --slide-deg: calc(360deg / var(--total));
+
+  transform: rotateY(calc(var(--i) * var(--slide-deg))) translateX(150%) translateY(calc(var(--i) * 50%)) rotateY(90deg);
+}
+
+@keyframes rotate {
+  to {
+    --rotate-y: 720deg;
+    --translate-y: -120%;
+  }
+}
+
+@property --rotate-y {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: true;
+}
+
+@property --translate-y {
+  syntax: '<percentage>';
+  initial-value: 0%;
+  inherits: true;
+}

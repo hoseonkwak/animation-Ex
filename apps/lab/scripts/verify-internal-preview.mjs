@@ -4,6 +4,7 @@ import { chromium } from '@playwright/test'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { createHash } from 'node:crypto'
+import { reconstructionActivityPassed } from './reconstruction-activity.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { synchronizeAutoplayVideos, mediaCapturesMatch } from './preview-media.mjs'
 import {
@@ -21,7 +22,7 @@ const browser = await chromium.launch()
 const report = {
   checkedAt: new Date().toISOString(),
   validator: reconstructionMode
-    ? 'reconstruction-dual-viewport-activity-v4'
+    ? 'reconstruction-dual-viewport-activity-v8'
     : fullCatalog
       ? 'packaged-sandbox-settled-resources-and-dual-frame-v6'
       : 'packaged-sandbox-and-official-live-view-v1',
@@ -379,10 +380,12 @@ try {
               if (interaction === 'failed') errors.push('HOVER_DID_NOT_CHANGE')
             }
             let interactionBytes = null
+            let scrollEvidence = null
+            let scrollBytes = null
             if (reconstructionMode) {
               const beforeCount = errors.length
               const targets = scope.locator(
-                'button, a[href^="#"], input[type="checkbox"], label, canvas',
+                'button, a[href^="#"], input[type="checkbox"], label, canvas, img, [class*="card"], [class*="item"]',
               )
               interaction = 'no-actionable-target'
               for (let i = 0; i < Math.min(await targets.count(), 8); i++) {
@@ -392,9 +395,7 @@ try {
                   await target.hover({ timeout: 1500 })
                   if (
                     await target.evaluate((e) =>
-                      e.matches(
-                        'button, a, input[type="checkbox"], label, canvas, img, [class*="card"], [class*="item"]',
-                      ),
+                      e.matches('button, a, input[type="checkbox"], label, canvas'),
                     )
                   )
                     await target.click({ timeout: 1500 })
@@ -408,6 +409,39 @@ try {
               else await page.waitForTimeout(500)
               await settle(3500)
               interactionBytes = await page.locator('iframe').screenshot()
+              const styles = await scope.locator('body').evaluate((body) =>
+                [...body.querySelectorAll('*')].slice(0, 500).map((e) => {
+                  const c = getComputedStyle(e)
+                  return [c.transform, c.opacity, c.clipPath, c.filter, c.backgroundPosition].join(
+                    '|',
+                  )
+                }),
+              )
+              const scroll = await scope.locator('body').evaluate((body) => {
+                const root = document.scrollingElement
+                const scroller = root && root.scrollHeight > root.clientHeight + 2 ? root : body
+                const before = scroller.scrollTop
+                scroller.scrollTop = Math.min(
+                  scroller.scrollHeight - scroller.clientHeight,
+                  Math.max(innerHeight * 0.75, (scroller.scrollHeight - scroller.clientHeight) / 2),
+                )
+                return { before, after: scroller.scrollTop }
+              })
+              if (fullCatalog) await advanceClock(page, 500)
+              await settle(4000)
+              const afterStyles = await scope.locator('body').evaluate((body) =>
+                [...body.querySelectorAll('*')].slice(0, 500).map((e) => {
+                  const c = getComputedStyle(e)
+                  return [c.transform, c.opacity, c.clipPath, c.filter, c.backgroundPosition].join(
+                    '|',
+                  )
+                }),
+              )
+              scrollEvidence = {
+                ...scroll,
+                changedStyles: styles.filter((value, index) => afterStyles[index] !== value).length,
+              }
+              scrollBytes = await page.locator('iframe').screenshot()
               if (errors.length !== beforeCount) interaction = 'failed'
             }
             const folder = path.join(stage, 'evidence', slug)
@@ -424,6 +458,8 @@ try {
                   interactionBytes,
                 )
             }
+            if (scrollBytes)
+              await writeFile(path.join(folder, `local-scroll-${viewport.width}.png`), scrollBytes)
             if (pannedBytes)
               await writeFile(
                 path.join(folder, `${original ? 'original' : 'local'}-pan-${viewport.width}.png`),
@@ -434,6 +470,8 @@ try {
               bytes: first,
               secondBytes: second,
               interactionBytes,
+              scrollEvidence,
+              scrollBytes,
               horizontalPan,
               mediaFrames,
               pannedBytes,
@@ -501,12 +539,32 @@ try {
               ) /
               (a.width * a.height)
             : 0
+          const scrollActivity =
+            local.scrollBytes && local.interactionBytes
+              ? pixelmatch(
+                  PNG.sync.read(local.interactionBytes).data,
+                  PNG.sync.read(local.scrollBytes).data,
+                  null,
+                  a.width,
+                  a.height,
+                  { threshold: 0.15 },
+                ) /
+                (a.width * a.height)
+              : 0
           result.views.push({
             ...(reconstructionMode
               ? {
                   activity,
                   inputActivity,
-                  activityObserved: Math.max(activity, inputActivity) >= 0.00002,
+                  activityObserved: reconstructionActivityPassed({
+                    activity,
+                    inputActivity,
+                    interaction: local.interaction,
+                    scrollActivity,
+                    scrollEvidence: local.scrollEvidence,
+                  }),
+                  scrollActivity,
+                  scrollEvidence: local.scrollEvidence,
                 }
               : {}),
             ...viewport,
@@ -520,6 +578,9 @@ try {
             foregroundPixelsAtLeast: foregroundPixels,
             motion: local.motion,
             captureSha256: {
+              ...(local.scrollBytes
+                ? { localScroll: createHash('sha256').update(local.scrollBytes).digest('hex') }
+                : {}),
               local: createHash('sha256').update(local.bytes).digest('hex'),
               ...(reconstructionMode
                 ? {
