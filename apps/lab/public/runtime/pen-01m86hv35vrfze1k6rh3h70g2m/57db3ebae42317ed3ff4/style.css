@@ -1,0 +1,119 @@
+* { box-sizing: border-box; }
+
+:root {
+  --size: 100;
+  --unit: calc((var(--size) / 300) * 1vmin);
+
+  /* Timings, ported from the old GSAP timelines */
+  --wheel-speed: 1s;     /* wheel: rotation -360 over 1s */
+  --tumble-speed: 0.7s;  /* tumbling hamster: rotation -360 over 0.7s */
+  --stride: 0.07s;       /* one leg swing (yoyo) */
+  --stagger: 0.03s;      /* gap between each leg */
+  --blink-cycle: 3.2s;   /* 0.1s close + 0.1s open + 3s pause */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c1f2ee;
+}
+
+.container {
+  margin: 0;
+  height: calc(250 * var(--unit));
+  width: calc(250 * var(--unit));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.container svg { height: 60%; }
+.hamster--claude {
+  --fur: #F5A64A;
+  --shade: #FF9820;
+  --ear-inner: white;
+}
+
+.hamster--you {
+  --fur: #727687;
+  --shade: #4e515e;
+  --ear-inner: #FFC0C0;
+}
+
+.fur       { fill: var(--fur); }
+.shade     { fill: var(--shade); }
+.ear-inner { fill: var(--ear-inner); }
+.stand,
+.hub       { fill: #C4C4C4; }
+
+.wheel,
+.leg,
+.hamster {
+  transform-box: fill-box;
+}
+
+.wheel {
+  transform-origin: center;
+  animation: spin var(--wheel-speed) linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(-360deg); }
+}
+
+.leg {
+  transform-origin: top;
+  animation: stride var(--stride) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * var(--stagger) * -1);
+}
+
+@keyframes stride {
+  from { transform: translate(-2px, -15px) rotate(40deg); }
+  to   { transform: translate(2px, 0) rotate(-20deg); }
+}
+
+.hamster--you {
+  transform: translateY(35px);
+  transform-origin: 205px -15px;
+  animation: tumble var(--tumble-speed) linear infinite;
+}
+
+@keyframes tumble {
+  from { transform: translateY(35px) rotate(0deg); }
+  to   { transform: translateY(35px) rotate(-360deg); }
+}
+
+.hamster--claude {
+  transform: translate(-5px, 5px) rotate(-2deg);
+  transform-origin: center;
+  animation: bob 1s ease-out infinite alternate;
+}
+
+@keyframes bob {
+  to { transform: translate(-5px, 5px) rotate(0deg); }
+}
+
+.eyelid {
+  opacity: 0;
+  animation: blink var(--blink-cycle) infinite;
+}
+
+@keyframes blink {
+  0%      { opacity: 0; }
+  3.125%  { opacity: 1; }
+  6.25%,
+  100%    { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel,
+  .leg,
+  .hamster,
+  .eyelid {
+    animation: none;
+  }
+}

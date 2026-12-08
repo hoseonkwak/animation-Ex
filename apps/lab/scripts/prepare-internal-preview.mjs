@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
+import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { validateFontVendorAssets } from './capture-font-vendors.mjs'
 import {
@@ -19,9 +20,13 @@ import {
   rawDirectory as cache,
   stageDirectory as stage,
   fullCatalog,
+  reconstructionMode,
 } from './self-hosted-paths.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
+const outputCatalog = reconstructionMode
+  ? 'server/reconstructedPreviewCatalog.json'
+  : 'server/internalPreviewCatalog.json'
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const policyVersion = 'opaque-snapshot-v1'
@@ -51,6 +56,14 @@ if (fullCatalog) {
     if (error.code !== 'ENOENT') throw error
   }
 }
+const reconstructions = reconstructionMode
+  ? JSON.parse(
+      await readFile(
+        path.join(root, '../../docs/evidence/SELF_HOSTED_RECONSTRUCTION_PLAN.json'),
+        'utf8',
+      ),
+    ).items
+  : []
 const candidates = {}
 const writeImmutable = async (file, bytes) => {
   try {
@@ -90,6 +103,10 @@ for (const item of manifest.items.filter(
   const sourceSignature = hash(
     JSON.stringify(item.files.map(({ path, sha256 }) => ({ path, sha256 }))),
   )
+  const reconstruction = reconstructions.find(
+    (entry) => entry.slug === item.slug && entry.sourceSignature === sourceSignature,
+  )
+  if (reconstructionMode && !reconstruction) continue
   const responsiveRepair = responsiveRepairs.find(
     (repair) => repair.slug === item.slug && repair.sourceSignature === sourceSignature,
   )
@@ -224,6 +241,7 @@ for (const item of manifest.items.filter(
   const version = hash(
     JSON.stringify({
       policyVersion,
+      ...(reconstruction ? { reconstruction, reconstructionPackaging: 'adapted-source-v2' } : {}),
       ...(fontVendorRepair ? { fontVendorAssetRewrite: 'exact-url-and-owned-fonts-v2' } : {}),
       ...(transportUpgrades.length ? { transportUpgrades } : {}),
       ...(verifiedTransportUrls.length ? { verifiedTransportUrls } : {}),
@@ -277,10 +295,12 @@ for (const item of manifest.items.filter(
       if (file.path === '/index.html')
         text = text.replace(
           /<head([^>]*)>/i,
-          `$&<base href="${prefix}/"><!-- Source and license: ${prefix}/LICENSE.txt -->`,
+          `$&<base href="${prefix}/${reconstruction ? 'index.html' : ''}"><!-- Source and license: ${prefix}/LICENSE.txt -->`,
         )
       if (file.path === '/index.html' && responsiveRepair)
         text = containMobileLayout(text, responsiveRepair.strategy)
+      if (reconstruction?.sampleImages?.length)
+        text = rewriteReconstructionImages(text, reconstruction.sampleImages, prefix)
       bytes = Buffer.from(text)
     }
     const output = path.join(target, file.path)
@@ -296,6 +316,13 @@ for (const item of manifest.items.filter(
         outputs.push({ path: alias, sha256: hash(bytes), bytes: bytes.length })
       }
     }
+  }
+  for (const url of reconstruction?.sampleImages ?? []) {
+    const sample = reconstructionImage(url)
+    const output = path.join(target, sample.path)
+    await mkdir(path.dirname(output), { recursive: true })
+    await writeImmutable(output, sample.bytes)
+    outputs.push({ path: sample.path, sha256: hash(sample.bytes), bytes: sample.bytes.length })
   }
   const licenseText =
     license(item) +
@@ -333,6 +360,33 @@ for (const item of manifest.items.filter(
           '\n',
       )
       .join('')
+  if (reconstructionMode) {
+    const reconstructionBytes =
+      JSON.stringify(
+        {
+          decision: 'D-080',
+          kind: reconstruction.kind,
+          referenceStatus: 'not-verified',
+          sourceCanonicalUrl: item.source.canonicalUrl,
+          sourceSignature,
+          ...(reconstruction.sampleImages?.length
+            ? {
+                sampleImages: reconstruction.sampleImages,
+                sampleImageLicense: 'CC0-1.0',
+                sampleImageGenerator: 'procedural-landscape-v1',
+              }
+            : {}),
+        },
+        null,
+        2,
+      ) + '\n'
+    await writeImmutable(path.join(target, 'RECONSTRUCTION.json'), reconstructionBytes)
+    outputs.push({
+      path: '/RECONSTRUCTION.json',
+      sha256: hash(reconstructionBytes),
+      bytes: Buffer.byteLength(reconstructionBytes),
+    })
+  }
   await writeImmutable(path.join(target, 'LICENSE.txt'), licenseText)
   outputs.push({
     path: '/LICENSE.txt',
@@ -340,6 +394,9 @@ for (const item of manifest.items.filter(
     bytes: Buffer.byteLength(licenseText),
   })
   candidates[item.slug] = {
+    ...(reconstruction
+      ? { reconstruction, referenceUnavailable: 'RECONSTRUCTED_NOT_ORIGINAL_COMPARISON' }
+      : {}),
     version,
     canonicalUrl: item.source.canonicalUrl,
     origins: item.externalOrigins,
@@ -348,6 +405,7 @@ for (const item of manifest.items.filter(
     title: item.title,
     provenance: {
       canonicalUrl: item.source.canonicalUrl,
+      ...(reconstruction ? { reconstruction } : {}),
       sourceDocument: item.sourceDocument ?? null,
       publicEditorImport: item.publicEditorImport ?? null,
       normalizationVersion: item.normalizationVersion ?? null,
@@ -439,9 +497,7 @@ if (process.argv[2] === 'serve') {
     console.log('Staged snapshots: http://127.0.0.1:5175/runtime/<slug>/<version>/index.html'),
   )
 } else if (process.argv[2] === 'seed-local') {
-  const published = JSON.parse(
-    await readFile(path.join(root, 'server/internalPreviewCatalog.json'), 'utf8'),
-  )
+  const published = JSON.parse(await readFile(path.join(root, outputCatalog), 'utf8'))
   const quote = (value) => "'" + String(value).replaceAll("'", "''") + "'"
   const now = quote(new Date().toISOString())
   const statements = []
@@ -471,11 +527,14 @@ if (process.argv[2] === 'serve') {
 } else if (process.argv[2] === 'publish') {
   const decisions = JSON.parse(await readFile(releaseReportPath, 'utf8'))
   if (!decisions.complete) throw new Error('INCOMPLETE_RELEASE_VERIFICATION')
-  const catalog = fullCatalog
-    ? JSON.parse(await readFile(path.join(root, 'server/internalPreviewCatalog.json'), 'utf8'))
-    : {}
+  const catalog =
+    fullCatalog && !reconstructionMode
+      ? JSON.parse(await readFile(path.join(root, outputCatalog), 'utf8'))
+      : {}
   for (const decision of decisions.items.filter(
-    (item) => item.runtime === 'passed' && item.visual === 'passed',
+    (item) =>
+      item.runtime === 'passed' &&
+      (reconstructionMode ? item.reconstructionPassed : item.visual === 'passed'),
   )) {
     const item = candidates[decision.slug]
     if (
@@ -491,7 +550,7 @@ if (process.argv[2] === 'serve') {
       decision.version !== item.version ||
       decision.artifactSha256 !== hash(JSON.stringify(item.hashes)) ||
       decision.runtime !== 'passed' ||
-      decision.visual !== 'passed'
+      !(reconstructionMode ? decision.reconstructionPassed : decision.visual === 'passed')
     )
       throw new Error('RELEASE_GATE_FAILED: ' + decision.slug)
     const directory = path.join(root, 'public/runtime', decision.slug, item.version)
@@ -502,6 +561,16 @@ if (process.argv[2] === 'serve') {
     }
     const record = {
       version: item.version,
+      ...(reconstructionMode
+        ? {
+            reconstruction: {
+              kind: item.reconstruction.kind,
+              referenceStatus: 'not-verified',
+              label: item.reconstruction.label,
+              notice: item.reconstruction.notice,
+            },
+          }
+        : {}),
       canonicalUrl: item.canonicalUrl,
       origins: item.origins,
       files: item.files,
@@ -517,8 +586,5 @@ if (process.argv[2] === 'serve') {
     console.log('published snapshot', item.title, item.hashes.length)
   }
   if (!Object.keys(catalog).length) throw new Error('NO_RELEASE_READY_SNAPSHOTS')
-  await writeFile(
-    path.join(root, 'server/internalPreviewCatalog.json'),
-    JSON.stringify(catalog, null, 2) + '\n',
-  )
+  await writeFile(path.join(root, outputCatalog), JSON.stringify(catalog, null, 2) + '\n')
 } else console.log('Prepared', Object.keys(candidates).length, 'snapshots. Use serve or publish.')

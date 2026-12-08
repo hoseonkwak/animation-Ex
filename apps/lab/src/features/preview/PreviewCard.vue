@@ -162,7 +162,9 @@ function difficultyLabel(difficulty: ExampleCard['difficulty']): string {
       <div class="card-meta">
         <span>{{ difficultyLabel(example.difficulty) }}</span>
         <span v-if="example.featured">추천</span>
-        <span v-if="example.preview.kind === 'internal'">자체 실행</span>
+        <span v-if="example.preview.kind === 'internal'">{{
+          example.preview.reconstruction ? '재구성 예제' : '자체 실행'
+        }}</span>
         <span v-if="!example.runtimeVerified">실행 미확인</span>
       </div>
       <h3>
@@ -204,6 +206,13 @@ function difficultyLabel(difficulty: ExampleCard['difficulty']): string {
               example.preview.kind === 'internal' ? '자체 실행 미리보기' : '실제 코드 미리보기'
             }}</span>
             <h2>{{ example.title }}</h2>
+            <p
+              v-if="example.preview.kind === 'internal' && example.preview.reconstruction"
+              class="status-message"
+              role="note"
+            >
+              재구성 예제 · {{ example.preview.reconstruction.notice }}
+            </p>
           </div>
           <div class="preview-modal-actions">
             <a :href="`/examples/${example.slug}`">상세 보기</a>

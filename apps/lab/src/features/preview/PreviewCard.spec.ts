@@ -24,6 +24,40 @@ const example: ExampleCard = {
 }
 
 describe('PreviewCard', () => {
+  it('재구성 표시와 원본 미검증 안내를 모달에 유지하며 실행 권한을 넓히지 않는다', async () => {
+    const wrapper = mount(PreviewCard, {
+      props: {
+        example: {
+          ...example,
+          preview: {
+            ...example.preview,
+            kind: 'internal',
+            version: 'r1',
+            runtimeUrl: '/runtime/example-one/r1/index.html',
+            reconstruction: {
+              kind: 'adapted-original',
+              referenceStatus: 'not-verified',
+              label: '재구성 예제',
+              notice: '원본 실행 화면과의 일치는 확인하지 못했습니다.',
+            },
+          },
+        },
+        active: true,
+      },
+      global: { stubs: { Teleport: true, RouterLink: true } },
+    })
+    await nextTick()
+    expect(wrapper.get('.example-card').text()).toContain('재구성 예제')
+    expect(wrapper.get('dialog [role="note"]').text()).toContain(
+      '원본 실행 화면과의 일치는 확인하지 못했습니다.',
+    )
+    expect(wrapper.get('iframe').attributes('sandbox')).toBe('allow-scripts')
+    expect(wrapper.get('.preview-modal-actions a[target="_blank"]').attributes('href')).toBe(
+      'https://codepen.io/example/pen/abc',
+    )
+    wrapper.unmount()
+  })
+
   it('자체 실행은 내부 버전을 격리하고 CodePen 링크는 원본으로 유지한다', async () => {
     const wrapper = mount(PreviewCard, {
       props: {

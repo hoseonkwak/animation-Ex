@@ -76,3 +76,10 @@ npm run ingest:wsss:fixture --workspace @kwak-motion/lab
 - `capture-font-vendors.mjs capture`는 원본 코드가 선언한 제한된 CDN 라이브러리만 대상으로 한다. 고정 버전 URL, package.json의 이름·버전·MIT, 실제 LICENSE 파일과 SHA-256을 확인한다. 내부 폰트가 있는 CSS를 같은 패키지의 선언된 경로에서 읽을 수 있다. 원본 파일 서명이 일치할 때만 스냅샷에 합친다.
 - 라이선스·패키지 메타데이터·원본 라이브러리·폰트 바이트를 보존하고 공개 패키지에 저작권 고지를 포함한다. data: 폰트, unsafe-eval, allow-same-origin을 허용해 오류를 감추지 않는다. 출처·버전·라이선스가 불확실하면 보류한다.
 - 실제 출처 요청 전에 수집 fixture를 통과시킨다. 새 403·429에서는 중지하며 인증 정보나 다른 실행 위치를 이용해 우회하지 않는다. 반복 검사 증거는 `SELF_HOSTED_CATALOG_REPEAT_VALIDATION.json`, 외부 폰트 수선 입력은 `SELF_HOSTED_FONT_VENDOR_REPAIRS.json`에 남긴다.
+
+## 재구성 실행 전환 · D-080
+
+- 원본이 끝내 복구되지 않는 예제는 소유자의 2026-12-08 승인에 따라 별도 재구성 패키지로 검증한다. 기존 확보 코드의 수정과 새 저작을 구분하고 원본 비교 성공 수에 포함하지 않는다.
+- `self-hosted-catalog.mjs reconstruct:stage / reconstruct:serve / reconstruct:verify / reconstruct:repeat / reconstruct:publish`는 별도 stage·검증 보고서·공개 카탈로그를 사용한다.
+- `QUALITY_GATES.md` 9절을 따른다. 원본 파일 해시·라이선스와 수정 근거를 보존하고 무관한 템플릿을 원본의 대체 성공으로 집계하지 않는다.
+- 기존 원본 복구·비교 결과를 덮어쓰지 않는다. 재구성 공개에는 `재구성 예제` 표시와 원본 화면 미검증 안내를 유지한다.

@@ -12,12 +12,21 @@ export type TagAxis = (typeof tagAxes)[number]
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
 export type ContentOrigin = 'original-pen' | 'lab-created'
 
+export interface ReconstructionInfo {
+  kind: 'adapted-original' | 'authored'
+  referenceStatus: 'not-verified'
+  label: '재구성 예제'
+  notice: string
+}
 interface PreviewSource {
   penId: string
   embedUrl: string
 }
 export type CodePenPreview = PreviewSource &
-  ({ kind: 'codepen' } | { kind: 'internal'; runtimeUrl: string; version: string })
+  (
+    | { kind: 'codepen' }
+    | { kind: 'internal'; runtimeUrl: string; version: string; reconstruction?: ReconstructionInfo }
+  )
 
 export interface ExampleCard {
   id: string

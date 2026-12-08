@@ -19,6 +19,16 @@
 - 검증 통과 버전은 미리보기·상세에서 자체 실행하고, 보류 버전은 기존 CodePen 실행을 유지한다. 원본 링크와 제작자·라이선스 고지는 보존한다. 판정 기준을 낮춰 미전환 항목을 성공으로 집계하지 않는다.
 - 최신 개별 원인은 [미전환 분석](evidence/SELF_HOSTED_CATALOG_REPAIR_TRIAGE.json), 버전·파일 해시는 [배포 검증](evidence/SELF_HOSTED_CATALOG_RELEASE.json)에서 확인한다. 원인 분류 수량은 중복을 포함한다. 404만으로 원본 삭제를 확정하지 않는다.
 
+### 재구성 전환 진행 · D-080 · 2026-12-08
+
+원본 복구가 어려운 예제의 재구성을 소유자가 승인했다. 원본 비교 통과 **2,002개**와 별도로, 92개를 독립 실행 검사해 **43개**가 PC·모바일·동작 변화·오류 0 및 동일 아티팩트 2회 검사를 통과했다. 로컬 공개 패키지 합계는 **2,045개**, 미전환은 **964개**다. 이 수치는 운영 배포 성공 증거를 대신하지 않는다.
+
+- 재구성은 카드·모달·상세에 표시하며 원본 화면 일치 미검증 안내와 CodePen 링크를 유지한다.
+- 폐지된 source.unsplash.com 이미지가 있는 16개는 원본 코드를 보존하고 직접 생성한 로컬 SVG 풍경 이미지로 수선한다. 실제 통과한 버전만 카탈로그에 포함한다.
+- 별도 검증: [재구성 릴리스](evidence/SELF_HOSTED_RECONSTRUCTION_RELEASE.json), [반복 검사](evidence/SELF_HOSTED_RECONSTRUCTION_REPEAT_VALIDATION.json), [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json). 기존 원본 비교 실패 기록은 보존한다.
+- 명령: `reconstruct:stage` → 별도 터미널 `reconstruct:serve` → `reconstruct:verify` → `reconstruct:repeat` → `reconstruct:publish` → `reconstruct:summarize`. 각 명령은 `node apps/lab/scripts/self-hosted-catalog.mjs` 뒤에 붙인다.
+- 92개 중 나머지 49개도 통과로 간주하지 않는다. 실제 움직임/입력 검사 추가, 모바일 배치 수선, JS·리소스 수선이 남았다. 다른 미전환 항목과 미확보 96개의 사례별 재제작도 계속 필요하다.
+
 아래의 초기 기준선과 단계별 수량은 당시 이력이다. 현재 수량은 위 표와 최신 증거를 따른다.
 
 ## 기준선과 실제 제약

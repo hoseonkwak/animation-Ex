@@ -1,18 +1,28 @@
 import catalogData from './internalPreviewCatalog.json'
+import reconstructionData from './reconstructedPreviewCatalog.json'
+import type { ReconstructionInfo } from '../src/shared/examples'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
 
 interface Snapshot {
+  reconstruction?: ReconstructionInfo
   version: string
   canonicalUrl: string
   origins: string[]
   files: string[]
 }
-const catalog: Record<string, Snapshot> = catalogData
+const catalog: Record<string, Snapshot> = {
+  ...(reconstructionData as Record<string, Snapshot>),
+  ...catalogData,
+}
 
 export function internalPreview(slug: string, canonicalUrl: string) {
   const snapshot = catalog[slug]
   return snapshot?.canonicalUrl === canonicalUrl
-    ? { runtimeUrl: `/runtime/${slug}/${snapshot.version}/index.html`, version: snapshot.version }
+    ? {
+        runtimeUrl: `/runtime/${slug}/${snapshot.version}/index.html`,
+        version: snapshot.version,
+        ...(snapshot.reconstruction ? { reconstruction: snapshot.reconstruction } : {}),
+      }
     : null
 }
 

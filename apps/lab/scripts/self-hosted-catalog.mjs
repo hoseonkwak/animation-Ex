@@ -98,13 +98,25 @@ const scripts = {
   summarize: ['summarize-self-hosted-catalog.mjs'],
   'discover-resources': ['discover-preview-resources.mjs'],
 }
-const command = process.argv[2]
+const reconstruct = process.argv[2]?.startsWith('reconstruct:')
+const command = reconstruct ? process.argv[2].slice('reconstruct:'.length) : process.argv[2]
+if (
+  reconstruct &&
+  !['stage', 'serve', 'verify', 'repeat', 'publish', 'summarize'].includes(command)
+)
+  throw new Error('UNSUPPORTED_RECONSTRUCTION_COMMAND')
+if (reconstruct && command === 'summarize')
+  scripts.summarize = ['summarize-reconstructed-preview.mjs']
 if (command === 'inventory') await inventory()
 else if (scripts[command]) {
   const [script, ...args] = scripts[command]
   const result = spawnSync(process.execPath, [path.join(appRoot, 'scripts', script), ...args], {
     stdio: 'inherit',
-    env: { ...process.env, SELF_HOSTED_SCOPE: 'all' },
+    env: {
+      ...process.env,
+      SELF_HOSTED_SCOPE: 'all',
+      ...(reconstruct ? { SELF_HOSTED_RECONSTRUCT: '1' } : {}),
+    },
   })
   if (result.error) throw result.error
   process.exitCode = result.status ?? 1

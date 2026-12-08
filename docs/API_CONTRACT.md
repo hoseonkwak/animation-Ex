@@ -374,3 +374,7 @@ CodePen 중복 판정에서 제작자 이름의 대소문자 차이는 같은 �
 공개 목록·상세의 `preview`는 검증 버전에 한해 `kind: internal`, `runtimeUrl`, `version`을 추가한다. `penId`와 원본 `embedUrl`은 유지한다. 이때 `runtimeVerified`는 선택한 내부 스냅샷의 검증 결과이며 원본 CodePen 상태가 검증됐다는 뜻은 아니다.
 
 `GET|HEAD /runtime/:slug/:version/:file`은 배포 검증 목록에 있는 정확한 버전과 파일만 제공한다. D1의 공개 상태와 원본 URL이 일치해야 하며 미등록·공개 중지·이전 버전 파일은 404다. 앱 HTML로 fallback하지 않는다. CSP sandbox는 `allow-scripts`만 허용하고 리소스는 스냅샷 경로와 명시한 외부 출처로 제한한다. 자격 정보 없는 내부 ASSETS 요청으로 파일을 읽고 CORS `*`, `nosniff`, `no-referrer`, `noindex`를 설정한다. 쓰기 요청은 405다. 이 파일럿은 기존 Entry 집계·후보 상태·CodePenRef를 수정하지 않는다.
+
+## 재구성 Preview · D-080
+
+`preview.kind=internal`의 선택 필드 `reconstruction`은 `{kind:"adapted-original"|"authored",referenceStatus:"not-verified",label:"재구성 예제",notice:string}`다. 실행의 `runtimeVerified=true`는 내부 재구성의 검증 결과이며 원본 복구·원본 화면 비교 성공을 뜻하지 않는다. 원본 `penId/embedUrl`, 제작자와 라이선스는 유지한다. UI는 카드·미리보기·상세에 재구성 표시와 비교 미확인 안내를 제공한다.

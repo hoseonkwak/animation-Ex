@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48twwjqgqcn7v6pz9xxnmwq/d5c979552dd7f5c103c5/index.html"><!-- Source and license: /runtime/bulk-01m48twwjqgqcn7v6pz9xxnmwq/d5c979552dd7f5c103c5/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Hamburger Button Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/mendieta/pen/zxELvR">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js" type="text/javascript"></script>
+
+
+  <link rel="stylesheet" href="/runtime/bulk-01m48twwjqgqcn7v6pz9xxnmwq/d5c979552dd7f5c103c5/__codepen_assets__/0559f418b7caebcc2c8bf6e6.css">
+
+  
+  
+<style>
+#MenuButton {
+  display: block;
+  height: 33px;
+  width: 33px;
+  background-color: transparent;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
+  cursor: pointer;
+}
+#MenuButton span {
+  display: block;
+  width: 100%;
+  background-color: #FFFFFF;
+  height: 5px;
+  position: absolute;
+  border-bottom-left-radius: 20px;
+  border-top-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+body, html {
+  background-color: #CCCCCC;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  <script src="/runtime/bulk-01m48twwjqgqcn7v6pz9xxnmwq/d5c979552dd7f5c103c5/__codepen_assets__/fc293d0435e4630febd4ad35.js"></script>
+
+  
+</head>
+
+<body translate="no">
+  <div id="MenuButton">
+	<span id="line1"></span>
+	<span id="line2"></span>
+	<span id="line3"></span>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.13.1/TweenMax.min.js"></script>
+    <script id="rendered-js">
+var inTL;
+var selectT;
+var selected = false;
+
+var button = $("#MenuButton");
+button.click(onClick);
+
+var line1 = $("#line1");
+var line2 = $("#line2");
+var line3 = $("#line3");
+
+build();
+
+function build() {
+  TweenMax.set([line1, line2, line3], { scaleX: 0.1, transformOrigin: "50% 50%" });
+
+  intTL = new TimelineMax({ onComplete: onOpened });
+  intTL.pause();
+  intTL.addLabel("enter", 0);
+  intTL.addLabel("expand", 0.4);
+  intTL.addLabel("position", 0.6);
+
+  intTL.add(TweenMax.to([line1, line2, line3], 0.45, { y: 28, ease: Power4.easeIn }), "enter");
+
+  intTL.add(TweenMax.to([line1, line2, line3], 0.45, { scaleX: 1, ease: Power4.easeOut }), "expand");
+
+  intTL.add(TweenMax.to(line1, 0.4, { scaleX: 1, ease: Power4.easeOut }), "position");
+  intTL.add(TweenMax.to(line2, 0.4, { scaleX: 1, y: 18, ease: Power4.easeOut }), "position");
+  intTL.add(TweenMax.to(line3, 0.4, { scaleX: 1, y: 8, ease: Power4.easeOut }), "position");
+  intTL.play();
+}
+
+function onOpened() {
+  selectT = new TimelineMax({});
+  selectT.pause();
+  selectT.addLabel("enter", 0);
+  selectT.addLabel("join", 0.25);
+  selectT.addLabel("rotate", 0.5);
+  selectT.addLabel("end", 0.75);
+
+  selectT.add(TweenMax.to(line3, 0.25, { y: 3, ease: Power3.easeOut }), "enter");
+  selectT.add(TweenMax.to(line1, 0.25, { y: 33, ease: Power3.easeOut }), "enter");
+
+  selectT.add(TweenMax.to(line3, 0.25, { y: 18, ease: Power3.easeOut }), "join");
+  selectT.add(TweenMax.to(line1, 0.25, { y: 18, ease: Power3.easeOut }), "join");
+
+  selectT.add(TweenMax.to(line3, 0.25, { rotation: 630, backgroundColor: 0x000000, ease: Power3.easeOut }), "rotate");
+  selectT.add(TweenMax.to(line2, 0.25, { rotation: 630, backgroundColor: 0x000000, ease: Power3.easeOut }), "rotate");
+  selectT.add(TweenMax.to(line1, 0.25, { rotation: 630, backgroundColor: 0x000000, ease: Power3.easeOut }), "rotate");
+
+  selectT.add(TweenMax.to(line3, 0.25, { rotation: 585, ease: Power3.easeOut }), "end");
+  selectT.add(TweenMax.to(line2, 0.25, { rotation: 675, ease: Power3.easeOut }), "end");
+  selectT.add(TweenMax.to(line1, 0.25, { rotation: 675, ease: Power3.easeOut }), "end");
+}
+
+function onClick(e) {
+  if (selected) {
+    selected = false;
+    selectT.reverse();
+  } else {
+    selected = true;
+    selectT.play();
+  }
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

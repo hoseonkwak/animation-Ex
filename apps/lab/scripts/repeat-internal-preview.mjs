@@ -2,7 +2,12 @@ import { readFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { atomicJson } from './atomic-json.mjs'
-import { appRoot, evidenceRoot, releaseReportPath } from './self-hosted-paths.mjs'
+import {
+  appRoot,
+  evidenceRoot,
+  releaseReportPath,
+  reconstructionMode,
+} from './self-hosted-paths.mjs'
 
 const initial = JSON.parse(await readFile(releaseReportPath, 'utf8'))
 if (!initial.complete) throw new Error('INCOMPLETE_RELEASE_VERIFICATION')
@@ -10,7 +15,7 @@ const targets = initial.items.filter(
   (item) =>
     item.mediaValidator &&
     item.runtime === 'passed' &&
-    item.visual === 'passed' &&
+    (reconstructionMode ? item.reconstructionPassed : item.visual === 'passed') &&
     !item.repeatValidation?.passed,
 )
 const groups = new Map()
@@ -45,6 +50,7 @@ const compact = (item) => ({
   clockMode: item.clockMode ?? 'fast-forward',
   runtime: item.runtime,
   visual: item.visual,
+  ...(reconstructionMode ? { reconstructionPassed: item.reconstructionPassed } : {}),
   ...(item.failureCode ? { failureCode: item.failureCode } : {}),
   views: item.views.map((view) => ({
     width: view.width,
@@ -53,6 +59,13 @@ const compact = (item) => ({
     differingPixelRatio: view.differingPixelRatio,
     captureSha256: view.captureSha256,
     mediaMatched: view.mediaMatched,
+    ...(reconstructionMode
+      ? {
+          activity: view.activity,
+          inputActivity: view.inputActivity,
+          activityObserved: view.activityObserved,
+        }
+      : {}),
   })),
 })
 const run = {
@@ -69,7 +82,7 @@ for (const first of targets) {
     second.artifactSha256 === first.artifactSha256 &&
     (second.clockMode ?? 'fast-forward') === (first.clockMode ?? 'fast-forward') &&
     second.runtime === 'passed' &&
-    second.visual === 'passed'
+    (reconstructionMode ? second.reconstructionPassed : second.visual === 'passed')
   if (passed) {
     second.repeatValidation = {
       passed: true,
@@ -89,7 +102,12 @@ for (const first of targets) {
   })
 }
 await atomicJson(releaseReportPath, repeated)
-const evidenceFile = path.join(evidenceRoot, 'SELF_HOSTED_CATALOG_REPEAT_VALIDATION.json')
+const evidenceFile = path.join(
+  evidenceRoot,
+  reconstructionMode
+    ? 'SELF_HOSTED_RECONSTRUCTION_REPEAT_VALIDATION.json'
+    : 'SELF_HOSTED_CATALOG_REPEAT_VALIDATION.json',
+)
 let evidence = { schemaVersion: 1, runs: [] }
 try {
   evidence = JSON.parse(await readFile(evidenceFile, 'utf8'))

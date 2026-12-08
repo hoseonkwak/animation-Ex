@@ -78,6 +78,8 @@ export default tseslint.config(
       'scripts/preview-media.mjs',
       'scripts/capture-font-vendors.mjs',
       'scripts/repeat-internal-preview.mjs',
+      'scripts/reconstruction-images.mjs',
+      'scripts/summarize-reconstructed-preview.mjs',
     ],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser },

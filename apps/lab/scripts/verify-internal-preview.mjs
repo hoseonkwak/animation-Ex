@@ -10,6 +10,7 @@ import {
   stageDirectory as stage,
   releaseReportPath as reportPath,
   fullCatalog,
+  reconstructionMode,
 } from './self-hosted-paths.mjs'
 const catalog = JSON.parse(await readFile(path.join(stage, 'catalog.json'), 'utf8'))
 const clockMode = process.env.VERIFY_CLOCK_MODE ?? 'fast-forward'
@@ -19,9 +20,11 @@ const advanceClock = (page, time) =>
 const browser = await chromium.launch()
 const report = {
   checkedAt: new Date().toISOString(),
-  validator: fullCatalog
-    ? 'packaged-sandbox-settled-resources-and-dual-frame-v6'
-    : 'packaged-sandbox-and-official-live-view-v1',
+  validator: reconstructionMode
+    ? 'reconstruction-dual-viewport-activity-v4'
+    : fullCatalog
+      ? 'packaged-sandbox-settled-resources-and-dual-frame-v6'
+      : 'packaged-sandbox-and-official-live-view-v1',
   complete: false,
   items: [],
 }
@@ -69,6 +72,7 @@ try {
     return (
       !prior ||
       prior.entryComplete === false ||
+      (reconstructionMode && prior.validator !== report.validator) ||
       (['mobile-horizontal-pan-v1', 'all-width-horizontal-pan-v1'].includes(
         item.provenance.responsiveRepair?.strategy,
       ) &&
@@ -99,6 +103,9 @@ try {
           item.provenance.responsiveRepair?.strategy,
         )
           ? { panValidator: 'native-pan-settled-end-frame-v2' }
+          : {}),
+        ...(reconstructionMode
+          ? { reconstruction: item.reconstruction, referenceComparison: 'not-verified' }
           : {}),
         runtime: 'failed',
         visual: 'not-tested',
@@ -371,12 +378,52 @@ try {
               interaction = !first.equals(hoverImage) ? 'passed' : 'failed'
               if (interaction === 'failed') errors.push('HOVER_DID_NOT_CHANGE')
             }
+            let interactionBytes = null
+            if (reconstructionMode) {
+              const beforeCount = errors.length
+              const targets = scope.locator(
+                'button, a[href^="#"], input[type="checkbox"], label, canvas',
+              )
+              interaction = 'no-actionable-target'
+              for (let i = 0; i < Math.min(await targets.count(), 8); i++) {
+                const target = targets.nth(i)
+                if (!(await target.isVisible())) continue
+                try {
+                  await target.hover({ timeout: 1500 })
+                  if (
+                    await target.evaluate((e) =>
+                      e.matches(
+                        'button, a, input[type="checkbox"], label, canvas, img, [class*="card"], [class*="item"]',
+                      ),
+                    )
+                  )
+                    await target.click({ timeout: 1500 })
+                  interaction = 'observed-input-probe'
+                  break
+                } catch {
+                  interaction = 'no-actionable-target'
+                }
+              }
+              if (fullCatalog) await advanceClock(page, 500)
+              else await page.waitForTimeout(500)
+              await settle(3500)
+              interactionBytes = await page.locator('iframe').screenshot()
+              if (errors.length !== beforeCount) interaction = 'failed'
+            }
             const folder = path.join(stage, 'evidence', slug)
             await mkdir(folder, { recursive: true })
             await writeFile(
               path.join(folder, `${original ? 'original' : 'local'}-${viewport.width}.png`),
               first,
             )
+            if (reconstructionMode) {
+              await writeFile(path.join(folder, `local-second-${viewport.width}.png`), second)
+              if (interactionBytes)
+                await writeFile(
+                  path.join(folder, `local-input-${viewport.width}.png`),
+                  interactionBytes,
+                )
+            }
             if (pannedBytes)
               await writeFile(
                 path.join(folder, `${original ? 'original' : 'local'}-pan-${viewport.width}.png`),
@@ -386,6 +433,7 @@ try {
             return {
               bytes: first,
               secondBytes: second,
+              interactionBytes,
               horizontalPan,
               mediaFrames,
               pannedBytes,
@@ -439,7 +487,28 @@ try {
           const ratio = original ? Math.max(firstRatio, secondRatio, panRatio ?? 0) : null
           const mediaMatched =
             !!original && mediaCapturesMatch(local.mediaFrames, original.mediaFrames)
+          const activity =
+            pixelmatch(a.data, a2.data, null, a.width, a.height, { threshold: 0.15 }) /
+            (a.width * a.height)
+          const inputActivity = local.interactionBytes
+            ? pixelmatch(
+                a2.data,
+                PNG.sync.read(local.interactionBytes).data,
+                null,
+                a.width,
+                a.height,
+                { threshold: 0.15 },
+              ) /
+              (a.width * a.height)
+            : 0
           result.views.push({
+            ...(reconstructionMode
+              ? {
+                  activity,
+                  inputActivity,
+                  activityObserved: Math.max(activity, inputActivity) >= 0.00002,
+                }
+              : {}),
             ...viewport,
             mediaFrames: { local: local.mediaFrames, original: original?.mediaFrames ?? null },
             mediaMatched,
@@ -452,6 +521,12 @@ try {
             motion: local.motion,
             captureSha256: {
               local: createHash('sha256').update(local.bytes).digest('hex'),
+              ...(reconstructionMode
+                ? {
+                    localSecond: createHash('sha256').update(local.secondBytes).digest('hex'),
+                    localInput: createHash('sha256').update(local.interactionBytes).digest('hex'),
+                  }
+                : {}),
               original: original ? createHash('sha256').update(original.bytes).digest('hex') : null,
               ...(local.pannedBytes
                 ? { localPanned: createHash('sha256').update(local.pannedBytes).digest('hex') }
@@ -492,10 +567,17 @@ try {
           result.views.length === 2 && result.views.every((v) => v.runtimePassed)
             ? 'passed'
             : 'failed'
+        if (reconstructionMode)
+          result.reconstructionPassed =
+            result.runtime === 'passed' &&
+            result.views.length === 2 &&
+            result.views.every((v) => v.activityObserved)
         result.visual =
           result.views.length === 2 && result.views.every((v) => v.visualPassed)
             ? 'passed'
-            : 'review-required'
+            : reconstructionMode
+              ? 'not-applicable'
+              : 'review-required'
       } catch (error) {
         result.failureCode = timedOut ? 'VALIDATION_TIME_BUDGET_EXCEEDED' : error.message
       } finally {
@@ -513,7 +595,9 @@ try {
 }
 report.complete = true
 report.passed = report.items.filter(
-  (item) => item.runtime === 'passed' && item.visual === 'passed',
+  (item) =>
+    item.runtime === 'passed' &&
+    (reconstructionMode ? item.reconstructionPassed : item.visual === 'passed'),
 ).length
 await persist()
 console.log('Release-ready:', report.passed, '/', report.items.length)

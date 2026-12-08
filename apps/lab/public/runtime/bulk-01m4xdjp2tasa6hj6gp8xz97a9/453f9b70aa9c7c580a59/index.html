@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/453f9b70aa9c7c580a59/index.html"><!-- Source and license: /runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/453f9b70aa9c7c580a59/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>♥HEART ATTACK♥</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/vGpErz">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+body {
+  background-color:#000;
+  overflow:hidden;
+}
+
+body,
+html {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.container{
+  position:absolute;
+  width:100%;
+ 
+}
+
+svg{
+  visibility:hidden;
+  overflow:visible;
+ 
+}
+
+.particle{
+  /*mix-blend-mode:overlay;*/
+}
+
+.ring{
+  vector-effect: non-scaling-stroke;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <div class="container">
+  <svg class="heartSVG" xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<defs>
+  <path id="heart" stroke="none" class="particle" d="M7.3,0C6.3,0,5.5,0.5,5,1.2C4.5,0.5,3.7,0,2.8,0C1.2,0,0,1.2,0,2.8C0,6.5,3.9,10,5,10	s5-3.5,5-7.3C10,1.2,8.8,0,7.3,0z"></path>
+  <circle id="dot" fill="none" stroke-width="1" class="particle" cx="4" cy="4" r="2"></circle>
+ <circle id="ring" fill="none" class="ring" cx="4" cy="4" r="100"></circle>
+
+
+</defs>
+<g class="pContainer">
+  </g>
+
+</svg>
+
+
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.2/TweenMax.min.js"></script>
+<script src="/runtime/bulk-01m4xdjp2tasa6hj6gp8xz97a9/453f9b70aa9c7c580a59/__codepen_assets__/b89575a37ff775e23b758d6e.js"></script>
+    <script id="rendered-js">
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+container = select('.container'),
+pContainer = select('.pContainer'),
+heartPool = 600,
+heartPoolArray = [],
+numHearts = 14,
+heartCount = 0,
+step = 360 / numHearts,
+isDevice = /android|webos|iphone|ipad|ipod|blackberry/i.test(navigator.userAgent.toLowerCase()),
+destParticle,
+strokeColors = ['#E187D2', '#E0A3FF', '#F5BB30', '#9ECA98', '#35A0F0', '#BADAB0', '#33B6E9'];
+
+
+//center the container cos it's pretty an' that
+TweenMax.set(container, {
+  position: 'absolute',
+  top: '50%',
+  left: '50%',
+  xPercent: -50,
+  yPercent: -50 });
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+
+function createHeartPool() {
+  //console.log('createHeartPool');
+
+  var i = heartPool,p;
+  while (--i > -1) {if (window.CP.shouldStopExecution(0)) break;
+
+    p = document.createElementNS(xmlns, 'use');
+    pContainer.appendChild(p);
+
+    //console.log(i % 2)
+    destParticle = i % 2 ? '#heart' : '#dot';
+    p.setAttributeNS(xlinkns, "xlink:href", destParticle);
+    p.setAttributeNS(null, 'fill', "#ef2341");
+    p.setAttributeNS(null, 'stroke', strokeColors[randomBetween(0, 6)]);
+
+    //heartArr.push(p);
+    resetParticle(p);
+
+    heartPoolArray.push(p);
+  }
+  //tl.play()
+  window.CP.exitedLoop(0);
+}
+
+function createExplosion(x, y) {
+
+  var max = heartCount + numHearts,p;
+
+  for (var i = heartCount; i < max; i++) {if (window.CP.shouldStopExecution(1)) break;
+    p = heartPoolArray[i], localCount = i % numHearts;
+    var radians = step * localCount * (Math.PI / 180);
+    var deg = radians * (180 / Math.PI);
+    //var px = Math.atan2(e.offsetY - 300, e.offsetX - 300)
+    //console.log(radians,deg)
+    TweenMax.set(p, {
+      x: x,
+      y: y,
+      rotation: deg - 90 });
+
+    //console.log(i)
+    var tl = new TimelineMax({ paused: false });
+    tl.to(p, 2, {
+      //cycle:{
+      physics2D: {
+        gravity: 0,
+        //velocity:randomBetween(60, 200),
+        velocity: 300,
+        angle: deg },
+
+      //rotation:randomBetween(0, 360),
+      fill: "hsl(=" + 360 / (step * (localCount + 1)) + ", +=0%, +=100%)",
+      alpha: 0.6,
+      ease: Expo.easeInOut,
+      scale: 0,
+      onComplete: resetParticle,
+      onCompleteParams: [p] });
+
+
+    heartCount++;
+  }
+
+  //if(heartCount)
+  //console.log('heartCount: ' + heartCount);
+  window.CP.exitedLoop(1);if (heartCount + numHearts >= heartPool) {
+    heartCount = 0;
+  }
+
+
+
+}
+
+function createHeartRing(x, y) {
+
+  var h = document.createElementNS(xmlns, 'use');
+  var d = document.createElementNS(xmlns, 'use');
+  pContainer.appendChild(h);
+  pContainer.appendChild(d);
+
+  h.setAttributeNS(xlinkns, "xlink:href", '#heart');
+  h.setAttributeNS(null, 'fill', "#FFF"),
+  d.setAttributeNS(xlinkns, "xlink:href", '#ring');
+  d.setAttributeNS(null, 'stroke', strokeColors[randomBetween(0, 6)]);
+  d.setAttributeNS(null, 'stroke-width', 2);
+
+
+
+  TweenMax.set([h, d], {
+    scale: 1,
+    transformOrigin: '50% 50%',
+    x: x,
+    y: y,
+    fill: '#ef2341' });
+
+  //heartArr.push(p);
+  TweenMax.to(h, 4, {
+
+    alpha: 0,
+    fill: '#000',
+    scale: 10,
+    //ease:Back.easeIn.config(5),
+    ease: Back.easeOut,
+    onComplete: function () {
+      pContainer.removeChild(h);
+    } });
+
+  TweenMax.to(d, 0.5, {
+
+    alpha: 0,
+    //fill:'#FFF',
+    scale: 0,
+    //rotation:-720,
+    stroke: '#ef2341',
+    strokeWidth: 1,
+    ease: Back.easeIn.config(3),
+    //ease:Circ.easeOut,
+    onComplete: function () {
+      pContainer.removeChild(d);
+      createExplosion(x, y);
+
+    } });
+
+}
+
+
+function resetParticle(p) {
+
+  TweenMax.set(p, {
+    scale: 2,
+    transformOrigin: '50% 50%',
+    x: -100,
+    y: -100,
+    alpha: 1,
+    fill: '#ef2341' });
+
+}
+//createHeartPool(-100, -100);
+
+
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
+
+container.onclick = function (e) {
+  var x = isDevice ? e.touches[0].pageX : e.offsetX;
+  var y = isDevice ? e.touches[0].pageY + 48 : e.offsetY;
+  createHeartRing(x, y);
+  //console.log(x, y)
+
+};
+
+container.addEventListener('touchstart', container.onclick);
+createHeartPool();
+/* TweenMax.staggerTo([{l:0},{l:0},{l:0}], 0.1, {
+  onComplete:function(){
+    createExplosion(400,400)
+  }
+},0.1) */
+function autoExplosion() {
+
+  createHeartRing(randomBetween(10, window.innerWidth), randomBetween(10, window.innerHeight));
+  TweenMax.delayedCall(0.1666, autoExplosion);
+
+}
+
+autoExplosion();
+//TweenMax.globalTimeScale(0.15)
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -141,6 +141,13 @@ function openFullscreen(): void {
             >
           </div>
         </div>
+        <p
+          v-if="item.preview.kind === 'internal' && item.preview.reconstruction"
+          class="status-message"
+          role="note"
+        >
+          재구성 예제 · {{ item.preview.reconstruction.notice }}
+        </p>
         <div class="detail-frame">
           <iframe
             :key="frameKey"

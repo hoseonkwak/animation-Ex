@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head><base href="/runtime/bulk-01m6n3a3tavz8jky9wvwqmxfet/d3032f7c437a69a79093/index.html"><!-- Source and license: /runtime/bulk-01m6n3a3tavz8jky9wvwqmxfet/d3032f7c437a69a79093/LICENSE.txt -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Compositor-friendly CSS wave by staggering translate animations with sibling-index() and sibling-count()."
+    />
+     <!-- Read the full article: https://mobalti.com/css-sine-wave/ -->
+    <title>
+      CSS Sine Wave Animation with sibling-index() and sibling-count()
+    </title>
+    <style>
+      html {
+        color-scheme: dark;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        min-block-size: 100svb;
+        margin: 0;
+      }
+
+      .container {
+        display: grid;
+        grid-auto-flow: column;
+        place-items: center;
+        max-inline-size: 100cqi;
+        overflow-inline: clip;
+        place-content: center;
+
+        /* Choose how many complete waves appear across the container. */
+        --waves-visible: 2;
+      }
+
+      .element {
+        --duration: 0.45s;
+        /* Maximum vertical displacement from the center. */
+
+        --amplitude: 40px;
+        --size: calc(max(100cqi, 800px) / sibling-count());
+
+        /* An alternate animation travels forward and back to complete a cycle. */
+        --cycle-time: calc(var(--duration) * 2);
+
+        /* Spread those cycles across the gaps between the siblings. */
+        --delay-step: calc(
+          (var(--cycle-time) * var(--waves-visible)) / (sibling-count() - 1)
+        );
+
+        /* Use negative delays so the complete wave is visible immediately. */
+        --animation-delay: calc(sibling-index() * var(--delay-step) * -1);
+
+        background: hsl(
+          from red calc(sibling-index() * (360 / sibling-count())) s l
+        );
+        margin: -10px;
+        inline-size: var(--size);
+        aspect-ratio: 1;
+
+        /*
+         * ease-in-out gives the movement sine-like pacing.
+         * Keep the wave static when the user requests reduced motion.
+         */
+        @media (prefers-reduced-motion: no-preference) {
+          animation: animate var(--duration) ease-in-out var(--animation-delay)
+            alternate infinite;
+        }
+      }
+
+      @keyframes animate {
+        from {
+          translate: 0 var(--amplitude);
+        }
+
+        to {
+          translate: 0 calc(var(--amplitude) * -1);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="content">
+      <div class="container">
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+        <span class="element"></span>
+      </div>
+    </div>
+  </body>
+</html>

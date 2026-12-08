@@ -13,9 +13,58 @@ vi.mock('../../server/internalPreviewCatalog.json', () => ({
     },
   },
 }))
+vi.mock('../../server/reconstructedPreviewCatalog.json', () => ({
+  default: {
+    'interactive-card-hover': {
+      version: 'reconstructed-test-version',
+      canonicalUrl: 'https://codepen.io/hoseonkwak/pen/qEdyyJG',
+      origins: [],
+      files: ['/index.html', '/RECONSTRUCTION.json'],
+      reconstruction: {
+        kind: 'adapted-original',
+        referenceStatus: 'not-verified',
+        label: '재구성 예제',
+        notice: '원본 화면과의 일치는 확인하지 못했습니다.',
+      },
+    },
+    'gsap-basic-tween': {
+      version: 'should-not-override-original',
+      canonicalUrl: 'https://codepen.io/hoseonkwak/pen/LEVeYQO',
+      origins: [],
+      files: ['/index.html'],
+    },
+  },
+}))
 const context = { waitUntil() {}, passThroughOnException() {} } as ExecutionContext
 
 describe('검증된 자체 실행 스냅샷', () => {
+  it('재구성 API는 원본 미검증 표시와 원본 링크를 보존한다', async () => {
+    const { sqlite, d1 } = createMigratedDatabase()
+    try {
+      const response = await worker.fetch(
+        new Request('http://localhost/api/v1/examples/interactive-card-hover'),
+        { DB: d1 } as never,
+        context,
+      )
+      const { data } = (await response.json()) as {
+        data: { preview: Record<string, unknown>; runtimeVerified: boolean }
+      }
+      expect(data.preview).toMatchObject({
+        kind: 'internal',
+        runtimeUrl: '/runtime/interactive-card-hover/reconstructed-test-version/index.html',
+        reconstruction: {
+          kind: 'adapted-original',
+          referenceStatus: 'not-verified',
+          label: '재구성 예제',
+        },
+      })
+      expect(data.preview.embedUrl).toContain('codepen.io/hoseonkwak/embed/qEdyyJG')
+      expect(data.runtimeVerified).toBe(true)
+    } finally {
+      sqlite.close()
+    }
+  })
+
   it('목록·상세는 검증 버전을 선택하고 원본 CodePen 주소도 유지한다', async () => {
     const { sqlite, d1 } = createMigratedDatabase()
     try {
