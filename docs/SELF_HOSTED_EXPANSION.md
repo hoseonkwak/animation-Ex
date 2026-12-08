@@ -251,3 +251,8 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 - `8a5eb1f`의 [자동 배포 48072168000](https://github.com/hoseonkwak/animation-Ex/actions/runs/48072168000)가 성공했다. [운영 증거](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_FIFTH_2026-12-08.json)는 재구성 API 517개·파일 2,624개·CSP·썸네일 및 실제 UI 12개를 확인했다. 원본 활성 1,992개와 합친 해당 운영 수량은 2,509개다.
 - 다음 로컬 묶음은 위 표의 2,522개다. 의도된 비활성 슬라이드/회전 셔터 2개는 동일 아티팩트의 전환 전후 활성 콘텐츠·컨트롤 경계와 공용 표면 검사를 확인한 별도 검토로 연결했다. raw scrollWidth는 그대로 기록하며 overflow:hidden을 일반 통과 예외로 삼지 않는다. 실제로 글자가 잘리던 메시지는 이 예외에 포함하지 않는다.
 - 시각 효과 담당에게 몰린 미착수 150개를 반응형 담당 100개·컨트롤 담당 50개로 나눴다. 원래 item을 그대로 전달하며 기존 진행·동결·보류 항목은 제외했다. 공유 release/catalog는 계속 부모 한 명이 작성한다.
+
+### 2,522개 운영 확인과 fragment 경로 수선
+
+- `50936123`의 [자동 배포 48074013343](https://github.com/hoseonkwak/animation-Ex/actions/runs/48074013343)가 성공했다. [운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_SIXTH_2026-12-08.json)는 재구성 530개 API·실제 파일 2,701개·CSP·썸네일 및 12개 UI 시나리오를 확인했다. 원본 활성 1,992개를 합친 운영 자체 실행은 2,522개, 미전환은 487개다.
+- D-082는 콘텐츠 파일을 바꾸지 않는 주소 수선이다. [2,522개 index 실제 SHA·첫 base 분류](evidence/SELF_HOSTED_RUNTIME_ENTRY_DOCUMENT_AUDIT.json) 및 [PC/모바일 기존 404 재현·수정 후 무재로드 모달 열기/닫기](evidence/SELF_HOSTED_RUNTIME_FRAGMENT_BROWSER.json)를 별도로 기록했다. routingPassed는 신규 콘텐츠 원본 비교 통과가 아니다.

@@ -378,3 +378,7 @@ CodePen 중복 판정에서 제작자 이름의 대소문자 차이는 같은 �
 ## 재구성 Preview · D-080
 
 `preview.kind=internal`의 선택 필드 `reconstruction`은 `{kind:"adapted-original"|"authored",referenceStatus:"not-verified",label:"재구성 예제",notice:string}`다. 실행의 `runtimeVerified=true`는 내부 재구성의 검증 결과이며 원본 복구·원본 화면 비교 성공을 뜻하지 않는다. 원본 `penId/embedUrl`, 제작자와 라이선스는 유지한다. UI는 카드·미리보기·상세에 재구성 표시와 비교 미확인 안내를 제공한다.
+
+### 자체 실행 진입 URL 호환
+
+preview.runtimeUrl은 승인 HTML의 첫 base와 같은 문서를 가리키도록 /runtime/{slug}/{version}/ 또는 해당 경로의 index.html을 반환할 수 있다. 클라이언트는 이 URL을 그대로 사용하고 파일명을 덧붙이지 않는다. 폴더 alias는 공개 상태·버전·파일 검사 후 동일 index.html을 redirect 없이 제공하며 기존 파일 주소도 유효하다.

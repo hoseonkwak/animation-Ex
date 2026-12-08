@@ -1,3 +1,4 @@
+import { detectRuntimeEntryDocument } from '../src/shared/internalPreviewDocument.ts'
 import { prepareOfflineControlsV11 } from './offline-controls-v11.mjs'
 import { prepareOfflineControlsV8 } from './offline-controls-v8.mjs'
 import { prepareOfflineControlsV9 } from './offline-controls-v9.mjs'
@@ -774,6 +775,10 @@ if (reconstructionMode) {
   )
 }
 await mkdir(stage, { recursive: true })
+for (const [slug, item] of Object.entries(candidates)) {
+  const html = await readFile(path.join(stage, 'runtime', slug, item.version, 'index.html'), 'utf8')
+  item.entryDocument = detectRuntimeEntryDocument(slug, item.version, html)
+}
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
 
 if (process.argv[2] === 'serve') {
@@ -801,7 +806,11 @@ if (process.argv[2] === 'serve') {
         catalogModified = modified
       }
       const item = stagedVersions.get(slug + '/' + version)
-      const file = '/' + parts.join('/')
+      const requestedFile = '/' + parts.join('/')
+      const file =
+        requestedFile === '/' && url.pathname.endsWith('/') && item?.entryDocument === 'directory'
+          ? '/index.html'
+          : requestedFile
       if (!item || item.version !== version || !item.files.includes(file))
         throw new Error('not found')
       const bytes = await readFile(path.join(stage, 'runtime', slug, version, file))
@@ -926,6 +935,7 @@ if (process.argv[2] === 'serve') {
     }
     const record = {
       version: item.version,
+      entryDocument: item.entryDocument,
       ...(reconstructionMode
         ? {
             reconstruction: {

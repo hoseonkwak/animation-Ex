@@ -1,9 +1,14 @@
+import {
+  runtimeDocumentPath,
+  type RuntimeEntryDocument,
+} from '../src/shared/internalPreviewDocument'
 import catalogData from './internalPreviewCatalog.json'
 import reconstructionData from './reconstructedPreviewCatalog.json'
 import type { ReconstructionInfo } from '../src/shared/examples'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
 
 interface Snapshot {
+  entryDocument?: RuntimeEntryDocument
   reconstruction?: ReconstructionInfo
   version: string
   canonicalUrl: string
@@ -12,14 +17,14 @@ interface Snapshot {
 }
 const catalog: Record<string, Snapshot> = {
   ...(reconstructionData as Record<string, Snapshot>),
-  ...catalogData,
+  ...(catalogData as Record<string, Snapshot>),
 }
 
 export function internalPreview(slug: string, canonicalUrl: string) {
   const snapshot = catalog[slug]
   return snapshot?.canonicalUrl === canonicalUrl
     ? {
-        runtimeUrl: `/runtime/${slug}/${snapshot.version}/index.html`,
+        runtimeUrl: runtimeDocumentPath(slug, snapshot.version, snapshot.entryDocument),
         version: snapshot.version,
         ...(snapshot.reconstruction ? { reconstruction: snapshot.reconstruction } : {}),
       }
@@ -34,7 +39,10 @@ export async function serveInternalPreview(
   const url = new URL(request.url)
   const [, , slug, version, ...parts] = url.pathname.split('/')
   const snapshot = slug ? catalog[slug] : undefined
-  const file = '/' + parts.join('/')
+  const requestedFile = '/' + parts.join('/')
+  const directoryAlias =
+    requestedFile === '/' && url.pathname.endsWith('/') && snapshot?.entryDocument === 'directory'
+  const file = directoryAlias ? '/index.html' : requestedFile
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
   if (!snapshot || snapshot.version !== version || !snapshot.files.includes(file))
     return new Response('Not found', { status: 404 })
@@ -45,7 +53,9 @@ export async function serveInternalPreview(
     .bind(slug, snapshot.canonicalUrl)
     .first()
   if (!entry) return new Response('Unavailable', { status: 404 })
-  const asset = await assets.fetch(new Request(url, { method: request.method }))
+  const assetUrl = new URL(url)
+  if (directoryAlias) assetUrl.pathname += 'index.html'
+  const asset = await assets.fetch(new Request(assetUrl, { method: request.method }))
   if (asset.status !== 200) return new Response('Not found', { status: 404 })
   const headers = new Headers(asset.headers)
   headers.set(

@@ -584,3 +584,9 @@
 - 도메인 제한 코드나 저작권 고지를 지우지 않는다. 이미 설치된 정식 `gsap@3.15.0`과 필요한 플러그인의 원본 배포 바이트로 교체하고 새 버전에서 실제 기능·PC/모바일·반복 실행을 검증한다.
 - [공식 무료 전환 안내](https://gsap.com/blog/3-13/)와 [Standard No Charge License](https://gsap.com/community/standard-license/)를 확인했다. GSAP 라이브러리는 MIT로 표시하지 않고 별도 저작권·라이선스 고지를 보존한다. 무료 운영 범위는 유지한다.
 - 검사 전·발행 전·CI에서 배포 제한 헤더를 결정적으로 차단한다. 원본 비교 이력, 활성 배포 자격과 운영 실제 확인을 분리한다.
+
+### D-082 자체 실행 문서와 fragment 기준 주소 일치
+
+- 확인일: 2026-12-08. 원본 포장 HTML의 base가 버전 폴더인데 실행 주소는 index.html이면 #modal, CSS :target, SVG fragment가 다른 문서로 해석돼 폴더 404 또는 상태 초기화를 일으킨다.
+- 검증한 HTML 바이트·버전·출처를 바꾸지 않고 첫 base를 분류한 entryDocument 메타데이터로 API 실행 주소를 선택한다. 폴더 진입은 같은 승인 index.html 바이트를 redirect 없이 제공한다. 기존 index.html 주소도 유지한다.
+- 공개 상태·canonical·버전·파일 allowlist·GET/HEAD·CSP sandbox 검사를 그대로 적용한다. 2,522개 실제 index SHA를 기존 검증 파일과 대조했으며 PC/모바일의 기존 404 재현과 수정 후 실제 열기·닫기에서 문서 재로드 없이 상태가 유지되는지 별도로 검사한다. 이는 새로운 콘텐츠 원본 비교 통과 기록이 아니다.
