@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/__responsive_vendors__/gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/"><!-- Source and license: /runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>SVG-Easy</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/KgRdVK">
+  
+  
+  
+  
+<style>
+body {
+  background-color:#971416;
+  overflow: hidden;
+  text-align:center;
+}
+
+body,
+html {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+
+svg{
+ position:absolute;
+  width:100%;
+  height:100%;
+  visibility:hidden;
+  transform:translate(-50%, 0%);
+}
+
+/* svg{
+ width:800px;
+ height:600px;
+} */
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 600">
+  <defs>
+   <clipPath id="outlineMask">
+<rect class="outlineMask" x="160" y="50" width="480" height="347" fill="#2c292b" opacity="0.2"></rect>    
+    </clipPath>
+   <clipPath id="svgMask">
+
+  <path d="M236.1,377c-24,0-48.3-8.4-67.4-25.4l20.6-24.7c14.3,11.8,29.3,19.3,47.4,19.3c14.3,0,22.9-5.7,22.9-15v-0.5
+    c0-8.8-5.4-13.4-32-20.2c-32-8.2-52.6-17-52.6-48.5v-0.5c0-28.8,23.1-47.9,55.6-47.9c23.1,0,42.9,7.3,59,20.2l-18.1,26.3
+    c-14.1-9.8-27.9-15.7-41.3-15.7s-20.4,6.1-20.4,13.8v0.5c0,10.4,6.8,13.8,34.3,20.9c32.2,8.4,50.4,20,50.4,47.6v0.5
+    C294.4,359.3,270.3,377,236.1,377z"></path>
+  <path d="M399.4,373.9h-30.8l-64.2-155.9h38.6l41.5,109.8l41.5-109.8h37.7L399.4,373.9z"></path>
+  <path d="M554.3,377.4c-49.5,0-83.5-34.7-83.5-81.7v-0.5c0-45.1,35.2-82.1,83.2-82.1c28.6,0,45.8,7.7,62.4,21.8l-22,26.5
+    c-12.2-10.2-23.1-16.1-41.5-16.1c-25.4,0-45.6,22.5-45.6,49.5v0.5c0,29,20,50.4,48.1,50.4c12.7,0,24-3.2,32.9-9.5v-22.7h-35.2
+    v-30.2h69v69C605.8,366.1,583.4,377.4,554.3,377.4z"></path>
+   
+    </clipPath>
+    <radialGradient id="bgGrad" cx="400" cy="300" r="353.55" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#be2a33"></stop>
+      <stop offset="1" stop-color="#971416"></stop>
+    </radialGradient>
+  </defs>
+  <title>svg drop</title>
+      <rect class="bg" width="800" height="600" fill="url(#bgGrad)"></rect>
+ <g class="maskedOutline" clip-path="url(#outlineMask)">
+ <g class="whole">
+      <g class="letterS">
+        <path d="M168.71,351.59l20.64-24.72" fill="none" stroke="#ededed" stroke-width="1"></path>
+        <path d="M294.38,327.77c0,31.53-24,49.22-58.3,49.22a101,101,0,0,1-67.37-25.41" fill="none" stroke="#ededed" stroke-width="1"></path>
+        <path d="M271.47,260.17c-14.06-9.75-27.9-15.65-41.28-15.65s-20.42,6.12-20.42,13.84v.45c0,10.43,6.81,13.84,34.25,20.87,32.21,8.39,50.36,20,50.36,47.64v.45" fill="none" stroke="#ededed" stroke-width="1"></path>
+        <path d="M289.61,233.86l-18.15,26.31" fill="none" stroke="#ededed" stroke-width="1"></path>
+        <path d="M175.06,262v-.45c0-28.81,23.14-47.86,55.58-47.86,23.14,0,42.87,7.26,59,20.19" fill="none" stroke="#ededed" stroke-width="1"></path>
+        <path d="M189.35,326.86c14.29,11.79,29.26,19.28,47.41,19.28,14.29,0,22.91-5.67,22.91-15v-.45c0-8.85-5.44-13.38-32-20.19-32-8.17-52.63-17-52.63-48.54" fill="none" stroke="#ededed" stroke-width="1"></path>
+        <circle cx="175.62" cy="264.67" r="4.5" fill="#ededed"></circle>
+        <circle cx="294.11" cy="331.36" r="4.5" fill="#ededed"></circle>
+        <circle cx="168.71" cy="351.59" r="4.5" fill="#ededed"></circle>
+        <circle cx="189.35" cy="326.86" r="4.5" fill="#ededed"></circle>
+        <circle cx="271.47" cy="260.17" r="4.5" fill="#ededed"></circle>
+        <circle cx="289.61" cy="233.86" r="4.5" fill="#ededed"></circle>
+      </g>
+      <g class="letterV">
+        <line x1="399.41" y1="373.86" x2="368.56" y2="373.86" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <line x1="463.6" y1="217.94" x2="399.41" y2="373.86" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <line x1="425.95" y1="217.94" x2="463.6" y2="217.94" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <line x1="384.44" y1="327.77" x2="425.95" y2="217.94" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <line x1="342.92" y1="217.94" x2="384.44" y2="327.77" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <line x1="304.36" y1="217.94" x2="342.92" y2="217.94" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <line x1="368.56" y1="373.86" x2="304.36" y2="217.94" fill="none" stroke="#ededed" stroke-width="1"></line>
+        <circle cx="304.36" cy="217.94" r="4.5" fill="#ededed"></circle>
+        <circle cx="342.92" cy="217.94" r="4.5" fill="#ededed"></circle>
+        <circle cx="425.95" cy="217.94" r="4.5" fill="#ededed"></circle>
+        <circle cx="463.6" cy="217.94" r="4.5" fill="#ededed"></circle>
+        <circle cx="399.41" cy="373.86" r="4.5" fill="#ededed"></circle>
+        <circle cx="368.56" cy="373.86" r="4.5" fill="#ededed"></circle>
+      </g>
+      <g class="letterG">
+         <path fill="none" stroke="#ededed" d="M616.5,235l-22,26.5"></path>
+  <path fill="none" stroke="#ededed" d="M470.9,295.3c0-45.1,35.2-82.1,83.2-82.1c28.6,0,45.8,7.7,62.4,21.8"></path>
+  <path fill="none" stroke="#ededed" d="M622.2,352.3c-16.3,13.8-38.8,25.2-67.8,25.2c-49.5,0-83.5-34.7-83.5-81.7v-0.5"></path>
+  <path fill="none" stroke="#ededed" d="M622.2,283.3v69"></path>
+  <path fill="none" stroke="#ededed" d="M553.2,283.3h69"></path>
+  <path fill="none" stroke="#ededed" d="M553.2,313.5v-30.2"></path>
+  <path fill="none" stroke="#ededed" d="M588.4,313.5h-35.2"></path>
+  <path fill="none" stroke="#ededed" d="M588.4,336.2v-22.7"></path>
+  <path fill="none" stroke="#ededed" d="M507.4,295.3c0,29,20,50.4,48.1,50.4c12.7,0,24-3.2,32.9-9.5"></path>
+  <path fill="none" stroke="#ededed" d="M594.5,261.5c-12.2-10.2-23.1-16.1-41.5-16.1c-25.4,0-45.6,22.5-45.6,49.5v0.5"></path>
+  <circle cx="594.5" cy="261.5" r="4.5" fill="#ededed"></circle>
+  <circle cx="553.2" cy="283.3" r="4.5" fill="#ededed"></circle>
+  <circle cx="622.2" cy="283.3" r="4.5" fill="#ededed"></circle>
+  <circle cx="553.2" cy="313.5" r="4.5" fill="#ededed"></circle>
+  <circle cx="622.2" cy="351.6" r="4.5" fill="#ededed"></circle>
+  <circle cx="470.9" cy="300" r="4.5" fill="#ededed"></circle>
+  <circle cx="616.5" cy="235" r="4.5" fill="#ededed"></circle>
+      </g>
+ <g clip-path="url(#svgMask)">
+<rect fill="#FFF" opacity="0.05" class="shine" x="0" y="-100" width="153.6" height="600"></rect>
+  </g>
+  </g>
+</g>      
+      <rect class="baseline" x="160" y="397" width="480" height="7" fill="#2c292b"></rect>
+</svg>
+  
+<script src="/runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/__responsive_vendors__/gsap-3.15.0/CustomEase.min.js"></script>
+<script src="/runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/__responsive_vendors__/gsap-3.15.0/CustomBounce.min.js"></script>
+<script src="/runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/__codepen_assets__/24c6c836ba930f5cf0b5b180.js"></script>
+<script src="/runtime/bulk-01m36mcv7dfvnbdrhc95pp2qsw/233452a2383fa5673e81/__responsive_vendors__/gsap-3.15.0/DrawSVGPlugin.min.js"></script>
+    <script id="rendered-js">
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+baseline = select('.baseline'),
+shine = select('.shine'),
+letterSDots = selectAll('.letterS circle'),
+letterSPaths = selectAll('.letterS path'),
+letterVDots = selectAll('.letterV circle'),
+letterVPaths = selectAll('.letterV line'),
+letterGDots = selectAll('.letterG circle'),
+letterGPaths = selectAll('.letterG path');
+
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+CustomEase.create("drop", "M0,0 C0.574,0.01 0.815,0.71 0.846,1 0.867,1.089 0.899,0.954 0.93,0.954 0.96,0.954 0.989,1.055 1,1");
+//CustomBounce.create("fall", {strength:0.6, squash:2, squashID:'fallSquash'});
+CustomBounce.create("fall", { strength: 0.6 });
+
+TweenMax.set(shine, {
+  rotation: 45,
+  transformOrigin: '50% 50%',
+  x: 750,
+  y: 170 });
+
+
+var Stl = new TimelineMax();
+Stl.staggerFrom(letterSDots, 1, {
+  attr: {
+    cy: '-=130',
+    r: 0 },
+
+  //ease:Elastic.easeOut.config(0.9, 0.27)
+  ease: 'drop' },
+0.05).
+staggerFrom(letterSPaths, 0.6, {
+  drawSVG: '0% 0%',
+  ease: Power4.easeOut },
+0.005, '-=0.3');
+
+var Vtl = new TimelineMax();
+Vtl.staggerFrom(letterVDots, 1, {
+  attr: {
+    cy: '-=130',
+    r: 0 },
+
+  //ease:Elastic.easeOut.config(0.9, 0.27)
+  ease: 'drop' },
+0.05).
+staggerFrom(letterVPaths, 0.6, {
+  drawSVG: '0% 0%',
+  ease: Power4.easeOut },
+0.005, '-=0.3');
+
+var Gtl = new TimelineMax();
+Gtl.staggerFrom(letterGDots, 1, {
+  attr: {
+    cy: '-=130',
+    r: 0 },
+
+  //ease:Elastic.easeOut.config(0.9, 0.27)
+  ease: 'drop' },
+0.05).
+staggerFrom(letterGPaths, 0.6, {
+  drawSVG: '0% 0%',
+  ease: Power4.easeOut },
+0.005, '-=0.3');
+
+var fallTl = new TimelineMax();
+fallTl.staggerTo(letterSDots, 1, {
+  attr: {
+    cy: 393 },
+
+  ease: 'fall' },
+0.07).
+staggerTo(letterVDots, 1, {
+  attr: {
+    cy: 393 },
+
+  ease: 'fall' },
+0.07, '-=' + fallTl.duration()).
+staggerTo(letterGDots, 1, {
+  attr: {
+    cy: 393 },
+
+  ease: 'fall' },
+0.07, '-=' + fallTl.duration());
+
+var baselineTl = new TimelineMax();
+baselineTl.from(baseline, 0.5, {
+  attr: {
+    width: 0 },
+
+  x: 240,
+  fill: '#ededed',
+  ease: Power3.easeInOut });
+
+
+var shineTl = new TimelineMax();
+shineTl.to(shine, 0.5, {
+  x: '-=900' });
+
+
+var outlineMaskTl = new TimelineMax();
+outlineMaskTl.to('.whole', 2, {
+  y: 1400,
+  ease: 'fall' }).
+
+to(baseline, 0.5, {
+  attr: {
+    width: 0 },
+
+  x: 240,
+  fill: '#ededed',
+  ease: Back.easeInOut },
+'-=1.9');
+
+var mainTl = new TimelineMax({ repeat: -1 }).timeScale(0.7);
+
+mainTl.add(Stl, 0);
+mainTl.add(Vtl, 0);
+mainTl.add(Gtl, 0);
+mainTl.add(shineTl, 0.9);
+mainTl.add(fallTl, 2.1);
+mainTl.add(baselineTl, 0.5);
+mainTl.add(outlineMaskTl, 4.5);
+
+//ScrubGSAPTimeline(mainTl);
+//TweenMax.globalTimeScale(0.5)
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

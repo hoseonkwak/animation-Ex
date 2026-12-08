@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="en"><head><script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/gsap-3.15.0/gsap.min.js"></script><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/"><!-- Source and license: /runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Circle Packed Particles (GSAP3 + PixiJS v5)</title>
+
+    <link rel="canonical" href="https://codepen.io/ste-vg/pen/dybByMm">
+  
+  
+  
+  
+<style>
+:root {
+  --width: 600;
+  --height: 500;
+  --background: #87CE01;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  color: white;
+  font-family: sans-serif;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--background);
+  position: relative;
+}
+
+#container canvas {
+  width: calc(var(--width) * 1px);
+  height: calc(var(--height) * 1px);
+}
+
+.gsap-3-logo {
+  width: 100px;
+  position: fixed;
+  bottom: 8px;
+  right: 60px;
+  z-index: 100;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div id="container">Loading</div>
+<a href="greensock.com"><img class="gsap-3-logo" src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/gsap-3-logo.svg" width="150"></a>
+  
+<script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/gsap-3.15.0/MotionPathPlugin.min.js"></script>
+<script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/gsap-3.15.0/PixiPlugin.min.js"></script>
+<script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/pixi.js-5.1.6/pixi.min.js"></script><script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/pixi-static-uniforms-5.1.6/unsafe-eval.js"></script>
+<script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__codepen_assets__/c8ef98493860eaa4c3970f6e.js"></script>
+<script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/pixi-filters-2.6.1/pixi-filters.js"></script>
+<script src="/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"></script>
+    <script id="rendered-js">
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;} // set this to true to enable Chris Gannon's timeline scrubber...
+useChrisGannonsScrubber = false;
+
+gsap.registerPlugin(MotionPathPlugin);
+
+class PackedParticles
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  constructor(element, width, height, count = 100)
+  {_defineProperty(this, "particleImages", [{ name: 'particle_dot', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/circle.svg' }, { name: 'particle_hex', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/hexagon.svg' }, { name: 'particle_ring', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/ringData.svg' }, { name: 'particle_hex_ring', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/hexData.svg' }, { name: 'particle_star', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/star.svg' }]);_defineProperty(this, "shapeImages", [{ name: 'shape_G', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/Group-139.svg' }, { name: 'shape_S', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/Group-140.svg' }, { name: 'shape_A', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/Group-141.svg' }, { name: 'shape_P', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/Group-142.svg' }, { name: 'shape_3', url: '/runtime/bulk-01m35vfd2ahawvddvpnk90yt1z/a254b6fa46506b073f46/__responsive_vendors__/authored-pixi-particles/Group-143.svg' }]);
+    this.colors = {
+      background: Utils.hexToNumber(Utils.getVar('--background')) };
+
+    this.app = new PIXI.Application({
+      width: width,
+      height: height,
+      antialias: false,
+      backgroundColor: this.colors.background,
+      resolution: window.devicePixelRatio || 1 });
+
+    this.width = width;
+    this.height = height;
+    this.count = count;
+    this.shapes = [];
+    this.particles = [];
+    this.loader = PIXI.Loader.shared;
+    this.html = element;
+    this.timeline = new gsap.timeline({ repeat: -1 });
+    this.scale = 0.5;
+    if (useChrisGannonsScrubber) ScrubGSAPTimeline(this.timeline);
+    this.resources = null;
+    this.loadImages();
+  }
+
+  setResources(resources)
+  {
+    this.resources = resources;
+    console.log(this.resources);
+    this.createApp();
+  }
+
+  loadImages()
+  {
+    [...new Set(this.particleImages), ...new Set(this.shapeImages)].forEach(item => this.loader.add(item.name, item.url));
+    this.loader.load((loader, loaded) => this.setResources(loaded));
+  }
+
+  createApp()
+  {
+    this.container = new PIXI.Container();
+    this.app.stage.addChild(this.container);
+
+    let background = new PIXI.Graphics();
+    background.drawRect(0, 0, this.width, this.height);
+    background.endFill();
+    background.alpha = 0;
+    this.container.addChild(background);
+
+    this.container.filters = [
+    new PIXI.filters.AdvancedBloomFilter(0.85)];
+
+    this.prepareShapeTemplates();
+  }
+
+  prepareShapeTemplates()
+  {
+    this.shapes = this.shapeImages.map((shape) =>
+    {
+      const texture = this.resources[shape.name].texture;
+      const shapeTemplate = new Shape(new PIXI.Sprite(texture), this.app.renderer.plugins.extract, 0.02, 0.03);
+      shapeTemplate.pack(this.count);
+      return shapeTemplate;
+    });
+
+    this.addParticles();
+  }
+
+  addParticles()
+  {
+    if (this.shapes.length > 0)
+    {
+      for (let i = 0; i < this.count; i++)
+      {
+        let particleShape = this.particleImages[Math.floor(Math.random() * this.particleImages.length)];
+        let sprite = new PIXI.Sprite(this.resources[particleShape.name].texture);
+
+        sprite.x = this.width / 4 + Math.random() * (this.width / 2);
+        sprite.y = this.height / 4 + Math.random() * (this.height / 2);
+        sprite.scale.set(0);
+        sprite.anchor.set(0.5);
+        sprite.i = i;
+        sprite.rotateSpeed = 0.1 + Math.random() * 0.3;
+        this.container.addChild(sprite);
+        this.particles.push(sprite);
+        this.startTwinkle(sprite);
+      }
+
+      this.setupAnimation();
+      this.tick();
+    }
+  }
+
+  tick()
+  {
+    this.particles.map(p => p.angle += p.rotateSpeed);
+    requestAnimationFrame(() => this.tick());
+  }
+
+  startTwinkle(particle)
+  {
+    gsap.to(particle, {
+      duration: Math.random(),
+      alpha: 0.25 + Math.random() * 0.75,
+      onComplete: () => this.startTwinkle(particle) });
+
+  }
+
+  addToTimeline(particle, shape, offset, count)
+  {
+    const c = shape && shape.circles ? shape.circles[particle.i] : null;
+    const x = c ? offset.x + c.x * (this.width * this.scale) : Math.random() * this.width;
+    const y = c ? offset.y + c.y * (this.width * this.scale) : Math.random() * this.height;
+    const grad = c ? (c.x + c.y) * 0.3 : 0;
+    const angle = Math.random() * 90 - 45;
+    const scale = c ? c.radius * (this.width / shape.width * 15 * this.scale) : 0;
+    const time = grad + 0.8;
+    const delay = grad;
+    const opacity = 1;
+
+    this.timeline.to(particle.position, {
+      duration: time,
+      delay: delay,
+      motionPath: {
+        path: shape ? [
+        { x: this.width / 5 + Math.random() * (this.width * grad),
+          y: this.width / 5 + Math.random() * (this.height * grad) },
+
+        { x: this.width / 2 + Math.random() * (this.width / 4) - 80,
+          y: 80 + Math.random() * (this.height / 4) },
+
+        { x: x,
+          y: y }] :
+        [{ x: x, y: y }],
+        curviness: 2 },
+
+      ease: 'power3.inOut' },
+    count);
+
+    this.timeline.to(particle.scale, {
+      duration: time,
+      delay: delay,
+      x: scale,
+      y: scale,
+      ease: 'power3.inOut' },
+    count);
+  }
+
+  setupAnimation()
+  {
+    const offset = {
+      x: (this.width - this.width * this.scale) * 0.5,
+      y: (this.height - this.width * this.scale) * 0.5 };
+
+
+    this.particles.map((p, i) =>
+    {
+      let count = 0;
+      this.shapes.map((shape) =>
+      {
+        this.addToTimeline(p, shape, offset, count);
+        count += 2;
+      });
+      this.addToTimeline(p, null, offset, count);
+    });
+
+    this.html.innerHTML = "";
+    this.html.appendChild(this.app.view);
+  }}
+
+
+class Shape
+{
+  constructor(sprite, extractor, radius, radiusVariance)
+  {
+    this.circles = [];
+    this.availablePoints = [];
+    this.width = sprite.width;
+    this.height = sprite.height;
+    this.radius = radius;
+    this.radiusVariance = radiusVariance;
+    this.getAvailable(extractor.pixels(sprite));
+  }
+
+  getAvailable(points)
+  {
+    let x = 0;
+    let y = 0;
+
+    for (let i = 0; i < points.length; i += 4)
+    {
+      let pixel = points.slice(i, i + 4);
+      let sum = pixel[0] + pixel[1] + points[2];
+      if (sum > 0) this.availablePoints.push({ x: x / this.width * 1, y: y / this.height * 1 });
+      x++;
+
+      if (x >= this.width) {
+        x = 0;
+        y++;
+      }
+    }
+
+    this.shuffleArray(this.availablePoints);
+  }
+
+  getDistance(x1, y1, x2, y2) {return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));}
+
+  shuffleArray(array)
+  {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  isOverlapping(newCircle, gap = 0)
+  {
+    for (let i = 0; i < this.circles.length; i++)
+    {
+
+      const existingCircle = this.circles[i];
+      const distance = this.getDistance(newCircle.x, newCircle.y, existingCircle.x, existingCircle.y);
+      const bothRadius = newCircle.radius + existingCircle.radius + gap;
+      if (distance < bothRadius) return true;
+    }
+
+    return false;
+  }
+
+  pack(count)
+  {
+    this.circles = [];
+    let attempts = 0;
+    let p = 0;
+    while (this.circles.length < count)
+    {
+      if (attempts > 100 || p >= this.availablePoints.length)
+      {
+        this.circles.push(null);
+      } else
+
+      {
+        let point = this.availablePoints[p];
+        let circle = new Circle(point.x, point.y, this.radius, this.radiusVariance);
+        if (!this.isOverlapping(circle, 0.003))
+        {
+
+          if (circle) while (circle.isGrowing)
+          {
+            circle.grow();
+            if (circle.isGrowing && this.isOverlapping(circle)) circle.isGrowing = false;
+          }
+          this.circles.push(circle);
+          attempts = 0;
+        } else
+
+        {
+          attempts++;
+        }
+      }
+      p++;
+    }
+
+  }}
+
+
+class Circle
+{
+  constructor(x, y, maxRadius = 0.02, maxRadiusVariance = 0.03)
+  {
+    this.x = x;
+    this.y = y;
+    this.radius = 0;
+    this.growSpeed = 0.001;
+    this.maxRadius = maxRadius + Math.random() * maxRadiusVariance;
+    this.isGrowing = true;
+  }
+
+  grow()
+  {
+    if (this.isGrowing)
+    {
+      this.radius += this.growSpeed;
+      if (this.radius >= this.maxRadius) this.isGrowing = false;
+    }
+  }}
+
+
+class Utils
+{
+
+
+
+
+
+
+
+
+  static hexToNumber(hexString)
+  {
+    hexString = hexString.trim();
+    while (hexString.charAt(0) === '#') hexString = hexString.substr(1);
+    return Number('0x' + hexString);
+  }}_defineProperty(Utils, "getVar", (name, node = document.documentElement) => {let str = getComputedStyle(node).getPropertyValue(name);let num = Number(str);if (isNaN(num)) return str;return num;});
+
+
+const width = Utils.getVar('--width');
+const height = Utils.getVar('--height');
+
+let pp = new PackedParticles(document.getElementById('container'), width, height, 500);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

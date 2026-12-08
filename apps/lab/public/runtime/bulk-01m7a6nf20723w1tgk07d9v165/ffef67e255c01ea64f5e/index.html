@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}body{margin:0}</style><base href="/runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/"><!-- Source and license: /runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>A split screen gallery</title>
+
+    <link rel="canonical" href="https://codepen.io/eduardoboucas/pen/qdaOWv">
+  
+  
+  
+  
+<style>
+.slide {
+  position: fixed;
+  width: 50%;
+  height: 100%;
+  float: left;
+  overflow: hidden;
+  background-color: #ddd;
+}
+.slide:nth-of-type(even) {
+  right: 0;
+}
+.slide:nth-of-type(odd) {
+  left: 0;
+}
+
+.slide--text {
+  background-color: white;
+  padding: 30px;
+  color: black;
+  font-family: "Fjalla One", sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.slide__inner {
+  height: 100%;
+  border: 2px dashed black;
+  padding: 20% 5% 5% 5%;
+  font-size: 2em;
+}
+
+.slide--locked,
+.slide--sticky {
+  position: fixed !important;
+  top: 0 !important;
+}
+
+.slide--scrolling {
+  position: absolute;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+}
+
+img {
+  width: 100%;
+}
+
+.demo-instructions {
+  font-size: 0.5em;
+}
+
+.demo-arrow {
+  position: relative;
+  animation: demo-arrow 0.4s ease-in-out infinite alternate;
+}
+
+a {
+  color: inherit;
+}
+
+@keyframes demo-arrow {
+  0% {
+    top: 0;
+  }
+  100% {
+    top: 10px;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body,input,button,.info,.title,.author,.body{font-family:Arial,system-ui,sans-serif} .slide__inner{font-size:clamp(14px,2.5vw,32px);overflow-wrap:anywhere} .slide img{width:100%;height:100%;object-fit:cover;object-position:center}</style></head>
+
+<body translate="no">
+  <article id="slide-0" class="slide slide--locked">
+  <img src="/runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/__sample_visual_images__/3eff885583f678e117f5.svg">
+</article>
+<article id="slide-1" class="slide slide--text slide--locked">
+  <div class="slide__inner">
+    <p>A Split screen gallery</p>
+    <p class="demo-arrow">↓</p>
+    <p class="demo-instructions">Scroll down</p>
+  </div>
+</article>
+<article id="slide-2" class="slide slide--scrolling slide--text">
+  <div class="slide__inner">
+    <p>It's a nice way to tell a story. Works as an image gallery as well.</p>
+  </div>
+</article>
+<article id="slide-3" class="slide">
+  <img src="/runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/__sample_visual_images__/ebfb9086b800139d300e.svg">
+</article>
+<article id="slide-4" class="slide">
+  <img src="/runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/__sample_visual_images__/d90194fff5bef50a4c34.svg">
+</article>
+<article id="slide-5" class="slide slide--text">
+  <div class="slide__inner">
+    <p>Doesn't work on iOS because it uses fixed positioning. Fallback is necessary.</p>
+  </div>
+</article>
+<article id="slide-6" class="slide">
+  <img src="/runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/__sample_visual_images__/24ffc6ad6f3f51f4977b.svg">
+</article>
+<article id="slide-7" class="slide slide--text">
+  <div class="slide__inner">
+    <p>But that's life, isn't it?</p>
+    <p class="demo-instructions">The end.</p>
+  </div>
+</article>
+  <script src="/runtime/bulk-01m7a6nf20723w1tgk07d9v165/ffef67e255c01ea64f5e/__local_visual_dependencies__/jquery-2.1.3-8626d7a5c9.js"></script>
+    <script id="rendered-js">
+var windowHeight = $(window).height();
+var $slides = $('.slide');
+
+function init() {
+  $('body').css('height', $slides.length * 100 + '%');
+
+  $slides.each(function (index) {
+    $(this).css({
+      'z-index': index,
+      'top': index * 100 + '%' });
+
+  });
+
+  var $scrollingSlide = $('.slide--scrolling').last();
+  var scrollingSlideIndex = $('.slide').index($scrollingSlide);
+  $(window).scrollTop((scrollingSlideIndex - 1) * windowHeight);
+}
+
+function adjustPositions() {
+  var scrollPosition = $(window).scrollTop();
+  var scrollingSlide = Math.floor(scrollPosition / windowHeight) + 1;
+  var $scrollingSlide = $('#slide-' + scrollingSlide);
+  $scrollingSlide.prevAll('.slide').removeClass('slide--scrolling').addClass('slide--locked');
+  $scrollingSlide.removeClass('slide--locked').addClass('slide--scrolling');
+  $scrollingSlide.nextAll('.slide').removeClass('slide--locked').removeClass('slide--scrolling');
+}
+
+$(document).ready(function () {
+  init();
+});
+
+$(window).scroll(function () {
+  adjustPositions();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

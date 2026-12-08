@@ -1,3 +1,6 @@
+import { assertHumanPortraitBindings } from './validate-authored-human-portraits-v26.mjs'
+import { assertReconstructionPlanInputs } from './reconstruction-plan-contracts.mjs'
+import { prepareOfflineControlsV65 } from './offline-controls-v65.mjs'
 import { prepareOfflineControlsV60 } from './offline-controls-v60.mjs'
 import { prepareOfflineControlsV55 } from './offline-controls-v55.mjs'
 import { reconstructionOrigins } from './reconstruction-network-policy.mjs'
@@ -113,6 +116,7 @@ const reconstructions = reconstructionMode
       ),
     ).items
   : []
+assertReconstructionPlanInputs(reconstructions)
 const layoutModuleHash = reconstructionMode
   ? hash(
       (await readFile(path.join(root, 'scripts/reconstruction-layout.mjs'), 'utf8')).replaceAll(
@@ -193,6 +197,7 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV46 ||
     reconstruction?.offlineControlsRepairV55 ||
     reconstruction?.offlineControlsRepairV60 ||
+    reconstruction?.offlineControlsRepairV65 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -796,6 +801,8 @@ if (reconstructionMode) {
     'SCENE3',
     'INTERFACE3',
     'OFFICIAL8',
+    'OFFICIAL_TIMED3',
+    'NATIVE_TEXT2',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(
@@ -867,6 +874,14 @@ if (reconstructionMode) {
       plans: reconstructions.filter((p) => p.offlineControlsRepairV60),
     }),
   )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV65({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV65),
+    }),
+  )
   const responsiveSecond = JSON.parse(
     await readFile(
       path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_V3_SECOND_REPAIRS.json'),
@@ -881,6 +896,23 @@ if (reconstructionMode) {
       repairPlan: responsiveSecond,
     }),
   )
+  const portraitRepairSlugs = new Set()
+  for (const version of [26, 27, 29]) {
+    const portraitPlan = JSON.parse(
+      await readFile(
+        path.join(
+          root,
+          '../../docs/evidence/SELF_HOSTED_EXISTING_VISUALS_LOCAL_V' + version + '_PLAN.json',
+        ),
+        'utf8',
+      ),
+    )
+    for (const item of portraitPlan.items) portraitRepairSlugs.add(item.slug)
+  }
+  const portraitRepairs = reconstructions.filter((item) => portraitRepairSlugs.has(item.slug))
+  if (portraitRepairs.length !== portraitRepairSlugs.size)
+    throw Error('HUMAN_PORTRAIT_PLAN_MISSING')
+  await assertHumanPortraitBindings({ root, items: portraitRepairs })
   Object.assign(
     candidates,
     await prepareLocalExistingVisualsV3({
@@ -1005,6 +1037,12 @@ if (reconstructionMode) {
     'SELF_HOSTED_LEGACY_RESPONSIVE_FIRST6_REPAIRS.json',
     'SELF_HOSTED_LEGACY_RESPONSIVE_SECOND4_REPAIRS.json',
     'SELF_HOSTED_LEGACY_RESPONSIVE_GALLERY1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_CSS_GALLERY3_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_CONTEXT_IMAGES_FINAL3_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_THREE_FLOATING1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_OFFICIAL_FONTS2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_PIXI_STATIC7_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_NATIVE_CSS3_REPAIRS.json',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(path.join(root, '../../docs/evidence', file), 'utf8'),
@@ -1207,5 +1245,5 @@ if (process.argv[2] === 'serve') {
     console.log('published snapshot', item.title, item.hashes.length)
   }
   if (!Object.keys(catalog).length) throw new Error('NO_RELEASE_READY_SNAPSHOTS')
-  await writeFile(path.join(root, outputCatalog), JSON.stringify(catalog, null, 2) + '\n')
+  await atomicJson(path.join(root, outputCatalog), catalog)
 } else console.log('Prepared', Object.keys(candidates).length, 'snapshots. Use serve or publish.')

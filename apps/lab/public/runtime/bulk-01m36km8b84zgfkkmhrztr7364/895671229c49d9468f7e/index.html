@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">*,*:before,*:after{box-sizing:border-box}body{margin:0}</style><base href="/runtime/bulk-01m36km8b84zgfkkmhrztr7364/895671229c49d9468f7e/"><!-- Source and license: /runtime/bulk-01m36km8b84zgfkkmhrztr7364/895671229c49d9468f7e/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mouse movement demo - GSAP - easing</title>
+
+    <link rel="canonical" href="https://codepen.io/cassie-codes/pen/rNxYpzO">
+  
+  
+  
+  
+<style>
+
+
+:root {
+	--mouse-x: 0;
+	--mouse-y: 0;
+}
+
+body {
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #6fdcbf;
+	font-family: "Signika", sans-serif;
+	overflow: hidden;
+}
+
+.pointer {
+	position: relative;
+	text-align: center;
+}
+
+.pointer img {
+	width: 100px;
+	display: block;
+	margin: 0 auto;
+}
+
+.screen-log {
+	position: absolute;
+	bottom: -3rem;
+	width: 300%;
+	left: -100%;
+	padding-top: 1rem;
+	text-align: center;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} .screen-log{width:max-content;max-width:calc(100vw - 32px);left:50%;transform:translateX(-50%);font-size:clamp(12px,2.5vw,16px)}</style></head>
+
+<body translate="no">
+  <div class="pointer">
+	<img src="/runtime/bulk-01m36km8b84zgfkkmhrztr7364/895671229c49d9468f7e/__sample_visual_images__/1e267b286ac37c245bc7.svg">
+	<p class="screen-log">transform: translate(0,0)</p>
+</div>
+  <script src="/runtime/bulk-01m36km8b84zgfkkmhrztr7364/895671229c49d9468f7e/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+(function () {
+  const safeToAnimate = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  if (!safeToAnimate) return;
+
+  // Get the elements that we need
+  const pointer = document.querySelector('.pointer');
+  const screenLog = document.querySelector('.screen-log');
+
+  let xPosition;
+  let yPosition;
+
+  let storedXPosition;
+  let storedYPosition;
+
+  // Set up our coordinate mapping with GSAP utils!
+  let mapWidth;
+  let mapHeight;
+  function setMaps() {
+    mapWidth = gsap.utils.mapRange(0, innerWidth, -50, 50);
+    mapHeight = gsap.utils.mapRange(0, innerHeight, -50, 50);
+  }
+  window.addEventListener('resize', setMaps);
+  setMaps();
+
+
+  function movePointer() {
+    // only recalculating if the value changes
+    if (storedXPosition === xPosition && storedYPosition === yPosition) return;
+
+    if (xPosition && yPosition) {
+      screenLog.innerText = `transform: translate(${Math.round(xPosition)}%, ${Math.round(yPosition)}%)`;
+    }
+
+    gsap.to(pointer, {
+      xPercent: xPosition,
+      yPercent: yPosition,
+      ease: 'none'
+      // ease: 'power4.out',
+      // ease: 'power4.in'
+    });
+
+    // update the stored positions with the current positions
+    storedXPosition = xPosition;
+    storedYPosition = yPosition;
+  }
+  // gsap's RAF, falls back to set timeout
+  gsap.ticker.add(movePointer);
+
+  // updating the mouse coordinates
+  function updateMouseCoords(event) {
+    xPosition = mapWidth(event.clientX);
+    yPosition = mapHeight(event.clientY);
+  }
+  window.addEventListener("mousemove", updateMouseCoords);
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

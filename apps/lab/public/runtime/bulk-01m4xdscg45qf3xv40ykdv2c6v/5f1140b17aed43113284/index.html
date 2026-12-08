@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdscg45qf3xv40ykdv2c6v/5f1140b17aed43113284/"><!-- Source and license: /runtime/bulk-01m4xdscg45qf3xv40ykdv2c6v/5f1140b17aed43113284/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mitosys Canvas</title>
+
+    <link rel="canonical" href="https://codepen.io/supah/pen/BqREob">
+  
+  
+
+  
+  
+<style>
+html,
+body {
+  margin: 0;
+  background: #000;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body:before,
+body:after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%);
+  transform-origin: 0 0;
+  mix-blend-mode: hard-light;
+  background: linear-gradient(45deg, #e10000, #40ab00);
+}
+
+body:after {
+  z-index: 2;
+  content: "MITOSYS";
+  font-family: "Montserrat", sans-serif;
+  mix-blend-mode: soft-light;
+  background: none;
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: 10vw;
+  top: 50%;
+  left: calc(50% + 5vw);
+  transform: translateX(-50%);
+  height: auto;
+}
+@media (max-width: 575px) {
+  body:after {
+    font-size: 12px;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}canvas{display:block;max-width:100%}body::after{width:90vw;left:50%;font-family:system-ui,sans-serif}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <!--
+
+Check the SVG project on 
+https://codepen.io/supah/pen/oaEZqg
+
+Follow me on
+Dribbble: https://dribbble.com/supahfunk
+Twitter: https://twitter.com/supahfunk
+Codepen: https://codepen.io/supah/
+
+-->
+<canvas id="mitosys"></canvas>
+  
+    <script id="rendered-js">
+/*--------------------
+Settings
+--------------------*/
+let canvas = document.getElementById('mitosys'),
+ctx = canvas.getContext('2d'),
+winW = canvas.width = window.innerWidth,
+winH = canvas.height = window.innerHeight,
+ticker = 0,
+Balls = [],
+maxBalls = 10,
+easing = 1 / 10;
+
+
+/*--------------------
+Balls
+--------------------*/
+class Ball {
+  constructor(options) {
+
+    Object.assign(this, options);
+
+    this.r = 100 + Math.random() * 100;
+    this.pos = {
+      x: Math.random() * winW,
+      y: Math.random() * winH };
+
+    this.direction = {
+      x: -1 + Math.random() * 2,
+      y: -1 + Math.random() * 2 };
+
+    this.activePos = {
+      x: this.pos.x,
+      y: this.pos.y };
+
+  }
+
+  draw() {
+    this.color = gradientBg(this.activePos.x, this.activePos.y, this.r);
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.activePos.x, this.activePos.y, this.r, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  update() {
+    let dx = mouse.x - this.activePos.x,
+    dy = mouse.y - this.activePos.y;
+
+    this.activePos.x += this.direction.x;
+    this.activePos.y += this.direction.y;
+
+    if (this.activePos.x < 0 || this.activePos.x > winW) {
+      this.direction.x *= -1;
+    }
+    if (this.activePos.y < 0 || this.activePos.y > winH) {
+      this.direction.y *= -1;
+    }
+  }}
+
+
+
+/*--------------------
+Gradient BG
+--------------------*/
+const gradientBg = (x, y, r) => {
+  bg = ctx.createRadialGradient(x - r / 3, y - r / 7, 0, x, y, r);
+  bg.addColorStop(0, '#fff');
+  bg.addColorStop(.95, '#000');
+  return bg;
+};
+
+
+/*--------------------
+Distance
+--------------------*/
+const dist = (p1, p2) => {
+  const dx = p2.x - p1.x;
+  const dy = p2.y - p1.y;
+  return Math.sqrt(dx * dx + dy * dy);
+};
+
+
+/*--------------------
+Get Mouse
+--------------------*/
+let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, dir: '' };
+const getMouse = e => {
+  mouse = {
+    x: e.clientX || e.pageX || e.touches[0].pageX || 0,
+    y: e.clientY || e.pageX || e.touches[0].pageY || 0,
+    dir: getMouse.x > e.clientX ? 'left' : 'right' };
+
+};
+['mousemove', 'touchstart', 'touchmove'].forEach(e => {
+  window.addEventListener(e, getMouse);
+});
+
+
+/*--------------------
+Init
+--------------------*/
+const init = () => {
+  console.clear();
+  winW = canvas.width = window.innerWidth;
+  winH = canvas.height = window.innerHeight;
+  ctx.globalCompositeOperation = "lighten";
+
+  Balls = [];
+  for (let i = 0; i < maxBalls; i++) {
+    Balls.push(new Ball());
+  }
+};
+init();
+
+
+/*--------------------
+Animate
+--------------------*/
+const animate = () => {
+  ticker += .1;
+  ctx.clearRect(0, 0, winW, winH);
+  window.requestAnimationFrame(animate);
+  Balls.forEach(ball => {
+    ball.update();
+    ball.draw();
+  });
+};
+animate();
+
+
+/*--------------------
+Resize
+--------------------*/
+window.addEventListener('resize', () => {
+  init();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

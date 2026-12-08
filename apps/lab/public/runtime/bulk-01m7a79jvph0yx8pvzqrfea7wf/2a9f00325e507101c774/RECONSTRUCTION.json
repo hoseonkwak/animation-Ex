@@ -1,0 +1,88 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/wallaceerick/pen/ojtal",
+  "sourceSignature": "68d340a8d6e23f97a7067a473474cb0538a6abb9c85aebf9a1c88096572bfa35",
+  "plan": {
+    "slug": "bulk-01m7a79jvph0yx8pvzqrfea7wf",
+    "title": "Pure CSS Accordion Tabs",
+    "kind": "adapted-original",
+    "bundle": "controls-offline-61",
+    "sourceSignature": "68d340a8d6e23f97a7067a473474cb0538a6abb9c85aebf9a1c88096572bfa35",
+    "sourceCanonicalUrl": "https://codepen.io/wallaceerick/pen/ojtal",
+    "baseVersion": "17a32fceca51fbec225a",
+    "baseArtifactSha256": "14eb1f605e07ab46209b70a7351d365d14338acd68707f0ab6f5d037bc385ad7",
+    "referenceStatus": "not-verified",
+    "label": "재구성 예제",
+    "notice": "원래 CSS 라디오 선택·전환을 보존하고 키보드·ARIA 표시와 반응형 배치를 보완했습니다. 추가 지원 코드를 원본 기능으로 주장하거나 원본 시각 동등성으로 집계하지 않습니다.",
+    "basis": "원본 2radio CSS sibling panel전환 유지. 원래잘못된aria-controls/labelledby/selected를실제panelID·checked에맞춤·새키보드ARIA 지원 명시",
+    "offlineControlsRepairV46": {
+      "strategy": "offline-controls-v46",
+      "sourceGuard": ".tabs [id",
+      "moduleSha256": "6b25669a66176f2adfccf3d3c535ea3db24e316048f9dd18a4361cf3c6297e4c",
+      "moduleHashNormalization": "LF",
+      "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+      "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+      "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+      "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+      "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+      "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+      "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+      "dependencyBindings": [],
+      "preserveResourcePaths": [],
+      "sampleVisualImages": [],
+      "geometrySelectors": [
+        "h1",
+        ".tabs label",
+        ".tab-content[aria-hidden=false]"
+      ],
+      "layoutCss": "body{margin:0;padding:20px}h1{float:none;font-size:clamp(26px,5vw,40px);margin:20px 0 32px}.tabs{width:100%;max-width:650px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.tabs li{display:contents;float:none}.tabs label{font-size:16px;padding-left:10px;padding-right:10px}.tabs li:nth-child(1)>label{grid-column:1;grid-row:1}.tabs li:nth-child(2)>label{grid-column:2;grid-row:1}.tabs .tab-content{position:relative;top:0;grid-column:1/-1;grid-row:2;overflow:visible;padding:20px;font-size:16px}.link{margin:22px 0!important}",
+      "externalExecutionDependencies": false,
+      "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+      "originalControllerSha256": "8334da34dcef04476de0878985931460067e53da56914b523ab7ccbe87760afd",
+      "exactControllerRepairs": [
+        {
+          "before": "\n  window.console = window.console || function(t) {};\n",
+          "after": "\n  window.console = window.console || function(t) {};\n\ndocument.addEventListener(\"DOMContentLoaded\",function(){(function nativeRadioSupport(scopeSelector,mode,defaultId){const scope=document.querySelector(scopeSelector),inputs=[...scope.querySelectorAll('input[type=radio]')],labels=inputs.map(input=>scope.querySelector('label[for=\"'+input.id+'\"]')),panels=[...scope.querySelectorAll('.tab-content')];if(inputs.length!==labels.length||labels.some(l=>!l))throw Error('NATIVE_RADIO_SOURCE_STRUCTURE_CHANGED');if(defaultId)document.getElementById(defaultId).checked=true;const sync=()=>{const selected=Math.max(0,inputs.findIndex(input=>input.checked));inputs.forEach((input,i)=>{const label=labels[i];label.id='native-label-'+input.id;label.setAttribute('tabindex',i===selected?'0':'-1');label.setAttribute('role',mode==='tabs'?'tab':'button');label.setAttribute(mode==='tabs'?'aria-selected':mode==='accordion'?'aria-expanded':'aria-pressed',String(input.checked));if(mode==='tabs'){const panel=panels[i];label.setAttribute('aria-controls',panel.id);panel.setAttribute('aria-labelledby',label.id);panel.setAttribute('aria-hidden',String(!input.checked))}})};inputs.forEach((input,i)=>{input.addEventListener('change',sync);labels[i].addEventListener('keydown',event=>{if(event.target!==labels[i])return;let next=i;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(i+1)%inputs.length;else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(i-1+inputs.length)%inputs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=inputs.length-1;else if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();inputs[next].click();sync();labels[next].focus()})});sync();const note=document.createElement('p');note.textContent='원래 CSS 선택 동작을 유지하고 키보드·접근성 표시를 보완했습니다.';note.style.cssText='position:fixed;left:12px;bottom:4px;max-width:calc(100% - 24px);z-index:30;font:10px/1.4 system-ui;color:#324155;background:#ffffffe8;padding:3px 6px;margin:0;box-sizing:border-box;pointer-events:none';document.body.append(note)})(\".tabs\",\"tabs\",null)});\n",
+          "expectedMatches": 1
+        }
+      ],
+      "exactMarkupRepairs": [
+        {
+          "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js\"></script>",
+          "after": "",
+          "expectedMatches": 1
+        }
+      ]
+    }
+  },
+  "observations": {
+    "removedScripts": [],
+    "removedStyles": [],
+    "sampleResources": [],
+    "protectedLocalResources": 0,
+    "materialIcons": false,
+    "sampleCubeFaces": false,
+    "sampleMaskIcons": false,
+    "removedInlineScripts": [],
+    "emptyLinkNavigationDisabled": true,
+    "localVendors": [],
+    "unusedJQueryRemoved": false,
+    "foundationSymbols": false,
+    "sampleProfileImage": false,
+    "sampleAttributionIcon": false,
+    "preservedDataOrLocalImages": 0,
+    "removedAncillaryCalls": [],
+    "nativeIonSymbols": false,
+    "sampleRadialIcons": false,
+    "sampleInlineImages": 0,
+    "correctCharacterFilter": false,
+    "officialGsapVersion": null,
+    "removedTrialAssetPaths": [],
+    "anticipateToBackEase": false,
+    "sampleCheckmark": false,
+    "independentlyAuthoredImages": []
+  },
+  "externalExecutionDependencies": false
+}

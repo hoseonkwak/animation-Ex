@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-08T17:47:23.985Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m36kpxz0gr9cydnrpnw4xqr5",
+      "title": "[Mouse] 마우스를 따라다니는 펜더의 눈",
+      "kind": "adapted-original",
+      "sourceSignature": "de7f2aa5cbd70684d9da45733df92598d15031ebb635c74ac5b829d97d130af2",
+      "baseVersion": "d9e537eb61c23963a974",
+      "baseArtifactSha256": "dd5159d24e3f7a852a1d41779775490e1dbcd316429057dd185b4e4d3d04752d",
+      "sourceCanonicalUrl": "https://codepen.io/dazulu/pen/Oapowz",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 SVG 팬더/8색 음계키/포인터 시선·귀·얼굴/노래할 때 입 움직임과 Tone.Synth/Gain 코드를 보존한 재구성 예제이며 원본 실행 화면 동일성은 미검증입니다. 공식 MIT Tone13.3.11 원문/전문 라이선스를 저장하고 브라우저 Worker를 허용하지 않는 기존 sandbox를 유지하기 위해 공식 지원 clockSource 기본값1곳만 worker→timeout으로 바꾼 별도 파일을 사용합니다(원본 파일 보존/변경SHA·근거 기록). 원래 sing 함수에 AudioContext.resume을 추가해 native 클릭 후 소리를 켭니다. 소셜 외부 SVG는 샘플 공유 화살표로 바꿉니다.",
+      "existingVisualRepair": {
+        "method": "source-syntax-repair-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "const sing = note => {",
+            "after": "const sing = note => {\n  Tone.context.resume();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<img class=\"twitter__icon\" src=\"https://s3-us-west-2.amazonaws.com/s.cdpn.io/62105/twitter.svg\">",
+            "after": "<span aria-hidden=\"true\">↗</span>",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/reset-2.0.min.css"
+          ],
+          "vendors": [
+            {
+              "packageName": "tone",
+              "version": "13.3.11",
+              "file": "content/reconstruction-dependencies/tone-13.3.11-visuals-v21/Tone.timeout.js",
+              "licenseFile": "content/reconstruction-dependencies/tone-13.3.11-visuals-v21/LICENSE.md",
+              "sha256": "018a473528a5c449c28960a0bfd394ae3c65e27c670d8b2d07e1bc3b7ebfe34a",
+              "licenseSha256": "4f2836af2f6d0d8eec1fe41d0faa23a81ebaa57f9489065d3d5b0f5abff6cd3c",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/tone/13.3.11/Tone.min.js",
+              "evidenceUrl": "https://registry.npmjs.org/tone/13.3.11"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "*,*:before,*:after{box-sizing:border-box}body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "toneClockAdaptation": {
+        "file": "Tone.timeout.js",
+        "sha256": "018a473528a5c449c28960a0bfd394ae3c65e27c670d8b2d07e1bc3b7ebfe34a",
+        "originalSha256": "d3a368cf5cfbc35f9044784796676f0150cb0ed5dab67ac2d424727292ca989f",
+        "exactReplacement": {
+          "before": "t.Context.defaults={clockSource:\"worker\"",
+          "after": "t.Context.defaults={clockSource:\"timeout\"",
+          "count": 1
+        },
+        "basis": "Official Context clockSource API supports timeout fallback; retain current CSP without Worker/blob permission changes."
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-08T17:49:21.999Z"
+}

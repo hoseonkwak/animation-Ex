@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m3n45pj0tzza08wda4rsv9d1/34eee31b5ad4696b2276/"><!-- Source and license: /runtime/bulk-01m3n45pj0tzza08wda4rsv9d1/34eee31b5ad4696b2276/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>UI Experiment #010</title>
+
+    <link rel="canonical" href="https://codepen.io/sebastianog/pen/QWRWNBK">
+  
+  
+
+  
+
+  
+<style>
+body {
+  background-color: #F7F6F3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.menu-wrapper {
+  --menu-item-height: 36px;
+  --menu-items-nr: 6;
+  --transition-duration: 0.3s;
+  --transition-easing: cubic-bezier(0.645, 0.045, 0.355, 1);
+  position: relative;
+  
+  &::before { /* morphing bg */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #FFF;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px hsla(43, 7%, 20%, 0.08),0px 399px 160px rgba(100, 90, 64, 0.01), 0px 225px 135px rgba(100, 90, 64, 0.04), 0px 100px 100px rgba(100, 90, 64, 0.08), 0px 25px 55px rgba(100, 90, 64, 0.09);
+    height: var(--menu-item-height);
+    transition: var(--transition-duration) var(--transition-easing);
+  }
+  
+  &:focus-within {
+    &::before {
+      inset: -3px;
+      transform: translateY(calc(var(--menu-item-height) * -3));
+      height: calc(9px + var(--menu-item-height) * var(--menu-items-nr));
+    }
+    
+    .search-input {
+      transform: translateY(calc(var(--menu-item-height) * -3));
+    }
+    
+    .menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(calc(var(--menu-item-height) * -3));
+      transition: opacity var(--transition-duration), visibility 0s, transform var(--transition-duration) var(--transition-easing), clip-path var(--transition-duration) var(--transition-easing);
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    }
+  }
+}
+
+.search-input {
+  position: relative;
+  z-index: 2;
+  background: #FFF;
+  height: var(--menu-item-height);
+  width: 274px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 0 0 1px #E4E1D8;
+  transition: var(--transition-duration) var(--transition-easing);
+  
+  &::placeholder {
+     color: #9F9E9B;
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 1.5px #DA4167, 0px 17px 7px rgba(218, 65, 103, 0.01), 0px 10px 6px rgba(218, 65, 103, 0.05), 0px 4px 4px rgba(218, 65, 103, 0.09), 0px 1px 2px rgba(218, 65, 103, 0.1);
+  }
+}
+
+.menu {
+  position: absolute;
+  z-index: 1;
+  list-style: none;
+  width: 274px;
+  margin-top: 3px;
+  opacity: 0;
+  visibility: hidden;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+  transition: opacity var(--transition-duration), visibility 0s var(--transition-duration), transform var(--transition-duration) var(--transition-easing), clip-path var(--transition-duration) var(--transition-easing);
+}
+
+.menu-btn {
+  height: var(--menu-item-height);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  width: 100%;
+  padding: 0 12px 0 9px;
+  border-radius: 9px;
+  user-select: none;
+  
+  &:hover {
+    background: #F6F5F2;
+  }
+  
+  &:focus-visible {
+    outline: none;
+    background: hsla(345, 67%, 55%, 0.1);
+  }
+}
+
+.menu-item {}
+
+.menu-label {
+  color: #373530;
+}
+
+.menu-shortcut {
+  color: #9F9E9B;
+  margin-left: auto;
+}
+
+.icon {
+  height: 24px;
+  width: 24px;
+  display: inline-block;
+  color: inherit;
+  fill: currentColor;
+  line-height: 1;
+  flex-shrink: 0;
+  max-width: initial;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}body{margin:0}.menu-wrapper{width:min(350px,calc(100vw - 32px));max-width:calc(100vw - 32px)}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="menu-wrapper">
+  <input class="search-input" type="search" placeholder="Search actions..." aria-label="Search">
+
+  <menu class="menu">
+    <li class="menu-item">
+      <button class="menu-btn">
+        <canvas class="icon js-riv-canvas" role="img" width="24" height="24"></canvas>
+        
+        <span class="menu-label">Comment</span>
+        
+        <span class="menu-shortcut">⌘+Shift+M</span>
+      </button>
+    </li>
+    
+    <li class="menu-item">
+      <button class="menu-btn">
+        <canvas class="icon js-riv-canvas" role="img" width="24" height="24"></canvas>
+        
+        <span class="menu-label">Ask AI</span>
+        
+        <span class="menu-shortcut">⌘+J</span>
+      </button>
+    </li>
+    
+    <li class="menu-item">
+      <button class="menu-btn">
+        <canvas class="icon js-riv-canvas" role="img" width="24" height="24"></canvas>
+        
+        <span class="menu-label">Delete</span>
+        
+        <span class="menu-shortcut">Del</span>
+      </button>
+    </li>
+    
+    <li class="menu-item">
+      <button class="menu-btn">
+        <canvas class="icon js-riv-canvas" role="img" width="24" height="24"></canvas>
+        
+        <span class="menu-label">Duplicate</span>
+        
+        <span class="menu-shortcut">⌘+D</span>
+      </button>
+    </li>
+    
+    <li class="menu-item">
+      <button class="menu-btn">
+        <canvas class="icon js-riv-canvas" role="img" width="24" height="24"></canvas>
+        
+        <span class="menu-label">Copy link to block</span>
+        
+        <span class="menu-shortcut">⌥+Shift+L</span>
+      </button>
+    </li>
+  </menu>
+</div>
+  
+    <script id="rendered-js">(function renderActionIconsV66() {
+  const shapes = [
+    {
+      kind: 'comment',
+      svg: '<path d="M5 4H19A2 2 0 0 1 21 6V15A2 2 0 0 1 19 17H10L5 21V17H5A2 2 0 0 1 3 15V6A2 2 0 0 1 5 4Z"/><circle class="local-dot" cx="8" cy="10" r="1"/><circle class="local-dot" cx="12" cy="10" r="1"/><circle class="local-dot" cx="16" cy="10" r="1"/>',
+    },
+    {
+      kind: 'ask',
+      svg: '<g class="local-spark"><path d="M12 3L14.7 9.3L21 12L14.7 14.7L12 21L9.3 14.7L3 12L9.3 9.3Z"/></g><path d="M20 2V6M18 4H22"/>',
+    },
+    {
+      kind: 'delete',
+      svg: '<g class="local-lid"><path d="M3 6H21M9 6V3H15V6"/></g><path d="M6 7L7 21H17L18 7M10 10V17M14 10V17"/>',
+    },
+    {
+      kind: 'duplicate',
+      svg: '<rect x="3" y="8" width="12" height="13" rx="2"/><rect class="local-copy" x="8" y="3" width="13" height="13" rx="2"/>',
+    },
+    {
+      kind: 'link',
+      svg: '<g class="local-chain"><path d="M9.5 14.5L14.5 9.5M7.5 16.5L5.5 18.5A4 4 0 0 1 0 13L5 8A4 4 0 0 1 11 8M12.5 7.5L14.5 5.5A4 4 0 0 1 20 11L15 16A4 4 0 0 1 9 16" transform="translate(2 0)"/></g>',
+    },
+  ]
+  const wrapper = document.querySelector('.menu-wrapper'),
+    search = wrapper.querySelector('.search-input'),
+    items = [...wrapper.querySelectorAll('.menu-item')]
+  const style = document.createElement('style')
+  style.textContent =
+    '.menu-wrapper{max-width:calc(100vw - 32px)}.menu-item[hidden]{display:none!important}.local-icon{width:22px!important;height:22px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.local-icon .local-dot{fill:currentColor;stroke:none}.local-icon g,.local-icon rect,.local-icon circle{transform-box:fill-box;transform-origin:center}.menu-btn:is(:hover,:focus-visible,.local-demo-active) .local-comment .local-dot{animation:local-comment-dot .7s infinite}.local-dot:nth-of-type(2){animation-delay:.1s!important}.local-dot:nth-of-type(3){animation-delay:.2s!important}.menu-btn:is(:hover,:focus-visible,.local-demo-active) .local-ask .local-spark{animation:local-spark-turn .9s infinite}.menu-btn:is(:hover,:focus-visible,.local-demo-active) .local-delete .local-lid{transform-origin:20% 100%;animation:local-delete-lid .8s infinite}.menu-btn:is(:hover,:focus-visible,.local-demo-active) .local-duplicate .local-copy{animation:local-copy-shift .8s infinite}.menu-btn:is(:hover,:focus-visible,.local-demo-active) .local-link .local-chain{animation:local-chain-shift .8s infinite}@keyframes local-comment-dot{50%{transform:translateY(-3px)}}@keyframes local-spark-turn{50%{transform:rotate(70deg) scale(.8)}}@keyframes local-delete-lid{50%{transform:translateY(-2px) rotate(-22deg)}}@keyframes local-copy-shift{50%{transform:translate(2px,-2px)}}@keyframes local-chain-shift{50%{transform:translateX(2px) rotate(-8deg)}}.local-action-note{position:fixed;bottom:18px;left:16px;width:calc(100% - 32px);margin:0;text-align:center;font:12px/1.5 system-ui;color:#5b626f}'
+  document.head.append(style)
+  const note = document.createElement('p')
+  note.className = 'local-action-note'
+  note.setAttribute('role', 'status')
+  note.textContent =
+    '직접 그린 SVG 아이콘 데모 · 삭제·AI 요청·복사 등의 실제 작업은 실행하지 않습니다.'
+  document.body.append(note)
+  items.forEach((item, i) => {
+    const canvas = item.querySelector('canvas'),
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('class', 'icon local-icon local-' + shapes[i].kind)
+    svg.setAttribute('data-kind', shapes[i].kind)
+    svg.setAttribute('aria-hidden', 'true')
+    svg.innerHTML = shapes[i].svg
+    canvas.replaceWith(svg)
+    const button = item.querySelector('button')
+    button.type = 'button'
+    button.addEventListener('click', () => {
+      button.classList.add('local-demo-active')
+      setTimeout(() => button.classList.remove('local-demo-active'), 900)
+      note.textContent =
+        item.querySelector('.menu-label').textContent + ' — 아이콘 동작만 확인하는 로컬 예제입니다.'
+    })
+  })
+  const filter = () => {
+    const query = search.value.trim().toLocaleLowerCase()
+    let count = 0
+    items.forEach((item) => {
+      item.hidden = !item
+        .querySelector('.menu-label')
+        .textContent.toLocaleLowerCase()
+        .includes(query)
+      if (!item.hidden) count++
+    })
+    wrapper.style.setProperty('--menu-items-nr', String(count + 1))
+    if (!count) note.textContent = '일치하는 액션이 없습니다.'
+  }
+  search.addEventListener('input', filter)
+  wrapper.addEventListener('focusin', () => search.setAttribute('aria-expanded', 'true'))
+  wrapper.addEventListener('focusout', () =>
+    setTimeout(
+      () => search.setAttribute('aria-expanded', String(wrapper.contains(document.activeElement))),
+      0,
+    ),
+  )
+  wrapper.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      document.activeElement.blur()
+      search.setAttribute('aria-expanded', 'false')
+    } else if (event.target === search && event.key === 'ArrowDown') {
+      event.preventDefault()
+      const visible = items.find((item) => !item.hidden)
+      if (visible) visible.querySelector('button').focus()
+    }
+  })
+  search.setAttribute('aria-expanded', 'false')
+  filter()
+})();</script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

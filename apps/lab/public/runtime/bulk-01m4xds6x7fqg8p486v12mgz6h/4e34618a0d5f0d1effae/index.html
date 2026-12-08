@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xds6x7fqg8p486v12mgz6h/4e34618a0d5f0d1effae/"><!-- Source and license: /runtime/bulk-01m4xds6x7fqg8p486v12mgz6h/4e34618a0d5f0d1effae/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Canvas - Floating Circles</title>
+
+    <link rel="canonical" href="https://codepen.io/daniel-hult/pen/abWvrZw">
+  
+  
+
+  
+  
+<style>
+canvas {
+  height: 100vh;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}canvas{display:block;max-width:100%}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <canvas></canvas>
+  
+    <script id="rendered-js">
+class Circle {
+  constructor({ x = 0, y = 0, radius = 10, ctx, randomSize, color }) {
+    this.ctx = ctx;
+    this.color = color;
+    this.x = x;
+    this.y = y;
+    this.radius = radius;
+    this.randomSize = randomSize;
+    this.angle1 = 0;
+    this.angle2 = 0;
+
+    this.circleStartAngle = 0;
+    this.circleEndAngle = Math.PI * 2;
+    this.counterClockWise = false;
+  }
+
+  update(time, index) {
+    this.angle1 += 0.02;
+    this.angle2 += 0.06;
+
+    this.ctx.beginPath();
+    this.ctx.fillStyle = this.color;
+    this.ctx.arc(
+    this.x + Math.sin(this.angle1 + index) * 3,
+    this.y + Math.sin(this.angle2 + index) * 2,
+    this.radius,
+    this.circleStartAngle,
+    this.circleEndAngle,
+    this.counterClockWise);
+
+    this.ctx.fill();
+    this.ctx.closePath();
+  }}
+
+
+class Canvas {
+  constructor({ canvas }) {
+    this.canvas = canvas;
+    this._initialSetup();
+    this._setCanvasSize();
+    this._createCircles();
+
+    this.render();
+  }
+
+  _initialSetup() {
+    this.time = 0;
+    this.ctx = this.canvas.getContext("2d");
+    this.dpi = devicePixelRatio;
+    this.colors = ["#f72485", "#710ab7", "#3b0ca3", "#4361ee", "#4dc8f0"];
+  }
+
+  _setCanvasSize() {
+    this.canvas.style.width = innerWidth + "px";
+    this.canvas.style.height = innerHeight + "px";
+    this.canvas.width = Math.floor(innerWidth * this.dpi);
+    this.canvas.height = Math.floor(innerHeight * this.dpi);
+    this.ctx.scale(this.dpi, this.dpi);
+  }
+
+  _createCircles() {
+    this.circles = [];
+
+    for (let i = 0; i < 200; i++) {
+      const randomX = Math.random() * innerWidth;
+      const randomY = Math.random() * innerHeight;
+      const randomSize = Math.random() * 20;
+      const randomNumber = 20 + Math.random() * 10;
+      const randomColor = Math.round(
+      Math.random() * this.colors.length - 1);
+
+
+      const circle = new Circle({
+        x: randomX,
+        y: randomY,
+        radius: randomSize,
+        ctx: this.ctx,
+        randomSize: randomNumber,
+        color: this.colors[randomColor] });
+
+      this.circles.push(circle);
+    }
+  }
+
+  render() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.time += 0.05;
+
+    this.circles.forEach((circle, index) => {
+      circle.update(this.time, index);
+    });
+
+    requestAnimationFrame(this.render.bind(this));
+  }}
+
+
+const canvas = new Canvas({
+  canvas: document.querySelector("canvas") });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

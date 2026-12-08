@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,967 |
-| 확보 코드 조정 재구성 | 608 |
+| 확보 코드 조정 재구성 | 676 |
 | 독립 제작 재구성 | 102 |
-| 로컬 공개 패키지 합계 | 2,677 |
-| 미전환 | 332 |
+| 로컬 공개 패키지 합계 | 2,745 |
+| 미전환 | 264 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -289,3 +289,19 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 `bc7d3015` [운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48108994630)는 성공했다. [변경 선별](evidence/SELF_HOSTED_RECONSTRUCTION_DELTA_SELECTION_BC7_2026-12-09.json)은 API/런타임/UI 코드가 기준선과 같고 기존656개 snapshot/아티팩트가 같음을 비교했다. [신규13개 운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_DELTA_BC7_2026-12-09.json)에서 실제API13·파일77·신규2예제의PC/모바일상세/모달4시나리오를 확인했다. 기존656개 파일을 이 실행에서 새로 조회한 것처럼 집계하지 않는다. 가상 DOM으로 아직 화면에 없는 카드에 대한 검증기는 실제스크롤·렌더안정화 뒤 example ID로 클릭하도록 고쳤고 [진단](evidence/SELF_HOSTED_PRODUCTION_UI_SAMPLE_SELECTION_DIAGNOSTIC_2026-12-09.json)을 보존했다. 제품 가상화 코드는 바꾸지 않았다.
 
 다음41개 공통검사 통과로 로컬 재구성710개/활성원본1,967개/합계2,677개, 미전환332개다. 격리31개 중27개는 새 버전의원문제한파일부재·기능4회·공통실행검사를 통과했다. 남은4개는 별도소유작업중이며 공개로 세지 않는다. [반복배경clip검토](evidence/SELF_HOSTED_SCOPED_PATTERN_CLIP_REVIEW_2026-12-09.json)는 실제소스SHA·같은아티팩트·두viewport전환전후범위·컨트롤분리·상호작용자식0을 결합했으며 일반overflow Gate를 완화하지 않았다.
+
+### 교체 31개 재검증과 후속 확장 · 2026-12-09
+
+[교체판31개 로컬 전수 대조](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_RESTORATION_2026-12-09.json)는 기존 버전과 다른 버전·원래canonical유지·실제파일SHA·제한의존성없음·독립반복통과를 확인했다. 원본복구/원본화면비교성공으로 재분류하지 않았다. API/런타임코드가 변하지 않은 [934 변경선별](evidence/SELF_HOSTED_RECONSTRUCTION_DELTA_SELECTION_934_2026-12-09.json)과 [실제41개API·파일345·신규PC/모바일모달4시나리오](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_DELTA_934_2026-12-09.json)를 기록했다. 배포직후첫응답불일치는 [재확인](evidence/SELF_HOSTED_PRODUCTION_ROLLOUT_RECHECK_934_2026-12-09.json)에 원인미확정/후속전체통과로 보존했다.
+
+후속 로컬재구성760개+활성원본1,967개=2,727개이며 미전환282개다. [샘플그림역할수선](evidence/SELF_HOSTED_OFFICIAL8_IMAGE_ROLE_CORRECTION_2026-12-09.json)은 실행통과사실과 별도로 수선판정·이전버전·새아티팩트를 결합한다. 최종새3개만 채택했고 중간실험본은 제공하지 않는다. 달은 [원래진입뒤8초phase](evidence/SELF_HOSTED_RESPONSIVE_CONTEXT_MOON_PHASE_AUDIT.json)에서 문구·viewport를 확인했고 원래페이드/블렌드는 바꾸지 않았다. 새760개묶음의 운영은 후속배포·대조로 기록한다.
+
+### 인물 역할 보류와 입력 계약 보강 · 2026-12-09
+
+[인물역할6개 보류](evidence/SELF_HOSTED_VISUAL_ROLE_HOLD_C20_2026-12-09.json)는 실제풍경출력과인물설명의불일치다. 원래24회실행통과사실/동결문서는보존하고 현재공개판정에서제외했다. 이버전은운영에새로배포하지않으며 새인물그림·새버전검증으로복구한다. source snapshot과private복사해시를확인한뒤 생성공개복사만제거했다. 추가정상11개와보류6개를반영한 로컬은1,967+765=2,732개,미전환277개다. V68/V69잘못된css필드 초안은미채택이고 layoutCss로정정한V71/V72만채택했다. 사전입력검사는동결V65를수정하지않고 오타css와잘못된layoutCss타입을실패로남긴다.
+
+### 인물 역할 수선 통합 · 2026-12-09
+
+인물 설명과 풍경 출력이 맞지 않았던 9개는 V26·V27·V29의 직접 제작한 인물 SVG와 새 버전으로 교체했다. 기존 V20 6개는 배포 전 보류했고, 기존 갤러리 1개의 운영 버전 교체도 포함한다. [명시적인 자산 바인딩 검사](evidence/SELF_HOSTED_VISUAL_HUMAN_PORTRAIT_BINDING_V26_STATIC.json)와 [역할 감사](evidence/SELF_HOSTED_VISUAL_SAMPLE_ROLE_AUDIT_V26.json)를 보존했다. 다른 인물 예제에 이 전용 자산 계약을 소급 적용하지 않고 이 9개 계획에만 적용한다. 원본 인물·시각 동일성 복구를 주장하지 않는다. V25·V28 중간본은 채택하지 않았다.
+
+같이 통합한 조작·Canvas 5개를 포함한 로컬 결과는 활성 원본 1,967개와 재구성 778개, 합계 2,745개다. 미전환은 264개이며 운영 배포 결과와 구분한다. 최종 카탈로그 쓰기는 임시 JSON을 완성한 뒤 교체하는 기존 atomicJson 방식으로 통일해 Windows의 일시적인 파일 잠금에 대응한다.
