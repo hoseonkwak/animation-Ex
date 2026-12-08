@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m379xmhnggb3shy0afw18jb4/683b33066df47513c3fc/"><!-- Source and license: /runtime/bulk-01m379xmhnggb3shy0afw18jb4/683b33066df47513c3fc/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Fake JS Preloader</title>
+
+    <link rel="canonical" href="https://codepen.io/noeldelgado/pen/oLxYQp">
+  
+  
+
+  
+  
+<style>
+body {
+  background-color: #171723;
+  color: #fff;
+  overflow: hidden;
+}
+
+.loader {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+}
+
+.loader-inner {
+  flex: 1;
+  padding: 2rem 0;
+  text-align: center;
+}
+
+#reload {
+  width: 16px;
+  height: 16px;
+  margin-top: 1rem;
+  fill: #fff;
+  opacity: .6;
+  cursor: pointer;
+  transform: scale(0);
+  transition: transform 300ms ease;
+}
+
+#reload:hover {
+  opacity: 1;
+}
+
+#reload.active {
+  transform: scale(1);
+}
+
+canvas {
+  transition: opacity 300ms ease;
+}
+
+.canvas-wrapper {
+  position: relative;
+  padding: 2rem 20px 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="loader">
+  <div class="loader-inner">
+    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2225%22%20height%3D%2233%22%20viewBox%3D%220%200%2025%2033%22%3E%3Cpath%20d%3D%22M12%201%2024%209v15l-12%208L1%2024V9Z%22%20fill%3D%22none%22%20stroke%3D%22%236bd0e4%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m8%2023%204-13%205%2013M10%2018h5%22%20fill%3D%22none%22%20stroke%3D%22%23c955a9%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E" width="25" height="33" alt="Independent loading mark">
+    <div class="canvas-wrapper">
+      <canvas class="loader-canvas"></canvas>
+      <div>
+        <svg viewBox="0 0 32 32" id="reload">
+          <path d="M28,16c-1.219,0-1.797,0.859-2,1.766C25.269,21.03,22.167,26,16,26c-5.523,0-10-4.478-10-10S10.477,6,16,6  c2.24,0,4.295,0.753,5.96,2H20c-1.104,0-2,0.896-2,2s0.896,2,2,2h6c1.104,0,2-0.896,2-2V4c0-1.104-0.896-2-2-2s-2,0.896-2,2v0.518  C21.733,2.932,18.977,2,16,2C8.268,2,2,8.268,2,16s6.268,14,14,14c9.979,0,14-9.5,14-11.875C30,16.672,28.938,16,28,16z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+/*
+ * Noel Delgado | @pixelia_me
+ * Logo: empathia.agency
+*/
+
+const ctx = document.getElementsByTagName('canvas')[0].getContext('2d');
+const reloadElementButton = document.getElementById('reload');
+const COLOURS = ['#6bd0e4', '#604eb1', '#c88e66', '#c955a9'];
+const INTERVAL = 60;
+const H = 10;
+const CY = H / 2;
+const PROGRESS_MAX = 100;
+const MAX_WIDTH = 400;
+const WIDTH_OFFSET = 40;
+
+let W;
+let CX;
+let gradient;
+let then = Date.now();
+let progress = 0;
+let _requestID;
+
+function loaded() {
+  progress -= 1;
+
+  const progress_pixels = progress * W / 100;
+  const inversed_progress_pixels = W - progress_pixels;
+
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+  ctx.beginPath();
+  ctx.moveTo(0, CY);
+  ctx.globalAlpha = 0.07;
+  ctx.strokeStyle = '#fff';
+  ctx.lineTo(W - inversed_progress_pixels, CY);
+  ctx.stroke();
+  ctx.closePath();
+
+  ctx.beginPath();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = gradient;
+  ctx.moveTo(W - inversed_progress_pixels, CY);
+  ctx.lineTo(inversed_progress_pixels, CY);
+  ctx.stroke();
+  ctx.closePath();
+
+  ctx.beginPath();
+  ctx.globalAlpha = 0.07;
+  ctx.strokeStyle = '#fff';
+  ctx.moveTo(progress_pixels, CY);
+  ctx.lineTo(W, CY);
+  ctx.stroke();
+  ctx.closePath();
+
+  _requestID = requestAnimationFrame(loaded);
+
+  if (progress <= 50) {
+    cancelAnimationFrame(_requestID);
+    reloadElementButton.classList.add('active');
+  }
+}
+
+function loading() {
+  const progress_pixels = progress * W / 100;
+  const half_progress_pixels = progress_pixels / 2;
+
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+  ctx.beginPath();
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = gradient;
+  ctx.moveTo(0, CY);
+  ctx.lineTo(CX - half_progress_pixels, CY);
+  ctx.stroke();
+  ctx.closePath();
+
+  ctx.beginPath();
+  ctx.globalAlpha = 1;
+  ctx.moveTo(CX - half_progress_pixels, CY);
+  ctx.strokeStyle = gradient;
+  for (var i = 0; i < progress_pixels / 2; i++) {
+    const x = CX - half_progress_pixels + i * 2;
+    const r = Math.floor(Math.random() * H) + 1;
+    ctx.quadraticCurveTo(x, r, x, r);
+  }
+  ctx.quadraticCurveTo(CX + half_progress_pixels, CY, CX + half_progress_pixels, CY);
+  ctx.stroke();
+  ctx.closePath();
+
+  ctx.beginPath();
+  ctx.globalAlpha = 0.5;
+  ctx.moveTo(CX + half_progress_pixels, CY);
+  ctx.strokeStyle = gradient;
+  ctx.lineTo(W, CY);
+  ctx.stroke();
+  ctx.closePath();
+
+  _requestID = requestAnimationFrame(handleLoading);
+}
+
+function handleLoading() {
+  if (_requestID % 2) progress += 0.5;
+  if (progress >= PROGRESS_MAX) return loaded();
+
+  const now = Date.now();
+  const delta = now - then;
+  if (delta > INTERVAL) {
+    then = now - delta % INTERVAL;
+    return loading();
+  }
+
+  _requestID = requestAnimationFrame(handleLoading);
+}
+
+function startLoading() {
+  progress = 0;
+  reloadElementButton.classList.remove('active');
+  _requestID = requestAnimationFrame(handleLoading);
+}
+
+function rescale() {
+  const w = window.innerWidth;
+  const ratio = window.devicePixelRatio;
+
+  if (w > MAX_WIDTH + WIDTH_OFFSET) {
+    W = MAX_WIDTH;
+  } else {
+    W = w - WIDTH_OFFSET;
+  }
+
+  if (ratio) {
+    ctx.canvas.width = W * ratio;
+    ctx.canvas.height = H * ratio;
+    ctx.canvas.style.width = `${W}px`;
+    ctx.canvas.style.height = `${H}px`;
+    ctx.scale(ratio, ratio);
+  } else {
+    ctx.canvas.width = W;
+    ctx.canvas.height = H;
+  }
+
+  CX = W / 2;
+  gradient = ctx.createLinearGradient(0, 0, W, 0);
+  gradient.addColorStop(0.2, COLOURS[0]);
+  gradient.addColorStop(0.4, COLOURS[1]);
+  gradient.addColorStop(0.6, COLOURS[2]);
+  gradient.addColorStop(0.8, COLOURS[3]);
+}
+
+function setup() {
+  startLoading();
+  reloadElementButton.addEventListener('click', startLoading);
+  window.addEventListener('resize', rescale);
+  rescale();
+}
+
+window.onload = setup();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
