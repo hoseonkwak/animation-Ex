@@ -1,3 +1,4 @@
+import { reconstructionOrigins } from './reconstruction-network-policy.mjs'
 import { prepareOfflineControlsV45 } from './offline-controls-v45.mjs'
 import { prepareOfflineControlsV46 } from './offline-controls-v46.mjs'
 import { prepareOfflineControlsV38 } from './offline-controls-v38.mjs'
@@ -789,6 +790,7 @@ if (reconstructionMode) {
     'SIXTH2',
     'BUBBLE1',
     'SCENE3',
+    'INTERFACE3',
   ]) {
     const repairPlan = JSON.parse(
       await readFile(
@@ -983,8 +985,11 @@ await mkdir(stage, { recursive: true })
 for (const [slug, item] of Object.entries(candidates)) {
   const html = await readFile(path.join(stage, 'runtime', slug, item.version, 'index.html'), 'utf8')
   item.entryDocument = detectRuntimeEntryDocument(slug, item.version, html)
-  // This Swiper is verified offline; inherited acquisition origins are not runtime dependencies.
-  if (reconstructionMode && slug === 'bulk-01m36en9m7b11ccdd4ppkkxyk9') item.origins = []
+  if (reconstructionMode)
+    item.origins = reconstructionOrigins(
+      item.origins,
+      reconstructions.find((plan) => plan.slug === slug),
+    )
 }
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
 

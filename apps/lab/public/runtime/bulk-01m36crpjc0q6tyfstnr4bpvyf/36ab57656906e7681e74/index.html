@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36crpjc0q6tyfstnr4bpvyf/36ab57656906e7681e74/"><!-- Source and license: /runtime/bulk-01m36crpjc0q6tyfstnr4bpvyf/36ab57656906e7681e74/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Image Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/dsr/pen/QWvMepr">
+  
+  
+  
+  
+<style>
+* {
+  margin:0px;
+  padding:0px;
+  box-sizing:border-box;
+}
+body {
+  background:#ececec;
+}
+.image-slider {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:650px;
+  height:420px;
+  overflow:hidden;
+  border-radius:5px;
+  box-shadow:0px 50px 100px rgba(0,0,0,0.4);
+}
+.image-slider .images {
+  position:absolute;
+  top:0px;
+  left:0px;
+  width:100%;
+  height:100%;
+}
+.image-slider .images img {
+  position:absolute;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  transform:scale(1.1);
+  transition:all 500ms ease-in-out;
+}
+.image-slider .images img.active {
+  opacity:1;
+  transform:scale(1);
+}
+.image-slider .back-btn,
+.image-slider .next-btn {
+  position:absolute;
+  top:0px;
+  width:40px;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  color:#fff;
+  font-size:25px;
+  background:rgba(0,0,0,0.2);
+  transition:all 300ms ease-in-out;
+}
+.image-slider .next-btn {
+  right:0px;
+}
+.image-slider .back-btn:hover,
+.image-slider .next-btn:hover {
+  background:rgba(0,0,0,0.5);
+}
+.image-slider .thumbnails {
+  position:absolute;
+  bottom:5px;
+  width:100%;
+  height:40px;
+  display:flex;
+  justify-content:center;
+  gap:5px;
+}
+.image-slider .thumbnails img {
+  width:60px;
+  cursor:pointer;
+  border:2px solid transparent;
+}
+.image-slider .thumbnails img.active {
+  border:2px solid #fff;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fontawesome-star:before{content:"★";font-family:system-ui}.icon-social-twitter:before{content:"↗"}.icon-social-github:before{content:"⌘"}.icon-social-dribbble:before{content:"●"}ion-icon[name="chevron-back-outline"]::before{content:"";display:inline-block;width:1em;height:1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15%204-8%208%208%208%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;vertical-align:middle}ion-icon[name="chevron-forward-outline"]::before{content:"";display:inline-block;width:1em;height:1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%204%208%208-8%208%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;vertical-align:middle}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="image-slider">
+  <div class="images"></div>
+  <div class="thumbnails"></div>
+  <div class="back-btn">
+    <ion-icon name="chevron-back-outline"></ion-icon>
+  </div>
+  <div class="next-btn">
+    <ion-icon name="chevron-forward-outline"></ion-icon>
+  </div>
+</div>
+  
+    <script id="rendered-js">
+let images = [
+"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E",
+"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23b76b63%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E",
+"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23497c70%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E",
+"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23476b9a%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E",
+"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22250%22%20viewBox%3D%220%200%20400%20250%22%3E%3Crect%20width%3D%22400%22%20height%3D%22250%22%20fill%3D%22%23d9e7ef%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2255%22%20r%3D%2228%22%20fill%3D%22%23f4ce82%22%2F%3E%3Cpath%20d%3D%22m0%20250%20130-180%20100%20130%2075-90%2095%20140%22%20fill%3D%22%23916eaa%22%2F%3E%3Cpath%20d%3D%22m0%20250%20210-110%20190%20110%22%20fill%3D%22%234c8e7b%22%2F%3E%3C%2Fsvg%3E"];
+
+
+function imageSlider(parent, images) {
+  let currentImage = 0;
+  let slider = {
+    parent: parent,
+    images: parent.querySelector(".images"),
+    thumbnails: parent.querySelector(".thumbnails"),
+    backBtn: parent.querySelector(".back-btn"),
+    nextBtn: parent.querySelector(".next-btn") };
+
+
+  slider.images.innerHTML = images.map(function (image) {
+    return `<img src="${image}"/>`;
+  }).join("");
+
+  let imageNodes = slider.images.querySelectorAll("img");
+  imageNodes[currentImage].classList.add("active");
+
+  slider.thumbnails.innerHTML = slider.images.innerHTML;
+
+  let thumbnailNodes = slider.thumbnails.querySelectorAll("img");
+  thumbnailNodes[currentImage].classList.add("active");
+  for (let i = 0; i < thumbnailNodes.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+    thumbnailNodes[i].addEventListener("click", function () {
+      slider.thumbnails.querySelector("img.active").classList.remove("active");
+      thumbnailNodes[i].classList.add("active");
+      imageNodes[currentImage].classList.remove("active");
+      currentImage = i;
+      imageNodes[currentImage].classList.add("active");
+    });
+  }window.CP.exitedLoop(0);
+
+  slider.backBtn.addEventListener("click", function () {
+    imageNodes[currentImage].classList.remove("active");
+    currentImage--;
+    if (currentImage < 0) {
+      currentImage = images.length - 1;
+    }
+    imageNodes[currentImage].classList.add("active");
+    slider.thumbnails.querySelector("img.active").classList.remove("active");
+    thumbnailNodes[currentImage].classList.add("active");
+  });
+
+  slider.nextBtn.addEventListener("click", function () {
+    imageNodes[currentImage].classList.remove("active");
+    currentImage = (currentImage + 1) % images.length;
+    imageNodes[currentImage].classList.add("active");
+    slider.thumbnails.querySelector("img.active").classList.remove("active");
+    thumbnailNodes[currentImage].classList.add("active");
+  });
+}
+
+imageSlider(document.querySelector(".image-slider"), images);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

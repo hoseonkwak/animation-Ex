@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,967 |
-| 확보 코드 조정 재구성 | 554 |
+| 확보 코드 조정 재구성 | 567 |
 | 독립 제작 재구성 | 102 |
-| 로컬 공개 패키지 합계 | 2,623 |
-| 미전환 | 386 |
+| 로컬 공개 패키지 합계 | 2,636 |
+| 미전환 | 373 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -277,3 +277,9 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 실제 활성 파일을 읽는 [추가 감사](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_ASSET_AUDIT_2026-12-09.json)에서 31개 예제의 36개 파일에 명시적인 membership benefit 또는 CodePen trial-only 고지를 발견했다. 기존 DO NOT DEPLOY 탐지만으로 이 문구를 놓친 원인을 보강했다. [격리](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_QUARANTINE_2026-12-09.json)로 원본 패키지 25개·재구성 6개를 제공 목록에서 제외하고 제한 JS 36개를 공개 디렉터리에서 제거했다. 이전 원본 비교·재구성 판정은 보존하며 격리 버전을 현재 통과로 세지 않는다. 일반 무료 core의 or for Club GreenSock members 문구는 제한 플러그인으로 오인하지 않는다.
 
 신규 정상 통과 6개를 함께 반영한 로컬 현재 수는 원본 활성 1,967 + 재구성 656 = 2,623개다. 소유자 요청에 따라 이 31개도 11·10·10개로 나눠 별도 정식 GSAP3.15 원본 또는 제한 파일 전체 제외 후 새 버전·실제 기능 검증으로 복구한다. 기존 코드의 제한 고지를 제거하거나 무료 라이선스로 바꿔 적지 않는다. 운영 격리 여부는 후속 배포와 API 대조로 별도 기록한다.
+
+### 운영 격리와 후속 복구 확인 · 2026-12-09
+
+`ebb4d999` [CI·운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48105956260) 후 [재구성 656개 운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_NINTH_2026-12-09.json)에서 API656·실행 파일3,380·CSP/썸네일·PC/모바일 상세/모달12개 시나리오를 통과했다. [격리 운영 대조](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_PRODUCTION_2026-12-09.json)는31개 API의 CodePen 연결, 기존 index31개와 제한JS36개404를 확인했다. [로컬 재감사](evidence/SELF_HOSTED_LEGACY_MEMBERSHIP_POST_QUARANTINE_2026-12-09.json)에서 추가 제한 문구0건이다.
+
+후속 로컬669개 재구성에는 정상 신규6개와 격리 복구7개를 포함한다. 복구는 기존 버전의 승인 기록을 되돌리지 않고 정식 새 라이브러리/불필요한 제한파일 전체 제외 후 새 버전으로 실제 기능을 검사했다. 현재 로컬2,636개이며 미전환373개다. 이 새 묶음의 운영 연결은 별도 후속 배포·대조 대상이다.

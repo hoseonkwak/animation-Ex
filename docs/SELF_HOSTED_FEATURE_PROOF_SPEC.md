@@ -17,3 +17,7 @@ geometry에 documentWidth, bodyWidth와 실제 보이는 콘텐츠·입력 컨�
 RECONSTRUCTION.json은 최상위 decision=D-080, referenceStatus=not-verified, sourceCanonicalUrl=원본 canonical을 명시한다. 새 생성기는 kind/sourceSignature도 기록한다. 원문 제작자·허용 라이선스·수선 주체의 고지를 보존한다. metadata 정적 검사 → 실제 파일 해시 검사 → 기능 검사 → 부모의 같은 아티팩트 재결합/표면 검사 → 공개/운영 대조 순서로 진행한다.
 
 부모 공용 release/catalog는 한 담당자만 쓴다. 동결 코드/계획/증거를 바꿔야 하면 새 버전으로 분리한다. 같은 아티팩트의 네 행을 재사용하고, 버전이나 파일 해시가 다르면 새 최종 아티팩트에서 검증한다. Git 줄바꿈 변환 후 바이트가 달라지지 않았는지도 커밋 전 확인한다.
+
+입력이 없는 원래 자동재생 예제는 실제 시간 경과에 따른 코드 상태·SVG 경로·캔버스 영역과 픽셀 변화로 검사할 수 있다. check에 timed-only와 원래 입력 없음이라고 명시하고 입력 검증으로 표현하지 않는다. 통과를 위해 무관한 조작 UI를 추가하지 않는다. 공통 캡처 필드 이름과 실제 검사 행위가 다르면 관측 근거에 구분한다.
+
+오프라인으로 검증한 계획에는 runtimeOrigins: []로 상속 외부 도메인을 모두 제거하는 정책을 요청할 수 있다. 공통 준비 단계는 빈 배열만 허용하고 비어 있지 않은 배열·잘못된 값은 LOCAL_ONLY_RUNTIME_ORIGIN_OVERRIDE_REQUIRED로 중단한다. 이는 허용 도메인을 추가하는 경로가 아니다. 코드·버전/아티팩트와 별도로 실제 적용 origin/CSP 및 같은 코드의 재검사 증거를 남긴다.
