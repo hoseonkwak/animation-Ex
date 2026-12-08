@@ -17,8 +17,7 @@ const stage =
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const report = {
   checkedAt: new Date().toISOString(),
-  basis:
-    'source-bound-original-svg-filter-timeline-card-flip-and-download-with-official-local-gsap',
+  basis: plans.map((plan) => plan.basis).join(' | '),
   networkPolicy: {
     allowedOrigin: origin,
     allowedMethods: ['GET', 'HEAD'],

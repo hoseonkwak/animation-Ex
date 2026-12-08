@@ -1,0 +1,119 @@
+{
+  "checkedAt": "2026-12-08T19:27:19.569Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m36mcvbyzwnmrj5ppr7kk86k",
+      "title": "연필로 연필 그리는 애니메이션 효과",
+      "kind": "adapted-original",
+      "sourceSignature": "f2ffe52339453ce3573fab9f6193f32b4fd8c81fcf3b7a36deffd665002a0b07",
+      "baseVersion": "15d38c452cb1c0d2e9ac",
+      "baseArtifactSha256": "f8d9365d97c7ddd30211cebc20658ced127456bb38a7012388821aee9117059b",
+      "sourceCanonicalUrl": "https://codepen.io/chrisgannon/pen/vyxaxo",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 SVG 연필이 납/아래팁/위팁/윤곽/능선 5개 경로를 차례대로 그리며 이동하고 그림자·채움·회전 후 반복하는 동작을 유지한 재구성 예제이며 원본 화면 동일성은 미검증입니다. 옛JS/제한 플러그인 전체를 제외하고 별도 공식GSAP3.15 core/MorphSVG/DrawSVG/MotionPath와 전문라이선스를 사용합니다. 동일한 cubic와 오프셋을 공개 MotionPath로 옮기고 비공개transform/globalTimeScale을 공개 API로 옮겼습니다.",
+      "existingVisualRepair": {
+        "method": "current-gsap-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [
+          "/__codepen_assets__/3100f365ba166e826f385cc3.js",
+          "/__codepen_assets__/24c6c836ba930f5cf0b5b180.js",
+          "/__codepen_assets__/278c3a20beecc3b4ee7de88a.js"
+        ],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "targetBezier = MorphSVGPlugin.pathDataToBezier(targetPath, {\n      offsetX: obj.offsetX,\n      offsetY: obj.offsetY });",
+            "after": "targetBezier = MotionPathPlugin.getRawPath(targetPath);\n    MotionPathPlugin.transformRawPath(targetBezier,1,0,0,1,obj.offsetX,obj.offsetY);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "targetBezier[0].x",
+            "after": "targetBezier[0][0]",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "targetBezier[0].y",
+            "after": "targetBezier[0][1]",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "bezier: {\n        type: \"cubic\",\n        values: targetBezier,\n        autoRotate: false }",
+            "after": "motionPath: {path: MotionPathPlugin.rawPathToString(targetBezier), autoRotate: false}",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "pencil._gsTransform.x",
+            "after": "gsap.getProperty(pencil,'x')",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "pencil._gsTransform.y",
+            "after": "gsap.getProperty(pencil,'y')",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "TweenMax.globalTimeScale(1.2)",
+            "after": "gsap.globalTimeline.timeScale(1.2)",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            },
+            {
+              "filename": "MotionPathPlugin.min.js",
+              "sha256": "ace44a07c6c179f5347d9b46a152d468e4c9f272ee0d68bf0354e00d60000693"
+            },
+            {
+              "filename": "DrawSVGPlugin.min.js",
+              "sha256": "beb19529f54c1212f1f5117d027be01afda2f363a4926d32aa979bc11140edc1"
+            },
+            {
+              "filename": "MorphSVGPlugin.min.js",
+              "sha256": "19c891a412240d8521b13330813d9b551ea5b0f707907c365ffecaf1dfa0f5cf"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.0/TweenMax.min.js"
+          ],
+          "managedAssetPaths": [
+            "/__codepen_assets__/3100f365ba166e826f385cc3.js",
+            "/__codepen_assets__/24c6c836ba930f5cf0b5b180.js",
+            "/__codepen_assets__/278c3a20beecc3b4ee7de88a.js"
+          ]
+        },
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-08T19:29:50.459Z"
+}

@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36crnv5wmh5ajabpg2951vs/cb7c829ca814fd427105/"><!-- Source and license: /runtime/bulk-01m36crnv5wmh5ajabpg2951vs/cb7c829ca814fd427105/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Instant photo film gallery</title>
+
+    <link rel="canonical" href="https://codepen.io/DeyJordan/pen/ExdpEYV">
+  
+  
+  
+  
+<style>
+
+
+.Container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.Picture {
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 5px solid #fff;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  user-select: none;
+  cursor: pointer;
+}
+
+.Picture-img {
+  display: block;
+  width: 300px;
+  height: 300px;
+  pointer-events: none;
+}
+
+.Picture-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+  height: 70px;
+  padding: 12px 24px;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.Network {
+  display: inline-block;
+  padding: 0 5px;
+}
+
+.Network img {
+  width: 1.5rem;
+  aspect-ratio: 1 / 1;
+  vertical-align: middle;
+}
+
+/* --------------------- */
+/* Other styles          */
+/* --------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Caveat', serif;
+  overflow: hidden;
+}
+
+.Me {
+  position: fixed;
+  z-index: 15;
+  bottom: 20px;
+  left: 50%;
+  color: #111;
+  transform: translateX(-50%);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.7;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif}.Picture-img{width:min(300px,calc(100vw - 170px));height:auto;aspect-ratio:1/1;object-fit:cover}.Picture-note{width:min(300px,calc(100vw - 170px));height:60px;padding:8px;font-size:18px}.Network{font:12px system-ui,sans-serif}.Me{font:13px system-ui,sans-serif;bottom:14px;width:calc(100% - 32px)}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="Container">
+  <!-- last card -->
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22hsl%2850%2045%25%2082%25%29%22%2F%3E%3Cellipse%20cx%3D%22300%22%20cy%3D%22390%22%20rx%3D%22170%22%20ry%3D%22160%22%20fill%3D%22hsl%2850%2038%25%2038%25%29%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22155%22%20r%3D%2292%22%20fill%3D%22%23e4bb9b%22%2F%3E%3Cpath%20d%3D%22M205%20150Q190%2025%20305%2038Q416%2032%20397%20155L370%20100Q285%20130%20230%20100Z%22%20fill%3D%22%2341394d%22%2F%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22158%22%20r%3D%225%22%20fill%3D%22%2346394a%22%2F%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%22158%22%20r%3D%225%22%20fill%3D%22%2346394a%22%2F%3E%3Cpath%20d%3D%22M278%20198Q301%20213%20325%20196%22%20fill%3D%22none%22%20stroke%3D%22%23955a63%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>@DeyJordan (샘플 아바타) · <a class="Network" href="https://codepen.io/DeyJordan" target="_top"><span aria-hidden="true">CP</span></a><a class="Network" href="https://twitter.com/DeyJordan" target="_top"><span aria-hidden="true">↗</span></a></span></div>
+  </div>
+  <!-- other cards -->
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28335%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%2825%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28335%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28335%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 1</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%2861%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28111%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%2861%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%2861%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 2</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%2833%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%2883%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%2833%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%2833%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 3</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%2897%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28147%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%2897%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%2897%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 4</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%2845%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%2895%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%2845%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%2845%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 5</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28162%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28212%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28162%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28162%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 6</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28293%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28343%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28293%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28293%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 7</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28359%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%2849%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28359%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28359%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 8</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28307%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28357%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28307%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28307%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 9</span></div>
+  </div>
+  <div class="Picture">
+    <img class="Picture-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20role%3D%22img%22%20aria-label%3D%22%EC%A7%81%EC%A0%91%20%EC%A0%9C%EC%9E%91%ED%95%9C%20%EC%83%98%ED%94%8C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl%28103%2065%25%2080%25%29%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl%28153%2055%25%2048%25%29%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2290%22%20r%3D%2258%22%20fill%3D%22%23fff0bd%22%2F%3E%3Cpath%20d%3D%22m0%20300%20170-210%20170%20190%20130-130%20130%20170v80H0z%22%20fill%3D%22hsl%28103%2032%25%2038%25%29%22%2F%3E%3Cpath%20d%3D%22m0%20350%20220-110%20220%2095%20160-100v165H0z%22%20fill%3D%22hsl%28103%2040%25%2022%25%29%22%2F%3E%3C%2Fsvg%3E" alt="">
+    <div class="Picture-note"><span>연습 이미지 10</span></div>
+  </div>
+</div>
+
+<a class="Me" href="https://bit.ly/m/JordanDey" target="_top">CodePen by Jordan Dey</a>
+  
+    <script id="rendered-js">
+const pictures = document.querySelectorAll('.Picture');
+var previousTouch = undefined;
+
+let activePictureDepth=pictures.length;
+function keepInViewport(element){const rect=element.getBoundingClientRect();const dx=rect.left<12?12-rect.left:rect.right>innerWidth-12?innerWidth-12-rect.right:0;const dy=rect.top<12?12-rect.top:rect.bottom>innerHeight-52?innerHeight-52-rect.bottom:0;element.style.left=(parseFloat(element.style.left||0)+dx)+'px';element.style.top=(parseFloat(element.style.top||0)+dy)+'px';}
+function updateElementPosition(element, event) {
+  var movementX, movementY;
+
+  if (event.type === 'touchmove') {
+    const touch = event.touches[0];
+    movementX = previousTouch ? touch.clientX - previousTouch.clientX : 0;
+    movementY = previousTouch ? touch.clientY - previousTouch.clientY : 0;
+    previousTouch = touch;
+  } else {
+    movementX = event.movementX;
+    movementY = event.movementY;
+  }
+
+  const elementY = parseInt(element.style.top || 0) + movementY;
+  const elementX = parseInt(element.style.left || 0) + movementX;
+
+  element.style.top = elementY + "px";
+  element.style.left = elementX + "px";
+ keepInViewport(element);
+}
+
+function startDrag(element, event) {
+ element.style.zIndex=String(++activePictureDepth);
+  const updateFunction = event => updateElementPosition(element, event);
+  const stopFunction = () => stopDrag({ update: updateFunction, stop: stopFunction });
+  document.addEventListener("mousemove", updateFunction);
+  document.addEventListener("touchmove", updateFunction);
+  document.addEventListener("mouseup", stopFunction);
+  document.addEventListener("touchend", stopFunction);
+}
+
+function stopDrag(functions) {
+  previousTouch = undefined;
+  document.removeEventListener("mousemove", functions.update);
+  document.removeEventListener("touchmove", functions.update);
+  document.removeEventListener("mouseup", functions.stop);
+  document.removeEventListener("touchend", functions.stop);
+}
+
+pictures.forEach(picture => {
+  const range = 100;
+  const randomX = Math.random() * (range * 2) - range;
+  const randomY = Math.random() * (range * 2) - range;
+  const randomRotate = Math.random() * (range / 2) - range / 4;
+  const startFunction = event => startDrag(picture, event);
+  picture.style.top = `${randomY}px`;
+  picture.style.left = `${randomX}px`;
+  picture.style.transform = `translate(-50%, -50%) rotate(${randomRotate}deg)`;
+ keepInViewport(picture);
+  picture.addEventListener("mousedown", startFunction);
+  picture.addEventListener("touchstart", startFunction);
+});
+window.addEventListener('resize',()=>pictures.forEach(keepInViewport));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>
