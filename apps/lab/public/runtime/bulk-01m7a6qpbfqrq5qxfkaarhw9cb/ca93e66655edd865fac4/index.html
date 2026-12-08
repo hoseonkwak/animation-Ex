@@ -1,0 +1,417 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6qpbfqrq5qxfkaarhw9cb/ca93e66655edd865fac4/"><!-- Source and license: /runtime/bulk-01m7a6qpbfqrq5qxfkaarhw9cb/ca93e66655edd865fac4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Morph Play Button To Video Player #GSAP #ExpoScaleEase</title>
+
+    <link rel="canonical" href="https://codepen.io/maciekmaciej/pen/WzaPPj">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  background-color: #333;
+  overflow: hidden;
+}
+
+.play-button {
+  width: 152px;
+  height: 152px;
+  position: relative;
+  cursor: pointer;
+}
+
+.play-backdrop {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background-color: #000;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.play-close {
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 15px);
+  border: none;
+  outline: none;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.play-close::before,
+.play-close::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: rotate(45deg);
+  background-color: #fff;
+}
+
+.play-close::after {
+  transform: rotate(-45deg);
+}
+
+.play-circles {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.play-perspective {
+  width: 600px;
+  height: 400px;
+  position: absolute;
+  left: -230px;
+  top: -125px;
+}
+
+.play-triangle {
+  width: 600px;
+  height: 400px;
+  background-color: #fff;
+  cursor: pointer;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}:root{--sample-w:min(600px,calc(100vw - 40px));--sample-h:calc(var(--sample-w) * 2 / 3)}.play-perspective{width:var(--sample-w);height:var(--sample-h);left:calc((152px - var(--sample-w)) / 2);top:calc((152px - var(--sample-h)) / 2)}.play-triangle,.play-video{width:100%;height:100%}.play-video canvas.code-sample-canvas-v97{width:100%;height:100%;aspect-ratio:auto}.play-button:focus-visible,.play-close:focus-visible{outline:3px solid #80dcff;outline-offset:5px}.play-button{border:0;background:transparent;padding:0}.sample-notice{position:fixed;left:16px;bottom:12px;right:16px;text-align:center;color:#d7eaf4;font:12px/1.4 system-ui;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no"><p class="sample-notice">코드로 그린 자체 샘플 · 음원 없음</p>
+  <div class="play-backdrop"></div>
+<div class="play-button" tabindex="0" role="button" aria-expanded="false" aria-label="자체 코드 샘플 열기">
+  <svg class="play-circles" viewBox="0 0 152 152">
+    <circle class="play-circle-01" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="343 343" cx="76" cy="76" r="72.7"></circle>
+    <circle class="play-circle-02" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="309 309" cx="76" cy="76" r="65.5"></circle>
+  </svg>
+  <div class="play-perspective">
+    <button class="play-close" aria-label="샘플 닫기"></button>
+    <div class="play-triangle">
+      <div class="play-video">
+        <canvas id="own-scene" width="600" height="400"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m7a6qpbfqrq5qxfkaarhw9cb/ca93e66655edd865fac4/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m7a6qpbfqrq5qxfkaarhw9cb/ca93e66655edd865fac4/__gsap_vendor__/EasePack.min.js"></script>
+    <script id="rendered-js">
+const mountCodeSampleSceneV97=function mountCodeSampleSceneV97(canvas, options = {}) {
+  if (!(canvas instanceof document.defaultView.HTMLCanvasElement))
+    throw new Error('CODE_SAMPLE_CANVAS_REQUIRED')
+  const ctx = canvas.getContext('2d')
+  let playing = false,
+    destroyed = false,
+    elapsed = 0,
+    lastStamp = 0,
+    animation = 0,
+    frames = 0
+  const controls = options.controls === false ? null : document.createElement('div')
+  const toggle = controls ? document.createElement('button') : null
+  const caption = controls ? document.createElement('span') : null
+  canvas.setAttribute('role', 'img')
+  canvas.setAttribute('aria-label', options.label || '코드로 그린 샘플 장면')
+  canvas.classList.add('code-sample-canvas-v97')
+  if (!document.getElementById('code-sample-v97-style')) {
+    const style = document.createElement('style')
+    style.id = 'code-sample-v97-style'
+    style.textContent =
+      '.code-sample-canvas-v97{display:block;width:100%;aspect-ratio:16/9;height:auto}.code-sample-controls-v97{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#102036;color:#eaf1f7;font:12px/1.4 system-ui,sans-serif;box-sizing:border-box}.code-sample-controls-v97 button{border:1px solid #7493ac;border-radius:6px;padding:5px 10px;background:#ecf4fa;color:#11243a;font:13px system-ui,sans-serif;cursor:pointer}.code-sample-controls-v97 button:focus-visible{outline:3px solid #69bff4;outline-offset:2px}'
+    document.head.appendChild(style)
+  }
+  if (controls) {
+    controls.className = 'code-sample-controls-v97'
+    toggle.type = 'button'
+    caption.textContent = '코드로 그린 샘플 · 음원 없음'
+    controls.append(toggle, caption)
+    canvas.insertAdjacentElement('afterend', controls)
+    controls.addEventListener('click', (e) => e.stopPropagation())
+    toggle.addEventListener('click', () => (playing ? pause() : play()))
+  }
+  function updateControl() {
+    if (!toggle) return
+    toggle.textContent = playing ? '일시정지' : '재생'
+    toggle.setAttribute('aria-label', playing ? '코드 샘플 일시정지' : '코드 샘플 재생')
+    toggle.setAttribute('aria-pressed', String(playing))
+  }
+  function size() {
+    const rect = canvas.getBoundingClientRect(),
+      ratio = Math.min(2, Math.max(1, devicePixelRatio || 1))
+    const width = Math.max(1, Math.round((rect.width || 480) * ratio)),
+      height = Math.max(1, Math.round((rect.height || ((rect.width || 480) * 9) / 16) * ratio))
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
+    return { width, height }
+  }
+  function draw() {
+    const { width: w, height: h } = size(),
+      t = elapsed
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    const bg = ctx.createLinearGradient(0, 0, w, h)
+    bg.addColorStop(0, '#10253d')
+    bg.addColorStop(1, '#254c65')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 26; i++) {
+      const x = (((i * 71) % 503) / 503) * w,
+        y = (((i * 47) % 211) / 211) * h * 0.65
+      ctx.fillStyle = 'rgba(225,245,255,.65)'
+      ctx.beginPath()
+      ctx.arc(x, y, Math.max(1, w / 550), 0, Math.PI * 2)
+      ctx.fill()
+    }
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.beginPath()
+      ctx.moveTo(0, h)
+      for (let x = 0; x <= w + 8; x += 8) {
+        const y =
+          h * (0.6 + layer * 0.12) +
+          Math.sin((x / w) * 7 + t * (0.3 + layer * 0.15) + layer * 1.4) * h * 0.07
+        ctx.lineTo(x, y)
+      }
+      ctx.lineTo(w, h)
+      ctx.closePath()
+      ctx.fillStyle = ['#397c8c', '#2d6375', '#1b435b'][layer]
+      ctx.fill()
+    }
+    const orbitX = w * (0.5 + Math.cos(t * 0.8) * 0.22),
+      orbitY = h * (0.42 + Math.sin(t * 0.65) * 0.16)
+    const sun = ctx.createRadialGradient(orbitX, orbitY, 0, orbitX, orbitY, w * 0.085)
+    sun.addColorStop(0, '#fff6ba')
+    sun.addColorStop(0.65, '#e9b870')
+    sun.addColorStop(1, 'rgba(255,222,150,0)')
+    ctx.fillStyle = sun
+    ctx.beginPath()
+    ctx.arc(orbitX, orbitY, w * 0.085, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(170,232,246,.55)'
+    ctx.lineWidth = Math.max(1, w / 450)
+    ctx.beginPath()
+    ctx.ellipse(w * 0.5, h * 0.42, w * 0.22, h * 0.16, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.fillStyle = '#e6f1f8'
+    ctx.font = Math.max(10, w / 40) + 'px system-ui'
+    ctx.fillText('CODE SAMPLE', w * 0.035, h * 0.09)
+    ctx.font = Math.max(10, w / 55) + 'px system-ui'
+    ctx.fillText(playing ? '재생 중' : '일시정지', w * 0.035, h * 0.94)
+  }
+  function tick(stamp) {
+    if (!playing || destroyed) return
+    if (!canvas.isConnected) {
+      destroy()
+      return
+    }
+    if (lastStamp) elapsed += Math.max(0, Math.min(0.1, (stamp - lastStamp) / 1000))
+    lastStamp = stamp
+    draw()
+    frames++
+    animation = requestAnimationFrame(tick)
+  }
+  function play() {
+    if (destroyed) return Promise.resolve()
+    if (!playing) {
+      playing = true
+      lastStamp = 0
+      updateControl()
+      draw()
+      animation = requestAnimationFrame(tick)
+    }
+    return Promise.resolve()
+  }
+  function pause() {
+    if (destroyed) return
+    playing = false
+    cancelAnimationFrame(animation)
+    animation = 0
+    lastStamp = 0
+    updateControl()
+    draw()
+  }
+  function stop() {
+    if (!destroyed) {
+      pause()
+      elapsed = 0
+      draw()
+    }
+  }
+  function destroy() {
+    if (destroyed) return
+    playing = false
+    destroyed = true
+    cancelAnimationFrame(animation)
+    observer.disconnect()
+    controls?.remove()
+  }
+  const api = Object.freeze({
+    play,
+    pause,
+    stop,
+    destroy,
+    get paused() {
+      return !playing
+    },
+    get time() {
+      return elapsed
+    },
+    get frames() {
+      return frames
+    },
+    get destroyed() {
+      return destroyed
+    },
+  })
+  Object.defineProperties(canvas, {
+    codeSampleScene: { value: api },
+    paused: { get: () => !playing },
+    currentTime: { get: () => elapsed },
+    play: { value: play },
+    pause: { value: pause },
+  })
+  const observer = new ResizeObserver(() => {
+    if (!destroyed) draw()
+  })
+  observer.observe(canvas)
+  updateControl()
+  draw()
+  if (options.autoPlay) play()
+  return api
+};
+const ownScene=mountCodeSampleSceneV97(document.getElementById("own-scene"),{controls:false,autoPlay:false,label:"원근 확장 UI 안의 자체 코드 샘플"});
+TweenMax.set(".play-circle-01", {
+  rotation: 90,
+  transformOrigin: "center" });
+
+
+TweenMax.set(".play-circle-02", {
+  rotation: -90,
+  transformOrigin: "center" });
+
+
+TweenMax.set(".play-perspective", {
+  xPercent: 6.5,
+  scale: .175,
+  transformOrigin: "center",
+  perspective: 1 });
+
+
+TweenMax.set(".play-video", {
+  visibility: "hidden",
+  opacity: 0 });
+
+
+TweenMax.set(".play-triangle", {
+  transformOrigin: "left center",
+  transformStyle: "preserve-3d",
+  rotationY: 10,
+  scaleX: 2 });
+
+
+const rotateTL = new TimelineMax({ paused: true }).
+to(".play-circle-01", .7, {
+  opacity: .1,
+  rotation: '+=360',
+  strokeDasharray: "456 456",
+  ease: Power1.easeInOut },
+0).
+to(".play-circle-02", .7, {
+  opacity: .1,
+  rotation: '-=360',
+  strokeDasharray: "411 411",
+  ease: Power1.easeInOut },
+0);
+
+const openTL = new TimelineMax({ paused: true }).
+to(".play-backdrop", 1, {
+  opacity: .95,
+  visibility: "visible",
+  ease: Power2.easeInOut },
+0).
+to(".play-close", 1, {
+  opacity: 1,
+  ease: Power2.easeInOut },
+0).
+to(".play-perspective", 1, {
+  xPercent: 0,
+  scale: 1,
+  ease: Power2.easeInOut },
+0).
+to(".play-triangle", 1, {
+  scaleX: 1,
+  ease: ExpoScaleEase.config(2, 1, Power2.easeInOut) },
+0).
+to(".play-triangle", 1, {
+  rotationY: 0,
+  ease: ExpoScaleEase.config(10, .01, Power2.easeInOut) },
+0).
+to(".play-video", 1, {
+  visibility: "visible",
+  opacity: 1 },
+.5);
+
+
+const button = document.querySelector(".play-button");
+const backdrop = document.querySelector(".play-backdrop");
+const close = document.querySelector(".play-close");
+
+button.addEventListener("mouseover", () => rotateTL.play());
+button.addEventListener("mouseleave", () => rotateTL.reverse());
+function openSample(){ownScene.play();openTL.play();button.setAttribute("aria-expanded","true")}
+function closeSample(){ownScene.pause();openTL.reverse();button.setAttribute("aria-expanded","false")}
+button.addEventListener("click",openSample);button.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSample()}});
+backdrop.addEventListener("click",closeSample);
+close.addEventListener("click", e => {
+  e.stopPropagation();
+  closeSample();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

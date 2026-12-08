@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6q0rb0gb28pm6z896wb6h/6f30e487d96db399a9ce/"><!-- Source and license: /runtime/bulk-01m7a6q0rb0gb28pm6z896wb6h/6f30e487d96db399a9ce/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Uber-like Navigation</title>
+
+    <link rel="canonical" href="https://codepen.io/creme/pen/KGPrmV">
+  
+  
+
+  
+  
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Noto Sans", sans-serif;
+}
+
+*::-moz-selection {
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+}
+
+*::selection {
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  display: flex;
+  transition: padding 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+a {
+  text-decoration: none;
+  color: #EF3340;
+}
+
+header {
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+header .nav {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 80px;
+}
+header .nav .title {
+  line-height: 80px;
+  padding: 0 120px;
+  font-size: 24px;
+  color: #fff;
+  font-weight: 900;
+}
+header .nav .toggle {
+  position: absolute;
+  margin: auto;
+  width: 46px;
+  height: 46px;
+  right: 120px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  cursor: pointer;
+}
+header .nav .toggle .bar {
+  position: relative;
+  width: 40px;
+  height: 2px;
+  background: #fff;
+}
+header .nav .toggle .bar:before, header .nav .toggle .bar:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: inherit;
+  left: 0;
+  transform-origin: center center;
+  transition: transform 0.25s ease, top 0.25s ease, bottom 0.25s ease;
+}
+header .nav .toggle .bar:before {
+  top: -10px;
+}
+header .nav .toggle .bar:after {
+  bottom: -10px;
+}
+header .nav .toggle.clicked .bar {
+  background: transparent;
+}
+header .nav .toggle.clicked .bar:before, header .nav .toggle.clicked .bar:after {
+  background: #000;
+}
+header .nav .toggle.clicked .bar:before {
+  transform: rotate(45deg);
+  top: 0;
+}
+header .nav .toggle.clicked .bar:after {
+  transform: rotate(-45deg);
+  bottom: 0;
+}
+header .nav nav {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: row;
+  opacity: 0;
+  z-index: 5;
+  transition: opacity 0.5s ease;
+}
+header .nav nav .showcase {
+  background: #000;
+  flex: 1;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+header .nav nav .showcase .showcase-container {
+  width: 50%;
+  position: relative;
+  overflow: hidden;
+}
+header .nav nav .showcase .showcase-container:before {
+  content: "";
+  display: block;
+  padding-top: 100%;
+}
+header .nav nav .showcase .showcase-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: visible;
+  list-style-type: none;
+  transition: top 0.25s ease;
+}
+header .nav nav .showcase .showcase-menu li {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+  text-transform: uppercase;
+  text-align: center;
+  overflow: hidden;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: relative;
+  z-index: 1;
+}
+header .nav nav .showcase .showcase-menu li.overlay:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: -1;
+}
+header .nav nav .menu {
+  background: #fff;
+  flex: 1;
+}
+header .nav nav .menu ul {
+  width: 100%;
+  padding: 80px 48px 24px 48px;
+  list-style-type: none;
+  max-height: 100%;
+  overflow-y: auto;
+}
+header .nav nav .menu ul::-webkit-scrollbar {
+  width: 6px;
+  height: 10px;
+}
+header .nav nav .menu ul::-webkit-scrollbar-button {
+  width: 0px;
+  height: 0px;
+}
+header .nav nav .menu ul::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.4);
+  border: 0px none #ffffff;
+  border-radius: 3px;
+}
+header .nav nav .menu ul::-webkit-scrollbar-thumb:hover {
+  background: #000;
+}
+header .nav nav .menu ul::-webkit-scrollbar-thumb:active {
+  background: #000;
+}
+header .nav nav .menu ul::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border: 0px none #ffffff;
+  border-radius: 0;
+}
+header .nav nav .menu ul::-webkit-scrollbar-track:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+header .nav nav .menu ul::-webkit-scrollbar-track:active {
+  background: rgba(0, 0, 0, 0.1);
+}
+header .nav nav .menu ul::-webkit-scrollbar-corner {
+  background: transparent;
+}
+header .nav nav .menu ul li {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+header .nav nav .menu ul li .number {
+  display: inline-block;
+  padding: 0 0 0 80px;
+  overflow: hidden;
+}
+header .nav nav .menu ul li .number span {
+  display: block;
+  font-size: 48px;
+  font-weight: 400;
+  transition: transform 0.25s ease;
+  transform: translateY(100%);
+}
+header .nav nav .menu ul li a {
+  display: inline-block;
+  font-size: 48px;
+  color: #000;
+  line-height: 1;
+  padding: 24px 0 24px 80px;
+  transition: transform 0.25s ease;
+}
+header .nav nav .menu ul li:hover a {
+  transform: translateX(20px);
+}
+header .nav nav .menu ul li.hover .number span {
+  transform: translateY(0);
+}
+header .nav nav.hidden {
+  display: none;
+}
+header .nav nav.open {
+  opacity: 1;
+}
+header .nav nav.open .showcase {
+  animation: slideInLeft 0.5s cubic-bezier(0.3, 0, 0.3, 1) forwards;
+}
+header .nav nav.open .menu {
+  animation: slideInRight 0.5s cubic-bezier(0.3, 0, 0.3, 1) forwards;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.content {
+  position: relative;
+  flex: 1;
+  padding: 80px 40px 40px;
+  background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNjMgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMTMgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNjMgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNjMgNDAlIDIyJSkiLz48L3N2Zz4=);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+}
+.content p {
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.content p a {
+  color: #fff;
+  box-shadow: 0 1px 0 0 #EF3340;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}*{font-family:system-ui,sans-serif}header .nav .title{padding:0 32px}header .nav .toggle{right:32px}header .nav nav .showcase-menu img{width:70%;height:70%;object-fit:contain}header .nav nav .showcase-menu li{font-size:clamp(18px,3vw,40px)}.toggle:focus-visible,.main-menu a:focus-visible{outline:3px solid #29b6f6;outline-offset:4px}@media(max-width:650px){header .nav .title{padding:0 16px;font-size:20px}header .nav .toggle{right:16px}header .nav nav{flex-direction:column}.showcase{flex:0 0 180px!important;min-height:180px}header .nav nav .showcase .showcase-container{width:180px;height:180px}header .nav nav .menu{min-height:0}header .nav nav .menu ul{padding:16px 24px;max-height:calc(100vh - 260px)}header .nav nav .menu ul li{font-size:20px}header .nav nav .menu ul li a{padding:8px 0}.content p{padding:16px;font-size:16px}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <header>
+	<div class="nav">
+		<div class="title">
+			Navigation
+		</div>
+		<div class="toggle" tabindex="0" role="button" aria-expanded="false" aria-label="메뉴 열기 또는 닫기">
+			<div class="bar"></div>
+		</div>
+		
+		<nav class="">
+			<div class="showcase">
+				<div class="showcase-container">
+					<ul class="showcase-menu">
+						<li>Hi!</li>
+						<li>Hover over the list items or click them!</li>
+						<li><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMjggNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNzggNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyMjggMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMjggNDAlIDIyJSkiLz48L3N2Zz4=" alt=""></li>
+						<li class="overlay" style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgzNTQgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCg0NCA1NSUgNDglKSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI3NreSkiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSI5MCIgcj0iNTgiIGZpbGw9IiNmZmYwYmQiLz48cGF0aCBkPSJtMCAzMDAgMTcwLTIxMCAxNzAgMTkwIDEzMC0xMzAgMTMwIDE3MHY4MEgweiIgZmlsbD0iaHNsKDM1NCAzMiUgMzglKSIvPjxwYXRoIGQ9Im0wIDM1MCAyMjAtMTEwIDIyMCA5NSAxNjAtMTAwdjE2NUgweiIgZmlsbD0iaHNsKDM1NCA0MCUgMjIlKSIvPjwvc3ZnPg==);">
+							Lorem ipsum
+						</li>
+						<li style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMyA2NSUgODAlKSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iaHNsKDczIDU1JSA0OCUpIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjc2t5KSIvPjxjaXJjbGUgY3g9IjQ0MCIgY3k9IjkwIiByPSI1OCIgZmlsbD0iI2ZmZjBiZCIvPjxwYXRoIGQ9Im0wIDMwMCAxNzAtMjEwIDE3MCAxOTAgMTMwLTEzMCAxMzAgMTcwdjgwSDB6IiBmaWxsPSJoc2woMjMgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMyA0MCUgMjIlKSIvPjwvc3ZnPg==);"></li>
+						<li>ABC</li>
+						<li style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxMzggNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgxODggNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxMzggMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxMzggNDAlIDIyJSkiLz48L3N2Zz4=);"></li>
+						<li style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNjYgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMTYgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNjYgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNjYgNDAlIDIyJSkiLz48L3N2Zz4=);"></li>
+					</ul>
+				</div>
+			</div>
+			
+			<div class="menu">
+				<ul class="main-menu">
+					<li class="active"><a href="#!">Introduction</a></li>
+					<li><a href="#!">The System</a></li>
+					<li><a href="#!">Logo</a></li>
+					<li><a href="#!">Composition</a></li>
+					<li><a href="#!">Motion</a></li>
+					<li><a href="#!">Typography</a></li>
+					<li><a href="#!">Photography</a></li>
+					<li><a href="#!">Color</a></li>
+				</ul>
+			</div>
+		</nav>
+		
+	</div>
+</header>
+
+<div class="content">
+	<p>
+		Navigation like on the <a href="https://www.uber.design/case-studies/rebrand-2018" target="_blank">Uber Rebrand Site</a>
+	</p>
+</div>
+  <script src="/runtime/bulk-01m7a6q0rb0gb28pm6z896wb6h/6f30e487d96db399a9ce/__offline_controls_v4__/jquery-3.3.1/jquery.min.js"></script>
+<script src="/runtime/bulk-01m7a6q0rb0gb28pm6z896wb6h/6f30e487d96db399a9ce/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+var menuCloseTimer=0;
+$(document).ready(function () {
+  navNumbers();
+  backToDefault();
+
+  // show hovered li stuff
+  $('.main-menu').on('mouseover', 'li', function () {
+    showTarget($(this));
+  });
+
+  // show default .active li stuff
+  $('.main-menu').on('mouseleave', backToDefault);
+
+  // change active list item
+  $('.main-menu').on('click', 'li', function () {
+    changeActive($(this));
+  });
+
+  // toggle menu
+  $('.toggle').on('click',toggleMenu).on('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMenu()}});$('.main-menu').on('focusin','li',function(){showTarget($(this))});$('.main-menu a').on('click',function(e){e.preventDefault()});
+
+  // for showcase only
+  var tl = new TimelineMax(),
+  body = $('body'),
+  header = $('header'),
+  content = $('.content p'),
+  toggle = $('.toggle'),
+  nav = $('nav');
+
+  tl.to(body, 1, {
+    padding: window.innerWidth<=650?'0 16px 16px':'0 80px 80px',
+    delay: .5 });
+
+
+  tl.to(header, .25, {
+    opacity: 1,
+    delay: .5 });
+
+
+  tl.to(content, .25, {
+    opacity: 1 },
+  '-=.25');
+
+  // Demo-only timed toggles removed; actual user-controlled toggle unchanged.
+
+});
+
+// toggle menu
+function toggleMenu() {
+  clearTimeout(menuCloseTimer);
+  var toggle = $('.toggle');
+  var nav = $('nav');
+
+  if (toggle.hasClass('clicked')) {
+    toggle.removeClass('clicked').attr('aria-expanded','false');
+    nav.removeClass('open');
+    console.log('remove open');
+    menuCloseTimer=setTimeout(function () {
+      console.log('add hidden');
+      nav.addClass('hidden');
+    }, 500);
+  } else {
+    nav.removeClass('hidden');
+    toggle.addClass('clicked').attr('aria-expanded','true');
+    nav.addClass('open');
+  }
+}
+
+// give the list items numbers
+function navNumbers() {
+  var sum = $('.main-menu li').length;
+  var i = 0;
+  var x = 0;
+
+  $('.showcase-menu li').each(function () {
+    $(this).attr('data-target', x);
+    x++;
+  });
+
+  $('.main-menu li').each(function () {
+    var number = ('0' + i).slice(-2);
+    var numberElement = '<div class="number"><span>' + number + '</span></div>';
+    $(this).prepend(numberElement);
+    $(this).attr('data-target', i);
+    i++;
+  });
+}
+
+
+// show the hovered list item stuff
+function showTarget(e) {
+  $('.main-menu li').removeClass('hover');
+
+  var target = $(e).attr('data-target');
+  var showcaseHeight = $('.showcase-menu').outerHeight();
+
+  showcaseHeight = showcaseHeight * target * -1;
+
+  $('.showcase-menu').css({
+    top: showcaseHeight });
+
+
+  $(e).addClass('hover');
+}
+
+// show the list item stuff of .active
+function backToDefault() {
+  $('.main-menu li').removeClass('hover');
+
+  var activeItem = $('.main-menu li.active');
+  var target = activeItem.attr('data-target');
+  var showcaseHeight = $('.showcase-menu').outerHeight();
+
+  showcaseHeight = showcaseHeight * target * -1;
+
+  $('.showcase-menu').css({
+    top: showcaseHeight });
+
+
+  activeItem.addClass('hover');
+}
+
+
+// change active list item
+function changeActive(e) {
+  $('.main-menu li').removeClass('active');
+  $(e).addClass('active');
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4xdjzg7n468pcp54m339xvh/c955885635ff447fd199/"><!-- Source and license: /runtime/bulk-01m4xdjzg7n468pcp54m339xvh/c955885635ff447fd199/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Cosmos</title>
+
+    <link rel="canonical" href="https://codepen.io/tmrDevelops/pen/qEJmBm">
+  
+
+
+  
+
+  
+  
+<style>
+body {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background: hsla(242, 30%, 5%, 1);
+}
+
+canvas {
+  width: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">canvas{display:block}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <canvas id="canv"></canvas>
+  
+    <script id="rendered-js">
+/*
+(Book REF) HTML5 Canvas Ch. 5:  Math, Physics, and Animation ::: Uniform Circular Motion
+By Steve Fulton and Jeff Fulton
+*/
+window.requestAnimFrame = function () {
+  return window.requestAnimationFrame ||
+  window.webkitRequestAnimationFrame ||
+  window.mozRequestAnimationFrame ||
+  window.oRequestAnimationFrame ||
+  window.msRequestAnimationFrame ||
+  function (callback) {
+    window.setTimeout(callback, 1000 / 60);
+  };
+}();
+window.addEventListener('load', start, false);
+
+var c,
+$,
+w,
+h,
+msX,
+msY,
+midX,
+midY,
+num = 650,
+parts = [],
+begin = 50,
+repeat = 20,
+end = Math.PI * 2,
+force = null,
+msdn = false;
+
+function start() {
+  c = document.getElementById('canv');
+  $ = c.getContext('2d');
+  w = c.width = window.innerWidth;
+  h = c.height = window.innerHeight;
+  midX = w / 2;
+  midY = h / 2;
+  force = Math.max(w, h) * 0.09;
+  flow = begin;
+
+  window.requestAnimFrame(function () { create(); run(); });
+}
+
+function run() {
+  window.requestAnimFrame(run);
+  go();
+}
+
+function Part() {
+  this.deg = 0;
+  this.rad = 0;
+  this.x = 0;
+  this.y = 0;
+  this.distX = 0;
+  this.distY = 0;
+  this.color = 'rgb(' + Math.floor(Math.random() * 130) + ',' + Math.floor(Math.random() * 50) + ',' + Math.floor(Math.random() * 100) + ')';
+  this.size;
+}
+
+function create() {
+  var n = num;
+  while (n--) {
+    var p = new Part();
+    p.deg = Math.floor(Math.random() * 360);
+    p.rad = Math.floor(Math.random() * w * 0.5);
+    p.x = p.distX = Math.floor(Math.random() * w);
+    p.y = p.distY = Math.floor(Math.random() * h);
+    p.size = 1 + Math.floor(Math.random() * (p.rad * 0.055));
+    parts[n] = p;
+  }
+  c.onmousemove = msmv;
+  c.onmousedown = handleMouseDown;
+  c.onmouseup = msup;
+
+  var int = setInterval(function () {
+    flow--;
+    if (flow === repeat) clearInterval(int);
+  }, 20);
+}
+
+function go() {
+  $.globalCompositeOperation = 'source-over';
+  $.fillStyle = 'hsla(242, 30%, 5%, .55)';
+  $.fillRect(0, 0, w, h);
+  $.globalCompositeOperation = 'lighter';
+  var mx = msX;
+  var my = msY;
+  var bounds = force;
+  if (msdn) {
+    bounds = force * 2;
+  }
+  var n = num;
+  while (n--) {
+    var p = parts[n];
+    var radi = Math.PI / 180 * p.deg;
+    p.distX = midX + p.rad * Math.cos(radi);
+    p.distY = midY + p.rad * Math.sin(radi) * 0.4;
+    if (mx && my) {
+      var react = Math.floor(bounds * 0.5 + Math.random() * (bounds * 0.9));
+      if (p.distX - mx > 0 &&
+      p.distX - mx < bounds &&
+      p.distY - my > 0 &&
+      p.distY - my < bounds) {
+        p.distX += react;
+        p.distY += react;
+      } else if (p.distX - mx > 0 &&
+      p.distX - mx < bounds &&
+      p.distY - my < 0 &&
+      p.distY - my > -bounds) {
+        p.distX += react;
+        p.distY -= react;
+      } else if (p.distX - mx < 0 &&
+      p.distX - mx > -bounds &&
+      p.distY - my > 0 &&
+      p.distY - my < bounds) {
+        p.distX -= react;
+        p.distY += react;
+      } else if (p.distX - mx < 0 &&
+      p.distX - mx > -bounds &&
+      p.distY - my < 0 &&
+      p.distY - my > -bounds) {
+        p.distY -= react;
+        p.distY -= react;
+      }
+    }
+    p.x += (p.distX - p.x) / flow;
+    p.y += (p.distY - p.y) / flow;
+    var x = p.x;
+    var y = p.y;
+    var s = p.size * (p.y * 1.5 / h);
+    if (s < 0.1) {
+      s = 0;
+    }
+    $.beginPath();
+    $.fillStyle = p.color;
+    $.arc(x, y, s, 0, end, true);
+    $.fill();
+    $.closePath();
+    var vary;
+    if (p.size < 2) {
+      vary = 4;
+    } else if (p.size < 3) {
+      vary = 3;
+    } else if (p.size < 4) {
+      vary = 2;
+    } else {
+      vary = 1;
+    }
+    vary *= p.y / (h * 0.9);
+    p.deg += vary;
+    p.deg = p.deg % 360;
+  }
+}
+
+function msmv(e) {
+  var p = getPos(e.target);
+  var sX = window.pageXOffset;
+  var sY = window.pageYOffset;
+  msX = e.clientX - p.x + sX;
+  msY = e.clientY - p.y + sY;
+}
+
+function handleMouseDown(e) {
+  msdn = true;
+}
+
+function msup(e) {
+  msdn = false;
+}
+
+function getPos(el) {
+  var cosmo = {};
+  cosmo.x = el.offsetLeft;
+  cosmo.y = el.offsetTop;
+  while (el.offsetParent) {
+    el = el.offsetParent;
+    cosmo.x += el.offsetLeft;
+    cosmo.y += el.offsetTop;
+  }
+  return cosmo;
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

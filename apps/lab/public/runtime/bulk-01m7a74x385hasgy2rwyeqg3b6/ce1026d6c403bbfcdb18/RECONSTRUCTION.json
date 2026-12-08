@@ -1,0 +1,96 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/devy_pl/pen/ojOBVL",
+  "sourceSignature": "049e2915868ff28b087ef22fc20349c56c072ba9a8761ca55a5f16011304dcc0",
+  "baseVersion": "9643aa9cf3a0589e78ed",
+  "baseArtifactSha256": "e176c7c76ef1bcc1b750a75de1b2aa3edfd7231dba261a655dafe49c26c60ae0",
+  "existingVisualRepair": {
+    "method": "sample-dead-images-v1",
+    "removeScriptUrls": [],
+    "removeAssetPaths": [
+      "/__codepen_assets__/3bcf8c54156f1e8997ad9820.js"
+    ],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "let $stage = $('.stage');",
+        "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nIndependent adaptive framing; original flyer geometry remains in acquired source.\n*/\nvar flyerViewportFit = { scale: 1, x: 0, y: 0 },\n  flyerFitRequest\nfunction fitFoldedFlyerViewport() {\n  var viewport = document.querySelector('.flyer-viewport'),\n    pages = Array.from(document.querySelectorAll('.flyer__page'))\n  if (pages.length !== 8) throw new Error('EXPECTED_EIGHT_FLYER_PAGES')\n  var rects = pages.map(function (page) {\n      return page.getBoundingClientRect()\n    }),\n    left = Math.min.apply(\n      null,\n      rects.map(function (r) {\n        return r.left\n      }),\n    ),\n    right = Math.max.apply(\n      null,\n      rects.map(function (r) {\n        return r.right\n      }),\n    ),\n    top = Math.min.apply(\n      null,\n      rects.map(function (r) {\n        return r.top\n      }),\n    ),\n    bottom = Math.max.apply(\n      null,\n      rects.map(function (r) {\n        return r.bottom\n      }),\n    )\n  var old = flyerViewportFit,\n    zoomFactor = Math.max(0.25, zoom.current),\n    width = (right - left) / old.scale,\n    height = (bottom - top) / old.scale,\n    centerX = ((left + right) / 2 - old.x) / old.scale,\n    centerY = ((top + bottom) / 2 - old.y) / old.scale\n  if (width > 0 && height > 0 && [width, height, centerX, centerY].every(Number.isFinite)) {\n    var scale = Math.min(\n        1,\n        ((innerWidth - 32) * zoomFactor) / width,\n        ((innerHeight - 110) * zoomFactor) / height,\n      ),\n      x = innerWidth / 2 - centerX * scale,\n      y = (innerHeight - 45) / 2 - centerY * scale\n    viewport.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')'\n    flyerViewportFit = { scale: scale, x: x, y: y }\n  }\n  flyerFitRequest = requestAnimationFrame(fitFoldedFlyerViewport)\n}\nflyerFitRequest = requestAnimationFrame(fitFoldedFlyerViewport)\nwindow.addEventListener(\n  'pagehide',\n  function () {\n    cancelAnimationFrame(flyerFitRequest)\n  },\n  { once: true },\n)\n\nlet $stage = document.querySelector('.stage');",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "let $flyer = $('.flyer');",
+        "after": "let $flyer = document.querySelector('.flyer');",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "document.on(",
+        "after": "document.addEventListener(",
+        "expectedCount": 4
+      },
+      {
+        "path": "/index.html",
+        "before": "window.on('mousewheel, DOMMouseScroll', e => {",
+        "after": "window.addEventListener('wheel', e => {",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "let wheelDistance = e.detail ? -e.detail / 3 : e.wheelDelta / 120;",
+        "after": "let wheelDistance = -e.deltaY / 100;",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "<div class=\"stage\">",
+        "after": "<div class=\"flyer-scene\"><div class=\"flyer-viewport\"><div class=\"stage\">",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "</ul>\n</div>",
+        "after": "</ul>\n</div></div></div><p class=\"flyer-hint\">포인터 이동: 회전 · 휠: 확대/축소 · 클릭: 크기 복귀</p>",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "<style data-motion-repair=\"mobile-horizontal-pan-v1\">@media(max-width:640px){html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}}</style>",
+        "after": "",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif} html,body{width:100%;height:100%}.flyer-scene{position:fixed;inset:0;overflow:hidden}.flyer-viewport{position:absolute;left:0;top:0;width:480px;height:460px;transform-origin:0 0}.stage{margin:0!important}.flyer-hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100% - 30px);margin:0;text-align:center;font:12px/1.5 Arial,system-ui,sans-serif;color:white;z-index:5;pointer-events:none}",
+      "sampleAssetOverrides": [
+        {
+          "sourceUrl": "https://asistapl.github.io/assets/exporia/mk/mk.jpg",
+          "file": "content/reconstruction-dependencies/authored-folded-flyer-v55/contact-sheet.svg",
+          "sha256": "29d372b4535d375e693bea6311af266cc37a5c287ca2c5e0b5b1d53b418aa16b",
+          "licenseCode": "CC0-1.0"
+        }
+      ]
+    },
+    "sampleImageGenerator": "semantic-role-svg-v1",
+    "sampleImageAuthor": "Kwak Motion Lab",
+    "sampleImageLicense": "CC0-1.0",
+    "sampleImages": [
+      {
+        "sourceUrl": "https://asistapl.github.io/assets/exporia/mk/mk.jpg",
+        "role": "pattern",
+        "aliases": [
+          "https://asistapl.github.io/assets/exporia/mk/mk.jpg"
+        ],
+        "assetPaths": []
+      }
+    ]
+  }
+}

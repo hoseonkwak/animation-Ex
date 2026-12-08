@@ -1,0 +1,140 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/a-trost/pen/jObVzVj",
+  "sourceSignature": "78baca1e389db679d9ab53313aff701afe3247a1fe9d21c64d26d5947fb77572",
+  "baseVersion": "08b4ebfa97dc897cd9d0",
+  "baseArtifactSha256": "bd8ab35f19948fa1848268e9048c6a729bcec17bb290c31ab910a1f70d387e52",
+  "existingVisualRepair": {
+    "method": "sample-dead-images-v1",
+    "removeScriptUrls": [
+      "https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.7/dat.gui.min.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "function render(a) {",
+        "after": "function render(a = 0) {",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "camera.position.set(0, 0, 40);",
+        "after": "camera.position.set(0, 0, 40);\nvar baseViewportDistance = 40;\nfunction fitViewportCamera(){var next = 40/Math.min(1,w/h/1.1);camera.position.sub(controls.target).multiplyScalar(next/baseViewportDistance).add(controls.target);baseViewportDistance=next;}\nfitViewportCamera();",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  camera.aspect = w / h;\n  camera.updateProjectionMatrix();",
+        "after": "  camera.aspect = w / h;\n  fitViewportCamera();\n  camera.updateProjectionMatrix();",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "renderer.setSize(w, h);",
+        "after": "renderer.setSize(w, h);\ncontrols.handleResize();",
+        "expectedCount": 2
+      },
+      {
+        "path": "/index.html",
+        "before": "controls = new THREE.TrackballControls(camera, container),",
+        "after": "controls,",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "controls.target = new THREE.Vector3(0, 0, 0.75);",
+        "after": "controls = new THREE.TrackballControls(camera, renderer.domElement);\ncontrols.target = new THREE.Vector3(0, 0, 0.75);",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "container.appendChild(renderer.domElement);",
+        "after": "container.appendChild(renderer.domElement);\ncontrols.handleResize();",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [
+        "https://public.codepenassets.com/css/normalize-5.0.0.min.css"
+      ],
+      "vendors": [
+        {
+          "packageName": "three",
+          "version": "0.110.0",
+          "file": "content/reconstruction-dependencies/three-0.110.0-visuals-v51/three.min.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.110.0-visuals-v51/LICENSE.txt",
+          "sha256": "81287c7a8b736ff095bc244418f50d8085ae0e74d89d9bd53909d1acfd5e0e32",
+          "licenseSha256": "90f3af9ebfaf34f642b05f3baeeca2c5547d1b8ba6872803990c26804f4067b1",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/110/three.min.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.110.0.tgz"
+        },
+        {
+          "packageName": "three",
+          "version": "0.110.0",
+          "file": "content/reconstruction-dependencies/three-0.110.0-visuals-v51/TrackballControls.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.110.0-visuals-v51/LICENSE.txt",
+          "sha256": "9167de09a2d5f384cdfcef2893e669d4933b5a3b5e530c26c58dfe81e6705cd1",
+          "licenseSha256": "90f3af9ebfaf34f642b05f3baeeca2c5547d1b8ba6872803990c26804f4067b1",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://threejs.org/examples/js/controls/TrackballControls.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.110.0.tgz"
+        },
+        {
+          "packageName": "d3-ease",
+          "version": "1.0.3",
+          "file": "content/reconstruction-dependencies/d3-ease-1.0.3-visuals-v51/d3-ease.min.js",
+          "licenseFile": "content/reconstruction-dependencies/d3-ease-1.0.3-visuals-v51/LICENSE.txt",
+          "sha256": "06f58021d75458ca9ba2ba47d29a8bccaf617a1d14d09caf698f2501a080bb7d",
+          "licenseSha256": "95422db6b84411dff1cca5a81dc9ad905f15a2a88d67cb5cedae03e06ac67692",
+          "licenseCode": "BSD-3-Clause",
+          "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/d3-ease/1.0.3/d3-ease.min.js",
+          "evidenceUrl": "https://registry.npmjs.org/d3-ease/-/d3-ease-1.0.3.tgz"
+        }
+      ],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif} canvas{display:block}",
+      "sampleAssetOverrides": [
+        {
+          "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1385231/metal-seamless-normal-mapping.jpg",
+          "file": "content/reconstruction-dependencies/authored-triangle-textures-v51/normal.svg",
+          "sha256": "114c084420e076f6f4578d420f8b0f3700483bd9a35ae8e6c2ebae0e71c5bc5e",
+          "licenseCode": "CC0-1.0"
+        },
+        {
+          "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1385231/particle.png",
+          "file": "content/reconstruction-dependencies/authored-triangle-textures-v51/particle.svg",
+          "sha256": "26977edfa19b14010d0f3accfa95865d842a442319e61a57728971d785938166",
+          "licenseCode": "CC0-1.0"
+        }
+      ]
+    },
+    "sampleImageGenerator": "semantic-role-svg-v1",
+    "sampleImageAuthor": "Kwak Motion Lab",
+    "sampleImageLicense": "CC0-1.0",
+    "sampleImages": [
+      {
+        "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1385231/metal-seamless-normal-mapping.jpg",
+        "role": "pattern",
+        "aliases": [
+          "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1385231/metal-seamless-normal-mapping.jpg"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1385231/particle.png",
+        "role": "sparks",
+        "aliases": [
+          "https://s3-us-west-2.amazonaws.com/s.cdpn.io/1385231/particle.png"
+        ],
+        "assetPaths": []
+      }
+    ]
+  }
+}

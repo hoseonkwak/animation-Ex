@@ -1,0 +1,149 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/asistapl/pen/WzaPPj",
+  "sourceSignature": "d1bbab0d09f7e70cb3af44e8492a66caa6ce557426e46e2cfb55b2fce278ea49",
+  "plan": {
+    "slug": "bulk-01m7a6qpbfqrq5qxfkaarhw9cb",
+    "title": "Play Icon to Video Animation on Click",
+    "kind": "adapted-original",
+    "bundle": "controls-offline-103",
+    "sourceSignature": "d1bbab0d09f7e70cb3af44e8492a66caa6ce557426e46e2cfb55b2fce278ea49",
+    "sourceCanonicalUrl": "https://codepen.io/asistapl/pen/WzaPPj",
+    "baseVersion": "c8f4ae9778f68a40c4df",
+    "baseArtifactSha256": "91c3f49b5a753a4c455920ad6c48826d95e996c74adda64339a3ce73c5f96020",
+    "referenceStatus": "not-verified",
+    "label": "재구성 예제",
+    "notice": "기존 원형 아이콘 hover 회전과 원근·사각형 확장, 배경·닫기·콘텐츠 페이드 타임라인을 유지했습니다. 공식 GSAP3.15/EasePack을 로컬로 사용하고 원본 YouTube 영상 대신 자체 Canvas 샘플을 표시합니다. 원본 영상·음원 복구를 주장하지 않습니다.",
+    "basis": "Original circle stroke rotation hover/reverse, perspective175→1, triangle scaleX2→1/rotationY10→0, backdrop/close/video fade timeline retained. Official315 core+EasePack provides original ExpoScaleEase API. MissingYT content own Canvas, sourcebutton opens actual sample and backdrop/close pause. Responsive exact600:400 ratio. NoYT/audio recovery.",
+    "offlineControlsRepairV65": {
+      "strategy": "offline-controls-v65",
+      "sourceGuard": "const rotateTL",
+      "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+      "moduleHashNormalization": "LF",
+      "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+      "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+      "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+      "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+      "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+      "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+      "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+      "dependencyBindings": [],
+      "preserveResourcePaths": [],
+      "sampleVisualImages": [],
+      "geometrySelectors": [
+        ".play-button",
+        ".play-backdrop",
+        ".play-perspective",
+        ".play-close"
+      ],
+      "layoutCss": ":root{--sample-w:min(600px,calc(100vw - 40px));--sample-h:calc(var(--sample-w) * 2 / 3)}.play-perspective{width:var(--sample-w);height:var(--sample-h);left:calc((152px - var(--sample-w)) / 2);top:calc((152px - var(--sample-h)) / 2)}.play-triangle,.play-video{width:100%;height:100%}.play-video canvas.code-sample-canvas-v97{width:100%;height:100%;aspect-ratio:auto}.play-button:focus-visible,.play-close:focus-visible{outline:3px solid #80dcff;outline-offset:5px}.play-button{border:0;background:transparent;padding:0}.sample-notice{position:fixed;left:16px;bottom:12px;right:16px;text-align:center;color:#d7eaf4;font:12px/1.4 system-ui;pointer-events:none}",
+      "externalExecutionDependencies": false,
+      "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+      "originalControllerSha256": "34b3ce95819d094618d3ff6151000d37de3ace15d3d1c97916b78182f26a4dca",
+      "exactControllerRepairs": [
+        {
+          "before": "TweenMax.set(\".play-circle-01\", {",
+          "after": "const mountCodeSampleSceneV97=function mountCodeSampleSceneV97(canvas, options = {}) {\n  if (!(canvas instanceof document.defaultView.HTMLCanvasElement))\n    throw new Error('CODE_SAMPLE_CANVAS_REQUIRED')\n  const ctx = canvas.getContext('2d')\n  let playing = false,\n    destroyed = false,\n    elapsed = 0,\n    lastStamp = 0,\n    animation = 0,\n    frames = 0\n  const controls = options.controls === false ? null : document.createElement('div')\n  const toggle = controls ? document.createElement('button') : null\n  const caption = controls ? document.createElement('span') : null\n  canvas.setAttribute('role', 'img')\n  canvas.setAttribute('aria-label', options.label || '코드로 그린 샘플 장면')\n  canvas.classList.add('code-sample-canvas-v97')\n  if (!document.getElementById('code-sample-v97-style')) {\n    const style = document.createElement('style')\n    style.id = 'code-sample-v97-style'\n    style.textContent =\n      '.code-sample-canvas-v97{display:block;width:100%;aspect-ratio:16/9;height:auto}.code-sample-controls-v97{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#102036;color:#eaf1f7;font:12px/1.4 system-ui,sans-serif;box-sizing:border-box}.code-sample-controls-v97 button{border:1px solid #7493ac;border-radius:6px;padding:5px 10px;background:#ecf4fa;color:#11243a;font:13px system-ui,sans-serif;cursor:pointer}.code-sample-controls-v97 button:focus-visible{outline:3px solid #69bff4;outline-offset:2px}'\n    document.head.appendChild(style)\n  }\n  if (controls) {\n    controls.className = 'code-sample-controls-v97'\n    toggle.type = 'button'\n    caption.textContent = '코드로 그린 샘플 · 음원 없음'\n    controls.append(toggle, caption)\n    canvas.insertAdjacentElement('afterend', controls)\n    controls.addEventListener('click', (e) => e.stopPropagation())\n    toggle.addEventListener('click', () => (playing ? pause() : play()))\n  }\n  function updateControl() {\n    if (!toggle) return\n    toggle.textContent = playing ? '일시정지' : '재생'\n    toggle.setAttribute('aria-label', playing ? '코드 샘플 일시정지' : '코드 샘플 재생')\n    toggle.setAttribute('aria-pressed', String(playing))\n  }\n  function size() {\n    const rect = canvas.getBoundingClientRect(),\n      ratio = Math.min(2, Math.max(1, devicePixelRatio || 1))\n    const width = Math.max(1, Math.round((rect.width || 480) * ratio)),\n      height = Math.max(1, Math.round((rect.height || ((rect.width || 480) * 9) / 16) * ratio))\n    if (canvas.width !== width) canvas.width = width\n    if (canvas.height !== height) canvas.height = height\n    return { width, height }\n  }\n  function draw() {\n    const { width: w, height: h } = size(),\n      t = elapsed\n    ctx.setTransform(1, 0, 0, 1, 0, 0)\n    const bg = ctx.createLinearGradient(0, 0, w, h)\n    bg.addColorStop(0, '#10253d')\n    bg.addColorStop(1, '#254c65')\n    ctx.fillStyle = bg\n    ctx.fillRect(0, 0, w, h)\n    for (let i = 0; i < 26; i++) {\n      const x = (((i * 71) % 503) / 503) * w,\n        y = (((i * 47) % 211) / 211) * h * 0.65\n      ctx.fillStyle = 'rgba(225,245,255,.65)'\n      ctx.beginPath()\n      ctx.arc(x, y, Math.max(1, w / 550), 0, Math.PI * 2)\n      ctx.fill()\n    }\n    for (let layer = 0; layer < 3; layer++) {\n      ctx.beginPath()\n      ctx.moveTo(0, h)\n      for (let x = 0; x <= w + 8; x += 8) {\n        const y =\n          h * (0.6 + layer * 0.12) +\n          Math.sin((x / w) * 7 + t * (0.3 + layer * 0.15) + layer * 1.4) * h * 0.07\n        ctx.lineTo(x, y)\n      }\n      ctx.lineTo(w, h)\n      ctx.closePath()\n      ctx.fillStyle = ['#397c8c', '#2d6375', '#1b435b'][layer]\n      ctx.fill()\n    }\n    const orbitX = w * (0.5 + Math.cos(t * 0.8) * 0.22),\n      orbitY = h * (0.42 + Math.sin(t * 0.65) * 0.16)\n    const sun = ctx.createRadialGradient(orbitX, orbitY, 0, orbitX, orbitY, w * 0.085)\n    sun.addColorStop(0, '#fff6ba')\n    sun.addColorStop(0.65, '#e9b870')\n    sun.addColorStop(1, 'rgba(255,222,150,0)')\n    ctx.fillStyle = sun\n    ctx.beginPath()\n    ctx.arc(orbitX, orbitY, w * 0.085, 0, Math.PI * 2)\n    ctx.fill()\n    ctx.strokeStyle = 'rgba(170,232,246,.55)'\n    ctx.lineWidth = Math.max(1, w / 450)\n    ctx.beginPath()\n    ctx.ellipse(w * 0.5, h * 0.42, w * 0.22, h * 0.16, 0, 0, Math.PI * 2)\n    ctx.stroke()\n    ctx.fillStyle = '#e6f1f8'\n    ctx.font = Math.max(10, w / 40) + 'px system-ui'\n    ctx.fillText('CODE SAMPLE', w * 0.035, h * 0.09)\n    ctx.font = Math.max(10, w / 55) + 'px system-ui'\n    ctx.fillText(playing ? '재생 중' : '일시정지', w * 0.035, h * 0.94)\n  }\n  function tick(stamp) {\n    if (!playing || destroyed) return\n    if (!canvas.isConnected) {\n      destroy()\n      return\n    }\n    if (lastStamp) elapsed += Math.max(0, Math.min(0.1, (stamp - lastStamp) / 1000))\n    lastStamp = stamp\n    draw()\n    frames++\n    animation = requestAnimationFrame(tick)\n  }\n  function play() {\n    if (destroyed) return Promise.resolve()\n    if (!playing) {\n      playing = true\n      lastStamp = 0\n      updateControl()\n      draw()\n      animation = requestAnimationFrame(tick)\n    }\n    return Promise.resolve()\n  }\n  function pause() {\n    if (destroyed) return\n    playing = false\n    cancelAnimationFrame(animation)\n    animation = 0\n    lastStamp = 0\n    updateControl()\n    draw()\n  }\n  function stop() {\n    if (!destroyed) {\n      pause()\n      elapsed = 0\n      draw()\n    }\n  }\n  function destroy() {\n    if (destroyed) return\n    playing = false\n    destroyed = true\n    cancelAnimationFrame(animation)\n    observer.disconnect()\n    controls?.remove()\n  }\n  const api = Object.freeze({\n    play,\n    pause,\n    stop,\n    destroy,\n    get paused() {\n      return !playing\n    },\n    get time() {\n      return elapsed\n    },\n    get frames() {\n      return frames\n    },\n    get destroyed() {\n      return destroyed\n    },\n  })\n  Object.defineProperties(canvas, {\n    codeSampleScene: { value: api },\n    paused: { get: () => !playing },\n    currentTime: { get: () => elapsed },\n    play: { value: play },\n    pause: { value: pause },\n  })\n  const observer = new ResizeObserver(() => {\n    if (!destroyed) draw()\n  })\n  observer.observe(canvas)\n  updateControl()\n  draw()\n  if (options.autoPlay) play()\n  return api\n};\nconst ownScene=mountCodeSampleSceneV97(document.getElementById(\"own-scene\"),{controls:false,autoPlay:false,label:\"원근 확장 UI 안의 자체 코드 샘플\"});\nTweenMax.set(\".play-circle-01\", {",
+          "expectedMatches": 1
+        },
+        {
+          "before": "button.addEventListener(\"click\", () => openTL.play());",
+          "after": "function openSample(){ownScene.play();openTL.play();button.setAttribute(\"aria-expanded\",\"true\")}\nfunction closeSample(){ownScene.pause();openTL.reverse();button.setAttribute(\"aria-expanded\",\"false\")}\nbutton.addEventListener(\"click\",openSample);button.addEventListener(\"keydown\",e=>{if(e.key===\"Enter\"||e.key===\" \"){e.preventDefault();openSample()}});",
+          "expectedMatches": 1
+        },
+        {
+          "before": "backdrop.addEventListener(\"click\", () => openTL.reverse());",
+          "after": "backdrop.addEventListener(\"click\",closeSample);",
+          "expectedMatches": 1
+        },
+        {
+          "before": "  openTL.reverse();",
+          "after": "  closeSample();",
+          "expectedMatches": 1
+        }
+      ],
+      "exactMarkupRepairs": [
+        {
+          "before": "<iframe width=\"600\" height=\"400\" src=\"https://www.youtube.com/embed/dQw4w9WgXcQ\" frameborder=\"0\" allow=\"autoplay; encrypted-media\" allowfullscreen=\"\"></iframe>",
+          "after": "<canvas id=\"own-scene\" width=\"600\" height=\"400\"></canvas>",
+          "expectedMatches": 1
+        },
+        {
+          "before": "<div class=\"play-button\">",
+          "after": "<div class=\"play-button\" tabindex=\"0\" role=\"button\" aria-expanded=\"false\" aria-label=\"자체 코드 샘플 열기\">",
+          "expectedMatches": 1
+        },
+        {
+          "before": "<button class=\"play-close\"></button>",
+          "after": "<button class=\"play-close\" aria-label=\"샘플 닫기\"></button>",
+          "expectedMatches": 1
+        },
+        {
+          "before": "<body translate=\"no\">",
+          "after": "<body translate=\"no\"><p class=\"sample-notice\">코드로 그린 자체 샘플 · 음원 없음</p>",
+          "expectedMatches": 1
+        }
+      ],
+      "removedOriginalAssets": [],
+      "authoredRuntimeSource": {
+        "path": "scripts/reconstruction-controls-canvas-scene-v97.mjs",
+        "sha256": "8a6637c2bc983497851e42d6cb0669709ff9522b9d85607ade8c68b0a26b31ca",
+        "serializedFunctionSha256": "78edc59de8929301c34c337843f95b1963fbac8ce09aea0bfeae86a47fe31fda",
+        "sourceCodeCopied": false,
+        "purpose": "Own codeCanvas content only; original perspective timeline/close UI verified separately"
+      },
+      "gsapVendor": {
+        "name": "gsap",
+        "version": "3.15.0",
+        "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+        "evidenceUrl": "https://gsap.com/standard-license/",
+        "files": [
+          {
+            "filename": "gsap.min.js",
+            "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+          },
+          {
+            "filename": "EasePack.min.js",
+            "sha256": "2505b29f402a33a0978836bf9a640f86505b1cc542f91a1fe733d9437ad123c8"
+          }
+        ],
+        "managedScriptUrls": [
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.4/TweenMax.min.js"
+        ],
+        "managedAssetPaths": []
+      }
+    },
+    "originalMediaRecovered": false
+  },
+  "observations": {
+    "removedScripts": [],
+    "removedStyles": [],
+    "sampleResources": [],
+    "protectedLocalResources": 2,
+    "materialIcons": false,
+    "sampleCubeFaces": false,
+    "sampleMaskIcons": false,
+    "removedInlineScripts": [],
+    "emptyLinkNavigationDisabled": true,
+    "localVendors": [],
+    "unusedJQueryRemoved": false,
+    "foundationSymbols": false,
+    "sampleProfileImage": false,
+    "sampleAttributionIcon": false,
+    "preservedDataOrLocalImages": 0,
+    "removedAncillaryCalls": [],
+    "nativeIonSymbols": false,
+    "sampleRadialIcons": false,
+    "sampleInlineImages": 0,
+    "correctCharacterFilter": false,
+    "officialGsapVersion": "3.15.0",
+    "removedTrialAssetPaths": [],
+    "anticipateToBackEase": false,
+    "sampleCheckmark": false,
+    "independentlyAuthoredImages": [],
+    "originalAssetsWhollyExcluded": []
+  },
+  "externalExecutionDependencies": false
+}

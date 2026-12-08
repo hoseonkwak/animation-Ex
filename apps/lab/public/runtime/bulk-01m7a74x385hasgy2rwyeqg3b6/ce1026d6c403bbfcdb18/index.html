@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m7a74x385hasgy2rwyeqg3b6/ce1026d6c403bbfcdb18/"><!-- Source and license: /runtime/bulk-01m7a74x385hasgy2rwyeqg3b6/ce1026d6c403bbfcdb18/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Interactive 3D Flyer Animation</title>
+
+    <link rel="canonical" href="https://codepen.io/maciekmaciej/pen/ojOBVL">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  background: #3c6ea5;
+  overflow: hidden;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  list-style: none;
+}
+
+.stage {
+  width: 480px;
+  margin: 100px auto 0 auto;
+  perspective: 800px;
+  perspective-origin: 50% 180px;
+}
+
+@keyframes rotate {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+.flyer {
+  position: relative;
+  transform-style: preserve-3d;
+  transform-origin: 50%;
+  animation: rotate 4s alternate;
+}
+.flyer__page {
+  width: 198px;
+  height: 419px;
+  position: absolute;
+  backface-visibility: hidden;
+  background: url(/runtime/bulk-01m7a74x385hasgy2rwyeqg3b6/ce1026d6c403bbfcdb18/__sample_visual_images__/ad19ea0b002e5bb24f1c.svg) no-repeat;
+  background-size: 400%;
+  opacity: 0.95;
+}
+.flyer__page--6 {
+  background-position: left bottom;
+  transform: rotateY(-45deg) translateZ(99px);
+}
+.flyer__page--5 {
+  background-position: right top;
+  transform: rotateY(135deg) translateZ(-99px);
+}
+.flyer__page--7 {
+  background-position: -198px bottom;
+  transform: rotateY(45deg) translateZ(99px);
+}
+.flyer__page--4 {
+  background-position: -396px top;
+  transform: rotateY(-135deg) translateZ(-99px);
+}
+.flyer__page--8 {
+  background-position: -396px bottom;
+  transform: rotateY(-45deg) translateZ(-99px) translateX(100%);
+}
+.flyer__page--3 {
+  background-position: -198px top;
+  transform: rotateY(135deg) translateZ(99px) translateX(-100%);
+}
+.flyer__page--1 {
+  background-position: right bottom;
+  transform: rotateY(45deg) translateZ(297px) translateX(100%);
+}
+.flyer__page--2 {
+  background-position: left top;
+  transform: rotateY(-135deg) translateZ(-297px) translateX(-100%);
+}
+
+.js-disable-animation {
+  animation: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} html,body{width:100%;height:100%}.flyer-scene{position:fixed;inset:0;overflow:hidden}.flyer-viewport{position:absolute;left:0;top:0;width:480px;height:460px;transform-origin:0 0}.stage{margin:0!important}.flyer-hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100% - 30px);margin:0;text-align:center;font:12px/1.5 Arial,system-ui,sans-serif;color:white;z-index:5;pointer-events:none}</style></head>
+
+<body translate="no">
+  <div class="flyer-scene"><div class="flyer-viewport"><div class="stage">
+  <ul class="flyer">
+    <li class="flyer__page flyer__page--6"></li>
+    <li class="flyer__page flyer__page--5"></li>
+    <li class="flyer__page flyer__page--7"></li>
+    <li class="flyer__page flyer__page--4"></li>
+    <li class="flyer__page flyer__page--8"></li>
+    <li class="flyer__page flyer__page--3"></li>
+    <li class="flyer__page flyer__page--1"></li>
+    <li class="flyer__page flyer__page--2"></li>
+  </ul>
+</div></div></div><p class="flyer-hint">포인터 이동: 회전 · 휠: 확대/축소 · 클릭: 크기 복귀</p>
+  
+    <script id="rendered-js">
+/*
+MIT License
+
+Copyright (c) 2026 Kwak Motion Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Independent adaptive framing; original flyer geometry remains in acquired source.
+*/
+var flyerViewportFit = { scale: 1, x: 0, y: 0 },
+  flyerFitRequest
+function fitFoldedFlyerViewport() {
+  var viewport = document.querySelector('.flyer-viewport'),
+    pages = Array.from(document.querySelectorAll('.flyer__page'))
+  if (pages.length !== 8) throw new Error('EXPECTED_EIGHT_FLYER_PAGES')
+  var rects = pages.map(function (page) {
+      return page.getBoundingClientRect()
+    }),
+    left = Math.min.apply(
+      null,
+      rects.map(function (r) {
+        return r.left
+      }),
+    ),
+    right = Math.max.apply(
+      null,
+      rects.map(function (r) {
+        return r.right
+      }),
+    ),
+    top = Math.min.apply(
+      null,
+      rects.map(function (r) {
+        return r.top
+      }),
+    ),
+    bottom = Math.max.apply(
+      null,
+      rects.map(function (r) {
+        return r.bottom
+      }),
+    )
+  var old = flyerViewportFit,
+    zoomFactor = Math.max(0.25, zoom.current),
+    width = (right - left) / old.scale,
+    height = (bottom - top) / old.scale,
+    centerX = ((left + right) / 2 - old.x) / old.scale,
+    centerY = ((top + bottom) / 2 - old.y) / old.scale
+  if (width > 0 && height > 0 && [width, height, centerX, centerY].every(Number.isFinite)) {
+    var scale = Math.min(
+        1,
+        ((innerWidth - 32) * zoomFactor) / width,
+        ((innerHeight - 110) * zoomFactor) / height,
+      ),
+      x = innerWidth / 2 - centerX * scale,
+      y = (innerHeight - 45) / 2 - centerY * scale
+    viewport.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')'
+    flyerViewportFit = { scale: scale, x: x, y: y }
+  }
+  flyerFitRequest = requestAnimationFrame(fitFoldedFlyerViewport)
+}
+flyerFitRequest = requestAnimationFrame(fitFoldedFlyerViewport)
+window.addEventListener(
+  'pagehide',
+  function () {
+    cancelAnimationFrame(flyerFitRequest)
+  },
+  { once: true },
+)
+
+let $stage = document.querySelector('.stage');
+let $flyer = document.querySelector('.flyer');
+
+const BASEPERSPECTIVE = 180;
+const BASEEASING = 10;
+const MAXDEGREE = 360;
+
+let rotation = { current: 0, final: 0 };
+let perspective = { current: BASEPERSPECTIVE, final: BASEPERSPECTIVE };
+let zoom = { current: 1, final: 1 };
+let easing = BASEEASING;
+
+let ease = val => val.current += (val.final - val.current) / easing;
+let round = val => Math.round(val * 1000) / 1000;
+let finished = val => round(val.current) === round(val.final);
+
+let animation = {
+  _isPlaying: false,
+  play() {
+    !this._isPlaying && this._animate();
+  },
+  _animate() {
+    this._isPlaying = true;
+
+    ease(rotation);
+    ease(perspective);
+    ease(zoom);
+
+    $flyer.style.transform = `rotateY(-${rotation.current}deg)`;
+    $stage.style.perspectiveOrigin = `center ${perspective.current}px`;
+    $stage.style.transform = `scale(${zoom.current})`;
+
+    if (finished(rotation) &&
+    finished(perspective) &&
+    finished(zoom)) {
+      this._isPlaying = false;
+      return;
+    }
+
+    requestAnimationFrame(this._animate.bind(this));
+  } };
+
+
+document.addEventListener('mousemove', e => {
+  rotation.final = MAXDEGREE * e.clientX / window.innerWidth;
+  perspective.final = (e.clientY - window.innerHeight / 2) *
+  2 + BASEPERSPECTIVE;
+
+  animation.play();
+});
+
+document.addEventListener('mouseover', () => {
+  $flyer.classList.add('js-disable-animation');
+  easing = BASEEASING;
+
+  animation.play();
+});
+
+document.addEventListener('mouseleave', () => {
+  rotation.final = 0;
+  perspective.final = BASEPERSPECTIVE;
+  zoom.final = 1;
+  easing = BASEEASING * 5;
+
+  animation.play();
+});
+
+window.addEventListener('wheel', e => {
+  let wheelDistance = -e.deltaY / 100;
+
+  zoom.final += wheelDistance / 10;
+  zoom.final = Math.min(Math.max(zoom.final, .25), 2);
+
+  animation.play();
+});
+
+document.addEventListener('click', () => {
+  zoom.final = 1;
+
+  animation.play();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

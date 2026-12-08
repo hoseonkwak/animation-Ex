@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/gsap-mouse-interaction/e6990c5c552e05e1d09a/"><!-- Source and license: /runtime/gsap-mouse-interaction/e6990c5c552e05e1d09a/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP 마우스 인터랙션</title>
+
+    <link rel="canonical" href="https://codepen.io/hoseonkwak/pen/gbpjpWq">
+  
+  
+  
+  
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f0f0f0;
+}
+
+.container {
+  display: flex;
+  gap: 20px;
+}
+
+.box {
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
+}
+
+.container .box:nth-child(1) { background: #88ce02; }
+.container .box:nth-child(2) { background: #ff6f61; }
+.container .box:nth-child(3) { background: #2196f3; }
+.container .box:nth-child(4) { background: #ffeb3b; }
+.container .box:nth-child(5) { background: #9c27b0; }
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="media-width-containment-v2">@media(max-width:640px){html{min-width:0;max-width:100%}body{width:auto!important;min-width:0!important;max-width:100%}body>*,img,svg,video,canvas{min-width:0;max-width:100%;box-sizing:border-box}}</style><style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}.container{gap:clamp(10px,2vw,20px)}.box{width:clamp(42px,12vw,100px);height:clamp(42px,12vw,100px);flex-shrink:0}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="container">
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+</div>
+  <script src="/runtime/gsap-mouse-interaction/e6990c5c552e05e1d09a/__gsap_vendor__/gsap.min.js"></script>
+
+    <script id="rendered-js">
+// 1. 마우스 따라다니는 애니메이션
+// 마우스 움직임에 따라 박스가 자연스럽게 따라오게 만들어봅시다.
+//const box = document.querySelector('.box');
+
+// 마우스 움직임 감지
+// window.addEventListener('mousemove', (e) => {
+//   gsap.to(box, {
+//     x: e.clientX - window.innerWidth / 2,
+//     y: e.clientY - window.innerHeight / 2,
+//     duration: 0.5,
+//     ease: "power3.out"
+//   });
+// });
+
+// 여러 박스 적용
+function moveOriginalBoxes(e){const container=document.querySelector('.container'),bounds=container.getBoundingClientRect(),limitX=Math.max(0,(innerWidth-bounds.width)/2-8),limitY=Math.max(0,(innerHeight-bounds.height)/2-8);const x=Math.max(-limitX,Math.min(limitX,e.clientX-innerWidth/2)),y=Math.max(-limitY,Math.min(limitY,e.clientY-innerHeight/2));gsap.utils.toArray('.box').forEach(box=>gsap.to(box,{x,y,duration:.5,ease:'power3.out'}))}
+window.addEventListener('mousemove',moveOriginalBoxes);window.addEventListener('resize',()=>moveOriginalBoxes({clientX:innerWidth/2,clientY:innerHeight/2}));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

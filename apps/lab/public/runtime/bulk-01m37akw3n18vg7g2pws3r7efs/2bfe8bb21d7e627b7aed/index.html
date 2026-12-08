@@ -1,0 +1,771 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/"><!-- Source and license: /runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>JQ | Image Gallery Layout (JSON &amp; Infinite Scroll)</title>
+
+    <link rel="canonical" href="https://codepen.io/tobiasdev/pen/zzEzVQ">
+  
+  
+  
+  
+<style>
+/* Color presets */
+:root {
+  --color-red: #FF5051;
+  --color-darckgrey: #212121;
+  --color-lightgrey: #E0E0E0;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+}
+
+/* Global */
+* {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html {
+  overflow-y:scroll; /* Force scrollbar. */
+}
+
+body {
+  margin: 0;
+  font-family: 'Open Sans', sans-serif;
+  color: var(--color-darckgrey);
+}
+
+.wrapper {
+  padding: 30px 10%;
+  transition: ease .2s;
+}
+
+/* Header */
+header {
+  margin-bottom: 80px;
+  text-align: center;
+}
+
+header .logo img {
+  width: 110px;
+}
+
+header .title h1 {
+  margin: .2em;
+  font-family: 'Playfair Display', serif;
+  font-size: 2.1em;
+  font-weight: normal;
+}
+
+header .title h3 {
+  margin: 0;
+  font-size: .9em;
+  font-weight: normal;
+  letter-spacing: .1em;
+}
+
+header nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+header nav ul li {
+  display: inline-block;
+}
+
+header nav ul li a {
+  position: relative;
+  padding: .25em .5em;
+  color: var(--color-lightgrey);
+  font-size: 1em;
+  text-decoration: none;
+}
+
+header nav ul li a:hover:after {
+  content: '';
+  display: block;
+  width: 100%;
+  -webkit-transform: translateY(-50%);
+  -ms-transform: translateY(-50%);
+  -o-transform: translateY(-50%);
+  transform: translateY(-50%);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  border-bottom: 4px solid var(--color-red);
+}
+
+/* Grid */
+.grid {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Clearfix */
+.grid:after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+/* Grid items */
+.item {
+  display: inline-block;
+  position: relative;
+  width: 26%;
+  margin: 20px 3.5%;
+  margin-bottom: 80px;
+  background: var(--color-red);
+  cursor: pointer;
+  /* Animation */
+  animation-name: append-item;
+  animation-duration: 0.6s;
+  animation-iteration-count: 1;
+  animation-direction: alternate;
+  animation-timing-function: cubic-bezier(.42,.97,.52,1.49);
+}
+
+@keyframes append-item {
+  0%  {
+    -webkit-transform: translateY(250px);
+    -ms-transform: translateY(250px);
+    -o-transform: translateY(250px);
+    transform: translateY(250px);
+  }
+  100%  {
+    -webkit-transform: translateY(0px);
+    -ms-transform: translateY(0px);
+    -o-transform: translateY(0px);
+    transform: translateY(0px);
+  }
+}
+
+.item img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.item-mid {
+  width: 59%;
+}
+
+.item-big {
+  width: 92%;
+}
+
+@media screen and (max-width: 768px){
+  .item,
+  .item-mid {
+    width: 45%;
+    margin: 15px 2.5%;
+  }
+
+  .item-big {
+    width: 95%;
+  }
+}
+
+@media screen and (max-width: 520px){
+  .item,
+  .item-mid,
+  .item-big {
+    width: 100%;
+    margin: 15px 0%;
+  }
+}
+
+/* Items */
+.img-item {
+  position: relative;
+  transform: translate(1, 1);
+  -webkit-filter: grayscale(0%);
+  filter: grayscale(0%);
+  box-shadow: 0px 0px 0px rgba(0,0,0,0), 0 0px 0px rgba(0,0,0,0);
+  transition: ease .5s;
+  will-change: transform, box-shadow;
+}
+
+.item:hover .img-item {
+  transform: translate(-2em, -2em);
+  -webkit-filter: grayscale(75%);
+  filter: grayscale(75%);
+  box-shadow: 4px 10px 20px rgba(0,0,0,0.15), 0 6px 6px rgba(0,0,0,0.20);
+  z-index: 1;
+}
+
+.thumb-title {
+  position: absolute;
+  bottom: 0;
+  padding: .5em 1em;
+  color: #ffffff;
+  font-size: .8em;
+  letter-spacing: .1em;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+}
+
+.append-button {
+  text-decoration: none;
+  max-width: 100%;
+  margin: 10px;
+  padding: 12px 42px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-transition: all 60ms ease-in-out;
+  transition: all 60ms ease-in-out;
+  text-align: center;
+  text-decoration: none !important;
+  text-transform: none;
+  text-transform: capitalize;
+  color: #fff;
+  border: 0 none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  outline: none;
+  color: #202129;
+  background: #edeeee;
+  opacity: 0;
+  animation-name: button-show;
+  animation-duration: 0.6s;
+  animation-iteration-count: 1;
+  animation-direction: alternate;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-delay: 3s;
+}
+
+@keyframes button-show {
+  0%  {
+    opacity: 0;
+  }
+  100%  {
+    opacity: 1
+  }
+}
+
+.append-button:hover {
+  -webkit-transition: all 60ms ease;
+  transition: all 60ms ease;
+  opacity: .85;
+}
+
+.append-button:hover {
+  color: #202129;
+  background-color: #e1e2e2;
+  opacity: 1;
+}
+
+.status {
+  display: none;
+}
+
+/* Lightbox */
+.sandbox {
+  display: none;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: #000000;
+  z-index: 100;
+}
+
+.lightbox {
+  position: fixed;
+  width: 94%;
+  height: 94%;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  background: black;
+  background-size: contain;
+  cursor: crosshair
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}header .title h1{font-family:Georgia,serif}.wrapper{padding-left:max(40px,10%);padding-right:max(40px,10%)}</style></head>
+
+<body translate="no">
+  <div class="wrapper">
+
+  <!--
+  ==================
+  ==================
+  Header
+  ==================
+  ==================
+  -->
+  <header>
+    <div class="logo">
+      <img src="/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/d8a15cbcae957e234735.svg" alt="">
+    </div>
+    <div class="title">
+      <h1>Grid &amp; Pictures</h1>
+      <h3>Tobías Bogliolo Photography</h3>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="http://tobiasbogliolo.com/" target="_blank">Web</a></li>
+        <li><a href="https://codepen.io/tobiasdev/" target="_blank">Codepen</a></li>
+        <li><a href="http://cargocollective.com/bogliolo/Pattern-light-color" target="_blank">Cargo</a></li>
+      </ul>
+    </nav>
+  </header>
+
+
+  <!--
+  ==================
+  ==================
+  Gallery
+  ==================
+  ==================
+  -->
+  <div class="grid">
+    <!-- Optional preloaded items -->
+    <!-- <div class="item"><img src="my-img.jpg" class="img-item" /></div> -->
+  </div>
+
+
+  <!--
+  ==================
+  ==================
+  Footer
+  ==================
+  ==================
+  -->
+  <footer>
+    <button class="append-button">Append items</button>
+    <span class="status">No more items!</span>
+  </footer>
+
+
+  <!--
+  ==================
+  ==================
+  Lightbox
+  ==================
+  ==================
+  -->
+  <div class="sandbox">
+    <div class="lightbox"></div>
+  </div>
+
+</div>
+
+
+<!-- Google Fonts -->
+
+  <script src="/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__local_visual_dependencies__/jquery-3.1.1-675b69420f.js"></script>
+    <script id="rendered-js">
+/*
+===============================================================
+
+Hi! Welcome to my little playground!
+
+My name is Tobias Bogliolo. 'Open source' by default and always 'responsive',
+I'm a publicist, visual designer and frontend developer based in Barcelona. 
+
+Here you will find some of my personal experiments. Sometimes usefull,
+sometimes simply for fun. You are free to use them for whatever you want 
+but I would appreciate an attribution from my work. I hope you enjoy it.
+
+===============================================================
+*/
+//=====================
+//=====================
+//JSON Data:
+//=====================
+//=====================
+var picsData = [
+{
+  id: '1',
+  title: 'Sample Scene 1',
+  description: 'Windows',
+  alt: 'Windows',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/8115dac949e794b0ea18.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/8115dac949e794b0ea18.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '2',
+  title: 'Sample Scene 2',
+  description: 'Over the Clouds',
+  alt: 'Over the Clouds',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/67b9ac9579d823b1ce2d.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/79cd05840f0a7b40d346.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '3',
+  title: 'Sample Scene 3',
+  description: 'Paralyzed',
+  alt: 'Paralyzed',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/85613d174bda6758abab.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/ff5d65efabd2384c7f54.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '4',
+  title: 'Sample Scene 4',
+  description: 'The Guard',
+  alt: 'The Guard',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/8bd3634ae83d5af6cc5f.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/8bd3634ae83d5af6cc5f.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '5',
+  title: 'Sample Scene 5',
+  description: 'Human Being',
+  alt: 'Human Being',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/1a468e56078c2f36bf2e.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/1a468e56078c2f36bf2e.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '6',
+  title: 'Sample Scene 6',
+  description: 'Fire',
+  alt: 'Fire',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/98d0ce17f2445834bcf3.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/ce1afc4118bffaecae2c.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '7',
+  title: 'Sample Scene 7',
+  description: 'Beyond the crowd',
+  alt: 'Beyond the crowd',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/bcf99180849a0673a975.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/cb79c141c2f2ca5b0e67.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '8',
+  title: 'Sample Scene 8',
+  description: 'Jamaa el Fna',
+  alt: 'Jamaa el Fna',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/87d14a054b90b7efe2f4.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/87d14a054b90b7efe2f4.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '9',
+  title: 'Sample Scene 9',
+  description: 'Two Lovers',
+  alt: 'Two Lovers',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/78e40de0c610aef030c1.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/e1f9b40c0de2b8e9ef35.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '10',
+  title: 'Sample Scene 10',
+  description: 'Fringe',
+  alt: 'Fringe',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/7e2f22ca723af00f6aab.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/7e2f22ca723af00f6aab.svg",
+  classes: 'item item-big',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '11',
+  title: 'Sample Scene 11',
+  description: 'Heads Elsewhere',
+  alt: 'Heads Elsewhere',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/ac119dcd45f8164bdc11.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/ac119dcd45f8164bdc11.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '12',
+  title: 'Sample Scene 12',
+  description: 'Giraffes',
+  alt: 'Giraffes',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/2606f8fb350859218fb1.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/9217b8081441372b9812.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '13',
+  title: 'Sample Scene 13',
+  description: 'Alphabet',
+  alt: 'Alphabet',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/ced11ad05045e93dd5c0.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/ced11ad05045e93dd5c0.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '14',
+  title: 'Sample Scene 14',
+  description: 'Mirrors',
+  alt: 'Mirrors',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/62fa6a1b16dbe18c39f0.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/2ce01985905fdb66d14e.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '15',
+  title: 'Sample Scene 15',
+  description: 'Columns',
+  alt: 'Columns',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/0af6f8b0931394908e36.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/0af6f8b0931394908e36.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '16',
+  title: 'Sample Scene 16',
+  description: 'Advanced Gardening',
+  alt: 'Advanced Gardening',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/fd1cabf12d734988bc3c.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/44c249d89aa132550bb7.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '17',
+  title: 'Sample Scene 17',
+  description: 'Grid',
+  alt: 'Grid',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/0e2dae3e2217d2ebd6cf.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/5727c96edaa1c904c950.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '18',
+  title: 'Sample Scene 18',
+  description: 'Stone',
+  alt: 'Stone',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/5b701b26b98050fac59a.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/5b701b26b98050fac59a.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '19',
+  title: 'Sample Scene 19',
+  description: 'Light',
+  alt: 'Light',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/7a953c228f97c692e751.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/61ea8fafc49d78eef469.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '20',
+  title: 'Sample Scene 20',
+  description: 'Scrabble',
+  alt: 'Scrabble',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/054429e08543abca3169.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/afdae1d16a88dad1cd65.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '21',
+  title: 'Sample Scene 21',
+  description: 'X',
+  alt: 'X',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/fb75f5532f14192d7c6e.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/fb75f5532f14192d7c6e.svg",
+  classes: 'item item-mid',
+  tags: ['photo', 'color', 'pattern', 'light'] },
+
+{
+  id: '22',
+  title: 'Sample Scene 22',
+  description: 'Breathe',
+  alt: 'Breathe',
+  thumbName: '/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/d9a1e976480180cb5748.svg',
+  imgName: "/runtime/bulk-01m37akw3n18vg7g2pws3r7efs/2bfe8bb21d7e627b7aed/__sample_visual_images__/b345999b051d7d7b6c6b.svg",
+  classes: 'item',
+  tags: ['photo', 'color', 'pattern', 'light'] }];
+
+
+
+
+//=====================
+//=====================
+//Script:
+//=====================
+//=====================
+//Global vars:
+var imgSrc = ""; //Root directory.
+var imgName;
+var dataLength = picsData.length;
+var loopLength = 3; //Set loop length.
+var initItemsLength = 9; //set initial items length.
+var itemDelay = 300; //Set delay between appended items.
+
+//Create elements:
+function getItem(param) {
+  //Find data:
+  var imgName = picsData[param].thumbName;
+  //Create image:
+  var image = new Image();
+  image.className = 'img-item';
+  image.src = imgSrc + imgName;
+  //Create title:
+  var title = document.createElement('span');
+  title.className = "thumb-title";
+  titleText = document.createTextNode(picsData[param].title);
+  title.appendChild(titleText);
+  //Create container:
+  var item = document.createElement('div');
+  item.className = picsData[param].classes;
+  item.appendChild(title);
+  item.appendChild(image);
+  return item;
+}
+
+//Append initial items:
+function appendItemInit() {
+  for (i = 0; i < initItemsLength; i++) {if (window.CP.shouldStopExecution(0)) break;
+    (function (i) {
+      setTimeout(function () {
+        if (initItemsLength < dataLength) {
+          //Get item:
+          var elems = getItem(i);
+          //Create jQuery object:
+          var $elems = $(elems);
+          //Append item:
+          $(".grid").append($elems);
+          // console.log(picsData[i].id);
+        } else
+        {
+          $('.append-button').hide();
+          $(".status").fadeIn();
+        };
+      }, itemDelay * i);
+    })(i); //Add delay between appended items.
+  }window.CP.exitedLoop(0);;
+};
+appendItemInit();
+
+//Append new items:
+function appendItem() {
+  for (i = 0; i < loopLength; i++) {if (window.CP.shouldStopExecution(1)) break;
+    (function (i) {
+      setTimeout(function () {
+        if (initItemsLength < dataLength) {
+          //Get item:
+          var elems = getItem(initItemsLength);
+          //Create jQuery object:
+          var $elems = $(elems);
+          //Append item:
+          $(".grid").append($elems);
+          // console.log(picsData[initItemsLength].id);
+          //Modify items counter:
+          initItemsLength += 1;
+        } else
+        {
+          $('.append-button').hide();
+          $(".status").fadeIn();
+        };
+      }, itemDelay * i);
+    })(i); //Add delay between appended items.
+  }window.CP.exitedLoop(1);;
+};
+$('.append-button').click(function () {
+  appendItem();
+});
+
+//Infinite Scroll (trigger):
+$(window).scroll(function () {
+  if (Math.ceil($(window).scrollTop() + window.innerHeight) >= $(document).height()-2) {
+    appendItem();
+  }
+});
+
+//Lightbox:
+//Binding DOM after newly appended elements.
+$(document).on('click', '.item', function () {
+  //Find item into JSON:
+  var thisItem = $(this).find(".img-item").attr("src");
+  var n = thisItem.lastIndexOf('/');
+  var result = thisItem.substring(n + 1);
+  var index = picsData.map(function (e) {return e.thumbName.split("/").pop();}).indexOf(result);
+  console.log(index);
+  //Lightbox display (fade in):
+  $(".lightbox").css({
+    "background": "url(" + imgSrc + picsData[index].imgName + ") no-repeat center",
+    "background-size": "contain" });
+
+  $(".sandbox").fadeIn(100);
+  //Hide scrollbar
+  $("html").css({ "overflow-y": "hidden" });
+});
+//Lightbox display (fade out):
+$(".sandbox").click(function () {
+  $(".sandbox").fadeOut(100);
+  //Show scrollbar:
+  $("html").css({ "overflow-y": "auto" });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

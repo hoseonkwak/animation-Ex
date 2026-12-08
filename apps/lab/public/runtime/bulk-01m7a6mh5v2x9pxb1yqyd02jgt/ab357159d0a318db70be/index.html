@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m7a6mh5v2x9pxb1yqyd02jgt/ab357159d0a318db70be/"><!-- Source and license: /runtime/bulk-01m7a6mh5v2x9pxb1yqyd02jgt/ab357159d0a318db70be/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>VueJS and Sortable JS</title>
+
+    <link rel="canonical" href="https://codepen.io/krutie/pen/XgqVKg">
+  
+  
+  
+
+  
+<style>
+body { 
+  font-family: 'Roboto Slab', serif;
+background-image: linear-gradient(to top, #f3e7e9 0%, #e3eeff 99%, #e3eeff 100%);
+  height: 100vh;
+}
+ul { 
+    padding: 10px !important;
+  border-radius: 5px;
+}
+p{
+  color: #F4F4F4;
+}
+.options { 
+    background-color: #e6e9f0;  
+background-image: linear-gradient(60deg, #3d3393 0%, #2b76b9 37%, #2cacd1 65%, #35eb93 100%);
+}
+.answers { 
+    background-color: #c1dfc4; 
+  background-image: linear-gradient(-20deg, #fc6076 0%, #ff9a44 100%);
+}
+li { 
+  cursor: move;
+  opacity: 0.9;
+}
+.selected {
+  list-style:none;
+  color: #FFF;
+  margin: 5px;
+  padding: 5px;
+  font-size: 13px;
+  border-radius: 2px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;min-height:100%;font-family:system-ui,sans-serif}#app{width:min(1000px,100%);margin:auto;padding:12px;box-sizing:border-box}#app *{box-sizing:border-box}#app .text-center{text-align:center}#app h3{font-size:clamp(18px,3vw,26px);margin:8px 0}#app .row{display:flex;gap:12px;min-width:0}#app .row>.col{flex:1;min-width:0}#app .list-group{min-height:360px;list-style:none;margin:0}#app .list-group p{font-size:14px;min-height:40px;margin:0 0 12px}#app .list-group-item{background:#fff;border-radius:5px;margin:6px 0;padding:10px 8px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;touch-action:none;user-select:none}#app .selected{display:inline-block;flex:none}#app .row:has(>.selected){flex-wrap:wrap}.sortable-ghost{opacity:.35}.sortable-fallback{z-index:9999!important;pointer-events:none!important}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="app" class="container">
+
+  <div class="text-center" style="padding: 20px;">
+    <h3>Drag 'n Drop with VueJS and SortableJS</h3>
+    <span>Drag available option to the right.</span>
+  </div>
+   <div class="row" style="margin:5px; border-radius: 2px; padding: 5px; background-color: #F4F4F4;">
+       <li class="selected card" v-for="option in selected" v-colorswatch="">
+        {{ option }}
+      </li>    
+  </div>
+  
+  <div class="row">
+    <div class="col">
+      <ul class="options list-group" v-sortable="{onAdd: pullItem, group: {name: 'options', put: ['answers']}}">
+         <p>Available Options</p>
+         <li v-for="option in options" :key="option.id" class="list-group-item">
+            {{ option.title }}          
+         </li>
+      </ul>
+    </div> 
+    <div class="col">      
+      <ul id="list" class="answers list-group" v-sortable="{onAdd: pushItem, group: {name: 'answers', put: ['options']}}">
+        <p>Selected Options</p>
+         <li v-for="option in answers" :key="option.id" class="list-group-item">
+              {{ option }}
+         </li>
+      </ul>
+    </div>
+  </div> <!-- End of Row -->  
+</div> <!-- End of Container -->
+  <script src="/runtime/bulk-01m7a6mh5v2x9pxb1yqyd02jgt/ab357159d0a318db70be/__offline_controls_v4__/vue-2.6.11/vue.runtime.min.js"></script>
+<script src="/runtime/bulk-01m7a6mh5v2x9pxb1yqyd02jgt/ab357159d0a318db70be/__offline_controls_v4__/controls-sortablejs-1.15.6/Sortable.min.js"></script>
+
+    <script id="rendered-js">const _={find:(list,predicate)=>list.find(predicate),random:(min,max)=>Math.floor(Math.random()*(max-min+1))+min};
+
+Vue.directive('sortable', {
+  inserted: function (el, binding) {
+    var sortable = new Sortable(el, Object.assign({},binding.value||{},{draggable:".list-group-item",animation:180,forceFallback:true}));
+  } });
+
+Vue.directive('colorswatch', function (el, binding) {
+  let colors = [
+  { id: 1, name: "#F44336" },
+  { id: 2, name: "#E91E63" },
+  { id: 3, name: "#9C27B0" },
+  { id: 4, name: "#673AB7" },
+  { id: 5, name: "#2196F3" },
+  { id: 6, name: "#3F51B5" },
+  { id: 7, name: "#ff5722" },
+  { id: 8, name: "#009688" },
+  { id: 9, name: "#4caf50" },
+  { id: 10, name: "#ff9800" },
+  { id: 11, name: "#607d8b" },
+  { id: 12, name: "#00bcd4" },
+  { id: 13, name: "#03a9f4" }];
+
+
+  let randomId = _.random(1, 13);
+  let color = _.find(colors, p => p.id == randomId);
+  return el.style.backgroundColor = color.name;
+});
+
+new Vue({render:function(){with(this){return _c('div',{staticClass:"container",attrs:{"id":"app"}},[_m(0),_v(" "),_c('div',{staticClass:"row",staticStyle:{"margin":"5px","border-radius":"2px","padding":"5px","background-color":"#F4F4F4"}},_l((selected),function(option){return _c('li',{directives:[{name:"colorswatch",rawName:"v-colorswatch"}],staticClass:"selected card"},[_v("\n        "+_s(option)+"\n      ")])}),0),_v(" "),_c('div',{staticClass:"row"},[_c('div',{staticClass:"col"},[_c('ul',{directives:[{name:"sortable",rawName:"v-sortable",value:({onAdd: pullItem, group: {name: 'options', put: ['answers']}}),expression:"{onAdd: pullItem, group: {name: 'options', put: ['answers']}}"}],staticClass:"options list-group"},[_c('p',[_v("Available Options")]),_v(" "),_l((options),function(option){return _c('li',{key:option.id,staticClass:"list-group-item"},[_v("\n            "+_s(option.title)+"          \n         ")])})],2)]),_v(" "),_c('div',{staticClass:"col"},[_c('ul',{directives:[{name:"sortable",rawName:"v-sortable",value:({onAdd: pushItem, group: {name: 'answers', put: ['options']}}),expression:"{onAdd: pushItem, group: {name: 'answers', put: ['options']}}"}],staticClass:"answers list-group",attrs:{"id":"list"}},[_c('p',[_v("Selected Options")]),_v(" "),_l((answers),function(option){return _c('li',{key:option.id,staticClass:"list-group-item"},[_v("\n              "+_s(option)+"\n         ")])})],2)])]),_v(" "),_e(" End of Row ")])}},staticRenderFns:[function(){with(this){return _c('div',{staticClass:"text-center",staticStyle:{"padding":"20px"}},[_c('h3',[_v("Drag 'n Drop with VueJS and SortableJS")]),_v(" "),_c('span',[_v("Drag available option to the right.")])])}}],
+
+  el: '#app',
+
+  data: {
+    options: [
+    { id: 1, title: "Sales Cloud" },
+    { id: 2, title: "Service Cloud" },
+    { id: 3, title: "Community Cloud" },
+    { id: 4, title: "Financial Cloud" },
+    { id: 5, title: "Einstein AI" },
+    { id: 6, title: "Wave Analytics" },
+    { id: 7, title: "Health Cloud" }],
+
+    answers: [],
+    selected: {} },
+
+  watch: {
+    selected: function (newValue) {
+      console.log('newValue');
+      console.log(newValue);
+    } },
+
+  methods: {
+    pushItem(evt) {
+      let obj = _.find(this.options, function (item, key) {
+        if (item.title == evt.item.textContent.trim())
+        return item;
+      });
+      //  this.selected[obj.id] = obj.title;
+      Vue.set(this.selected, obj.id, obj.title);
+      //console.log(this.selected);      
+
+    }, // end of pushItem 
+    pullItem(evt) {
+      let obj = _.find(this.options, function (item, key) {
+        if (item.title == evt.item.textContent.trim())
+        return item;
+      });
+      // delete this.selected[obj.id]; // working
+      // Vue.remove(this.selected, obj.id, obj.title)
+      Vue.delete(this.selected, obj.id);
+      // console.log(this.selected);         
+    } // end of pullItem
+  } });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

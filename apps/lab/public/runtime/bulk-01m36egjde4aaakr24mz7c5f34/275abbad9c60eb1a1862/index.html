@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m36egjde4aaakr24mz7c5f34/275abbad9c60eb1a1862/"><!-- Source and license: /runtime/bulk-01m36egjde4aaakr24mz7c5f34/275abbad9c60eb1a1862/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Xylophone</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/gOPZLoN">
+  
+  
+
+  
+  
+<style>
+body, html, #container {
+  width: 100%;
+  height: 100%;
+  overflow:hidden;
+  background:#000;
+}
+
+div, img {
+  position:absolute;
+  user-select: none;
+  overflow:hidden;  
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <div id="container"></div>
+<div id="soundBtn">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAxBAMAAACIWfxVAAAAJFBMVEVHcEz///////////////////////////////////////////8Uel1nAAAAC3RSTlMA6g6/2IYjN1FroPA1XvYAAAFqSURBVHgBnZQ1WwNBEIYnnlwFLe5SoRVuFd7h3uE1XuMV7pRp4jZ/jtmTJbvP7SHx3HvzzewY2D1qr0H56IyrGeKbks1hUr5UZ/3QEE9EFCys4A4xJivprJFMXChGs4ZRxtzFWYCAKBosZsy6PIcFgqJpN4IpJprNVzQZVGKUVOiDKyJnfsRJgBG85oomC0wDPDLRM2zmiibboNs9GGcOU5aixc4wzUSXwWelLcxZDYshTA4DzPizra0dOdMD2WCHK8YKevMHMRKNkcM0M96FEZF5yE+I3hTttcz8GDV87eObzKCTtIopoA06oMzm8Jr4Mrhs2BlO6nF4sU9mzI/OPDZsg9icgjnZqf05xzmCy6rzBTAh5EWVT7s6eK06iPULCPUT674i1F3ul5TUL7D2bXfC+0zuT/8t78++vEmR+/rEdh4S4jwIc5QW58h5/qBaPbeO8w6BIVDuCXCr94u4l/6zz5z2oM/YA18bg3c4+hgWFQAAAABJRU5ErkJggg==" width="32">
+</div>
+  <script src="/runtime/bulk-01m36egjde4aaakr24mz7c5f34/275abbad9c60eb1a1862/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+/*
+MIT License
+
+Copyright (c) 2026 Kwak Motion Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Independent sine-envelope chimes; original audio files are not copied.
+*/
+var sampleChimeState = null
+function ensureSampleChimeAudio() {
+  if (!sampleChimeState) {
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext
+    var context = new AudioContextClass(),
+      master = context.createGain(),
+      analyser = context.createAnalyser()
+    master.gain.value = 0.25
+    analyser.fftSize = 2048
+    master.connect(analyser)
+    analyser.connect(context.destination)
+    sampleChimeState = {
+      context: context,
+      master: master,
+      analyser: analyser,
+      playCount: 0,
+      lastFrequency: null,
+    }
+  }
+  if (sampleChimeState.context.state === 'suspended')
+    sampleChimeState.context.resume().catch(function (error) {
+      console.error(error)
+    })
+  return sampleChimeState
+}
+function createSamplePanelChime(note) {
+  var frequencies = [261.6256, 293.6648, 329.6276, 349.2282, 391.9954, 440, 493.8833, 523.2511]
+  if (!Number.isInteger(note) || note < 1 || note > 8) throw new Error('UNSUPPORTED_PANEL_CHIME')
+  var currentOscillator = null
+  var audio = document.createElement('audio')
+  audio.play = function () {
+    var state = ensureSampleChimeAudio(),
+      context = state.context,
+      gain = context.createGain(),
+      oscillator = context.createOscillator(),
+      start = context.currentTime,
+      duration = Math.max(0.08, 0.65 - Math.max(0, this.currentTime))
+    if (currentOscillator) currentOscillator.stop()
+    currentOscillator = oscillator
+    oscillator.type = 'sine'
+    oscillator.frequency.value = frequencies[note - 1]
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.linearRampToValueAtTime(Math.max(0.0001, Math.min(1, this.volume)), start + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+    oscillator.connect(gain)
+    gain.connect(state.master)
+    oscillator.start(start)
+    oscillator.stop(start + duration + 0.01)
+    oscillator.onended = function () {
+      oscillator.disconnect()
+      gain.disconnect()
+      if (currentOscillator === oscillator) currentOscillator = null
+    }
+    state.playCount++
+    state.lastFrequency = frequencies[note - 1]
+    return Promise.resolve()
+  }
+  return audio
+}
+window.addEventListener(
+  'pagehide',
+  function () {
+    if (sampleChimeState) sampleChimeState.context.close()
+  },
+  { once: true },
+)
+
+let muted = true,
+n = 8;
+
+gsap.timeline().
+set('#container', { perspective: 800 }).
+set('#soundBtn', { width: 16, height: 32, left: '50%', top: '100%', x: -8, y: -40, cursor: 'pointer', opacity: 0.5 });
+
+
+for (let i = 0; i < n; i++) {if (window.CP.shouldStopExecution(0)) break;
+
+  let b = document.createElement('div'),
+  a = createSamplePanelChime(n - i);
+
+  b.classList.add('box');
+  document.getElementById('container').appendChild(b);
+  b.appendChild(a);
+
+  gsap.set(b, {
+    left: '50%',
+    top: '50%',
+    x: -100,
+    y: -300,
+    z: 600,
+    width: 200,
+    height: 600,
+    borderRadius: 20,
+    background: () => 'hsl(' + i / n * 200 + ',100%,50%)' });
+
+
+  gsap.fromTo(b, {
+    scaleY: 0,
+    opacity: 0,
+    zIndex: -i,
+    rotationY: 90 + i / n * 205,
+    transformOrigin: String("50% 50% -900%") },
+  {
+    scaleY: 1,
+    opacity: 0.7,
+    duration: 1,
+    delay: 1 - 0.5 * (i / n),
+    ease: 'elastic' });
+
+
+  b.onmouseenter = e => {
+    if (!muted) {
+      a.currentTime = 0;
+      a.volume = 0.15;
+      a.play();
+    }
+    gsap.to(b, { duration: 0.3, opacity: 1, scaleY: 1.2, ease: 'back.out(5)' });
+  };
+
+  b.onmouseleave = e => {
+    gsap.to(b, { duration: 0.4, opacity: 0.7, scaleY: 1 });
+  };
+}window.CP.exitedLoop(0);
+
+window.onmousemove = e => {
+  gsap.to('.box', { duration: 0.6, rotationY: i => 45 + i / n * 205 + 90 * (e.clientX / window.innerWidth) });
+};
+
+
+document.getElementById('soundBtn').onclick = e => {
+  ensureSampleChimeAudio();
+  gsap.timeline().
+  to('#soundBtn', { width: () => muted ? 16 : 32, duration: 0.15, ease: 'power3.in' }, 0).
+  to('#soundBtn', { x: () => muted ? -8 : -16, duration: 0.3, ease: 'back.out(2)' }, 0);
+  muted = !muted;
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

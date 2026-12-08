@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/"><!-- Source and license: /runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Triforce with ThreeJS</title>
+
+    <link rel="canonical" href="https://codepen.io/a-trost/pen/jObVzVj">
+  
+  
+
+  
+  
+<style>
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} canvas{display:block}</style></head>
+
+<body translate="no">
+  
+  <script src="/runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/__local_visual_dependencies__/three-0.110.0-47e9bcb8e0.js"></script>
+<script src="/runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/__local_visual_dependencies__/three-0.110.0-72a34f93e9.js"></script>
+
+<script src="/runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/__local_visual_dependencies__/d3-ease-1.0.3-6cb8d44885.js"></script>
+    <script id="rendered-js">
+var container = document.querySelector("body"),
+w = container.clientWidth,
+h = container.clientHeight,
+scene = new THREE.Scene(),
+camera = new THREE.PerspectiveCamera(25, w / h, 0.001, 1000),
+controls,
+renderConfig = { antialias: true, alpha: true },
+renderer = new THREE.WebGLRenderer(renderConfig);
+controls = new THREE.TrackballControls(camera, renderer.domElement);
+controls.target = new THREE.Vector3(0, 0, 0.75);
+controls.panSpeed = 0.4;
+camera.position.set(0, 0, 40);
+var baseViewportDistance = 40;
+function fitViewportCamera(){var next = 40/Math.min(1,w/h/1.1);camera.position.sub(controls.target).multiplyScalar(next/baseViewportDistance).add(controls.target);baseViewportDistance=next;}
+fitViewportCamera();
+camera.lookAt(new THREE.Vector3(0, 0, 0));
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(w, h);
+controls.handleResize();
+container.appendChild(renderer.domElement);
+controls.handleResize();
+
+window.addEventListener("resize", function () {
+  w = container.clientWidth;
+  h = container.clientHeight;
+  camera.aspect = w / h;
+  fitViewportCamera();
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+controls.handleResize();
+});
+
+function render(a = 0) {
+  const frame = Math.floor(a % 10000) * 0.0001;
+  const rotationCoordinate = d3.easeCubic(frame) * Math.PI * 2;
+
+  piece1.rotation.x = rotationCoordinate;
+  piece1.rotation.y = rotationCoordinate;
+  piece2.rotation.x = rotationCoordinate * -1;
+  piece2.rotation.y = rotationCoordinate * -1;
+  piece3.rotation.x = rotationCoordinate;
+  piece3.rotation.y = rotationCoordinate * -1;
+
+  particleSystem.rotation.y += 0.0001;
+  particleSystem.rotation.x += 0.0003;
+
+  requestAnimationFrame(render);
+  renderer.render(scene, camera);
+  controls.update();
+}
+
+// Create Triangles
+var normalMap = new THREE.TextureLoader().load(
+"/runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/__sample_visual_images__/d82fc6aaf4aa48350ebf.svg");
+
+normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
+var material = new THREE.MeshPhongMaterial({
+  color: 0xf6c12a,
+  normalMap: normalMap,
+  shininess: 70 });
+
+
+var shape = new THREE.Shape();
+shape.moveTo(0, 0);
+shape.lineTo(2, 3);
+shape.lineTo(4, 0);
+shape.lineTo(0, 0);
+
+var extrudeSettings = {
+  steps: 5,
+  depth: 1,
+  bevelEnabled: true,
+  bevelThickness: 0.3,
+  bevelSize: 0.5,
+  bevelOffset: 0,
+  bevelSegments: 1 };
+
+
+var geometry = new THREE.ExtrudeBufferGeometry(shape, extrudeSettings);
+
+// Sets the origin to the center of geometry for rotation
+geometry.center();
+
+var piece1 = new THREE.Mesh(geometry, material);
+var piece2 = new THREE.Mesh(geometry, material);
+var piece3 = new THREE.Mesh(geometry, material);
+
+piece1.position.x = -3.9;
+piece1.position.y = -3;
+piece1.scale.set(1.5, 1.5, 1.5);
+
+piece2.position.x = 3.9;
+piece2.position.y = -3;
+piece2.scale.set(1.5, 1.5, 1.5);
+
+piece3.position.x = 0;
+piece3.position.y = 3;
+piece3.scale.set(1.5, 1.5, 1.5);
+
+var group = new THREE.Group();
+group.add(piece1);
+group.add(piece2);
+group.add(piece3);
+scene.add(group);
+
+// Background
+var geometry = new THREE.PlaneGeometry(1000, 1000, 1);
+var material = new THREE.MeshPhysicalMaterial({ color: 0x444444 });
+var plane = new THREE.Mesh(geometry, material);
+plane.position.z = -50;
+scene.add(plane);
+
+// Lighting
+var ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+scene.add(ambientLight);
+
+var pointLight1 = new THREE.PointLight(0xf9eac8, 1, 100);
+pointLight1.position.set(20, 30, 10);
+pointLight1.castShadow = true;
+pointLight1.shadow.camera.top = 20;
+scene.add(pointLight1);
+
+var pointLight2 = new THREE.PointLight(0xd2e0fa, 1, 100);
+pointLight2.position.set(-20, 30, 10);
+pointLight2.castShadow = true;
+pointLight2.shadow.camera.top = 20;
+scene.add(pointLight2);
+
+var pointLight3 = new THREE.PointLight(0xdcfbe2, 1, 100);
+pointLight3.position.set(0, -3.5, -5);
+pointLight3.castShadow = true;
+pointLight3.shadow.camera.top = 20;
+scene.add(pointLight3);
+
+// Particle System from https://aerotwist.com/tutorials/creating-particles-with-three-js/
+var particleTexture = new THREE.TextureLoader().load(
+"/runtime/bulk-01m4xdzq2gxkq6m3jhvjyzq7z5/1010b3175a25952bae92/__sample_visual_images__/4431aa443db543d2403a.svg");
+
+
+var particleCount = 600,
+particles = new THREE.Geometry(),
+pMaterial = new THREE.PointsMaterial({
+  color: 0xffffff,
+  size: Math.random() * (3.5 - 2) + 2,
+  map: particleTexture,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  alphaTest: 0.005,
+  transparent: true,
+  opacity: 0.3 });
+
+
+// now create the individual particles
+for (var p = 0; p < particleCount; p++) {
+  var pX = Math.random() * 50 - 25,
+  pY = Math.random() * 50 - 25,
+  pZ = Math.random() * 50 - 25,
+  particle = new THREE.Vector3(pX, pY, pZ);
+  particle.velocity = new THREE.Vector3(0, -Math.random(), 0);
+
+  // add it to the geometry
+  particles.vertices.push(particle);
+}
+
+// create the particle system
+var particleSystem = new THREE.Points(particles, pMaterial);
+
+// add it to the scene
+scene.add(particleSystem);
+
+render();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

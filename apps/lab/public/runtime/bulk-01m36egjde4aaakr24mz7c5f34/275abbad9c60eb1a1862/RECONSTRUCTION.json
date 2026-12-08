@@ -1,0 +1,61 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/creativeocean/pen/gOPZLoN",
+  "sourceSignature": "2dc0e4c67738f6a8019bae2f0810ed841851f14593000ed4bd5ba0e0abbf3862",
+  "baseVersion": "002396637a3c4784ed53",
+  "baseArtifactSha256": "94dd19add9e89561d3fcaa5298c77713f7e87aca8f1a73a94aff3cb5f89ef629",
+  "existingVisualRepair": {
+    "method": "current-gsap-v1",
+    "removeScriptUrls": [],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "let muted = true,",
+        "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nIndependent sine-envelope chimes; original audio files are not copied.\n*/\nvar sampleChimeState = null\nfunction ensureSampleChimeAudio() {\n  if (!sampleChimeState) {\n    var AudioContextClass = window.AudioContext || window.webkitAudioContext\n    var context = new AudioContextClass(),\n      master = context.createGain(),\n      analyser = context.createAnalyser()\n    master.gain.value = 0.25\n    analyser.fftSize = 2048\n    master.connect(analyser)\n    analyser.connect(context.destination)\n    sampleChimeState = {\n      context: context,\n      master: master,\n      analyser: analyser,\n      playCount: 0,\n      lastFrequency: null,\n    }\n  }\n  if (sampleChimeState.context.state === 'suspended')\n    sampleChimeState.context.resume().catch(function (error) {\n      console.error(error)\n    })\n  return sampleChimeState\n}\nfunction createSamplePanelChime(note) {\n  var frequencies = [261.6256, 293.6648, 329.6276, 349.2282, 391.9954, 440, 493.8833, 523.2511]\n  if (!Number.isInteger(note) || note < 1 || note > 8) throw new Error('UNSUPPORTED_PANEL_CHIME')\n  var currentOscillator = null\n  var audio = document.createElement('audio')\n  audio.play = function () {\n    var state = ensureSampleChimeAudio(),\n      context = state.context,\n      gain = context.createGain(),\n      oscillator = context.createOscillator(),\n      start = context.currentTime,\n      duration = Math.max(0.08, 0.65 - Math.max(0, this.currentTime))\n    if (currentOscillator) currentOscillator.stop()\n    currentOscillator = oscillator\n    oscillator.type = 'sine'\n    oscillator.frequency.value = frequencies[note - 1]\n    gain.gain.setValueAtTime(0.0001, start)\n    gain.gain.linearRampToValueAtTime(Math.max(0.0001, Math.min(1, this.volume)), start + 0.008)\n    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)\n    oscillator.connect(gain)\n    gain.connect(state.master)\n    oscillator.start(start)\n    oscillator.stop(start + duration + 0.01)\n    oscillator.onended = function () {\n      oscillator.disconnect()\n      gain.disconnect()\n      if (currentOscillator === oscillator) currentOscillator = null\n    }\n    state.playCount++\n    state.lastFrequency = frequencies[note - 1]\n    return Promise.resolve()\n  }\n  return audio\n}\nwindow.addEventListener(\n  'pagehide',\n  function () {\n    if (sampleChimeState) sampleChimeState.context.close()\n  },\n  { once: true },\n)\n\nlet muted = true,",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "new Audio('https://assets.codepen.io/721952/chime' + (n - i) + '.mp3')",
+        "after": "createSamplePanelChime(n - i)",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "document.getElementById('soundBtn').onclick = e => {",
+        "after": "document.getElementById('soundBtn').onclick = e => {\n  ensureSampleChimeAudio();",
+        "expectedCount": 1
+      }
+    ],
+    "gsapVendor": {
+      "name": "gsap",
+      "version": "3.15.0",
+      "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "evidenceUrl": "https://gsap.com/standard-license/",
+      "files": [
+        {
+          "filename": "gsap.min.js",
+          "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+        }
+      ],
+      "managedScriptUrls": [
+        "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.4.1/gsap.min.js"
+      ],
+      "managedAssetPaths": []
+    },
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [
+        "https://public.codepenassets.com/css/reset-2.0.min.css"
+      ],
+      "vendors": [],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+    }
+  }
+}
