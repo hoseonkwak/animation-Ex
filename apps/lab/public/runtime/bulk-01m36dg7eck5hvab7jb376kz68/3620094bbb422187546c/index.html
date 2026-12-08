@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dg7eck5hvab7jb376kz68/3620094bbb422187546c/"><!-- Source and license: /runtime/bulk-01m36dg7eck5hvab7jb376kz68/3620094bbb422187546c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP scrollTrigger Paralax</title>
+
+    <link rel="canonical" href="https://codepen.io/celli/pen/mdVMOjr">
+  
+  
+  
+  
+<style>
+*{margin:0px; padding:0px; box-sizing:border-box;}
+body{background-color:#0a1075; padding:40px;}
+
+.title{color:#fc659e; font-size:70px; line-height:98px; font-family: 'Libre Baskerville', serif; padding-top:60px; padding-bottom:40px; width:90%; background-color:transparent; margin:40px auto; overflow:hidden; box-sizing: border-box; font-kerning: none;}
+.title span{color:#ffffff; overflow:hidden;}
+
+img{width:100%;}
+
+section{width:100%; max-width:960px; margin:0 auto;}
+
+.cluster{position:relative; width:100%; max-width:874px; height:792px; margin:100px auto; background-color:transparent; padding-bottom:100px;}
+
+.clusterPieces{position:absolute;}
+
+.circle{width:100%; max-width:360px; height:360px; border-radius:50%; background-color:#fc659e; left:214px; bottom:0; z-index:1;}
+
+.dotsBlue{width:100%; height:auto; max-width:494px; max-height:434px; z-index:3; left:0; top:80px;}
+
+.owlHorned{width:100%; height:auto; max-width:450px; max-height:700px; top:0; right:0; z-index:2;}
+
+.caption{font-family: 'Open Sans', sans-serif; font-size:14px; line-height:16px; color:#fc659e; text-align:right;}
+.caption span{color:#ffffff;}
+
+#wrappie{width:960px; height:792px; margin:0 auto;}
+
+
+.dotsWhite{width:100%; height:auto; max-width:310px; max-height:588px; z-index:2; left:0; top:400px;}
+
+.owlBurrowing{width:100%; height:auto; max-width:674px; max-height:700px; top:162px; right:0; z-index:1;}
+
+.triangle{width:100%; max-width:448px; height:446px; left:-28px; top:0; z-index:3;}
+
+.clusterBurrowing{max-width:874px; height:996px;}
+.captionBurrowing{}
+
+.spcr300{padding-bottom:300px;}
+
+
+@media screen and (max-width: 1025px) {
+   .title{font-size:60px; line-height:74px; padding-left:40px;}
+  
+  .cluster{max-width:600px; height:550px; margin:20px auto;}
+  .dotsBlue{max-width:340px;left:0; top:56px;}
+  .owlHorned{max-width:310px;}
+  .circle{max-width:246px; height:246px; left:146px; top:300px;}
+  .caption{bottom:38px; right:0;}
+  
+    .clusterBurrowing{max-width:600px; height:678px;}
+    .dotsWhite{max-width:216px;left:0; top:275px;}
+    .owlBurrowing{max-width:460px; top:112px;}
+    .triangle{max-width:307px; height:304px; left:-14px;}
+    .captionBurrowing{top:605px;}
+}
+
+@media screen and (max-width: 640px) {
+     .title{font-size:44px; line-height:61px;}
+  
+  .cluster{max-width:480px; height:436px;}
+  .dotsBlue{max-width:274px;left:0; top:45px;}
+  .owlHorned, .owlBurrowing{max-width:248px;}
+  .circle{max-width:196px; height:196px; left:115px; top:240px;}
+  .caption{bottom:25px; right:0;}
+  
+  .clusterBurrowing{max-width:480px; height:542px;}
+    .dotsWhite{max-width:174px;left:0; top:220px;}
+    .owlBurrowing{max-width:369px; top:88px;}
+    .triangle{max-width:240px; height:240px; left:-10px;}
+    .captionBurrowing{top:482px;}
+}
+
+@media screen and (max-width: 540px) {
+    .title{font-size:34px; line-height:51px; padding-left:0px;}
+    .clusterPieces{position:relative;}
+  
+  .cluster{max-width:320px; height:530px;}
+  .dotsBlue{display:none}
+  .owlHorned{max-width:320px; top:0;}
+  .circle{display:none;}
+  .caption{float:right; bottom:0;}
+  
+    .clusterBurrowing{max-width:320px; height:268px;}
+    .dotsWhite{display:none}
+    .owlBurrowing{max-width:320px; top:0;}
+    .triangle{display:none}
+    .captionBurrowing{float:right; top:0; }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}body{font-family:system-ui,sans-serif}.title{font-family:Georgia,serif}.caption{font-family:system-ui,sans-serif}.owlHorned img,.owlBurrowing img{display:block}@media(max-width:540px){body{padding:16px}.title{width:100%;font-size:32px;line-height:1.5}.cluster{max-width:100%}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  
+
+
+
+<section>
+  <div class="title titleGreathorned"><span>The great horned owl</span> also known as the tiger owl or the hoot owl, is a large owl native to the Americas.</div>
+</section>
+
+
+<section class="cluster clusterGreat">
+  <div class="circle clusterPieces"></div>
+
+  <div class="owlHorned clusterPieces"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NTAiIGhlaWdodD0iNzAwIiB2aWV3Qm94PSIwIDAgNDUwIDcwMCI+PHJlY3Qgd2lkdGg9IjQ1MCIgaGVpZ2h0PSI3MDAiIGZpbGw9IiNjMGM1YTEiLz48cGF0aCBkPSJNMCA1NjBMMTYwIDQwMEw0NTAgNTUwVjcwMEgwWiIgZmlsbD0iIzYzODU3OCIvPjxwYXRoIGQ9Ik01MCA2MzBINDEwIiBzdHJva2U9IiM2ODRmNDAiIHN0cm9rZS13aWR0aD0iMzIiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iNDQzIiByeD0iMTM5IiByeT0iMTc4IiBmaWxsPSIjYTk4NjY4Ii8+PHBhdGggZD0iTTk1IDMyMkw3NSAxNDFMMTgwIDE5OEwyNzAgMTk4TDM3NSAxNDFMMzU0IDMyMloiIGZpbGw9IiNhOTg2NjgiLz48ZWxsaXBzZSBjeD0iMTU1IiBjeT0iMjgwIiByeD0iODIiIHJ5PSI5MiIgZmlsbD0iI2U2ZDliNyIvPjxlbGxpcHNlIGN4PSIyOTUiIGN5PSIyODAiIHJ4PSI4MiIgcnk9IjkyIiBmaWxsPSIjZTZkOWI3Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMjc2IiByPSIzNyIgZmlsbD0iI2U1Yjg0OCIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjI3NiIgcj0iMzciIGZpbGw9IiNlNWI4NDgiLz48Y2lyY2xlIGN4PSIxNjAiIGN5PSIyNzYiIHI9IjE4IiBmaWxsPSIjMjczNDNkIi8+PGNpcmNsZSBjeD0iMjkwIiBjeT0iMjc2IiByPSIxOCIgZmlsbD0iIzI3MzQzZCIvPjxwYXRoIGQ9Ik0yMTEgMzEyTDIzOSAzMTJMMjI1IDM1M1oiIGZpbGw9IiM1NTRiNDAiLz48cGF0aCBkPSJNMTQ1IDQyNUwyMjUgNDc3TDMwNCA0MjVNMTQ1IDQ3OEwyMjUgNTMwTDMwNCA0NzhNMTYwIDUzNUwyMjUgNTc3TDI5MCA1MzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzZDZiMiIgc3Ryb2tlLXdpZHRoPSIxMyIvPjxwYXRoIGQ9Ik0xNzAgNjEwVjY0ME0xOTAgNjEwVjY0ME0yNjAgNjEwVjY0ME0yODAgNjEwVjY0MCIgc3Ryb2tlPSIjNTE0YjQyIiBzdHJva2Utd2lkdGg9IjkiLz48L3N2Zz4=">
+   <div class="caption"><span>/01</span> GREAT HORNED OWL</div>
+   </div>
+  
+  <img class="dotsBlue clusterPieces" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OTQiIGhlaWdodD0iNDM0IiB2aWV3Qm94PSIwIDAgNDk0IDQzNCI+PGRlZnM+PHBhdHRlcm4gaWQ9ImRvdHMiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iNSIgZmlsbD0iIzM4NjhkZCIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNkb3RzKSIvPjwvc3ZnPg==">
+  </section>
+
+<section>
+  <div class="title titleBurrowing"><span>The burrowing owl</span> is a small, long-legged owl found throughout open landscapes of North and South America.</div>
+</section>
+
+
+<section class="cluster clusterBurrowing">
+  <img class="clusterPieces triangle" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NDgiIGhlaWdodD0iNDQ2IiB2aWV3Qm94PSIwIDAgNDQ4IDQ0NiI+PHBhdGggZD0iTTIyNCAwTDQ0OCA0NDZIMFoiIGZpbGw9IiNmYzY1OWUiLz48L3N2Zz4=">
+   
+  <div class="clusterPieces owlBurrowing"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NzQiIGhlaWdodD0iNzAwIiB2aWV3Qm94PSIwIDAgNDUwIDcwMCI+PHJlY3Qgd2lkdGg9IjQ1MCIgaGVpZ2h0PSI3MDAiIGZpbGw9IiNjMGM1YTEiLz48cGF0aCBkPSJNMCA1NjBMMTYwIDQwMEw0NTAgNTUwVjcwMEgwWiIgZmlsbD0iIzYzODU3OCIvPjxwYXRoIGQ9Ik01MCA2MzBINDEwIiBzdHJva2U9IiM2ODRmNDAiIHN0cm9rZS13aWR0aD0iMzIiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iNDQzIiByeD0iMTM5IiByeT0iMTc4IiBmaWxsPSIjY2ZhZTgwIi8+PHBhdGggZD0iTTk1IDMyMkw3NSAxNDFMMTgwIDE5OEwyNzAgMTk4TDM3NSAxNDFMMzU0IDMyMloiIGZpbGw9IiNjZmFlODAiLz48ZWxsaXBzZSBjeD0iMTU1IiBjeT0iMjgwIiByeD0iODIiIHJ5PSI5MiIgZmlsbD0iI2U2ZDliNyIvPjxlbGxpcHNlIGN4PSIyOTUiIGN5PSIyODAiIHJ4PSI4MiIgcnk9IjkyIiBmaWxsPSIjZTZkOWI3Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMjc2IiByPSIzNyIgZmlsbD0iI2U1Yjg0OCIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjI3NiIgcj0iMzciIGZpbGw9IiNlNWI4NDgiLz48Y2lyY2xlIGN4PSIxNjAiIGN5PSIyNzYiIHI9IjE4IiBmaWxsPSIjMjczNDNkIi8+PGNpcmNsZSBjeD0iMjkwIiBjeT0iMjc2IiByPSIxOCIgZmlsbD0iIzI3MzQzZCIvPjxwYXRoIGQ9Ik0yMTEgMzEyTDIzOSAzMTJMMjI1IDM1M1oiIGZpbGw9IiM1NTRiNDAiLz48cGF0aCBkPSJNMTQ1IDQyNUwyMjUgNDc3TDMwNCA0MjVNMTQ1IDQ3OEwyMjUgNTMwTDMwNCA0NzhNMTYwIDUzNUwyMjUgNTc3TDI5MCA1MzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzZDZiMiIgc3Ryb2tlLXdpZHRoPSIxMyIvPjxwYXRoIGQ9Ik0xNzAgNjEwVjY0ME0xOTAgNjEwVjY0ME0yNjAgNjEwVjY0ME0yODAgNjEwVjY0MCIgc3Ryb2tlPSIjNTE0YjQyIiBzdHJva2Utd2lkdGg9IjkiLz48L3N2Zz4=">
+    <div class="caption captionBurrowing"><span>/02</span> BURROWING OWL</div>
+  </div>
+  
+  <img class="clusterPieces dotsWhite" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMTAiIGhlaWdodD0iNTg4IiB2aWV3Qm94PSIwIDAgMzEwIDU4OCI+PGRlZnM+PHBhdHRlcm4gaWQ9ImRvdHMiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iNSIgZmlsbD0iI2ZmZiIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNkb3RzKSIvPjwvc3ZnPg==">
+  
+  </section>
+
+<section class="spcr300"></section>
+  
+<script src="/runtime/bulk-01m36dg7eck5hvab7jb376kz68/3620094bbb422187546c/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m36dg7eck5hvab7jb376kz68/3620094bbb422187546c/__gsap_vendor__/ScrollTrigger.min.js"></script><script src="/runtime/bulk-01m36dg7eck5hvab7jb376kz68/3620094bbb422187546c/__gsap_vendor__/SplitText.min.js"></script>
+
+
+    <script id="rendered-js">
+gsap.registerPlugin(ScrollTrigger,SplitText);
+/* ------Great Horned Owl Sequence------  */
+gsap.set(".circle", { yPercent: -5 });
+gsap.set(".dotsBlue", { yPercent: 10 });
+gsap.set(".owlHorned", { yPercent: -20 });
+gsap.set(".clusterGreat", { yPercent: 5 });
+
+gsap.to(".circle", {
+  yPercent: 5,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterGreat",
+    scrub: 1 } });
+
+
+
+gsap.to(".dotsBlue", {
+  yPercent: -10,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterGreat",
+    scrub: 1 } });
+
+
+
+
+gsap.to(".owlHorned", {
+  yPercent: 20,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterGreat",
+    scrub: 1 } });
+
+
+
+gsap.to(".caption", {
+  yPercent: 100,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterGreat",
+    // markers:true,
+    end: "bottom center",
+    scrub: 1 } });
+
+
+
+gsap.to(".clusterGreat", {
+  yPercent: -5,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterGreat",
+    end: "bottom center",
+    scrub: 1 } });
+
+
+
+
+
+/* ------Burrowing Owl Sequence------  */
+gsap.set(".triangle", { yPercent: 25, rotation: -90 });
+gsap.set(".dotsWhite", { yPercent: 10 });
+gsap.set(".owlBurrowing", { yPercent: -20 });
+gsap.set(".clusterBurrowing", { yPercent: 5 });
+
+gsap.to(".triangle", {
+  yPercent: -5,
+  rotation: 40,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterBurrowing",
+    scrub: 1 } });
+
+
+
+gsap.to(".dotsWhite", {
+  yPercent: -10,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterBurrowing",
+    scrub: 1 } });
+
+
+
+
+gsap.to(".owlBurrowing", {
+  yPercent: 20,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterBurrowing",
+    scrub: 1 } });
+
+
+
+gsap.to(".captionBurrowing", {
+  yPercent: 200,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterBurrowing",
+    // markers:true,
+    end: "bottom center",
+    scrub: 1 } });
+
+
+
+gsap.to(".clusterBurrowing", {
+  yPercent: -5,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".clusterBurrowing",
+    // markers:true,
+    end: "bottom center",
+    scrub: 1 } });
+
+
+
+
+/*
+gsap.set("#wrappie", {transformOrigin:"top left"});
+
+function sizeAll() {
+	var w = document.body.clientWidth;
+  	console.log(w);
+	if ( w < 960) {
+     gsap.set("#wrappie",  {scale:w/100*.125}); 
+		} 
+}
+
+window.onresize = sizeAll;
+
+sizeAll();
+*/
+
+/*
+const quotes = document.querySelectorAll(".title");
+
+function setupSplits() {
+  quotes.forEach(quote => {
+    // Reset if needed
+    if(quote.anim) {
+      quote.anim.progress(1).kill();
+      quote.childSplit.revert();
+      quote.parentSplit.revert();
+    }
+    
+    // Set up the splits
+    quote.parentSplit = new SplitText(quote, {
+      type: "lines",
+      linesClass: "split-parent"
+    });
+
+    quote.childSplit = new SplitText(quote, { type: "lines" });
+
+    // Set up the anim
+    quote.anim = gsap.from(quote.childSplit.chars, {
+      scrollTrigger: {
+        trigger: quote,
+        toggleActions: "restart pause resume reverse",
+        start: "top 50%",
+      },
+      duration: 0.6, 
+      ease: "circ.out", 
+      y: 10,
+      opacity:0,
+      stagger: 0.02,
+    });
+  });
+}
+
+ScrollTrigger.addEventListener("refresh", setupSplits);
+setupSplits();
+*/
+
+
+/* --- Split the text, Great Horned Owl --- */
+var tlSplitGreat = gsap.timeline({ onComplete: () => {SplitGreat.revert();} }),
+SplitGreat = new SplitText(".titleGreathorned", { type: "words,chars" }),
+chars = SplitGreat.chars;
+
+
+tlSplitGreat.from(chars, {
+  duration: 0.8,
+  opacity: 0,
+  y: 10,
+  ease: "circ.out",
+  stagger: 0.02 },
+"+=0");
+
+
+
+/* --- Split the text, Burrowing Owl --- */
+let previousBurrowingTimeline,previousBurrowingSplit;
+function setupSplits() {
+  if(previousBurrowingTimeline){previousBurrowingTimeline.getChildren().forEach(t=>{if(t.scrollTrigger)t.scrollTrigger.kill()});previousBurrowingTimeline.kill();previousBurrowingSplit.revert()}
+
+  var tlSplitBurrowing = gsap.timeline(),
+  SplitBurrowing = new SplitText(".titleBurrowing", { type: "words,chars" }),
+  chars = SplitBurrowing.chars; //an array of all the divs that wrap each character
+
+
+  tlSplitBurrowing.from(chars, {
+    duration: 0.8,
+    opacity: 0,
+    y: 10,
+    ease: "circ.out",
+    stagger: 0.02,
+    scrollTrigger: {
+      trigger: ".titleBurrowing",
+      //markers:true,
+      start: "top 75%",
+      end: "bottom center",
+      scrub: 1 }
+
+    //,   onComplete: () => {SplitBurrowing.revert()}
+  }, "+=0");
+
+  previousBurrowingTimeline=tlSplitBurrowing;previousBurrowingSplit=SplitBurrowing;
+  // window.addEventListener('resize', function() {
+  // SplitBurrowing.revert();
+  // });
+
+};
+
+/*
+ScrollTrigger.addEventListener("scrollEnd", function() {
+    SplitBurrowing.revert();
+});
+*/
+
+ScrollTrigger.addEventListener("refresh", setupSplits);
+//ScrollTrigger.addEventListener("scrollEnd", () => SplitBurrowing.revert());
+setupSplits();
+
+
+/*
+// Alternate way of resizing the cluster elements since they are absolutely positioned
+$(window).resize(function (){
+if(window.matchMedia("(max-width: 500px)").matches){
+    gsap.set(".clusterGreat", {scale: 0.2, transformOrigin: "center center"});
+} else {
+  gsap.set(".clusterGreat", {scale: 1, transformOrigin: "center center"});
+          }
+});
+*/
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

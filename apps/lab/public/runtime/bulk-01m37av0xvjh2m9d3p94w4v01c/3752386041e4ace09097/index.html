@@ -1,0 +1,461 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37av0xvjh2m9d3p94w4v01c/3752386041e4ace09097/"><!-- Source and license: /runtime/bulk-01m37av0xvjh2m9d3p94w4v01c/3752386041e4ace09097/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>5-Way Gradient Generator</title>
+
+    <link rel="canonical" href="https://codepen.io/mattyfours/pen/xNGdyO">
+  
+  
+  
+  
+<style>
+
+*,
+*:after {
+  box-sizing: border-box;
+  font-family: "Roboto", sans-serif;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+#gradient-map,
+.input-holder,
+.close-handler {
+  width: 100%;
+  height: 100%;
+  float: left;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#gradient-map {
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#gradient-map .display-gradient {
+  padding: 25px 25px;
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.2);
+  transition: all 0.5s ease;
+  -webkit-transition: all 0.5s ease;
+  -webkit-box-shadow: 0px 0px 28px 1px rgba(0, 0, 0, 0.34);
+  -moz-box-shadow: 0px 0px 28px 1px rgba(0, 0, 0, 0.34);
+  box-shadow: 0px 0px 28px 1px rgba(0, 0, 0, 0.34);
+}
+#gradient-map .display-gradient:hover {
+  -webkit-box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.34);
+  -moz-box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.34);
+  box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.34);
+}
+#gradient-map .display-gradient p {
+  padding: 0px;
+  margin: 0px;
+  color: #fff;
+  font-size: 10pt;
+  text-align: center;
+}
+
+.picker {
+  position: absolute;
+  padding: 0px;
+  top: 50px;
+  z-index: 100;
+  padding: 2px;
+  left: 50px;
+}
+.picker .vue-color__chrome {
+  position: fixed;
+  top: calc(50% - 112px);
+  left: calc(50% - 120px);
+}
+.picker:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  height: 30px;
+  width: 30px;
+  background: #fff;
+  border-radius: 500px;
+  transition: all 0.2s ease;
+  -webkit-transition: all 0.2s ease;
+  -webkit-box-shadow: 0px 0px 8px 1px rgba(0, 0, 0, 0.34);
+  -moz-box-shadow: 0px 0px 8px 1px rgba(0, 0, 0, 0.34);
+  box-shadow: 0px 0px 8px 1px rgba(0, 0, 0, 0.34);
+}
+.picker:hover:after {
+  -webkit-box-shadow: 0px 0px 2px 1px rgba(0, 0, 0, 0.34);
+  -moz-box-shadow: 0px 0px 2px 1px rgba(0, 0, 0, 0.34);
+  box-shadow: 0px 0px 2px 1px rgba(0, 0, 0, 0.34);
+}
+.picker button {
+  border: 0px;
+  width: 26px;
+  border-radius: 500px;
+  outline: none !important;
+  height: 26px;
+  cursor: pointer;
+  position: relative;
+}
+
+#picker-1 {
+  left: 25%;
+  top: 25%;
+}
+
+.get-code {
+  position: fixed;
+  width: 420px;
+  left: calc(50% - 210px);
+}
+.get-code textarea {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  padding: 10px 10px 0px 10px;
+  width: 100%;
+  height: 148px;
+  overflow: hidden;
+  outline: none;
+  border: 0px;
+  resize: none;
+  border-radius: 10px;
+  font-size: 9pt;
+  line-height: 14pt;
+  font-weight: 100;
+  border: 2px solid rgba(0, 0, 0, 0);
+  cursor: pointer;
+  transition: all 0.5s ease;
+  -webkit-transition: all 0.5s ease;
+  -webkit-box-shadow: 0px 0px 28px 1px rgba(0, 0, 0, 0.34);
+  -moz-box-shadow: 0px 0px 28px 1px rgba(0, 0, 0, 0.34);
+  box-shadow: 0px 0px 28px 1px rgba(0, 0, 0, 0.34);
+}
+.get-code textarea:focus {
+  border: 2px solid #fff;
+}
+.get-code textarea:hover {
+  -webkit-box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.34);
+  -moz-box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.34);
+  box-shadow: 0px 0px 12px 1px rgba(0, 0, 0, 0.34);
+}
+.get-code span {
+  width: 100%;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  text-align: center;
+  left: 0;
+  color: rgba(0, 0, 0, 0.7);
+  user-select: none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+}
+
+.code-toggle {
+  z-index: 1000000;
+  color: #1a1a1a;
+  position: absolute;
+  top: 10px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 8pt;
+  padding: 10px;
+  width: 200px;
+  left: calc(50% - 100px);
+  line-height: 18pt;
+  font-weight: 700;
+  opacity: 0.5;
+  transition: all 0.3s ease;
+  -webkit-transition: all 0.3s ease;
+  user-select: none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+}
+.code-toggle i {
+  font-size: 25pt;
+}
+.code-toggle:hover {
+  opacity: 1;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}*{font-family:system-ui,sans-serif}.picker{touch-action:none}.picker-button:focus-visible,.code-toggle:focus-visible{outline:3px solid #263a60!important;outline-offset:4px}.picker .vue-color__chrome,.picker .vc-chrome{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-width:calc(100vw - 32px);z-index:1000}.get-code{width:min(680px,calc(100% - 32px));left:50%;transform:translateX(-50%)}.get-code textarea{height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}.code-toggle i:before{content:"</>";font:700 24px ui-monospace,monospace}.copyMessage{background:#fff;border-radius:8px;padding:10px}.display-gradient{pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="gradient-map">
+  <div class="input-holder">
+    <div class="close-handler" @click="closeBoxes"></div>
+
+    <div class="picker" v-bind:id="'picker-'+col.key" v-for="col in colors">
+      <button class="picker-button" @click="toggle(col.key)" v-bind:style="{background: colors[col.key].colorInfo.hex,  opacity:colors[col.key].colorInfo.rgba.a}" @pointerdown="setDrag(col.key,$event)" @pointerup="removeDrag(col.key)"></button>
+      <chrome-picker v-if="colors[col.key].isOpen" v-model="colors[col.key].colorInfo"></chrome-picker>
+    </div>
+  </div>
+  <div class="display-gradient" v-show="hasUsed">
+    <p>Click or drag the toggles to adjust the gradient :)</p>
+  </div>
+
+  <div class="get-code" v-show="showCode" @click="copyToClip">
+    <textarea type="text" v-model="gradText" spellcheck="false" id="gradCode"></textarea>
+    <span class="copyMessage" v-show="showCopied">{{copyStatus}}</span>
+  </div>
+
+  <a class="code-toggle" role="button" tabindex="0" @click="toggleCode" @keydown.enter.prevent="toggleCode" @keydown.space.prevent="toggleCode"><i class="fas fa-code"></i><br>{{togMessage}}</a>
+
+</div>
+  <script src="/runtime/bulk-01m37av0xvjh2m9d3p94w4v01c/3752386041e4ace09097/__offline_controls_v4__/responsive-jquery-2.2.2/jquery.min.js"></script>
+<script src="/runtime/bulk-01m37av0xvjh2m9d3p94w4v01c/3752386041e4ace09097/__offline_controls_v4__/vue-2.6.11/vue.runtime.min.js"></script>
+<script src="/runtime/bulk-01m37av0xvjh2m9d3p94w4v01c/3752386041e4ace09097/__offline_controls_v4__/controls-vue-color-2.2.3/vue-color.js"></script>
+    <script id="rendered-js">
+var Chrome = window.VueColor.Chrome;
+
+new Vue({render:function(){with(this){return _c('div',{attrs:{"id":"gradient-map"}},[_c('div',{staticClass:"input-holder"},[_c('div',{staticClass:"close-handler",on:{"click":closeBoxes}}),_v(" "),_l((colors),function(col){return _c('div',{staticClass:"picker",attrs:{"id":'picker-'+col.key}},[_c('button',{staticClass:"picker-button",style:({background: colors[col.key].colorInfo.hex,  opacity:colors[col.key].colorInfo.rgba.a}),on:{"click":function($event){return toggle(col.key)},"pointerdown":function($event){return setDrag(col.key,$event)},"pointerup":function($event){return removeDrag(col.key)}}}),_v(" "),(colors[col.key].isOpen)?_c('chrome-picker',{model:{value:(colors[col.key].colorInfo),callback:function ($$v) {$set(colors[col.key], "colorInfo", $$v)},expression:"colors[col.key].colorInfo"}}):_e()],1)})],2),_v(" "),_c('div',{directives:[{name:"show",rawName:"v-show",value:(hasUsed),expression:"hasUsed"}],staticClass:"display-gradient"},[_c('p',[_v("Click or drag the toggles to adjust the gradient :)")])]),_v(" "),_c('div',{directives:[{name:"show",rawName:"v-show",value:(showCode),expression:"showCode"}],staticClass:"get-code",on:{"click":copyToClip}},[_c('textarea',{directives:[{name:"model",rawName:"v-model",value:(gradText),expression:"gradText"}],attrs:{"type":"text","spellcheck":"false","id":"gradCode"},domProps:{"value":(gradText)},on:{"input":function($event){if($event.target.composing)return;gradText=$event.target.value}}}),_v(" "),_c('span',{directives:[{name:"show",rawName:"v-show",value:(showCopied),expression:"showCopied"}],staticClass:"copyMessage"},[_v(_s(copyStatus))])]),_v(" "),_c('a',{staticClass:"code-toggle",attrs:{"role":"button","tabindex":"0"},on:{"click":toggleCode,"keydown":[function($event){if(!$event.type.indexOf('key')&&_k($event.keyCode,"enter",13,$event.key,"Enter"))return null;$event.preventDefault();return toggleCode($event)},function($event){if(!$event.type.indexOf('key')&&_k($event.keyCode,"space",32,$event.key,[" ","Spacebar"]))return null;$event.preventDefault();return toggleCode($event)}]}},[_c('i',{staticClass:"fas fa-code"}),_c('br'),_v(_s(togMessage))])])}},staticRenderFns:[],
+  el: "#gradient-map",
+  data: {
+    colors: [
+    {
+      key: 0,
+      isOpen: false,
+      pos: {
+        x: 50,
+        y: 60 },
+
+      colorInfo: {
+        hex: "#95B0F1",
+        rgba: { r: 149, g: 176, b: 249, a: 1 } } },
+
+
+    {
+      key: 1,
+      isOpen: false,
+      pos: {
+        x: 10,
+        y: 10 },
+
+      colorInfo: {
+        hex: "#72E2F3",
+        rgba: { r: 114, g: 226, b: 253, a: 1 } } },
+
+
+    {
+      key: 2,
+      isOpen: false,
+      pos: {
+        x: 90,
+        y: 10 },
+
+      colorInfo: {
+        hex: "#B896FF",
+        rgba: { r: 184, g: 150, b: 255, a: 1 } } },
+
+
+    {
+      key: 3,
+      isOpen: false,
+      pos: {
+        x: 90,
+        y: 90 },
+
+      colorInfo: {
+        hex: "#56CFD2",
+        rgba: { r: 86, g: 207, b: 210, a: 1 } } },
+
+
+    {
+      key: 4,
+      isOpen: false,
+      pos: {
+        x: 10,
+        y: 90 },
+
+      colorInfo: {
+        hex: "#A870FD",
+        rgba: { r: 168, g: 112, b: 253, a: 1 } } }],
+
+
+
+    selectedPicker: null,
+    mouseDown: false,
+    gradText: "",
+    clickTimer: null,
+    isDrag: false,
+    hasUsed: true,
+    showCode: false,
+    showCopied: false,
+    copyStatus:"",
+    togMessage: "View Gradient Code" },
+
+  components: {
+    "chrome-picker": Chrome },
+
+  methods: {
+    init() {
+      this.updateGradient();
+      for (var i = 0; i < this.colors.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+        $("#picker-" + i).css("left", "calc("+this.colors[i].pos.x+"% - 15px)");
+        $("#picker-" + i).css("top", "calc("+this.colors[i].pos.y+"% - 15px)");
+      }window.CP.exitedLoop(0);
+    },
+    toggle(i) {
+      if (this.isDrag != true) {
+        const wasOpen=this.colors[i].isOpen;this.closeBoxes();
+        this.colors[i].isOpen = !wasOpen;
+      }
+      this.isDrag = false;
+    },
+    updateGradient() {
+      var gradient = "";
+      for (var i = 0; i < this.colors.length; i++) {if (window.CP.shouldStopExecution(1)) break;
+        if (i < this.colors.length - 1) {
+          var com = ", ";
+        } else {
+          var com = " ";
+        }
+        var gradString =
+        "radial-gradient(circle at " +
+        this.colors[i].pos.x +
+        "% " +
+        this.colors[i].pos.y +
+        "%,rgba(" +
+        this.colors[i].colorInfo.rgba.r +
+        "," +
+        this.colors[i].colorInfo.rgba.g +
+        "," +
+        this.colors[i].colorInfo.rgba.b +
+        "," +
+        this.colors[i].colorInfo.rgba.a +
+        "), rgba(" +
+        this.colors[i].colorInfo.rgba.r +
+        "," +
+        this.colors[i].colorInfo.rgba.g +
+        "," +
+        this.colors[i].colorInfo.rgba.b +
+        ",0) 50%)" +
+        com;
+
+        gradient = gradient + gradString;
+      }window.CP.exitedLoop(1);
+      this.gradText = "background: " + gradient + ";";
+      $("#gradient-map").css("background", gradient);
+    },
+    setDrag(i,event) {
+      if(event){this.dragTarget=event.currentTarget;event.currentTarget.setPointerCapture(event.pointerId)}
+      this.mouseDown = true;
+      this.selectedPicker = i;
+      this.hasUsed = false;
+
+      var self = this;
+      this.clickTimer = setTimeout(function () {
+        self.isDrag = true;
+      }, 100);
+    },
+    removeDrag(i) {
+      this.mouseDown = false;
+      this.selectedPicker = null;
+      var self = this;
+      clearTimeout(this.clickTimer);setTimeout(()=>this.isDrag=false,0);
+    },
+    doDrag(event) {
+      var i = this.selectedPicker;
+      if (this.mouseDown == true) {
+        var mx=Math.max(15,Math.min(innerWidth-15,event.clientX));
+        var my=Math.max(15,Math.min(innerHeight-15,event.clientY));
+        var w = $(document).width();
+        var h = $(document).height();
+        this.colors[i].pos.x = Math.round(mx / w * 100);
+        this.colors[i].pos.y = Math.round(my / h * 100);
+        $("#picker-" + i).css("left", mx - 15 + "px");
+        $("#picker-" + i).css("top", my - 15 + "px");
+      }
+      this.updateGradient();
+    },
+    closeBoxes() {
+      for (var i = 0; i < this.colors.length; i++) {if (window.CP.shouldStopExecution(2)) break;
+        this.colors[i].isOpen = false;
+      }window.CP.exitedLoop(2);
+    },
+    toggleCode() {
+      this.hasUsed = false;
+      this.showCode = !this.showCode;
+      if (this.showCode == true) {
+        this.togMessage = "Hide Gradient Code";
+      } else {
+        this.togMessage = "View Gradient Code";
+      }
+    },
+    copyToClip() {
+      $("#gradCode").focus();
+      $("#gradCode").select();
+      let copied=false;try{copied=document.execCommand("copy")}catch{};
+      this.copyStatus=copied?"복사했습니다":"복사가 차단되었습니다. 선택된 코드를 Ctrl+C 또는 기기의 복사 메뉴로 복사하세요.";
+      this.showCopied = true;
+      var self = this;
+      setTimeout(function () {
+        self.showCopied = false;
+        $("#gradCode").blur();
+      }, 1500);
+    } },
+
+  mounted() {
+    this.init();
+    window.addEventListener("pointermove",e=>this.doDrag(e));window.addEventListener("pointerup",()=>this.removeDrag());window.addEventListener("pointercancel",()=>this.removeDrag());window.addEventListener("blur",()=>this.removeDrag());window.addEventListener("resize",()=>this.init());
+  },
+  watch: {
+    colors: {
+      handler: function (val, oldVal) {
+        this.updateGradient();
+      },
+      deep: true } } });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

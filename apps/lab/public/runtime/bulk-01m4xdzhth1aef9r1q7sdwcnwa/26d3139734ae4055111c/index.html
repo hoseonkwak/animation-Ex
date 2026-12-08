@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/"><!-- Source and license: /runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>153. UvUv {disp+,alpha+,diffuse}</title>
+
+    <link rel="canonical" href="https://codepen.io/ycw/pen/YzJKWow">
+  
+  
+
+  
+  
+<style>
+canvas {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  cursor: grab;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+
+<body translate="no">
+  <!--
+
+  anim maps individually
+  no need of custom shader since r151
+
+-->
+
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "/runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/__local_visual_dependencies__/three-0.151.0-27e0a0d511.js",
+      "three/addons/controls/OrbitControls.js": "/runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/__local_visual_dependencies__/three-orbitcontrols-0.151.0-68561ba3a4.js"
+    }
+  }
+</script>
+  
+    <script id="rendered-js" type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Milad Fakurian https://unsplash.com/photos/iFu2HILEng8
+const disp_url = '/runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/__sample_visual_images__/0892bde46aad3943d1ef.svg';
+const disp_tex = new THREE.TextureLoader().load(disp_url);
+disp_tex.wrapS = THREE.MirroredRepeatWrapping;
+disp_tex.wrapT = THREE.MirroredRepeatWrapping;
+disp_tex.repeat.set(1, 1);
+
+// Anton Darius https://unsplash.com/photos/jvR9ieZVG64
+const alpha_url = '/runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/__sample_visual_images__/9cd20a2dac21e1cb26d1.svg';
+const alpha_tex = new THREE.TextureLoader().load(alpha_url);
+alpha_tex.wrapS = THREE.RepeatWrapping;
+alpha_tex.wrapT = THREE.MirroredRepeatWrapping;
+alpha_tex.repeat.set(0.1, 2);
+
+// Anastasia Mihalkova https://unsplash.com/photos/rHWnVWrDUto
+const image_url = '/runtime/bulk-01m4xdzhth1aef9r1q7sdwcnwa/26d3139734ae4055111c/__sample_visual_images__/20b3ba10479f2808b558.svg';
+const image_tex = new THREE.TextureLoader().load(image_url);
+const image_ratio = 387 / 581;
+
+// ----
+// main
+// ----
+
+const renderer = new THREE.WebGLRenderer();
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, 2, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+scene.background = new THREE.Color('white');
+camera.position.set(0, 0, 1.4);
+let photoFitBaseDistance=1.4;
+function fitPhotoViewport(){const next=Math.max(1.4,.6+(image_ratio/2)/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*Math.min(1,innerWidth/innerHeight)*.9));camera.position.sub(controls.target).multiplyScalar(next/photoFitBaseDistance).add(controls.target);photoFitBaseDistance=next;}
+controls.enableDamping = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const light = new THREE.DirectionalLight();
+light.position.set(2, 0, 2);
+light.castShadow = true;
+light.shadow.bias = -0.00001;
+scene.add(light);
+scene.add(new THREE.AmbientLight('white', 0.3));
+
+const geom = new THREE.PlaneGeometry(image_ratio, 1, 100, 100);
+const mat = new THREE.MeshLambertMaterial({ displacementMap: disp_tex, map: image_tex, alphaMap: alpha_tex });
+const mesh = new THREE.Mesh(geom, mat);
+mesh.castShadow = true;
+mesh.receiveShadow = true;
+scene.add(mesh);
+
+// ----
+// render
+// ----
+
+renderer.setAnimationLoop(t => {
+  renderer.render(scene, camera);
+  controls.update();
+  disp_tex.offset.set(t * 0.0002, t * 0.001);
+  mat.alphaTest = 0.1 + (Math.sin(t * 0.001) * 0.5 + 0.5) * 0.3;
+  alpha_tex.offset.set(t * 0.0001, t * 0.0001);
+});
+
+// ----
+// view
+// ----
+
+function resize(w, h, dpr = devicePixelRatio) {
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  fitPhotoViewport();
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', () => resize(innerWidth, innerHeight));
+dispatchEvent(new Event('resize'));
+document.body.prepend(renderer.domElement);
+globalThis.__photoEffectInspect=()=>({revision:THREE.REVISION,frame:renderer.info.render.frame,camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z,aspect:camera.aspect,distance:camera.position.distanceTo(controls.target),azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()},geometry:{type:geom.type,positions:geom.attributes.position.count,indexCount:geom.index.count,width:geom.parameters.width,height:geom.parameters.height,projectedBoundCorners:[0,.6].flatMap(z=>[-image_ratio/2,image_ratio/2].flatMap(x=>[-.5,.5].map(y=>{const p=new THREE.Vector3(x,y,z).project(camera);return{x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2}})))},material:{type:mat.type,alphaTest:mat.alphaTest,displacementScale:mat.displacementScale,displacementBias:mat.displacementBias},textures:[disp_tex,alpha_tex,image_tex].map(t=>({loaded:!!t.image?.complete&&t.image.naturalWidth>0,width:t.image?.naturalWidth||0,height:t.image?.naturalHeight||0,offset:{x:t.offset.x,y:t.offset.y},repeat:{x:t.repeat.x,y:t.repeat.y},url:t.image?.currentSrc||""})),render:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles},shadow:renderer.shadowMap.enabled,glError:renderer.getContext().getError()});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,249 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/cassie-codes/pen/abyZYym",
+  "sourceSignature": "9e93f4d7a21071952fe68625b621a71377a18fc4993ccb7653dff3f19f36f441",
+  "plan": {
+    "slug": "bulk-01m36dg88dwf4dpmsmw7crs0m6",
+    "title": "원 스크롤 이미지 슬라이드",
+    "kind": "adapted-original",
+    "bundle": "controls-offline-125",
+    "sourceSignature": "9e93f4d7a21071952fe68625b621a71377a18fc4993ccb7653dff3f19f36f441",
+    "sourceCanonicalUrl": "https://codepen.io/cassie-codes/pen/abyZYym",
+    "baseVersion": "96b1425e2db2a46ed898",
+    "baseArtifactSha256": "47ad6ee2a001704d68419541ffd4efb59c0329a3a23ceb242ed37208ae10402e",
+    "referenceStatus": "not-verified",
+    "label": "재구성 예제",
+    "notice": "원래 28장의 원형 sin·cos 배치와 스크롤 회전·snap, 클릭 이미지를 위로 옮겼다 되돌리는 Flip 코드를 유지했습니다. 공식 GSAP3.15와 ScrollTrigger·Flip을 로컬로 사용하고 사진 7종은 자체 SVG로 대체했습니다. 큰 원의 화면 밖 부분만 예제 프레임에서 제한하고 현재 보이는 카드와 큰 이미지는 실제 클릭·키보드로 조작할 수 있습니다. 원본 사진·시각 동일성을 주장하지 않습니다.",
+    "basis": "Original28cards circular placement sin/cos/radians, ScrollTrigger scrub1/snap1over28/fullrotation-360/600vh and Flip getState reparentimage toheader/putBack0point6s sine preserved. Official315coreScrollTriggerFlip, unusedMotionPath removed, originalacquiredFlipwhole excluded. Own7sampleSVG reused4times. Localfullviewportclip onlyintentional giantwheeloverscan, no clippingselectedheaderimage. Actualvisiblecard pointer/keyboard selection/return, wheelrotate andradius afterresize. Offscreen cardtabstops excludedbyrealbounds; headerkeyboard return. No sourceAPIphotorecovery claim.",
+    "offlineControlsRepairV65": {
+      "strategy": "offline-controls-v65",
+      "sourceGuard": "function putBack(e)",
+      "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+      "moduleHashNormalization": "LF",
+      "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+      "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+      "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+      "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+      "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+      "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+      "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+      "dependencyBindings": [],
+      "preserveResourcePaths": [],
+      "sampleVisualImages": [],
+      "geometrySelectors": [
+        ".wheel-viewport",
+        ".header",
+        ".header img",
+        ".scroll-down"
+      ],
+      "layoutCss": "body{font-family:system-ui,sans-serif}.wheel-viewport{position:fixed;inset:0;overflow:clip;contain:paint;pointer-events:none}.wheel__card{pointer-events:auto}.header{pointer-events:auto}.wheel__card:focus-visible{outline:3px solid #fff}.header:focus-visible{outline:3px solid #fff;outline-offset:-3px}.header img{object-fit:cover;aspect-ratio:1}",
+      "externalExecutionDependencies": false,
+      "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+      "originalControllerSha256": "3768c7727c6843d81ce5ba212260f5338c297b7b0dc8e7336ca7bc07fb99124a",
+      "exactControllerRepairs": [
+        {
+          "before": "console.clear();",
+          "after": "console.clear();\nfunction updateVisibleCardTabs(){document.querySelectorAll(\".wheel__card\").forEach((card,i)=>{const b=card.getBoundingClientRect(),visible=b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight;card.tabIndex=visible?0:-1;card.setAttribute(\"role\",\"button\");card.setAttribute(\"aria-label\",\"원형 카드 \"+(i+1)+\" 크게 보기\")})}",
+          "expectedMatches": 1
+        },
+        {
+          "before": "gsap.registerPlugin(\"ScrollTrigger\");",
+          "after": "gsap.registerPlugin(ScrollTrigger,Flip);",
+          "expectedMatches": 1
+        },
+        {
+          "before": "    invalidateOnRefresh: true",
+          "after": "    invalidateOnRefresh: true,\n    onUpdate: updateVisibleCardTabs",
+          "expectedMatches": 1
+        },
+        {
+          "before": "window.addEventListener(\"resize\", setup);",
+          "after": "window.addEventListener(\"resize\",()=>{setup();updateVisibleCardTabs()});updateVisibleCardTabs();",
+          "expectedMatches": 1
+        },
+        {
+          "before": "cards.forEach(card => {",
+          "after": "cards.forEach(card => {card.addEventListener(\"keydown\",e=>{if(e.key===\"Enter\"||e.key===\" \"){e.preventDefault();card.click()}});",
+          "expectedMatches": 1
+        },
+        {
+          "before": "header.addEventListener(\"click\", e => {",
+          "after": "header.addEventListener(\"keydown\",e=>{if(e.key===\"Enter\"||e.key===\" \"){e.preventDefault();header.click()}});\nheader.addEventListener(\"click\", e => {",
+          "expectedMatches": 1
+        },
+        {
+          "before": "  lastClickedCard = null;",
+          "after": "  lastClickedCard = null;header.tabIndex=-1;updateVisibleCardTabs();",
+          "expectedMatches": 1
+        },
+        {
+          "before": "  lastClickedCard = e.target;",
+          "after": "  lastClickedCard = e.currentTarget;header.tabIndex=0;",
+          "expectedMatches": 1
+        },
+        {
+          "before": "let image = e.target.querySelector(\"img\");",
+          "after": "let image = e.currentTarget.querySelector(\"img\");",
+          "expectedMatches": 1
+        }
+      ],
+      "exactMarkupRepairs": [
+        {
+          "before": "<body translate=\"no\">",
+          "after": "<body translate=\"no\"><div class=\"wheel-viewport\">",
+          "expectedMatches": 1
+        },
+        {
+          "before": "</section>",
+          "after": "</section></div>",
+          "expectedMatches": 1
+        },
+        {
+          "before": "<div class=\"header\">",
+          "after": "<div class=\"header\" tabindex=\"-1\" role=\"button\" aria-label=\"선택 이미지 원래 카드로 되돌리기\">",
+          "expectedMatches": 1
+        },
+        {
+          "before": "<script src=\"https://unpkg.com/gsap@3/dist/MotionPathPlugin.min.js\"></script>",
+          "after": "",
+          "expectedMatches": 1
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-1.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxMTYgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgxNjYgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxMTYgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxMTYgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-2.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxODQgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMzQgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxODQgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxODQgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-3.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyOTAgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgzNDAgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyOTAgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyOTAgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-4.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNTkgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMDkgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNTkgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNTkgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-5.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNTEgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMDEgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNTEgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNTEgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-6.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyNzEgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgzMjEgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyNzEgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyNzEgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        },
+        {
+          "before": "https://assets.codepen.io/756881/amys-7.jpg",
+          "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMDUgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNTUgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyMDUgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMDUgNDAlIDIyJSkiLz48L3N2Zz4=",
+          "expectedMatches": 4
+        }
+      ],
+      "removedOriginalAssets": [],
+      "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430",
+      "gsapVendor": {
+        "name": "gsap",
+        "version": "3.15.0",
+        "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+        "evidenceUrl": "https://gsap.com/standard-license/",
+        "files": [
+          {
+            "filename": "gsap.min.js",
+            "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+          },
+          {
+            "filename": "ScrollTrigger.min.js",
+            "sha256": "b0b14d67b55b0c43c756ac0b106cfcb09d0879945f6ead64451065b0672916a2"
+          },
+          {
+            "filename": "Flip.min.js",
+            "sha256": "cbe3ca726350f8d230da38a14ce2384e7772e05a45cee6144dd7fe6dde868c2f"
+          }
+        ],
+        "managedScriptUrls": [
+          "https://unpkg.co/gsap@3/dist/gsap.min.js",
+          "https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js",
+          "/runtime/bulk-01m36dg88dwf4dpmsmw7crs0m6/96b1425e2db2a46ed898/__codepen_assets__/bc6abb5b7f4ba7b352f37c62.js"
+        ],
+        "managedAssetPaths": [
+          "/__codepen_assets__/bc6abb5b7f4ba7b352f37c62.js"
+        ]
+      }
+    },
+    "ownSampleImages": [
+      {
+        "reference": "https://assets.codepen.io/756881/amys-1.jpg",
+        "sha256": "573398b0ad034edfcaa6bd90d97e993f5bc825618e1db756d658ddb6c4e8a97f",
+        "sourceCodeCopied": false
+      },
+      {
+        "reference": "https://assets.codepen.io/756881/amys-2.jpg",
+        "sha256": "05f8f147f261dbde906b62b5cf3ee5c8ed796b28df2955a00bfa20253030b473",
+        "sourceCodeCopied": false
+      },
+      {
+        "reference": "https://assets.codepen.io/756881/amys-3.jpg",
+        "sha256": "ba5bdd5d38e957caf3ef421e2b00aed3460a2c3d1532b10c60150da9aff11ced",
+        "sourceCodeCopied": false
+      },
+      {
+        "reference": "https://assets.codepen.io/756881/amys-4.jpg",
+        "sha256": "cae5c1f1b0d7197d0dcccaeb895bef4445e9f823816385d70361d143f022c12b",
+        "sourceCodeCopied": false
+      },
+      {
+        "reference": "https://assets.codepen.io/756881/amys-5.jpg",
+        "sha256": "c7fc459456b9ac8a97ae687ac79dea1c21aa24c26bf7f97d0b0a169a2ae77259",
+        "sourceCodeCopied": false
+      },
+      {
+        "reference": "https://assets.codepen.io/756881/amys-6.jpg",
+        "sha256": "aef60e04c174e6b9c844280f775b56b4a445fe969d44f5e1e5a9d225b25fe609",
+        "sourceCodeCopied": false
+      },
+      {
+        "reference": "https://assets.codepen.io/756881/amys-7.jpg",
+        "sha256": "8ef8d3deaf07f5d4f6b982446d40fa129e907012a1819d0cd16b3899df77cfe6",
+        "sourceCodeCopied": false
+      }
+    ]
+  },
+  "observations": {
+    "removedScripts": [],
+    "removedStyles": [],
+    "sampleResources": [],
+    "protectedLocalResources": 3,
+    "materialIcons": false,
+    "sampleCubeFaces": false,
+    "sampleMaskIcons": false,
+    "removedInlineScripts": [],
+    "emptyLinkNavigationDisabled": true,
+    "localVendors": [],
+    "unusedJQueryRemoved": false,
+    "foundationSymbols": false,
+    "sampleProfileImage": false,
+    "sampleAttributionIcon": false,
+    "preservedDataOrLocalImages": 28,
+    "removedAncillaryCalls": [],
+    "nativeIonSymbols": false,
+    "sampleRadialIcons": false,
+    "sampleInlineImages": 0,
+    "correctCharacterFilter": false,
+    "officialGsapVersion": "3.15.0",
+    "removedTrialAssetPaths": [
+      "/__codepen_assets__/bc6abb5b7f4ba7b352f37c62.js"
+    ],
+    "anticipateToBackEase": false,
+    "sampleCheckmark": false,
+    "independentlyAuthoredImages": [],
+    "originalAssetsWhollyExcluded": []
+  },
+  "externalExecutionDependencies": false
+}

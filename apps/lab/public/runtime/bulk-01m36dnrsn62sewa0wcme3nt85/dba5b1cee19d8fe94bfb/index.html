@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dnrsn62sewa0wcme3nt85/dba5b1cee19d8fe94bfb/"><!-- Source and license: /runtime/bulk-01m36dnrsn62sewa0wcme3nt85/dba5b1cee19d8fe94bfb/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Infinite Mondrian Image Gallery 😎 (Keep Scrolling!)</title>
+
+    <link rel="canonical" href="https://codepen.io/jh3y/pen/LYppyXM">
+  
+  
+
+  
+  
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;font-family:system-ui,sans-serif}.mondrian{max-width:calc(100vw - 24px)}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no"><div id="mount"></div><script src="/runtime/bulk-01m36dnrsn62sewa0wcme3nt85/dba5b1cee19d8fe94bfb/__offline_controls_v4__/vue-2.6.11/vue.runtime.min.js"></script>
+  
+  
+    <script id="rendered-js" type="module">
+function ownMondrianSvg(index,col,row){const colors=["#4d7987","#b86f71","#708c5b","#80628b"],a=colors[index%4],w=col*100,h=row*100;return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 300 300"><rect width="300" height="300" fill="'+a+'"/><circle cx="210" cy="75" r="50" fill="#efd39c"/><path d="M0 250L110 85L300 270V300H0Z" fill="#dce5db" opacity=".7"/><path d="M0 270L240 130L300 240V300H0Z" fill="#203b50" opacity=".55"/></svg>')};
+var script = {
+  //   Do NOT need this!
+  // el: '#app',
+  data: {
+    initialHeight: 0,
+    blocks: [],
+    colors: [
+      //   Red
+      {
+        hue: 354,
+        saturation: 100,
+        lightness: 42
+      },
+      //   White
+      {
+        hue: 105,
+        saturation: 17,
+        lightness: 95
+      },
+      //   Blue
+      {
+        hue: 211,
+        saturation: 87,
+        lightness: 34
+      },
+      //   Yellow
+      {
+        hue: 51,
+        saturation: 94,
+        lightness: 57
+      },
+    ]
+  },
+  methods: {
+    generateBlocks: function(limit = 3) {
+      for (let i = 0; i < 5; i++) {
+        const randoColor = this.colors[Math.floor(Math.random() * this.colors.length)];
+        this.blocks.push({
+          colSpan: Math.floor(Math.random() * limit + 1),
+          rowSpan: Math.floor(Math.random() * limit + 1),
+          delay: i,
+          // Spread a color onto the data!
+          ...(randoColor)
+        });
+      }
+    },
+    regenerate: function() {
+      this.blocks = [];
+      setTimeout(() => this.generateBlocks(), 0);
+    },
+    setUpObserver: function() {
+      let options = {
+        rootMargin: '0px',
+        threshold: 1.0
+      };
+      const callback = entries => {
+        if (entries.some(e=>e.isIntersecting) && window.scrollY !== 0) {
+          this.generateBlocks(); 
+        }
+      };
+      const observer = new IntersectionObserver(callback, options);
+      const target = document.querySelector('.mondrian__trigger');
+      observer.observe(target);
+    }
+  },
+  updated: function () {
+    if (!this.initialHeight) {
+      this.initialHeight = document.querySelector('.mondrian').offsetHeight;
+      this.setUpObserver();
+    }
+  },
+  mounted: function () {
+    this.generateBlocks(2);
+  }
+};
+
+function normalizeComponent(template, style, script, scopeId, isFunctionalTemplate, moduleIdentifier /* server only */, shadowMode, createInjector, createInjectorSSR, createInjectorShadow) {
+    if (typeof shadowMode !== 'boolean') {
+        createInjectorSSR = createInjector;
+        createInjector = shadowMode;
+        shadowMode = false;
+    }
+    // Vue.extend constructor export interop.
+    const options = typeof script === 'function' ? script.options : script;
+    // render functions
+    if (template && template.render) {
+        options.render = template.render;
+        options.staticRenderFns = template.staticRenderFns;
+        options._compiled = true;
+        // functional template
+        if (isFunctionalTemplate) {
+            options.functional = true;
+        }
+    }
+    // scopedId
+    if (scopeId) {
+        options._scopeId = scopeId;
+    }
+    let hook;
+    if (moduleIdentifier) {
+        // server build
+        hook = function (context) {
+            // 2.3 injection
+            context =
+                context || // cached call
+                    (this.$vnode && this.$vnode.ssrContext) || // stateful
+                    (this.parent && this.parent.$vnode && this.parent.$vnode.ssrContext); // functional
+            // 2.2 with runInNewContext: true
+            if (!context && typeof __VUE_SSR_CONTEXT__ !== 'undefined') {
+                context = __VUE_SSR_CONTEXT__;
+            }
+            // inject component styles
+            if (style) {
+                style.call(this, createInjectorSSR(context));
+            }
+            // register component module identifier for async chunk inference
+            if (context && context._registeredComponents) {
+                context._registeredComponents.add(moduleIdentifier);
+            }
+        };
+        // used by ssr in case component is cached and beforeCreate
+        // never gets called
+        options._ssrRegister = hook;
+    }
+    else if (style) {
+        hook = shadowMode
+            ? function (context) {
+                style.call(this, createInjectorShadow(context, this.$root.$options.shadowRoot));
+            }
+            : function (context) {
+                style.call(this, createInjector(context));
+            };
+    }
+    if (hook) {
+        if (options.functional) {
+            // register for functional component in vue file
+            const originalRender = options.render;
+            options.render = function renderWithStyleInjection(h, context) {
+                hook.call(context);
+                return originalRender(h, context);
+            };
+        }
+        else {
+            // inject component registration as beforeCreate hook
+            const existing = options.beforeCreate;
+            options.beforeCreate = existing ? [].concat(existing, hook) : [hook];
+        }
+    }
+    return script;
+}
+
+const isOldIE = typeof navigator !== 'undefined' &&
+    /msie [6-9]\\b/.test(navigator.userAgent.toLowerCase());
+function createInjector(context) {
+    return (id, style) => addStyle(id, style);
+}
+let HEAD;
+const styles = {};
+function addStyle(id, css) {
+    const group = isOldIE ? css.media || 'default' : id;
+    const style = styles[group] || (styles[group] = { ids: new Set(), styles: [] });
+    if (!style.ids.has(id)) {
+        style.ids.add(id);
+        let code = css.source;
+        if (css.map) {
+            // https://developer.chrome.com/devtools/docs/javascript-debugging
+            // this makes source maps inside style tags work properly in Chrome
+            code += '\n/*# sourceURL=' + css.map.sources[0] + ' */';
+            // http://stackoverflow.com/a/26603875
+            code +=
+                '\n/*# sourceMappingURL=data:application/json;base64,' +
+                    btoa(unescape(encodeURIComponent(JSON.stringify(css.map)))) +
+                    ' */';
+        }
+        if (!style.element) {
+            style.element = document.createElement('style');
+            style.element.type = 'text/css';
+            if (css.media)
+                style.element.setAttribute('media', css.media);
+            if (HEAD === undefined) {
+                HEAD = document.head || document.getElementsByTagName('head')[0];
+            }
+            HEAD.appendChild(style.element);
+        }
+        if ('styleSheet' in style.element) {
+            style.styles.push(code);
+            style.element.styleSheet.cssText = style.styles
+                .filter(Boolean)
+                .join('\n');
+        }
+        else {
+            const index = style.ids.size - 1;
+            const textNode = document.createTextNode(code);
+            const nodes = style.element.childNodes;
+            if (nodes[index])
+                style.element.removeChild(nodes[index]);
+            if (nodes.length)
+                style.element.insertBefore(textNode, nodes[index]);
+            else
+                style.element.appendChild(textNode);
+        }
+    }
+}
+
+/* script */
+const __vue_script__ = script;
+
+/* template */
+var __vue_render__ = function() {
+  var _vm = this;
+  var _h = _vm.$createElement;
+  var _c = _vm._self._c || _h;
+  return _c("div", { attrs: { id: "app" } }, [
+    _c(
+      "div",
+      {
+        staticClass: "mondrian__container",
+        style: { "--initial-height": _vm.initialHeight }
+      },
+      [
+        _c(
+          "div",
+          { staticClass: "mondrian" },
+          _vm._l(_vm.blocks, function(block, index) {
+            return _c(
+              "div",
+              {
+                staticClass: "mondrian__block",
+                style: {
+                  "--index": index,
+                  "--row": block.rowSpan,
+                  "--col": block.colSpan,
+                  "--hue": block.hue,
+                  "--saturation": block.saturation,
+                  "--lightness": block.lightness,
+                  "--delay": block.delay
+                }
+              },
+              [
+                _c("img", {
+                  attrs: {
+                    src:
+                      ownMondrianSvg(index,block.colSpan,block.rowSpan)
+                  }
+                })
+              ]
+            )
+          }),
+          0
+        )
+      ]
+    ),
+    _c("div", { staticClass: "mondrian__trigger" })
+  ])
+};
+var __vue_staticRenderFns__ = [];
+__vue_render__._withStripped = true;
+
+  /* style */
+  const __vue_inject_styles__ = function (inject) {
+    if (!inject) return
+    inject("data-v-62925164_0", { source: ":root {\n  --black: #070908;\n  --yellow: #f8d92a;\n  --white: #f1f4f0;\n  --blue: #0b54a2;\n  --red: #d60015;\n  --block: 50;\n  --height: calc(var(--block) * 6);\n  --width: calc(var(--block) * 5 + (6 * 10));\n}\n* {\n  box-sizing: border-box;\n}\nbody,\nhtml {\n  background: #ededed;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 100vh;\n  font-family: sans-serif;\n  text-align: center;\n}\n.mondrian__container {\n  min-height: 100vh;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: max(0px,calc(50vh - ((var(--initial-height) / 2) * 1px))) 0;\n}\n.mondrian__trigger {\n  height: 10px;\n}\n.mondrian {\n  --block-size: calc(var(--block) * 1px);\n  background: var(--black);\n  border: 10px solid var(--black);\n  box-shadow: 5px 10px 10px #aaa;\n  display: grid;\n  grid-auto-flow: dense;\n  grid-auto-rows: minmax(50px, 10vmin);\n  grid-gap: 10px;\n  grid-template-columns: repeat(5, minmax(50px, 1fr));\n  min-width: calc(var(--width) * 1px);\n  width: calc(50vmin + 60px);\n}\n.mondrian__block {\n  animation: scaleIn 0.15s calc(var(--delay) * 0.1s) ease both;\n  background: hsl(var(--hue, 105), calc(var(--saturation, 17) * 1%), calc(var(--lightness, 95) * 1%));\n  grid-row: span var(--row);\n  grid-column: span var(--col);\n  position: relative;\n  overflow: hidden;\n}\n.mondrian__block img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n@-moz-keyframes scaleIn {\nfrom {\n    transform: scale(0);\n}\n}\n@-webkit-keyframes scaleIn {\nfrom {\n    transform: scale(0);\n}\n}\n@-o-keyframes scaleIn {\nfrom {\n    transform: scale(0);\n}\n}\n@keyframes scaleIn {\nfrom {\n    transform: scale(0);\n}\n}\n"});};
+normalizeComponent({render:__vue_render__,staticRenderFns:__vue_staticRenderFns__},__vue_inject_styles__,script,undefined,false,undefined,false,createInjector);
+new Vue(script).$mount("#mount");
+</script>
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

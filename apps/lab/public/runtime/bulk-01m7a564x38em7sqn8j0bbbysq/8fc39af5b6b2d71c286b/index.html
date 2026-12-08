@@ -1,0 +1,552 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a564x38em7sqn8j0bbbysq/8fc39af5b6b2d71c286b/"><!-- Source and license: /runtime/bulk-01m7a564x38em7sqn8j0bbbysq/8fc39af5b6b2d71c286b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Play with Header on Page Transitions</title>
+
+    <link rel="canonical" href="https://codepen.io/pehaa/pen/wvBLpNK">
+  
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+:root {
+  --purple-brown: #231f20;
+  --egg-shell: #e8e4d2;
+  --dark-peach: #e26961;
+  --border-width: .75rem;
+  --dots-gap: 10px;
+}
+
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Trocchi, Georgia, serif;
+  line-height: 1.5;
+  color: var(--egg-shell);
+}
+
+a {
+  color: inherit;
+}
+
+.bg {
+  background: inherit;
+  min-height: 100vh;
+  padding: 25vh 0 1.5rem;
+  transition: background 0s 1s, color 0.6s;
+}
+
+.projects {
+  color: var(--purple-brown);
+}
+
+.bg:after {
+  content: "";
+  border: var(--border-width) solid;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 12;
+  pointer-events: none;
+  transition: 1s;
+}
+
+.bio,
+.link-bio {
+  background: var(--purple-brown);
+}
+
+.bio h1 {
+  background-color: var(--dark-peach);
+}
+
+.projects,
+.link-projects {
+  background: var(--egg-shell);
+}
+
+.find-me,
+.link-find-me {
+  background: var(--dark-peach);
+}
+
+.transition {
+  width: 1rem;
+  height: 1rem;
+  top: 0;
+  display: block;
+  position: absolute;
+  opacity: 0;
+  transition: transform 0.6s ease-in-out;
+  width: 100%;
+  height: 100vh;
+  transform: scale(0.1);
+  transform-origin: 0 0;
+}
+
+.transition-bio {
+  left: 0;
+  background: var(--purple-brown);
+}
+
+.transition-projects {
+  left: 7.5rem;
+  background: var(--egg-shell);
+}
+
+.transition-find-me {
+  left: 15rem;
+  background: var(--dark-peach);
+}
+
+.bio .transition-bio,
+.projects .transition-projects,
+.find-me .transition-find-me {
+  opacity: 1;
+}
+
+.bio .transition-bio {
+  transform: scale(1);
+}
+
+.projects .transition-projects {
+  transform: scale(1) translateX(-7.5rem);
+}
+
+.find-me .transition-find-me {
+  transform: scale(1) translateX(-15rem);
+}
+
+.dots:before,
+.dots:after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  opacity: 0.5;
+  z-index: 11;
+  background-image: linear-gradient(var(--dark-peach) 20%, transparent 0);
+  background-size: 100% var(--dots-gap);
+  background-position: 0 0;
+  animation: movebg 0.2s linear infinite;
+  will-change: transform;
+  width: 2px;
+}
+
+.dots1:before {
+  left: 5%;
+}
+
+.dots1:after {
+  left: 15%;
+}
+
+.dots2:before {
+  right: 75%;
+}
+
+.dots2:after {
+  right: 5%;
+}
+
+.dots:after {
+  animation-direction: reverse;
+}
+
+.projects .dots:before,
+.projects .dots:after {
+  background-image: linear-gradient(var(--purple-brown) 20%, transparent 0);
+}
+
+.find-me .dots:before,
+.find-me .dots:after {
+  background-image: linear-gradient(var(--egg-shell) 20%, transparent 0);
+}
+
+@keyframes movebg {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, var(--dots-gap), 0);
+  }
+}
+h1 {
+  font-family: "Anton", sans-serif;
+  text-align: center;
+  margin: 0;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-mask-image: -webkit-gradient(linear, left top, left bottom, color-stop(0, #000), color-stop(0.5, #000), color-stop(1, transparent));
+  transition: background-position 1s, background-color 1s;
+  text-align: center;
+  font-size: calc(28vw + 1rem);
+  font-weight: 400;
+  line-height: 1;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22256%22%20viewBox%3D%220%200%20512%20256%22%3E%3Cg%20fill%3D%22%2377817b%22%20opacity%3D%22.7%22%3E%3Cpath%20d%3D%22M-30%20200Q20%20100%20110%20170Q130%2065%20230%20135Q330%2040%20380%20150Q450%2090%20545%20170V256H-30Z%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22180%22%20r%3D%2262%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22155%22%20r%3D%2275%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22256%22%20viewBox%3D%220%200%20512%20256%22%3E%3Cg%20fill%3D%22%23b6b09a%22%20opacity%3D%22.7%22%3E%3Cpath%20d%3D%22M-30%20200Q20%20100%20110%20170Q130%2065%20230%20135Q330%2040%20380%20150Q450%2090%20545%20170V256H-30Z%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22180%22%20r%3D%2262%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22155%22%20r%3D%2275%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22256%22%20viewBox%3D%220%200%20512%20256%22%3E%3Cg%20fill%3D%22%23e2c4a2%22%20opacity%3D%22.7%22%3E%3Cpath%20d%3D%22M-30%20200Q20%20100%20110%20170Q130%2065%20230%20135Q330%2040%20380%20150Q450%2090%20545%20170V256H-30Z%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22180%22%20r%3D%2262%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22155%22%20r%3D%2275%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 45vw auto, 45vw auto, 30vw auto;
+  background-repeat: repeat-x;
+  background-position: 0px 15%, 200px 25%, -50px 2vw;
+}
+
+.projects h1 {
+  background-color: var(--dark-peach);
+  background-position: -120px 15%, 230px 20%, -100px 3vw;
+}
+
+.find-me h1 {
+  background-color: var(--egg-shell);
+  background-position: -240px 15%, 260px 25%, -150px 1vw;
+}
+
+nav {
+  position: fixed;
+  top: var(--border-width);
+  left: var(--border-width);
+  z-index: 10;
+}
+nav ul {
+  list-style: none;
+  display: flex;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+nav li {
+  flex: 1 0 7.5rem;
+}
+nav a {
+  display: block;
+  padding: 0.75rem 0 0.5rem;
+  color: var(--egg-shell);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.875rem;
+}
+nav .link-projects {
+  color: var(--purple-brown);
+}
+
+main {
+  position: relative;
+  max-width: 36rem;
+  padding: 0 1.5rem;
+  margin: -3rem auto 0;
+  font-size: 2rem;
+}
+
+.slide-fade-enter-active {
+  transition: all 1s ease;
+}
+
+.slide-fade-leave-active {
+  transition: all 0.5s;
+}
+
+.slide-fade-enter, .slide-fade-leave-to {
+  transform: translateY(2rem);
+  opacity: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.dots,.dots:before,.dots:after{pointer-events:none}body h1{font-size:calc(22vw + 1rem);font-family:system-ui,sans-serif;font-weight:800}body{margin:0}@media(max-width:600px){main{font-size:1.4rem}nav li{flex-basis:7.5rem}}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div id="app">
+  <div :class="['bg', bg]">
+    <header>
+      <nav>
+        <ul>
+          <li><a class="link-bio" href="#bio" @click="bg = 'bio'">Bio</a></li>
+          <li><a class="link-projects" href="#projects" @click="bg = 'projects'">Projects</a></li>
+          <li><a class="link-find-me" href="#findme" @click="bg = 'find-me'">Find Me</a></li>
+        </ul>
+      </nav>
+      <div class="transition transition-bio"></div>
+      <div class="transition transition-projects"></div>
+      <div class="transition transition-find-me"></div>
+      <h1>Header</h1>
+    </header>
+    <div class="dots dots1"></div>
+    <div class="dots dots2"></div>
+    <main>
+      <transition name="slide-fade" mode="out-in">
+        <p key="bio" v-if="bg==='bio'">Hi! I'm a bio page.</p>
+        <p key="projects" v-if="bg==='projects'">This is a projects page.</p>
+        <p key="find-me" v-if="bg==='find-me'">See <a href="https://pehaa.com" target="_blank" rel="noopener">pehaa.com</a> for the complete website (built with Nuxt.js).</p>
+      </transition>
+    </main>
+  </div>
+</div>
+  <script src="/runtime/bulk-01m7a564x38em7sqn8j0bbbysq/8fc39af5b6b2d71c286b/__responsive_vendors__/vue-2.6.11/vue.runtime.min.js"></script>
+    <script id="rendered-js">
+new Vue({render:function(){with(this){return _c('div',{attrs:{"id":"app"}},[_c('div',{class:['bg', bg]},[_c('header',[_c('nav',[_c('ul',[_c('li',[_c('a',{staticClass:"link-bio",attrs:{"href":"#bio"},on:{"click":function($event){bg = 'bio'}}},[_v("Bio")])]),_v(" "),_c('li',[_c('a',{staticClass:"link-projects",attrs:{"href":"#projects"},on:{"click":function($event){bg = 'projects'}}},[_v("Projects")])]),_v(" "),_c('li',[_c('a',{staticClass:"link-find-me",attrs:{"href":"#findme"},on:{"click":function($event){bg = 'find-me'}}},[_v("Find Me")])])])]),_v(" "),_c('div',{staticClass:"transition transition-bio"}),_v(" "),_c('div',{staticClass:"transition transition-projects"}),_v(" "),_c('div',{staticClass:"transition transition-find-me"}),_v(" "),_c('h1',[_v("Header")])]),_v(" "),_c('div',{staticClass:"dots dots1"}),_v(" "),_c('div',{staticClass:"dots dots2"}),_v(" "),_c('main',[_c('transition',{attrs:{"name":"slide-fade","mode":"out-in"}},[(bg==='bio')?_c('p',{key:"bio"},[_v("Hi! I'm a bio page.")]):_e(),_v(" "),(bg==='projects')?_c('p',{key:"projects"},[_v("This is a projects page.")]):_e(),_v(" "),(bg==='find-me')?_c('p',{key:"find-me"},[_v("See "),_c('a',{attrs:{"href":"https://pehaa.com","target":"_blank","rel":"noopener"}},[_v("pehaa.com")]),_v(" for the complete website (built with Nuxt.js).")]):_e()])],1)])])}},staticRenderFns:[],
+  el: '#app',
+  data() {
+    return {
+      bg: 'bio' };
+
+  } });
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

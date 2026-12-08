@@ -37,3 +37,5 @@ D-083 공용 집계는 SHA-bound 원문 행에서 그대로 복구 가능한 중
 기본 포장기 범위를 넘는 파일 부착·인라인 원본 제거 후처리는 별도 동결 helper와 명시적인 dispatch로 등록한다. V59 authoredRetroAudio와 V60 authoredTvPixels는 원문 PLAN의 모듈 SHA를 실행 전에 대조하고 plain V3 경로에서는 제외한다. 새 파일의 경로·바이트 SHA·라이선스·원본 미복구 상태를 검사한 뒤 최종 metadata/hashes를 다시 기록한다. 동결 helper 허용표나 CSP를 조용히 넓히지 않는다. 단독 계약 검사와 공용 실제 포장이 같은 아티팩트를 만들어야 한다.
 
 실패한 큰 실행에서 다른 항목의 정확히 같은 source/version/artifact에 대한 독립4행만 재사용할 수 있다. 전체 실패 세션·해시·제외 원인·담당자를 보존하고 선택한 항목의 모든 행을 실제 파일과 다시 대조한다. 새 네이티브 실행을 했다고 표현하거나 제외된 실패를 통과로 합산하지 않는다. 새 캡처로 원문 기능 증거를 갱신했다면 공용 검증 캐시도 FEATURE_REFRESH_PROOF=1로 재검사해 view.featureRuns와 최신 근거가 일치하게 한다.
+
+ScrollSmoother는 additionalGsapPluginsV1의 별도 동결 후처리로만 부착한다. 공식 GSAP 3.15.0과 GSAP-standard 라이선스, 허용 파일명 하나, 모듈·원본 바이트 SHA를 검사한다. 기존 포장기의 허용표나 실행 정책은 바꾸지 않는다. 추가 경계 검사 5개와 실제 PC·모바일 반복 동작 검사를 통과해야 발행한다.

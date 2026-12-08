@@ -1,3 +1,4 @@
+import { prepareAdditionalGsapVisuals } from './additional-gsap-visuals-v1.mjs'
 import { prepareTvGlitchV60 } from './repair-tv-glitch-v60.mjs'
 import { prepareRetroVisualsV59 } from './repair-retro-visuals-v59.mjs'
 import { prepareOfflineControlsV94 } from './offline-controls-v94.mjs'
@@ -960,6 +961,12 @@ if (reconstructionMode) {
     if (moduleHash !== receipt.transformer.sha256) throw Error('TV_VISUAL_PACKAGER_HASH_MISMATCH')
     Object.assign(candidates, await prepareTvGlitchV60({ root, stage, plans: tvPlans }))
   }
+  const additionalGsapPlans = reconstructions.filter((plan) => plan.additionalGsapPluginsV1)
+  if (additionalGsapPlans.length)
+    Object.assign(
+      candidates,
+      await prepareAdditionalGsapVisuals({ root, stage, plans: additionalGsapPlans }),
+    )
   Object.assign(
     candidates,
     await prepareLocalExistingVisualsV3({
@@ -971,7 +978,8 @@ if (reconstructionMode) {
             'source-visual-local-dependencies-v3' &&
           !plan.variableFontRepair &&
           !plan.authoredRetroAudio &&
-          !plan.authoredTvPixels,
+          !plan.authoredTvPixels &&
+          !plan.additionalGsapPluginsV1,
       ),
     }),
   )
@@ -1096,6 +1104,13 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_VUE_HEADER1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_SIMPLYSCROLL1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_DOMINANT_LOADING1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_SCALABLE_FRAME1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_SLICED_SVG1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_TESTIMONIAL1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_OFFLINE_SKELETON1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_MATERIAL_GALLERY1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_STAG_HOTSPOTS1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_PAPER_TRIANGLE1_REPAIRS.json',
