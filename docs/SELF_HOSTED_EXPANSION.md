@@ -26,10 +26,10 @@
 | 공개 전체 | 3,009 |
 | 원본 비교 이력 | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,992 |
-| 확보 코드 조정 재구성 | 538 |
-| 독립 제작 재구성 | 101 |
-| 로컬 공개 패키지 합계 | 2,631 |
-| 미전환 | 378 |
+| 확보 코드 조정 재구성 | 554 |
+| 독립 제작 재구성 | 102 |
+| 로컬 공개 패키지 합계 | 2,648 |
+| 미전환 | 361 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -267,3 +267,7 @@ node apps/lab/scripts/capture-font-vendors.mjs capture
 ### 병렬 후속 묶음 · 2026-12-09
 
 로컬 검증 통과는 2,631개이며 새 61개는 다음 배포 대상이다. 직전 운영 배포 `16fdc1b`의 [578개 재구성 운영 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_EIGHTH_2026-12-08.json)는 API 578개·실행 파일 2,950개·PC/모바일 UI 12개 시나리오를 확인했다. 기존 재구성 97개는 코드와 버전을 바꾸지 않고 동일 출처·동일 snapshot·GET/HEAD 제한을 적용한 388회 실행으로 추가 대조했다. 원래 개별 기능 검수 근거는 덮어쓰지 않는다.
+
+### 후속 검증 · 2026-12-09
+
+`fe07b207`의 [CI·운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48099301465)와 [브라우저 검사](https://github.com/hoseonkwak/animation-Ex/actions/runs/48099300341)는 성공했다. 운영 파일 전수 대조 중 Swiper 1개의 미사용 수집 origin 167개가 CSP를 27,072bytes로 만들어 Node 기본 헤더 파서를 초과했다(HTTP는 200). 이 대조를 전체 성공으로 기록하지 않았다. 실행 파일·버전을 바꾸지 않고 해당 예제의 외부 허용 목록을 비웠으며 [PC/모바일 실제 Swiper 4회 재검사](evidence/SELF_HOSTED_RESPONSIVE_ROOT_CSP_RECHECK.json)를 통과했다. [진단](evidence/SELF_HOSTED_CSP_HEADER_REPAIR_2026-12-09.json)과 원래 기능 증거를 보존한다. 새 배포의 운영 대조가 끝나기 전 로컬 2,648개를 운영 완료로 주장하지 않는다.

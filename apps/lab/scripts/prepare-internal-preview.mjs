@@ -17,6 +17,7 @@ import { prepareOfflineControlsV9 } from './offline-controls-v9.mjs'
 import { prepareOfflineControlsV7 } from './offline-controls-v7.mjs'
 import { prepareOfflineControlsV6 } from './offline-controls-v6.mjs'
 import { prepareOfflineControlsV5 } from './offline-controls-v5.mjs'
+import { prepareExistingVisualVariableFontV14 } from './repair-visual-variable-font-v14.mjs'
 import { prepareLocalExistingVisualsV3 } from './repair-existing-visuals-local-v3.mjs'
 import { prepareOfflineControlsV4 } from './offline-controls-v4.mjs'
 import { packageResponsiveV3Prototypes } from './package-responsive-v3.mjs'
@@ -774,7 +775,16 @@ if (reconstructionMode) {
       plans: reconstructions.filter((plan) => plan.offlineControlsRepairV35),
     }),
   )
-  for (const part of ['FIRST5', 'NEXT4', 'SECOND5', 'THIRD7', 'FOURTH3']) {
+  for (const part of [
+    'FIRST5',
+    'NEXT4',
+    'SECOND5',
+    'THIRD7',
+    'FOURTH3',
+    'FIFTH6',
+    'SIXTH2',
+    'BUBBLE1',
+  ]) {
     const repairPlan = JSON.parse(
       await readFile(
         path.join(
@@ -805,6 +815,14 @@ if (reconstructionMode) {
       plans: reconstructions.filter((plan) => plan.offlineControlsRepairV38),
     }),
   )
+  Object.assign(
+    candidates,
+    await prepareExistingVisualVariableFontV14({
+      root,
+      stage,
+      plans: reconstructions.filter((plan) => plan.variableFontRepair),
+    }),
+  )
   const responsiveSecond = JSON.parse(
     await readFile(
       path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_V3_SECOND_REPAIRS.json'),
@@ -827,7 +845,7 @@ if (reconstructionMode) {
       plans: reconstructions.filter(
         (plan) =>
           plan.existingVisualRepair?.localExecution?.strategy ===
-          'source-visual-local-dependencies-v3',
+            'source-visual-local-dependencies-v3' && !plan.variableFontRepair,
       ),
     }),
   )
@@ -944,6 +962,8 @@ await mkdir(stage, { recursive: true })
 for (const [slug, item] of Object.entries(candidates)) {
   const html = await readFile(path.join(stage, 'runtime', slug, item.version, 'index.html'), 'utf8')
   item.entryDocument = detectRuntimeEntryDocument(slug, item.version, html)
+  // This Swiper is verified offline; inherited acquisition origins are not runtime dependencies.
+  if (reconstructionMode && slug === 'bulk-01m36en9m7b11ccdd4ppkkxyk9') item.origins = []
 }
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
 
