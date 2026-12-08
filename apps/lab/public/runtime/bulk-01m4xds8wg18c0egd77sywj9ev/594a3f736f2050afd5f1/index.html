@@ -1,0 +1,862 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4xds8wg18c0egd77sywj9ev/594a3f736f2050afd5f1/"><!-- Source and license: /runtime/bulk-01m4xds8wg18c0egd77sywj9ev/594a3f736f2050afd5f1/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Sketch</title>
+
+    <link rel="canonical" href="https://codepen.io/bradarnett/pen/XyZKaG">
+  
+  
+  
+  
+<style>
+#mfPreviewBar {
+  display: none !important;
+}
+
+html,
+body {
+  position: fixed;
+  overflow: hidden;
+  touch-action: none;
+}
+
+body {
+  background-color: #f7f4f0;
+  cursor:crosshair;
+  font-family:system-ui,sans-serif;
+  margin: 0;
+  overflow: hidden;
+}
+
+button {
+  font-family:system-ui,sans-serif;
+}
+
+.colours {
+  bottom: 30px;
+  display: none;
+  left: 50%;
+  list-style-type: none;
+  padding-left: 0;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+@media (min-width: 1024px) {
+  .colours {
+    display: flex;
+  }
+}
+.colours li {
+  border-radius: 50%;
+  display: inline-block;
+  height: 14px;
+  margin: 0 12px;
+  width: 14px;
+}
+.colours li:nth-child(1) {
+  background-color: #100c08;
+}
+.colours li:nth-child(2) {
+  background-color: #759BA9;
+}
+.colours li:nth-child(3) {
+  background-color: #77dd77;
+}
+.colours li:nth-child(4) {
+  background-color: #ff6961;
+}
+.colours li:nth-child(5) {
+  background-color: #ffd1dc;
+}
+
+.pencil__refresh {
+  background-color: #FCF4EA;
+  border: none;
+  border-radius: 50%;
+  bottom: 18px;
+  cursor: pointer;
+  height: 26px;
+  padding: 4px 1px 0px;
+  position: absolute;
+  left: 50%;
+  text-align: center;
+  transform: translateX(-50%);
+  width: auto;
+  z-index: 3;
+}
+@media (min-width: 1024px) {
+  .pencil__refresh {
+    bottom: 27px;
+    left: 30px;
+    transform: none;
+  }
+}
+
+.pencil__submit {
+  bottom: 27px;
+  display: none;
+  position: absolute;
+  right: 30px;
+  z-index: 4;
+}
+@media (min-width: 1024px) {
+  .pencil__submit {
+    display: block;
+  }
+}
+
+.btn {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  outline: none;
+  padding: 5px 10px 1px 10px;
+  text-transform: uppercase;
+  user-select: none;
+  -moz-user-select: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%;height:100%}.colours{display:flex;bottom:20px;margin:0}.colours li{width:24px;height:24px;margin:0 7px;cursor:pointer}.pencil__refresh{left:12px;bottom:18px;transform:none;z-index:20}.pencil__submit{display:block;right:12px;bottom:18px;z-index:20}[data-motion-png-export]{max-width:90vw;max-height:90vh;padding:16px;border:1px solid #777;font:14px system-ui}[data-motion-png-export] img{display:block;max-width:80vw;max-height:70vh;object-fit:contain}[data-motion-png-export] button{padding:10px;margin-top:12px}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <ul class="colours">
+	<li></li>
+	<li></li>
+	<li></li>
+	<li></li>
+	<li></li>
+</ul>
+<button class="pencil__refresh btn">
+	Clear
+</button>
+<button class="pencil__submit btn">PNG 보기</button>
+  
+<script src="/runtime/bulk-01m4xds8wg18c0egd77sywj9ev/594a3f736f2050afd5f1/__responsive_vendors__/three-0.89.0/three.min.js"></script>
+
+
+    <script id="rendered-js">
+// -- Drawing
+const colors = [
+"#100c08",
+"#759BA9",
+"#77dd77",
+"#ff6961",
+"#ffd1dc"];
+
+
+let currentColorIndex = 0;
+
+let colorButtons = document.querySelectorAll('.colours li'),
+colorButtonsL = colorButtons.length;
+
+for (var x = 0; x < colorButtonsL; x++) {
+  (x => {
+    colorButtons[x].addEventListener('click', () => {
+      setActiveColour(x);
+    });
+  })(x);
+}
+
+function setActiveColour(x) {
+  currentColorIndex = x;
+}
+
+// -- Drawing
+const drawingCanvas = document.createElement('canvas');
+drawingCanvas.width = window.innerWidth;
+drawingCanvas.height = window.innerHeight;
+
+drawingCanvas.style.position = 'fixed';
+drawingCanvas.style.left = 0;
+drawingCanvas.style.top = 0;
+drawingCanvas.style.zIndex = 1;
+
+document.body.appendChild(drawingCanvas);
+
+var drawingCtx = drawingCanvas.getContext('2d');
+
+let isDrawing,
+newlyUp = false,
+lastPoint;
+
+let pencilPathDefaults = {
+  minThickness: .2,
+  maxThickness: 2 };
+
+
+let pencilPathCurrent = {
+  thickness: .2 };
+
+
+let pencilPathTarget = {
+  thickness: .2 };
+
+
+document.addEventListener('touchstart', handleMouseDown);
+document.addEventListener('mousedown', handleMouseDown);
+
+function handleMouseDown(e) {
+  if (e.target.localName !== 'canvas') return;
+  isDrawing = true;
+  pencilTargetPos.height = 0;
+  pencilTargetPos.heightRotate = .2;
+
+  pencilPathTarget.thickness = pencilPathDefaults.maxThickness;
+
+  let xPos = e.touches ? e.touches[0].clientX : e.clientX,
+  yPos = e.touches ? e.touches[0].clientY : e.clientY;
+
+  let currentPoint = { x: xPos, y: yPos };
+
+  drawingCtx.beginPath();
+  drawingCtx.fillStyle = colors[currentColorIndex];
+  drawingCtx.globalAlpha = .9;
+  drawingCtx.arc(
+  currentPoint.x + 5, currentPoint.y + 5, pencilPathCurrent.thickness,
+  false, Math.PI * 2, false);
+  drawingCtx.fill();
+
+  lastPoint = currentPoint;
+}
+
+document.addEventListener('touchend', handleMouseUp);
+document.addEventListener('mouseup', handleMouseUp);
+
+function handleMouseUp() {
+  newlyUp = true;
+  isDrawing = false;
+  pencilTargetPos.height = pencilDefaultPos.height;
+  pencilTargetPos.heightRotate = 0;
+  pencilPathTarget.thickness = pencilPathDefaults.minThickness;
+
+  setTimeout(fullyUp, 50);
+}
+
+function fullyUp() {
+  newlyUp = false;
+}
+
+// -- Pencil
+// Renderer
+var renderer = new THREE.WebGLRenderer({
+  alpha: true,
+  antialias: true,
+  autoClear: true });
+
+
+renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.domElement.style.zIndex = 5;
+renderer.domElement.style.position = 'relative';
+renderer.domElement.style.pointerEvents = 'none';
+document.body.appendChild(renderer.domElement);
+
+// Ensure Full Screen on Resize
+function fullScreen() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+window.addEventListener('resize', fullScreen, false);
+
+// Scene
+var scene = new THREE.Scene();
+
+// Lighting
+
+let hemiLight,
+dirLight;
+
+function createLights() {
+  hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.6);
+  hemiLight.color.setHSL(0.6, 1, 0.2);
+  hemiLight.groundColor.setHSL(0.095, 1, 0.75);
+  hemiLight.position.set(0, 0, 50);
+  scene.add(hemiLight);
+  hemiLightHelper = new THREE.HemisphereLightHelper(hemiLight, 10);
+  // scene.add( hemiLightHelper )
+
+  directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+  directionalLight.color.setHSL(1, 1, 1);
+  directionalLight.position.set(-.5, 1, 10);
+  scene.add(directionalLight);
+  directionalLight.castShadow = true;
+  directionalLight.shadow.mapSize.width = 2048;
+  directionalLight.shadow.mapSize.height = 2048;
+  directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight, 10);
+  // scene.add( directionalLightHelper )
+
+  spotLight = new THREE.SpotLight(0xffffff, 0.4);
+  spotLight.color.setHSL(1, 1, 1);
+  spotLight.position.set(-7, 1, 2);
+  scene.add(spotLight);
+  spotLight.castShadow = false;
+  spotLight.shadow.mapSize.width = 2048;
+  spotLight.shadow.mapSize.height = 2048;
+  spotLightHelper = new THREE.SpotLightHelper(spotLight, 10);
+  // scene.add( spotLightHelper )
+
+  topLight = new THREE.SpotLight(0xffffff, 0.1);
+  topLight.color.setHSL(1, 1, 1);
+  topLight.position.set(1, -7, 2);
+  scene.add(topLight);
+  topLight.castShadow = false;
+  topLight.shadow.mapSize.width = 2048;
+  topLight.shadow.mapSize.height = 2048;
+  topLightHelper = new THREE.SpotLightHelper(topLight, 10);
+  // scene.add( topLightHelper )
+}
+
+createLights();
+
+function createGround() {
+  let groundGeo = new THREE.PlaneBufferGeometry(10000, 10000);
+  let groundMat = new THREE.ShadowMaterial();
+  groundMat.opacity = 0.1;
+
+  this.ground = new THREE.Mesh(groundGeo, groundMat);
+  this.ground.position.z = 0;
+  this.ground.position.y = 0;
+  this.ground.receiveShadow = true;
+
+  this.scene.add(this.ground);
+}
+
+createGround();
+
+// Shadows
+renderer.shadowMap.enabled = true;
+renderer.shadowMapSoft = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+// Camera and position
+var camera = new THREE.PerspectiveCamera(8, window.innerWidth / window.innerHeight, 1, 10000);
+
+camera.position.y = 0;
+camera.position.z = 12;
+
+// Custom (OGJ) Objects
+const codepenAssetUrl = 'https://s3-us-west-2.amazonaws.com/s.cdpn.io/605067/';
+
+let onProgress = function (xhr) {
+  if (xhr.lengthComputable) {
+    let percentComplete = xhr.loaded / xhr.total * 100;
+    // console.log( Math.round(percentComplete, 2) + '% downloaded' )
+  }
+};
+
+let onError = function (xhr) {
+  console.log('ERROR');
+};
+
+
+
+let pencil,
+pencilDefaultPos = {
+  height: .04,
+  xRotate: 0,
+  yRotate: 0,
+  zRotate: 0 },
+
+pencilPos = {
+  height: pencilDefaultPos.height,
+  xRotate: 0,
+  yRotate: 0,
+  zRotate: 0 },
+
+pencilTargetPos = {
+  height: pencilDefaultPos.height,
+  xRotate: 0,
+  yRotate: 0,
+  zRotate: 0,
+  heightRotate: 0 };
+
+
+requestAnimationFrame(function(){
+  pencil=(function authoredResponsivePencilModelV1() {
+  const THREE = globalThis.THREE,
+    group = new THREE.Group(),
+    addCylinder = (top, bottom, height, y, color, sides = 6) => {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(top, bottom, height, sides),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0 }),
+      )
+      mesh.position.y = y
+      mesh.castShadow = true
+      group.add(mesh)
+      return mesh
+    }
+  addCylinder(0.005, 0, 0.025, 0.0125, '#292a2b')
+  addCylinder(0.02, 0.005, 0.065, 0.0575, '#d7b685')
+  addCylinder(0.02, 0.02, 0.46, 0.32, '#dca84e')
+  addCylinder(0.021, 0.021, 0.04, 0.57, '#9babb1', 12)
+  addCylinder(0.02, 0.02, 0.07, 0.625, '#c58289', 12)
+  group.rotation.x = -Math.PI / 2
+  group.updateMatrix()
+  group.userData.authoredModel = 'motion-lab-independent-pencil-v1'
+  group.userData.tipAtOrigin = true
+  return group
+})();
+  rotateAroundWorldAxis(pencil,new THREE.Vector3(1,0,0),THREE.Math.degToRad(90));
+  rotateAroundWorldAxis(pencil,new THREE.Vector3(1,0,0),THREE.Math.degToRad(-10));
+  rotateAroundWorldAxis(pencil,new THREE.Vector3(0,1,0),THREE.Math.degToRad(20));
+  pencilDefaultPos.xRotate=pencil.rotation.x;pencilDefaultPos.yRotate=pencil.rotation.y;pencilDefaultPos.zRotate=pencil.rotation.z;
+  scene.add(pencil);animate();
+  document.addEventListener('touchmove',stopScroll,{passive:false});document.addEventListener('touchmove',mouseMove,{passive:false});document.addEventListener('mousemove',mouseMove);
+});
+
+function animate() {
+  // Pencil position from paper
+  pencilPos.height += (pencilTargetPos.height - pencilPos.height) * .2;
+
+  // Move pencil point position if required
+  pencil.position.copy(mousePos);
+  pencil.position.x += pencilPos.height;
+  pencil.position.y += pencilPos.height;
+  pencil.position.z += pencilPos.height;
+
+  // Pencil thickness
+  pencilPathCurrent.thickness += (pencilPathTarget.thickness - pencilPathCurrent.thickness) * .2;
+
+  // Tilt pencil
+  // x
+  if (isNotClose(pencilPos.xRotate, pencilTargetPos.xRotate)) {
+    let newRotate = (pencilTargetPos.xRotate - pencilPos.xRotate) * .2;
+    pencilPos.xRotate += Math.round(newRotate * 1000) / 1000;
+    pencil.rotation.x = pencilPos.xRotate + pencilDefaultPos.xRotate;
+  }
+
+  // y
+  if (isNotClose(pencilPos.yRotate, pencilTargetPos.yRotate)) {
+    let newRotate = (pencilTargetPos.yRotate - pencilPos.yRotate) * .2;
+    pencilPos.yRotate += Math.round(newRotate * 1000) / 1000;
+    pencil.rotation.y = pencilPos.yRotate + pencilDefaultPos.yRotate;
+  }
+
+  // z
+  let targetZAngle = pencilTargetPos.zRotate + pencilTargetPos.heightRotate;
+
+  if (isNotClose(pencilPos.zRotate, targetZAngle)) {
+    let newRotate = (targetZAngle - pencilPos.zRotate) * .2;
+    pencilPos.zRotate += Math.round(newRotate * 1000) / 1000;
+    pencil.rotation.z = pencilPos.zRotate + pencilDefaultPos.zRotate;
+  }
+
+  window.requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+
+function clearCanvas() {
+  drawingCtx.clearRect(0, 0, drawingCtx.canvas.width, drawingCtx.canvas.height);
+}
+
+let mouse = {
+  x: 0,
+  y: 0 },
+
+mousePos = new THREE.Vector3(0, 0, 0),
+mouseDirection = {
+  x: 1,
+  y: 1 };
+
+
+function stopScroll(e) {
+  e.preventDefault();
+}
+
+function mouseMove(e) {
+  let xPos = e.touches ? e.touches[0].clientX : e.clientX,
+  yPos = e.touches ? e.touches[0].clientY : e.clientY;
+
+  // Update the mouse variable
+  e.preventDefault();
+  mouse.x = xPos / window.innerWidth * 2 - 1;
+  mouse.y = -(yPos / window.innerHeight) * 2 + 1;
+
+  if (!lastPoint) {
+    lastPoint = { x: xPos, y: yPos };
+  }
+
+  // Make the sphere follow the mouse
+  var vector = new THREE.Vector3(mouse.x + .01, mouse.y - .01, 0.5);
+  vector.unproject(camera);
+
+  var dir = vector.sub(camera.position).normalize();
+  var distance = -camera.position.z / dir.z;
+  mousePos = camera.position.clone().add(dir.multiplyScalar(distance));
+
+  // Mouse Tracking
+  var currentPoint = { x: xPos, y: yPos };
+
+  var angle = angleBetween(lastPoint, currentPoint);
+  let xDist = distanceBetweenSingle(lastPoint.x, currentPoint.x);
+  let yDist = distanceBetweenSingle(lastPoint.y, currentPoint.y);
+
+  mouseDirection.x = currentPoint.x > lastPoint.x ? 1 : -1;
+  mouseDirection.y = currentPoint.y > lastPoint.y ? -1 : 1;
+
+  let newXAngle = yDist / 100;
+  let newZAngle = xDist / 100 * -1;
+
+  let maxAngle = .25;
+
+  pencilTargetPos.xRotate = newXAngle > -maxAngle && newXAngle < maxAngle ? newXAngle : newXAngle < -maxAngle ? -maxAngle : maxAngle;
+  pencilTargetPos.zRotate = newZAngle > -maxAngle && newZAngle < maxAngle ? newZAngle : newZAngle < -maxAngle ? -maxAngle : maxAngle;
+
+  if (isDrawing || newlyUp) {
+    let dist = distanceBetween(lastPoint, currentPoint);
+
+    for (var i = 0; i < dist; i += .3) {
+      x = lastPoint.x + Math.sin(angle) * i;
+      y = lastPoint.y + Math.cos(angle) * i;
+
+      drawingCtx.beginPath();
+      drawingCtx.strokeStyle = 'blue';
+      drawingCtx.globalAlpha = getRandomInt(.15, .25);
+      drawingCtx.arc(
+      x + 5, y + 5, pencilPathCurrent.thickness,
+      false, Math.PI * 2, false);
+      drawingCtx.fill();
+    }
+  }
+
+  lastPoint = currentPoint;
+}
+
+// Refresh
+let refreshBtn = document.querySelector('.pencil__refresh');
+refreshBtn.addEventListener('click', handleRefresh);
+
+function handleRefresh(e) {
+  e.preventDefault();
+
+  clearCanvas();
+}
+
+// Save
+let submitBtn = document.querySelector('.pencil__submit');
+submitBtn.addEventListener('click', handleSubmit);
+
+function handleSubmit(e) {
+  e.preventDefault();
+
+  savePNG();
+}
+
+function savePNG() {
+  const freshCanvas = document.createElement('canvas');
+  freshCanvas.width = drawingCanvas.width;
+  freshCanvas.height = drawingCanvas.height;
+
+  let freshCtx = freshCanvas.getContext('2d');
+
+  freshCtx.fillStyle = "#f7f4f0";
+  freshCtx.fillRect(0, 0, freshCanvas.width, freshCanvas.height);
+  freshCtx.drawImage(drawingCanvas, 0, 0);
+
+  let imageDataURL = freshCanvas.toDataURL();
+  let image = new Image();
+
+  image.src = imageDataURL;
+
+  var dialog=document.createElement('dialog');dialog.setAttribute('data-motion-png-export','');
+  var label=document.createElement('p');label.textContent='내 그림 PNG · 오프라인 코드 예제 출력';
+  var close=document.createElement('button');close.textContent='그리기로 돌아가기';close.addEventListener('click',function(){dialog.close();dialog.remove();});
+  dialog.append(label,image,close);document.body.appendChild(dialog);dialog.showModal();
+}
+
+// Utilities
+function rotateAroundWorldAxis(obj, axis, radians) {
+  let rotWorldMatrix = new THREE.Matrix4();
+  rotWorldMatrix.makeRotationAxis(axis.normalize(), radians);
+  rotWorldMatrix.multiply(obj.matrix);
+  obj.matrix = rotWorldMatrix;
+  obj.setRotationFromMatrix(obj.matrix);
+}
+
+function isNotClose(current, target) {
+  return current < target - .004 || current > target + .004;
+}
+
+function getRandomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function distanceBetween(point1, point2) {
+  return Math.sqrt(Math.pow(point2.x - point1.x, 2) + Math.pow(point2.y - point1.y, 2));
+}
+
+function distanceBetweenSingle(point1, point2) {
+  return point1 - point2;
+}
+
+function angleBetween(point1, point2) {
+  return Math.atan2(point2.x - point1.x, point2.y - point1.y);
+}
+
+function direction(point1, point2) {
+  return Math.atan2(point1, point2);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

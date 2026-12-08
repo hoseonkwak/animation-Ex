@@ -1,0 +1,11 @@
+# 시각 예제 LOCAL V56 통합
+
+동결 PLAN5행을 `prepareLocalExistingVisualsV3({root,stage,plans})`에 전달한다. 모든 항목은 `referenceStatus=not-verified`인 재구성이며 공용 gate·운영 공개 성과와 구분한다. 원본 코드·제작자/라이선스를 보존한 수선과 새 저작 SVG를 구분했다.
+
+- `bulk-01m36keey39xfd2px99ma8ttd2` / `62210ff066c326d2a3e3`: 원래 140vmax 9색 tile 갤러리/4초 eased pan/hover 이미지 reveal·확대. 사진은 자체 CC0 풍경 샘플이다. 이전 WAAPI pan의 실제 현재 행렬을 보존하며 종료해 객체 누적을 막고, 원래 viewport crop을 fixed gallery 필드에 한정해 문서 경계를 수선했다. native3좌표 pan 수식/로드9장/hover 실제 opacity·scale/애니메이션최대1개/링크와 안내 경계를 검사했다.
+- `bulk-01m36kegrbsz1q8zmngp6dfxwv` / `4680c96673c76c5d221c`: 원래 추종3좌표의 서로 다른 ease, hover 크기·border·opacity 및 down/up 반응. 원래 Bootstrap 사용 부분만 로컬 CSS로 명시했고 잘못 JS로 연결된 CSS와 외부 폰트 전체를 제외했다. 원작자 로고만 일반 ↗ 글리프로 대체하며 링크는 유지한다. native 실제 ease 속도 순서/정착/hover·release·leave를 검사했다. source가 지정한 leave width35.294는 20px×2 border 때문에 실제 border-box최소40px임도 구분했다.
+- `bulk-01m36kef6hc2aa52dxd29mc7r2` / `08c3fd27e64a898466b8`: 원래 6개 커서 클래스·회전·ring·반전·glitch·motionblur와 이전/다음 전환. 공식 MIT anime3.2.0을 고정 로컬 사용하며 원래3.2.1과 버전 차이를 고지한다. 기존 `SELF_HOSTED_RESPONSIVE_TRANSFER_V4_OFFICIAL_VENDORS.json`의 registry/tar SHA와 모든 로컬 원문 파일 SHA를 다시 대조했다. native6종 이동·실제 transform·glitch shadow·blur, 양방향 전환 및 hash 전환 시 문서/timeOrigin 유지, 컨트롤 경계를 검사했다.
+- `bulk-01m36kefmgr2xsytxa3j5rhn2m` / `a9c16721011601be324b`: 원래14개 DOM/중심460·920px sprite 필드/단계별 .81 follow 수식. 미복구 고양이 bitmap15장은 직접 제작한 귀/눈/코/수염 CC0 고양이 SVG15장으로 대체했다. 원래 고양이 외형 동일성은 주장하지 않는다. RAF 호출 뒤 누락된 세미콜론이 뒤쪽 polyfill IIFE를 함수 호출로 잘못 이어붙이는 실제 오류를 수선했다. native첫/마지막 단계의 지연·전14중심1px내 정착, 각 그림/안내 경계 및 실제 모바일 PNG를 검사했다. 원래 투명920px 필드와 실제 새 고양이 그림 경계를 분리했다.
+- `bulk-01m36m77qs8pgfsy86ratxensh` / `47019b6292db33eef837`: 원래 토스터·노란 빵/탄 빵·표정·lever SVG와 두 yoyo timeline의 상호 반복. 옛 GSAP2/제한 플러그인 전체를 제외하고 별도 공식3.15 core/CustomEase/MorphSVG·전문 라이선스를 사용한다. timed-only 원래 입력 없는 사례로 실제3.3초에서 빵2종/lever/표정/foot morph/눈2상태와 SVG 경계를 관찰했다.
+
+1280×800과390×844 각각 독립 재시작2회, 총20/20 native 행이다. 현재 아티팩트와 같은 이전 성공 native 행을 재사용한 경우 source/version/artifact/viewport/run과 두 실제 PNG를 재해시하고 SHA-bound 원문 행 경로를 기록했다. 변경된 gallery와 cat source는 최종 버전에서 전4회를 새로 검사했고, cat은 전체 그림이 보이는 내부 포인터 경로로 추가4회를 검사했다. 원문 실패/관측 이력은 .wrangler/local-visuals-v56-evidence/HISTORY-*.json에 남았다. 오류·외부 요청0, 최종45파일·실제40PNG SHA 감사, 전용 스크립트 lint 통과. 모바일 viewport 검증을 실물 기기/터치 검증으로 표현하지 않는다.

@@ -1,0 +1,188 @@
+{
+  "checkedAt": "2026-12-08T21:57:32.960Z",
+  "complete": true,
+  "decision": "D-080",
+  "packager": {
+    "path": "apps/lab/scripts/package-responsive-v3.mjs",
+    "sha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7",
+    "hashNormalization": "utf8-lf",
+    "recipe": "prototype-packaging-v1"
+  },
+  "eligibleForRootPackaging": true,
+  "items": [
+    {
+      "slug": "bulk-01m4xds8wg18c0egd77sywj9ev",
+      "title": "캔버스를 이용한 스케치북 애니메이션",
+      "kind": "adapted-original",
+      "sourceSignature": "f3fb5162f9847abcabe1880f38c099ce8cd9015dcea844d7f280b75e522815ce",
+      "canonicalUrl": "https://codepen.io/bradarnett/pen/XyZKaG",
+      "baseVersion": "f24677edafea0d1c79bc",
+      "baseArtifactSha256": "a494b0941e8e69aa6399f775d3baf276294ddc48b67e57376090089a275b16db",
+      "strategy": "fit-root-canvas-v3",
+      "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+      "moduleHashFormat": "utf8-lf",
+      "patches": [
+        {
+          "file": "/index.html",
+          "before": "<!DOCTYPE html><html lang=\"en\"><head>",
+          "after": "<!DOCTYPE html><html lang=\"en\"><head><style data-motion-local-baseline=\"before-source\">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js\"></script>",
+          "after": "",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r83/three.js\"></script>",
+          "after": "<script src=\"__MOTION_RUNTIME_PREFIX__/__responsive_vendors__/three-0.89.0/three.min.js\"></script>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"/runtime/bulk-01m4xds8wg18c0egd77sywj9ev/f24677edafea0d1c79bc/__codepen_assets__/4d014b3d80f19a8bad6718fe.js\"></script>",
+          "after": "",
+          "expectedCount": 1,
+          "alternatives": [
+            "<script src=\"__MOTION_RUNTIME_PREFIX__/__codepen_assets__/4d014b3d80f19a8bad6718fe.js\"></script>"
+          ]
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"/runtime/bulk-01m4xds8wg18c0egd77sywj9ev/f24677edafea0d1c79bc/__codepen_assets__/d2a64de3755e909ef1c1222c.js\"></script>",
+          "after": "",
+          "expectedCount": 1,
+          "alternatives": [
+            "<script src=\"__MOTION_RUNTIME_PREFIX__/__codepen_assets__/d2a64de3755e909ef1c1222c.js\"></script>"
+          ]
+        },
+        {
+          "file": "/index.html",
+          "before": "<script type=\"text/javascript\">\n    (function() {\n        var trial = document.createElement('script');\n        trial.type = 'text/javascript';\n        trial.async = true;\n        trial.src = 'https://easy.myfonts.net/v2/js?sid=265895(font-family=Galano+Grotesque+Semi+Bold)&key=kYjWrk1NCY';\n        var head = document.getElementsByTagName(\"head\")[0];\n        head.appendChild(trial);\n    })();\n</script>",
+          "after": "",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "cursor: url(\"https://s3-us-west-2.amazonaws.com/s.cdpn.io/605067/cursor.png\"), auto;",
+          "after": "cursor:crosshair;",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "font-family: \"Galano Grotesque Semi Bold\";",
+          "after": "font-family:system-ui,sans-serif;",
+          "expectedCount": 2
+        },
+        {
+          "file": "/index.html",
+          "before": "var mtlLoader = new THREE.MTLLoader();\nmtlLoader.setPath(codepenAssetUrl);",
+          "after": "",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "mtlLoader.load('pencil-multi.mtl', function (materials) {\n  materials.preload();\n\n  var objLoader = new THREE.OBJLoader();\n  objLoader.setMaterials(materials);\n  objLoader.setPath(codepenAssetUrl);\n  objLoader.load('pencil-multi.obj', function (obj) {\n\n    obj.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.castShadow = true;\n\n        let area = new THREE.Box3();\n        area.setFromObject(child);\n\n        let yOffset = area.min.y;\n        obj.position.y = 0;\n      }\n    });\n\n    obj.castShadow = true;\n\n    pencil = obj;\n\n    rotateAroundWorldAxis(pencil, new THREE.Vector3(1, 0, 0), THREE.Math.degToRad(90));\n    rotateAroundWorldAxis(pencil, new THREE.Vector3(1, 0, 0), THREE.Math.degToRad(-10));\n    rotateAroundWorldAxis(pencil, new THREE.Vector3(0, 1, 0), THREE.Math.degToRad(20));\n\n    pencilDefaultPos.xRotate = pencil.rotation.x;\n    pencilDefaultPos.yRotate = pencil.rotation.y;\n    pencilDefaultPos.zRotate = pencil.rotation.z;\n\n    scene.add(pencil);\n\n    animate();\n    document.addEventListener('touchmove', stopScroll);\n    document.addEventListener('touchmove', mouseMove);\n    document.addEventListener('mousemove', mouseMove);\n\n  }, onProgress, onError, null, false);\n}, onProgress, onError, null, false);\n",
+          "after": "requestAnimationFrame(function(){\n  pencil=(function authoredResponsivePencilModelV1() {\r\n  const THREE = globalThis.THREE,\r\n    group = new THREE.Group(),\r\n    addCylinder = (top, bottom, height, y, color, sides = 6) => {\r\n      const mesh = new THREE.Mesh(\r\n        new THREE.CylinderGeometry(top, bottom, height, sides),\r\n        new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0 }),\r\n      )\r\n      mesh.position.y = y\r\n      mesh.castShadow = true\r\n      group.add(mesh)\r\n      return mesh\r\n    }\r\n  addCylinder(0.005, 0, 0.025, 0.0125, '#292a2b')\r\n  addCylinder(0.02, 0.005, 0.065, 0.0575, '#d7b685')\r\n  addCylinder(0.02, 0.02, 0.46, 0.32, '#dca84e')\r\n  addCylinder(0.021, 0.021, 0.04, 0.57, '#9babb1', 12)\r\n  addCylinder(0.02, 0.02, 0.07, 0.625, '#c58289', 12)\r\n  group.rotation.x = -Math.PI / 2\r\n  group.updateMatrix()\r\n  group.userData.authoredModel = 'motion-lab-independent-pencil-v1'\r\n  group.userData.tipAtOrigin = true\r\n  return group\r\n})();\n  rotateAroundWorldAxis(pencil,new THREE.Vector3(1,0,0),THREE.Math.degToRad(90));\n  rotateAroundWorldAxis(pencil,new THREE.Vector3(1,0,0),THREE.Math.degToRad(-10));\n  rotateAroundWorldAxis(pencil,new THREE.Vector3(0,1,0),THREE.Math.degToRad(20));\n  pencilDefaultPos.xRotate=pencil.rotation.x;pencilDefaultPos.yRotate=pencil.rotation.y;pencilDefaultPos.zRotate=pencil.rotation.z;\n  scene.add(pencil);animate();\n  document.addEventListener('touchmove',stopScroll,{passive:false});document.addEventListener('touchmove',mouseMove,{passive:false});document.addEventListener('mousemove',mouseMove);\n});\n",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "pencilPathDefaults.thickness,",
+          "after": "pencilPathCurrent.thickness,",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "var w = window.open(\"\");\n  w.document.write(image.outerHTML);",
+          "after": "var dialog=document.createElement('dialog');dialog.setAttribute('data-motion-png-export','');\n  var label=document.createElement('p');label.textContent='내 그림 PNG · 오프라인 코드 예제 출력';\n  var close=document.createElement('button');close.textContent='그리기로 돌아가기';close.addEventListener('click',function(){dialog.close();dialog.remove();});\n  dialog.append(label,image,close);document.body.appendChild(dialog);dialog.showModal();",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<button class=\"pencil__submit btn\">Save</button>",
+          "after": "<button class=\"pencil__submit btn\">PNG 보기</button>",
+          "expectedCount": 1
+        }
+      ],
+      "baselineCss": "html,body{width:100%;height:100%}.colours{display:flex;bottom:20px;margin:0}.colours li{width:24px;height:24px;margin:0 7px;cursor:pointer}.pencil__refresh{left:12px;bottom:18px;transform:none;z-index:20}.pencil__submit{display:block;right:12px;bottom:18px;z-index:20}[data-motion-png-export]{max-width:90vw;max-height:90vh;padding:16px;border:1px solid #777;font:14px system-ui}[data-motion-png-export] img{display:block;max-width:80vw;max-height:70vh;object-fit:contain}[data-motion-png-export] button{padding:10px;margin-top:12px}",
+      "probe": {
+        "selector": "canvas",
+        "action": "native-pencil-draw-palette-clear-export",
+        "initialWaitMs": 3000,
+        "settleMs": 450
+      },
+      "notice": "확보한 원본 DOM·CSS 그림·입력 코드를 유지하며 외부 글꼴/reset을 시스템 글꼴과 로컬 baseline으로 바꾸고 콘텐츠 루트만 화면에 맞춰 축소한 재구성 예제입니다. 원본 화면 동일성은 확인하지 못했으며 overflow 숨김이나 콘텐츠 삭제로 통과하지 않습니다. 로컬 기본 margin/padding baseline은 원문 CSS 앞에 배치해 원문에서 선언한 실제 여백과 레이아웃을 보존했습니다. 원문 native Canvas2D 필압/보간 stroke·팔레트·clear·freshCanvas PNG 생성과 Three pointer unproject/연필 높이·기울기 추적 수학을 유지했습니다. 유실 OBJ/MTL은 직접 만든 CC0 육각 연필 geometry5부분(펜촉 원점)으로 대체했고 모델 복구가 아닙니다. 공식 Three0.89.0 MIT 원본 core로 같은 기본 API를 호환 연결하고 필요 없는 jQuery/OBJ·MTL loaders는 전체 제외했습니다. MyFonts trial 주입 block 전체를 제거하고 Galano 대신 시스템 글꼴·기본 crosshair를 쓰며 유료 글꼴/제한 코드를 우회하지 않았습니다. 최초 arc의 존재하지 않는 thickness는 실제 현재 필압으로 연결했습니다. 기존 window.open PNG 출력은 격리를 넓히지 않고 같은 생성 PNG를 문서 내부 dialog로 보여주는 명시적 오프라인 출력으로 바꾸며 실행 자체는 실제 코드 Canvas/WebGL입니다. 모바일에도 원래 팔레트/clear/PNG 보기를 노출했습니다.",
+      "authoredSupport": {
+        "kind": "independent-CC0-hexagonal-3D-pencil-model",
+        "modelFunctionSha256": "de369b8f61823fb1f96ac005f1a5ebc448211c84e22749f9a8092ce43e2a5772",
+        "originalObjMtlRecovered": false,
+        "originalWebfontRecovered": false,
+        "excludedTrialBlockSha256": "cb4f93a2c506af11be67bc84c06e637126f117ed6df56738f06239f84cc6c418",
+        "newModelGeometry": {
+          "axis": "Y then source original orientation",
+          "tip": [
+            0,
+            0,
+            0
+          ],
+          "parts": 5,
+          "bodyRadius": 0.02,
+          "bodyLength": 0.46,
+          "totalLength": 0.66
+        },
+        "licenseCode": "CC0-1.0"
+      },
+      "runtimeOrigins": [],
+      "vendorAssets": [
+        {
+          "name": "three",
+          "version": "0.89.0",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/three/-/three-0.89.0.tgz",
+          "integrity": "sha512-Evv3JolLQtag/lCWu1o3cgz2E5UYCSZHbh9lfBjeLz7nlK8DMmASID680Odl++ZPYk63rrZjPAMq88IrMP3GCA==",
+          "archiveSha256": "726776fe1d75755e6693da0acce52a948700da79c76a6e2e93b73594d1a9ecbf",
+          "localPath": "content/reconstruction-dependencies/responsive-three-canvas-0.89.0/three.min.js",
+          "path": "/__responsive_vendors__/three-0.89.0/three.min.js",
+          "sha256": "7613328b25c4c1927fffd9fc9547abcfffcfee1257f52c8d259e596773aca33a",
+          "byteLength": 529393
+        },
+        {
+          "name": "three",
+          "version": "0.89.0",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/three/-/three-0.89.0.tgz",
+          "integrity": "sha512-Evv3JolLQtag/lCWu1o3cgz2E5UYCSZHbh9lfBjeLz7nlK8DMmASID680Odl++ZPYk63rrZjPAMq88IrMP3GCA==",
+          "archiveSha256": "726776fe1d75755e6693da0acce52a948700da79c76a6e2e93b73594d1a9ecbf",
+          "localPath": "content/reconstruction-dependencies/responsive-three-canvas-0.89.0/LICENSE.txt",
+          "path": "/__responsive_vendors__/three-0.89.0/LICENSE.txt",
+          "sha256": "e794e783c411031bdc7c13ac4b2e0630d92261cae6e67c0514da44f78d82bc67",
+          "byteLength": 1081
+        },
+        {
+          "name": "three",
+          "version": "0.89.0",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/three/-/three-0.89.0.tgz",
+          "integrity": "sha512-Evv3JolLQtag/lCWu1o3cgz2E5UYCSZHbh9lfBjeLz7nlK8DMmASID680Odl++ZPYk63rrZjPAMq88IrMP3GCA==",
+          "archiveSha256": "726776fe1d75755e6693da0acce52a948700da79c76a6e2e93b73594d1a9ecbf",
+          "localPath": "content/reconstruction-dependencies/responsive-three-canvas-0.89.0/package.json",
+          "path": "/__responsive_vendors__/three-0.89.0/package.json",
+          "sha256": "10ad6508ebf2479a5cc72b7c4a02e41289052baf4a27da4d8d3cec2d051b0af5",
+          "byteLength": 1926
+        }
+      ],
+      "excludePaths": [
+        "/__codepen_assets__/4d014b3d80f19a8bad6718fe.js",
+        "/__codepen_assets__/d2a64de3755e909ef1c1222c.js"
+      ],
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "reason": [
+        "SOURCE_NATIVE_DRAWING_WITH_INDEPENDENT_CC0_PENCIL_MODEL_INLINE_PNG"
+      ]
+    }
+  ]
+}
