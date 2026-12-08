@@ -1,0 +1,79 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/Twixes/pen/GZWXbO",
+  "sourceSignature": "0937d52a62028d2e89b8b1c6a3dc15d9a37fdfd7f4251a538bbe2a780eeb0a2b",
+  "baseVersion": "a9b90d080523dd582aff",
+  "baseArtifactSha256": "e66df92b14c10b9e4df3d6844fd789151cb6a4ec2beaf808dc6156eb882ed58f",
+  "existingVisualRepair": {
+    "method": "modern-css-native-v1",
+    "removeScriptUrls": [
+      "https://code.getmdl.io/1.3.0/material.min.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "\n// global variables\n\nvar deviceButtons = document.getElementsByClassName('device-button');\nvar device = document.getElementById('device');\nvar urlBar = document.getElementById('url-bar');\nvar iframe = document.getElementById('iframe');\n\n// size\n\nfor (let i = 0; i < deviceButtons.length; i++) {if (window.CP.shouldStopExecution(0)) break;\n  deviceButtons[i].onclick = () => {\n    device.className = deviceButtons[i].getAttribute('device');\n  };\n}\n\n// URL\nwindow.CP.exitedLoop(0);\nfunction visit() {\n  var url = urlBar.value;\n  if (url) {\n    if (url.indexOf('http://') < 0 && url.indexOf('https://') < 0) {\n      url = 'https://' + url;\n    } else if (url.indexOf('http://') >= 0) {\n      url = 'https://' + url.split('http://')[1];\n    }\n    urlBar.value = url;\n    iframe.setAttribute('src', url);\n  }\n}\n\nvisit();\n\nurlBar.onchange = () => {\n  visit();\n};\n\nurlBar.onfocus = () => {\n  urlBar.select();\n};\n//# sourceURL=pen.js\n  ",
+        "after": "/* Independent local sample and accessible controls. Copyright 2026 Kwak Motion Lab. MIT. */\nconst nativeDevice=document.querySelector('#device'),bar=document.querySelector('#browser-bar'),shell=document.createElement('div');shell.id='device-shell';nativeDevice.before(bar);nativeDevice.before(shell);shell.append(nativeDevice);const note=document.createElement('small');note.className='local-sample-note';note.textContent='로컬 샘플 페이지의 화면 크기를 비교합니다.';shell.after(note);\nfunction fitDevice(){const dims={phone:[360,640],tablet:[1024,768],laptop:[1366,768],desktop:[1600,900]}[nativeDevice.className];const scale=Math.min(1,(innerWidth-32)/dims[0],(innerHeight-130)/dims[1]);shell.style.width=dims[0]*scale+'px';shell.style.height=dims[1]*scale+'px';nativeDevice.style.transform='scale('+scale+')';shell.dataset.scale=scale;}\nconst menu=document.querySelector('#device-menu-button');menu.setAttribute('aria-label','기기 크기 선택');menu.setAttribute('aria-expanded','false');menu.addEventListener('click',()=>{const open=bar.classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));});document.querySelectorAll('.device-button').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}})});addEventListener('resize',fitDevice);\n\n// global variables\n\nvar deviceButtons = document.getElementsByClassName('device-button');\nvar device = document.getElementById('device');\nvar urlBar = document.getElementById('url-bar');\nvar iframe = document.getElementById('iframe');\n\n// size\n\nfor (let i = 0; i < deviceButtons.length; i++) {if (window.CP.shouldStopExecution(0)) break;\n  deviceButtons[i].onclick = () => {\n    device.className = deviceButtons[i].getAttribute('device');fitDevice();document.querySelector('#browser-bar').classList.remove('menu-open');document.querySelector('#device-menu-button').setAttribute('aria-expanded','false');\n  };\n}\n\n// URL\nwindow.CP.exitedLoop(0);\nfunction visit(){const title=urlBar.value||\"Local sample\";const escaped=title.replace(/[&<>\"]/g,c=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\"}[c]));iframe.srcdoc=\"<!doctype html><html><head><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><style>*{box-sizing:border-box}body{margin:0;font:18px/1.5 Arial;background:#edf3f4;color:#173d50}header{padding:6%;background:#c9dfdf}h1{font-size:clamp(28px,4vw,64px);max-width:800px;margin:0}p{max-width:640px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:6%}.tile{aspect-ratio:4/3;border-radius:14px;padding:24px;background:linear-gradient(140deg,#aac7cd,#d7e4c5);display:flex;align-items:end}footer{padding:6%}@media(max-width:699px){.grid{grid-template-columns:1fr}.tile{aspect-ratio:2/1}}</style></head><body><header><small>INDEPENDENT LOCAL SAMPLE</small><h1>__TITLE__</h1><p>A responsive sample page. Device buttons change its actual viewport width.</p></header><main class=\\\"grid\\\"><article class=\\\"tile\\\">Sample project 01</article><article class=\\\"tile\\\">Sample project 02</article><article class=\\\"tile\\\">Sample project 03</article></main><footer>Local HTML and CSS · No external website request</footer></body></html>\".replace(\"__TITLE__\",escaped);}\n\nvisit();\n\nurlBar.onchange = () => {\n  visit();\n};\n\nurlBar.onfocus = () => {\n  urlBar.select();\n};\n//# sourceURL=pen.js\n  \nfitDevice();setTimeout(fitDevice,650);",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "<iframe id=\"iframe\" src=\"\" sandbox=\"allow-scripts allow-pointer-lock allow-same-origin allow-popups allow-forms\"></iframe>",
+        "after": "<iframe id=\"iframe\" title=\"로컬 반응형 샘플\" sandbox=\"allow-scripts\"></iframe>",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "type=\"url\" placeholder=\"website address\" value=\"material.io\"",
+        "after": "type=\"text\" aria-label=\"샘플 페이지 제목\" placeholder=\"샘플 페이지 제목\" value=\"Motion sample\"",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": ">more_vert<",
+        "after": ">⋮<",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": ">smartphone<",
+        "after": ">▯<",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": ">tablet<",
+        "after": ">▭<",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": ">laptop<",
+        "after": ">▱<",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": ">desktop_windows<",
+        "after": ">▰<",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [
+        "https://public.codepenassets.com/css/normalize-5.0.0.min.css",
+        "https://fonts.googleapis.com/css?family=Roboto:400,500|Material+Icons",
+        "https://code.getmdl.io/1.1.3/material.grey-red.min.css"
+      ],
+      "vendors": [],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif;gap:12px;padding:16px;box-sizing:border-box}#browser-bar{flex:0 0 48px;max-width:760px;border-radius:6px}#url-bar{font-family:inherit;max-width:calc(100% - 70px);width:calc(100% - 70px);margin-right:45px;font-size:15px}#device-shell{position:relative;flex:none;overflow:clip;border-radius:3px}#device{position:absolute;left:0;top:0;transform-origin:0 0}#iframe{display:block;border:0;height:100%}.mdl-menu{display:none;position:absolute;right:4px;top:42px;width:180px;z-index:20;background:white;padding:8px 0;margin:0;list-style:none;box-shadow:0 8px 20px #0003}#browser-bar.menu-open .mdl-menu{display:block}.device-button{padding:10px 16px;cursor:pointer;font:14px/20px Arial;color:#123}.device-button:hover,.device-button:focus{background:#e4f0f4}.material-icons{font:20px Arial;padding-right:8px}.device-menu-button-wrapper #device-menu-button{border:0;border-radius:4px;background:#edf2f3;font:24px Arial;cursor:pointer}.local-sample-note{font:12px/1.4 Arial;color:#345;max-width:100%;text-align:center}"
+    }
+  }
+}

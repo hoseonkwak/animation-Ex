@@ -1,0 +1,492 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m37akvvt48fc65ad83gyeh9s/f4887107db78b51b3263/"><!-- Source and license: /runtime/bulk-01m37akvvt48fc65ad83gyeh9s/f4887107db78b51b3263/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Expanding Horizontal Accordion in React</title>
+
+    <link rel="canonical" href="https://codepen.io/nevernotsean/pen/YpmWoM">
+  
+  
+
+  
+  
+<style>
+html, body {
+  background-color: #222;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+a, h1, h2, h3, h4, h5, h6 {
+  color: white;
+}
+
+a:hover, a:hover > * {
+  color: grey;
+}
+
+.categories--menu-container {
+  position: relative;
+  height: 100%;
+  height: calc(100vh - 150px);
+  width: 100%;
+}
+
+ul.categories {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.category {
+  position: relative;
+}
+
+/*content*/
+.category--content {
+  position: absolute;
+  top: 50px;
+  white-space: nowrap;
+  right: 0;
+  transform: translateX(100%);
+}
+
+.category--content h2 {
+  text-align: left;
+  font-size: 44px;
+  transform: translateX(-50px);
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.category--content .project-list {
+  padding: 0 0 0 30px;
+}
+
+.category--content,
+.category--content .project-list,
+.category--content .project-list li {
+  text-align: left;
+}
+
+.category--name {
+  position: absolute;
+  white-space: nowrap;
+  width: calc(100% - 5px);
+  transition: all 0.5s ease;
+  padding-top: 5px;
+  margin-top: 15px;
+  margin-right: 5px;
+  border-top: 1px solid #666;
+  color: #666;
+}
+
+.category--name h6 {
+  font-size: 16px;
+  color: inherit;
+  text-transform: capitalize;
+}
+
+.focused .category--name {
+  opacity: 0;
+}
+
+.projectlist--client {
+  font-size: 18px;
+  margin-bottom: 0px;
+  -webkit-text-stroke: 0;
+  text-transform: capitalize;
+  font-weight: bold;
+}
+
+.projectlist--byline {
+  font-size: 12px;
+  font-family: "Nothing You Could Do", sans-serif;
+}
+
+/*last item content*/
+.isLast .category--content {
+  right: initial;
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.isLast .category--content h2 {
+  transform: translateX(50px);
+  text-align: right;
+}
+
+.isLast .category--content .project-list {
+  padding: 0 30px 0 0;
+}
+
+.isLast .category--content,
+.isLast .category--content .project-list,
+.isLast .category--content .project-list li {
+  text-align: right;
+}
+
+/*inactive states*/
+li.category {
+  transition: transform 500ms ease;
+  position: relative;
+  z-index: 1;
+}
+
+.category--content {
+  text-align: right;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.category--content .project-list li {
+  opacity: 0;
+  transition: all 300ms ease;
+}
+
+.category--image-container {
+  background: #222;
+  transition: all 500ms ease;
+}
+
+/*active states*/
+li.category.isActive {
+  z-index: 99;
+}
+
+.isActive .category--content {
+  z-index: 99;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.isActive .category--content .project-list li {
+  opacity: 1;
+}
+
+/*image states*/
+.category--image:hover, .category--image:focus, .focused .category--image:hover, .focused .category--image:focus {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.category--image {
+  opacity: 0.7;
+  transition: opacity 500ms ease, width 500ms ease 100ms;
+}
+
+.focused .category--image {
+  opacity: 0.25;
+}
+
+.focused .isActive .category--image {
+  opacity: 0.75;
+}
+
+.category--closeButton {
+  opacity: 0;
+  text-align: center;
+  position: absolute;
+  width: 100%;
+  bottom: -5rem;
+  transition: opacity 200ms ease;
+}
+
+.focused .isActive .category--closeButton {
+  opacity: 1;
+  z-index: 99;
+}
+
+.category--closeButton a {
+  margin: -15px;
+  padding: 15px;
+}
+
+/*hover state*/
+.category--image {
+  /*transition: width 500ms ease;*/
+}
+
+.categories--menu-container:not(.focused) li.category:hover .category--name {
+  border-color: #eee;
+  color: #eee;
+}
+
+/*Nav*/
+.right-arrow {
+  position: fixed;
+  bottom: 50px;
+  right: 50px;
+  display: inline-block;
+}
+
+.left-arrow {
+  position: fixed;
+  bottom: 50px;
+  left: 50px;
+  display: inline-block;
+}
+
+.left-arrow a, .right-arrow a {
+  background-color: #222;
+  z-index: 9;
+  position: relative;
+  padding: 5px;
+  font-size: 12px;
+}
+
+.right-arrow img, .left-arrow img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -45%);
+  z-index: 0;
+  width: 140px;
+  max-width: none;
+}
+
+.left-arrow img {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;font-family:system-ui,sans-serif}*{box-sizing:border-box}ul{list-style:none;margin:0;padding:0}.menu{display:flex}.vertical{display:block}.categories--menu-container{overflow:clip;contain:paint}.category--content{max-width:310px}.category--content h2{margin:0 0 20px;font-size:32px}.category--content .project-list{padding-left:20px}.category--content h3{margin:6px 0;font-size:18px}.category--content h4{font:13px system-ui,sans-serif;margin:2px 0 14px}.category--name h6{margin:0}.category--image-container{cursor:pointer}.category--image-container:focus-visible,.category--closeButton a:focus-visible{outline:3px solid #fff;outline-offset:3px}.category--closeButton{visibility:hidden}.isActive .category--closeButton{visibility:visible}@media(max-width:1000px){.categories--menu-container{overflow-y:auto;height:100vh!important}.categories.menu{position:relative;top:auto;left:auto;transform:none;display:flex;flex-direction:column;padding:18px 20px;gap:18px}.category{width:100%;transform:none!important}.category--image{width:100%!important;height:90px!important}.category--image-container{transform:none!important}.category.isActive .category--image{height:180px!important}.category--name{position:relative;margin:4px 0 0;padding:4px 0}.category--name h6{font-size:16px}.category--content,.isLast .category--content{position:relative;left:auto;right:auto;top:auto;transform:none;max-width:none;white-space:normal;display:none}.isActive .category--content{display:block;padding:12px 0}.category--content h2,.isLast .category--content h2{transform:none;text-align:left;font-size:26px}.category--content .project-list,.isLast .category--content .project-list{padding:0}.category--content .project-list li,.isLast .category--content .project-list li{text-align:left}.category--closeButton{position:relative;bottom:auto;display:none;margin:14px 0}.isActive .category--closeButton{display:block}.focused .category--name{display:none}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="pentitle" style="display: none;" data-title="Expanding Horizontal Accordion in React"></div>
+<div id="root"></div>
+  <script src="/runtime/bulk-01m37akvvt48fc65ad83gyeh9s/f4887107db78b51b3263/__offline_controls_v4__/controls-react-16.9.0/react.production.min.js"></script>
+
+<script src="/runtime/bulk-01m37akvvt48fc65ad83gyeh9s/f4887107db78b51b3263/__offline_controls_v4__/controls-react-dom-16.9.0/react-dom.production.min.js"></script>
+
+
+    <script id="rendered-js">
+/**
+Welcome! This Pen has been updated with ES6 goodness and cleaner code. 
+https://codepen.io/nevernotsean/pen/QodqGj
+*/
+
+const classNames = o => Object.keys(o).filter(k=>o[k]).join(" ");
+class ProjectList extends React.Component {
+  createProjectListItem(project) {
+    let byline = project.acf.project_byline;
+    let client = project.acf.project_client;
+    return /*#__PURE__*/(
+      React.createElement("li", { key: 'project-' + project.id }, /*#__PURE__*/
+      React.createElement("a", { to: '/projects/' + project.slug }, /*#__PURE__*/
+      React.createElement("h3", { className: "projectlist--client" }, client), /*#__PURE__*/
+      React.createElement("h4", { className: "projectlist--byline" }, byline))));
+
+
+
+  }
+  render() {
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "project-list" }, /*#__PURE__*/
+      React.createElement("ul", { className: "menu vertical" },
+      this.props.projects.map(this.createProjectListItem))));
+
+
+
+  }}
+
+
+class ProjectCategory extends React.Component {
+  constructor(props) {
+    super(props);
+
+    this.setActive = this.setActive.bind(this);
+
+    this.state = {
+      projects: [] };
+
+  }
+  componentWillMount() {
+    // this.getProjects(); // Codepen switched to HTTPS, so I have to load JSON manually instead of the json-generator
+    this.setState({
+      projects: [{ "acf": { "project_byline": "ut ullamco sunt", "project_credits": [{ "credit_role": "ut", "credit_name": "Leann" }, { "credit_role": "aliquip", "credit_name": "Hernandez" }, { "credit_role": "consequat", "credit_name": "Ashlee" }], "project_description": "Enim est qui Lorem officia adipisicing irure minim. Eu enim fugiat cupidatat elit anim pariatur irure quis aute velit enim. Adipisicing consequat sunt eiusmod reprehenderit nisi fugiat esse ut. Consequat ea ad deserunt mollit quis labore Lorem do qui officia labore. Incididunt reprehenderit anim sunt velit sunt est sit anim.", "project_client": "pariatur", "project_thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNTQgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMDQgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNTQgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNTQgNDAlIDIyJSkiLz48L3N2Zz4=", "project_category": "aute" }, "tags": ["incididunt"], "categories": [2], "excerpt": { "rendered": "Eiusmod reprehenderit incididunt aute do commodo sint laboris exercitation Lorem excepteur sit cillum aute irure." }, "content": { "rendered": "Enim id ex excepteur incididunt in deserunt mollit eiusmod adipisicing officia quis aliquip. Qui aute et consequat consectetur aute consectetur laborum. Non non sint reprehenderit velit proident aliqua elit eiusmod laboris veniam elit ea. Incididunt excepteur et esse minim amet in magna ea enim." }, "title": { "rendered": "non" }, "link": "https://seanma.de", "guid": "7d115e77-9566-4389-b544-deffaf76d058", "slug": "proident", "id": "58653533ca121cbaf664b199" }, { "acf": { "project_byline": "consectetur aute aliquip", "project_credits": [{ "credit_role": "dolor", "credit_name": "Hampton" }, { "credit_role": "mollit", "credit_name": "Kate" }, { "credit_role": "consectetur", "credit_name": "Riddle" }], "project_description": "Reprehenderit in mollit fugiat cupidatat consectetur minim Lorem eiusmod commodo laboris dolor minim tempor eiusmod. Et aute et exercitation dolore fugiat pariatur in ipsum anim dolor qui laborum laborum. Elit qui ad ea exercitation laboris sunt ut et est sunt duis. Esse duis ad ipsum aliqua nulla enim minim minim. Ullamco do tempor ex magna et ipsum sint et voluptate cupidatat anim labore esse.", "project_client": "et", "project_thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMjMgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNzMgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyMjMgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMjMgNDAlIDIyJSkiLz48L3N2Zz4=", "project_category": "nisi" }, "tags": ["et"], "categories": [8], "excerpt": { "rendered": "Ipsum excepteur laboris nostrud sit proident." }, "content": { "rendered": "Anim non Lorem id fugiat. Do cillum qui veniam qui ad mollit pariatur Lorem. Lorem veniam nulla commodo aliqua. Fugiat laboris cillum excepteur tempor aliqua sit exercitation sit labore nostrud et." }, "title": { "rendered": "in" }, "link": "http://seanma.de", "guid": "444da15a-5160-48bb-bf6f-7d820d1f62e8", "slug": "dolor", "id": "58653533702dae7921a80c46" }, { "acf": { "project_byline": "eiusmod ullamco commodo", "project_credits": [{ "credit_role": "nulla", "credit_name": "Dickson" }, { "credit_role": "esse", "credit_name": "Trevino" }, { "credit_role": "aliquip", "credit_name": "Joni" }], "project_description": "Ullamco minim occaecat officia anim laborum laboris velit cupidatat esse aliqua irure exercitation. Occaecat elit labore est exercitation aute qui voluptate adipisicing consectetur officia. Adipisicing tempor tempor culpa enim cupidatat.", "project_client": "magna", "project_thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyMjIgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNzIgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyMjIgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyMjIgNDAlIDIyJSkiLz48L3N2Zz4=", "project_category": "consectetur" }, "tags": ["incididunt"], "categories": [3], "excerpt": { "rendered": "Tempor quis cupidatat elit quis aute velit amet pariatur cupidatat ullamco voluptate." }, "content": { "rendered": "Elit commodo aliqua do occaecat consectetur sint ex. Eiusmod proident eiusmod ullamco occaecat cillum voluptate duis. Tempor enim ullamco duis sint est. Minim voluptate sint nisi enim ut pariatur officia cillum excepteur sint aliquip. Amet in proident dolor amet incididunt laborum sint commodo cillum officia consectetur proident aliqua. Incididunt nostrud nulla mollit adipisicing adipisicing nulla exercitation." }, "title": { "rendered": "tempor" }, "link": "http://seanma.de", "guid": "75909710-4410-4b59-bec8-f5cbb342471a", "slug": "ullamco", "id": "58653533e961f59631955144" }, { "acf": { "project_byline": "culpa tempor commodo", "project_credits": [{ "credit_role": "eiusmod", "credit_name": "Pennington" }, { "credit_role": "fugiat", "credit_name": "Jocelyn" }, { "credit_role": "enim", "credit_name": "Byrd" }], "project_description": "Cupidatat incididunt laborum cillum ea dolore quis. Exercitation Lorem eu ad ex. Laboris ipsum excepteur sunt eu irure ipsum. Consequat cupidatat sunt Lorem proident nostrud velit voluptate nulla quis cillum fugiat. Mollit fugiat nulla enim irure commodo officia nulla minim incididunt labore. Labore cillum irure Lorem ut laborum ad laborum.", "project_client": "sint", "project_thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCg1OSA2NSUgODAlKSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iaHNsKDEwOSA1NSUgNDglKSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI3NreSkiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSI5MCIgcj0iNTgiIGZpbGw9IiNmZmYwYmQiLz48cGF0aCBkPSJtMCAzMDAgMTcwLTIxMCAxNzAgMTkwIDEzMC0xMzAgMTMwIDE3MHY4MEgweiIgZmlsbD0iaHNsKDU5IDMyJSAzOCUpIi8+PHBhdGggZD0ibTAgMzUwIDIyMC0xMTAgMjIwIDk1IDE2MC0xMDB2MTY1SDB6IiBmaWxsPSJoc2woNTkgNDAlIDIyJSkiLz48L3N2Zz4=", "project_category": "do" }, "tags": ["adipisicing"], "categories": [7], "excerpt": { "rendered": "Nostrud laborum aliquip enim aute aute tempor." }, "content": { "rendered": "Consectetur fugiat commodo aliquip culpa occaecat anim cupidatat adipisicing cupidatat voluptate reprehenderit incididunt. Irure consequat enim deserunt incididunt dolor nisi id do cupidatat in Lorem. Laborum amet id minim enim. Nulla sint enim commodo ut qui duis reprehenderit Lorem nulla. Ad sint aliquip aute Lorem ut reprehenderit duis dolore occaecat non. Elit deserunt amet laborum non labore est deserunt eiusmod." }, "title": { "rendered": "nulla" }, "link": "http://seanma.de", "guid": "9581e2ce-8146-4cf5-8d0b-9107ab850828", "slug": "non", "id": "58653533c66184064ccedc40" }, { "acf": { "project_byline": "ex deserunt est", "project_credits": [{ "credit_role": "non", "credit_name": "Hutchinson" }, { "credit_role": "quis", "credit_name": "Donaldson" }, { "credit_role": "aliqua", "credit_name": "Marcie" }], "project_description": "Eu ullamco anim adipisicing duis adipisicing sint sit incididunt pariatur sit. Non veniam deserunt nulla aute. Eiusmod minim ut Lorem consequat. Ut ad ad qui do aute. Duis ipsum do consequat exercitation nisi anim id laboris fugiat dolore ex ut consectetur excepteur. Esse deserunt nostrud esse consectetur pariatur mollit. Enim proident enim non occaecat eu sint nostrud.", "project_client": "occaecat", "project_thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCg5MCA2NSUgODAlKSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iaHNsKDE0MCA1NSUgNDglKSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI3NreSkiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSI5MCIgcj0iNTgiIGZpbGw9IiNmZmYwYmQiLz48cGF0aCBkPSJtMCAzMDAgMTcwLTIxMCAxNzAgMTkwIDEzMC0xMzAgMTMwIDE3MHY4MEgweiIgZmlsbD0iaHNsKDkwIDMyJSAzOCUpIi8+PHBhdGggZD0ibTAgMzUwIDIyMC0xMTAgMjIwIDk1IDE2MC0xMDB2MTY1SDB6IiBmaWxsPSJoc2woOTAgNDAlIDIyJSkiLz48L3N2Zz4=", "project_category": "sit" }, "tags": ["aliqua"], "categories": [3], "excerpt": { "rendered": "Esse commodo amet excepteur ex ad." }, "content": { "rendered": "Commodo ad et veniam sunt non pariatur elit ex anim esse consequat veniam. Ad magna nulla ea anim est in nostrud magna magna proident voluptate officia. Irure nisi do adipisicing nostrud mollit est non duis quis nisi amet veniam Lorem proident." }, "title": { "rendered": "mollit" }, "link": "http://seanma.de", "guid": "472ababf-2340-4301-b63d-9bec9640a19e", "slug": "incididunt", "id": "586535332e3781792a099619" }] });
+
+  }
+  getProjects() {
+    let catid = this.props.cat.id;
+    let url = 'http://beta.json-generator.com/api/json/get/EyrhxmRVz';
+    fetch(url).then(response => response.json()).
+    then(json => {this.setState({ projects: json });});
+  }
+  setActive() {
+    this.props.handleClick(this.props.Index);
+  }
+  getWidth(isActive) {
+    let w = window.innerWidth<=1000?'100%':!isActive?'calc(20vw - 20px)':'500px';
+    return w;
+  }
+  render() {
+    let { active, focused, shiftLeft, isLast } = this.props;
+
+    let styles = {
+      container: {
+        transform: function () {
+          return active ?
+          'scale(1.1) translate3d(0, 0, 0)' :
+          'scale(1) translate3d(0, 0, 0)';
+        }() },
+      item: {
+        transform: function () {
+          let direction = shiftLeft ? '-' : '';
+          let transform = focused && !active ? 'translate3d(' + direction + '100%, 0, 0)' : 'translate3d(0, 0, 0)';
+          return transform;
+        }() },
+      background: {
+        background: 'url(' + this.props.cat.thumbnail + ') no-repeat center center',
+        backgroundSize: 'cover',
+        height: '500px',
+        width: this.getWidth(active) } };
+
+
+    let classes = classNames({ category: true, isActive: active, isLast, shiftLeft });
+    return /*#__PURE__*/(
+      React.createElement("li", { className: classes, style: styles.item }, /*#__PURE__*/
+      React.createElement("div", { className: "category--content" }, /*#__PURE__*/
+      React.createElement("h2", null, this.props.cat.name), /*#__PURE__*/
+      React.createElement(ProjectList, { projects: this.state.projects })), /*#__PURE__*/
+
+      React.createElement("div", { className:"category--image-container", role:"button", tabIndex:0, "aria-label":this.props.cat.name, "aria-expanded":active, onKeyDown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();this.setActive()}}, onClick:this.setActive, style:styles.container }, /*#__PURE__*/
+      React.createElement("div", { className: "category--image", style: styles.background })), /*#__PURE__*/
+
+      React.createElement("div", { className: "category--name" }, /*#__PURE__*/
+      React.createElement("h6", null, this.props.cat.name)), /*#__PURE__*/
+
+      React.createElement("div", { className: "category--closeButton" }, /*#__PURE__*/
+      React.createElement("a", { href: "#" }, "Back"))));
+
+
+
+  }}
+
+
+class Collection extends React.Component {
+
+  constructor(props) {
+    super(props);
+
+    this._handleClick = this._handleClick.bind(this);
+    this.categoryNode = this.categoryNode.bind(this);
+    this._focusOff = this._focusOff.bind(this);
+
+    this.state = {
+      open: false,
+      activeIndex: null,
+      categories: [] };
+
+  }
+  componentDidMount() {
+    // this._getCategories(); // Codepen switched to HTTPS, so I have to load JSON manually instead of the json-generator
+    this.setState({
+      categories: [{ "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgyNDggNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyOTggNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgyNDggMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgyNDggNDAlIDIyJSkiLz48L3N2Zz4=", "link": "http://seanma.de", "taxonomy": "category", "count": 6, "name": "consequat", "slug": "commodo", "id": "586537da62981d5fb8c21617" }, { "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNDUgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgxOTUgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNDUgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNDUgNDAlIDIyJSkiLz48L3N2Zz4=", "link": "http://seanma.de", "taxonomy": "category", "count": 8, "name": "non", "slug": "laborum", "id": "586537da60c040bc1e3060a1" }, { "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxOTYgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyNDYgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxOTYgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxOTYgNDAlIDIyJSkiLz48L3N2Zz4=", "link": "http://seanma.de", "taxonomy": "category", "count": 3, "name": "non", "slug": "commodo", "id": "586537daffc67c66ec4dc356" }, { "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgzMDcgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgzNTcgNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgzMDcgMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgzMDcgNDAlIDIyJSkiLz48L3N2Zz4=", "link": "http://seanma.de", "taxonomy": "category", "count": 6, "name": "velit", "slug": "voluptate", "id": "586537dae1be34396786ce5f" }, { "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgxNzggNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCgyMjggNTUlIDQ4JSkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNza3kpIi8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iOTAiIHI9IjU4IiBmaWxsPSIjZmZmMGJkIi8+PHBhdGggZD0ibTAgMzAwIDE3MC0yMTAgMTcwIDE5MCAxMzAtMTMwIDEzMCAxNzB2ODBIMHoiIGZpbGw9ImhzbCgxNzggMzIlIDM4JSkiLz48cGF0aCBkPSJtMCAzNTAgMjIwLTExMCAyMjAgOTUgMTYwLTEwMHYxNjVIMHoiIGZpbGw9ImhzbCgxNzggNDAlIDIyJSkiLz48L3N2Zz4=", "link": "http://seanma.de", "taxonomy": "category", "count": 2, "name": "non", "slug": "voluptate", "id": "586537dab274a22da2f3edae" }] });
+
+  }
+  _getCategories() {
+    let _this = this;
+    let url = 'http://beta.json-generator.com/api/json/get/E1NpHQAEf';
+    fetch(url).then(response => response.json()).
+    then(json => {_this.setState({ categories: json });});
+  }
+  _handleClick(i) {
+    this.setState({
+      activeIndex: i,
+      open: true });
+
+  }
+  _focusOff(e) {
+    e.preventDefault();
+    if (!e.target.closest('.category--image-container')) {
+      this.setState({
+        activeIndex: null,
+        open: false });
+
+    }
+  }
+  categoryNode(cat, i) {
+    let isLast = i === this.state.categories.length - 1 || i === this.state.categories.length - 2;
+    let shiftLeft = i < this.state.activeIndex;
+
+    return /*#__PURE__*/(
+      React.createElement(ProjectCategory, {
+        cat: cat,
+        key: 'cat-' + i,
+        handleClick: this._handleClick,
+        active: i === this.state.activeIndex,
+        focusOff: this._focusOff,
+        focused: this.state.open,
+        shiftLeft: shiftLeft,
+        Index: i,
+        isLast: isLast }));
+
+
+  }
+  render() {
+    let catNodes = this.state.categories.map(this.categoryNode);
+    let classes = classNames({
+      focused: this.state.open });
+
+    return /*#__PURE__*/(
+      React.createElement("div", { className:'categories--menu-container '+classes, onClick:this._focusOff, onKeyDown:e=>{if(e.key==='Escape')this.setState({activeIndex:null,open:false})}, style: { height: window.innerHeight } }, /*#__PURE__*/
+      React.createElement("ul", { className:"categories menu", style:{transition:"transform 500ms ease",transform:this.state.open&&window.innerWidth>1000?(()=>{const w=window.innerWidth,iw=w*.2-20,total=iw*4+500,current=w/2-total/2+this.state.activeIndex*iw,last=this.state.activeIndex>=3,desired=(w-500)/2+(last?150:-150);return "translate(-50%,-50%) translateX("+(desired-current)+"px)"})():undefined} },
+      catNodes)));
+
+
+
+  }}
+
+
+class App extends React.Component {
+  render() {
+    return /*#__PURE__*/(
+      React.createElement("div", { className: "App" }, /*#__PURE__*/
+      React.createElement(Collection, null)));
+
+
+  }}
+
+ReactDOM.render( /*#__PURE__*/React.createElement(App, null), document.querySelector("#root"));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

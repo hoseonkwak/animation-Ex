@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head><!-- Source and license: /runtime/bulk-01m36km65wnxktbma8mhhp9bf3/f527dc79c812052ef816/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Full screen SVG image mask w/GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/robbiecren07/pen/oNNrgbz">
+  
+  
+  
+  
+<style>
+
+
+body {
+  width: 100%;
+	height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: #1F242D;
+  overflow: hidden;
+}
+.main-svg {
+	position: relative;
+	padding: 0;
+	margin: 0;
+	width: 100%;
+	height: 100vh;
+	overflow: hidden;
+}
+.main-svg_container {
+	height: 100%;
+	width: 100%;
+	position: relative;
+	overflow: hidden;
+}
+.main-svg_image {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+}
+.main-svg_text {
+	font-family: 'Montserrat', sans-serif;
+	font-size: 4.5em;
+	line-height: 1;
+	text-transform: uppercase;
+}
+	@media screen and (min-width: 1200px) {
+		.main-svg_text {
+			font-size: 6em;
+		}
+	}
+	@media screen and (min-width: 1366px) {
+		.main-svg_text {
+			font-size: 7em;
+			line-height: 1.2;
+		}
+	}
+.circle {
+	width: 60px;
+  height: 60px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  border: 2px solid #D74A53;
+  border-radius: 50%;
+  z-index: 250;
+  pointer-events: none;
+}
+	@media screen and (max-width: 1024px) {
+		.circle {
+			display: none;
+		}
+	}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}.main-svg_text{font-family:system-ui,sans-serif;font-weight:700}.main-svg{touch-action:none}.cursor-viewport{position:fixed;inset:0;overflow:clip;contain:paint;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="main-svg">
+          <div class="main-svg_container">
+              <svg id="main-svg_bg" class="main-svg_image" xmlns="http://www.w3.org/2000/svg" x="0" y="0" width="1600" height="900" viewBox="0 0 1600 900">
+                <defs>
+                  <radialGradient id="mask-gradient">
+                    <stop offset="80%" stop-color="#fff"></stop>
+                    <stop offset="100%" stop-color="#000"></stop>
+                  </radialGradient>
+                    <mask id="the-mask">
+                      <circle id="masker" r="240" fill="url(#mask-gradient)" cx="800" cy="450">
+                      </circle>
+                    </mask>
+                    <mask id="mask-text" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+                      <text class="main-svg_text" id="row-1" fill="none" stroke="#fff" stroke-width="3" x="10.1%" y="40%">A</text>
+                      <text class="main-svg_text" id="row-2" fill="white" x="10%" y="53%">Digital</text>
+                      <text class="main-svg_text" id="row-3" fill="white" x="10%" y="66%">Designer</text>
+                    </mask>
+                </defs>
+
+                  <image id="main-overlay-mask" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCIgdmlld0JveD0iMCAwIDE2MDAgOTAwIj48cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiMxOTJkNGIiLz48Y2lyY2xlIGN4PSIxMjUwIiBjeT0iMTUwIiByPSI5NSIgZmlsbD0iIzczOWJiNCIvPjxwYXRoIGQ9Ik0wIDU4MEwyNTAgMzYwTDUwMCA1NjBMNzgwIDI4MEwxMTAwIDU0MEwxNDAwIDM0MEwxNjAwIDUyMFY5MDBIMFoiIGZpbGw9IiMzNDU2NzUiLz48cGF0aCBkPSJNMCA3NjBRNDAwIDU4MCA4MDAgNzQwVDE2MDAgNjgwVjkwMEgwWiIgZmlsbD0iIzIwM2I2MCIvPjxnIGZpbGw9IiNhYWM5ZDUiPjxjaXJjbGUgY3g9IjIzMCIgY3k9IjE0MCIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2MCIgY3k9IjE3MCIgcj0iNyIvPjxjaXJjbGUgY3g9Ijk5MCIgY3k9Ijg1IiByPSI4Ii8+PC9nPjwvc3ZnPg==" x="0" y="0" width="1600" height="900"></image>
+                  <g mask="url(#mask-text)">
+                    <image id="main-text-image" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCIgdmlld0JveD0iMCAwIDE2MDAgOTAwIj48cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiNjYWQ1YWQiLz48Y2lyY2xlIGN4PSIxMjUwIiBjeT0iMjIwIiByPSIxNzAiIGZpbGw9IiNlOWMzNmQiLz48cGF0aCBkPSJNMCA1ODBMMjgwIDMxMEw2NTAgNjIwTDkyMCAzNzBMMTI2MCA1ODBMMTYwMCAzOTBWOTAwSDBaIiBmaWxsPSIjNzBhM2E2Ii8+PHBhdGggZD0iTTAgNzYwUTQyMCA1MTAgODIwIDczMFQxNjAwIDY4MFY5MDBIMFoiIGZpbGw9IiNjZThkNmYiLz48cGF0aCBkPSJNMCA4NDBRNDQwIDY1MCA5MjAgODYwVDE2MDAgNzkwVjkwMEgwWiIgZmlsbD0iI2E2YmM4ZSIvPjwvc3ZnPg==" x="0" y="0" width="1600" height="900"></image>
+                  </g>
+                  <g id="mask-reveal" mask="url(#the-mask)">
+                    <image id="main-background-mark" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCIgdmlld0JveD0iMCAwIDE2MDAgOTAwIj48cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9IiNjYWQ1YWQiLz48Y2lyY2xlIGN4PSIxMjUwIiBjeT0iMjIwIiByPSIxNzAiIGZpbGw9IiNlOWMzNmQiLz48cGF0aCBkPSJNMCA1ODBMMjgwIDMxMEw2NTAgNjIwTDkyMCAzNzBMMTI2MCA1ODBMMTYwMCAzOTBWOTAwSDBaIiBmaWxsPSIjNzBhM2E2Ii8+PHBhdGggZD0iTTAgNzYwUTQyMCA1MTAgODIwIDczMFQxNjAwIDY4MFY5MDBIMFoiIGZpbGw9IiNjZThkNmYiLz48cGF0aCBkPSJNMCA4NDBRNDQwIDY1MCA5MjAgODYwVDE2MDAgNzkwVjkwMEgwWiIgZmlsbD0iI2E2YmM4ZSIvPjwvc3ZnPg==" x="0" y="0" width="1600" height="900"></image>
+                  </g>
+                      <circle id="ring" r="24" fill="none" stroke="#D74A53" stroke-width="0" cx="800" cy="450"></circle>
+              </svg>
+          </div>
+      </div>
+<div class="cursor-viewport"><div class="circle"></div></div>
+  <script src="/runtime/bulk-01m36km65wnxktbma8mhhp9bf3/f527dc79c812052ef816/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+/*! Copyright (c) 2020 by Craig Roblewsky (https://codepen.io/PointC/pen/KRWgOK)*/
+const svg = document.querySelector("#main-svg_bg");
+const tl2 = new gsap.timeline({ onUpdate: onUpdate });
+let pt = svg.createSVGPoint();
+const ratio = 0.5625;
+
+tl2.to("#masker", { duration: 2, attr: { r: 2400 }, ease: "power2.in" });
+tl2.reversed(true);
+
+function mouseHandler() {
+  tl2.reversed(!tl2.reversed());
+}
+
+function getPoint(evt) {
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function mouseMove(evt) {
+  let newPoint = getPoint(evt);
+  gsap.to("#ring, #masker", 0.88, { attr: { cx: newPoint.x, cy: newPoint.y }, ease: "power2.out" });
+}
+
+function onUpdate() {
+  let prog = tl2.progress() * 100;
+}
+
+var oldWidth = 0, oldHeight=0;
+function newSize() {
+  var w = window.innerWidth;
+
+  if (oldWidth !== w || oldHeight!==window.innerHeight) {
+    oldWidth = w;oldHeight=window.innerHeight;
+
+    var h = window.innerHeight;
+    if (w > h * (16 / 9)) {
+      gsap.set("#main-svg_bg", { attr: { width: w, height: w * ratio } });
+    } else {
+      gsap.set("#main-svg_bg", { attr: { width: h / ratio, height: h } });
+      gsap.set("#row-1", { attr: { x: "37%", y: "67%" } });
+      gsap.set("#row-2", { attr: { x: "37%", y: "75%" } });
+      gsap.set("#row-3", { attr: { x: "37%", y: "83%" } });
+      gsap.set("#masker", { attr: { cx:800,cy:630 } });
+    }
+    let data = svg.getBoundingClientRect();
+    gsap.set("#main-svg_bg", { x: w / 2 - data.width / 2 });
+    gsap.set("#main-svg_bg", { y: h / 2 - data.height / 2 });
+    if(w<=600){const matrix=svg.getScreenCTM();gsap.set("#row-1,#row-2,#row-3",{attr:{x:(24-matrix.e)/matrix.a}})}
+  }
+}
+
+window.addEventListener("pointerdown", mouseHandler);
+window.addEventListener("pointerup", mouseHandler);window.addEventListener("pointercancel",()=>tl2.reverse());window.addEventListener("blur",()=>tl2.reverse());
+window.addEventListener("pointermove", mouseMove);
+
+newSize();
+window.addEventListener("resize", newSize);
+
+// CURSOR //////////////////////////////////
+gsap.set(".circle", { xPercent: -60, yPercent: -60 });
+
+var circle = document.querySelector(".circle");
+var pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+var mouse = { x: pos.x, y: pos.y };
+var speed = 0.2;
+
+var xSet = gsap.quickSetter(circle, "x", "px");
+var ySet = gsap.quickSetter(circle, "y", "px");
+
+window.addEventListener("pointermove", e => {
+  mouse.x = e.x;
+  mouse.y = e.y;
+});
+
+gsap.ticker.add(() => {
+  pos.x += (mouse.x - pos.x) * speed;
+  pos.y += (mouse.y - pos.y) * speed;
+  xSet(pos.x);
+  ySet(pos.y);
+});
+
+function hoverFunc(e) {
+  gsap.to(circle, { duration: 0.3, opacity: 1, scale: 0 });
+  gsap.to(circle, { duration: 0.3, scale: 0.5 });
+}
+
+function unhoverFunc(e) {
+  gsap.to(circle, { duration: 0.3, opacity: 1, scale: 1 });
+  gsap.to(circle, { duration: 0.3, scale: 1 });
+}
+
+var atags = document.querySelectorAll("a");
+atags.forEach(function (a) {
+  a.addEventListener("mouseover", hoverFunc);
+  a.addEventListener("mouseleave", unhoverFunc);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

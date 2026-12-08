@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m37akwn3men86vknhzgz8vra/005c690457e112ccf787/"><!-- Source and license: /runtime/bulk-01m37akwn3men86vknhzgz8vra/005c690457e112ccf787/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Glitch Effect</title>
+
+    <link rel="canonical" href="https://codepen.io/tksiiii/pen/xdQgJX">
+  
+  
+  
+  
+<style>
+html,body{
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} html,body{width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block}</style></head>
+
+<body translate="no">
+  
+  
+    <script id="rendered-js">
+/*
+MIT License
+
+Copyright (c) 2026 Kwak Motion Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+*/
+/* global window, document, Image, ImageData, innerWidth, innerHeight, requestAnimationFrame, cancelAnimationFrame, setup, draw */
+var nativeGlitchRenderer = {
+    frames: 0,
+    loaded: 0,
+    kind: 'independent-native-canvas-pixel-surface',
+    sourceCodeCopied: false,
+  },
+  width = innerWidth,
+  height = innerHeight
+var nativeTvCanvas,
+  nativeTvContext,
+  nativeTvFrame,
+  pendingTvBackground = 0
+function floor(n) {
+  return Math.floor(n)
+}
+function random(a, b) {
+  if (b === undefined) {
+    b = a === undefined ? 1 : a
+    a = 0
+  }
+  return a + Math.random() * (b - a)
+}
+function createCanvas(w, h) {
+  if (nativeTvCanvas) throw Error('ONLY_ONE_TV_CANVAS')
+  nativeTvCanvas = document.createElement('canvas')
+  nativeTvCanvas.width = width = w
+  nativeTvCanvas.height = height = h
+  nativeTvCanvas.style.display = 'block'
+  document.body.appendChild(nativeTvCanvas)
+  nativeTvContext = nativeTvCanvas.getContext('2d', { willReadFrequently: true })
+  background(pendingTvBackground)
+  return nativeTvCanvas
+}
+function background(n) {
+  pendingTvBackground = n
+  if (!nativeTvContext) return
+  nativeTvContext.save()
+  nativeTvContext.setTransform(1, 0, 0, 1, 0, 0)
+  nativeTvContext.fillStyle = 'rgb(' + n + ',' + n + ',' + n + ')'
+  nativeTvContext.fillRect(0, 0, width, height)
+  nativeTvContext.restore()
+}
+function clear() {
+  nativeTvContext.save()
+  nativeTvContext.setTransform(1, 0, 0, 1, 0, 0)
+  nativeTvContext.clearRect(0, 0, width, height)
+  nativeTvContext.restore()
+}
+function push() {
+  nativeTvContext.save()
+}
+function pop() {
+  nativeTvContext.restore()
+}
+function translate(x, y) {
+  nativeTvContext.translate(x, y)
+}
+function image(surface, x, y) {
+  if (!(surface instanceof NativeTvPixelSurface)) throw Error('EXPECTED_PIXEL_SURFACE')
+  nativeTvContext.drawImage(surface.canvas, x, y)
+}
+class NativeTvPixelSurface {
+  constructor(canvas) {
+    this.canvas = canvas
+    this.width = canvas.width
+    this.height = canvas.height
+    this.context = canvas.getContext('2d', { willReadFrequently: true })
+    this.pixels = null
+  }
+  loadPixels() {
+    this.pixels = this.context.getImageData(0, 0, this.width, this.height).data
+  }
+  updatePixels() {
+    if (!this.pixels || this.pixels.length !== this.width * this.height * 4)
+      throw Error('PIXEL_LENGTH')
+    this.context.putImageData(new ImageData(this.pixels, this.width, this.height), 0, 0)
+  }
+  get(x, y, w, h) {
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.floor(w))
+    canvas.height = Math.max(1, Math.floor(h))
+    canvas.getContext('2d').drawImage(this.canvas, x, y, w, h, 0, 0, canvas.width, canvas.height)
+    return new NativeTvPixelSurface(canvas)
+  }
+}
+function loadImage(url, callback) {
+  const source = new Image()
+  source.crossOrigin = 'anonymous'
+  source.onload = function () {
+    const scale = Math.min(
+        1,
+        (innerWidth - 32) / source.naturalWidth,
+        (innerHeight - 40) / source.naturalHeight,
+      ),
+      canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.floor(source.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.floor(source.naturalHeight * scale))
+    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height)
+    nativeGlitchRenderer.loaded++
+    callback(new NativeTvPixelSurface(canvas))
+  }
+  source.onerror = function () {
+    throw Error('LOCAL_TV_IMAGE_FAILED')
+  }
+  source.src = url
+}
+window.addEventListener('resize', function () {
+  if (!nativeTvCanvas) return
+  nativeTvCanvas.width = width = innerWidth
+  nativeTvCanvas.height = height = innerHeight
+})
+window.addEventListener(
+  'load',
+  function () {
+    setup()
+    function tick() {
+      draw()
+      nativeGlitchRenderer.frames++
+      nativeTvFrame = requestAnimationFrame(tick)
+    }
+    nativeTvFrame = requestAnimationFrame(tick)
+  },
+  { once: true },
+)
+window.addEventListener(
+  'pagehide',
+  function () {
+    cancelAnimationFrame(nativeTvFrame)
+  },
+  { once: true },
+)
+
+let windowW = window.innerWidth;
+let windowH = window.innerHeight;
+let isLoaded = false;
+let glitch;
+let imgSrc = '__authored_tv__/testcard.svg';
+
+function setup() {
+  background(0);
+  createCanvas(windowW, windowH);
+  loadImage(imgSrc, function (img) {
+    glitch = new Glitch(img);
+    isLoaded = true;
+  });
+}
+
+function draw() {
+  clear();
+  background(0);
+
+  if (isLoaded) {
+    glitch.show();
+  }
+
+  // fill(255, 255, 255);
+  // textSize(14);
+  // text('FPS: ' + floor(frameRate()), 20, 30);
+
+}
+
+class Glitch {
+  constructor(img) {
+    this.channelLen = 4;
+    this.imgOrigin = img;
+    this.imgOrigin.loadPixels();
+    this.copyData = [];
+    this.flowLineImgs = [];
+    this.shiftLineImgs = [];
+    this.shiftRGBs = [];
+    this.scatImgs = [];
+    this.throughFlag = true;
+    this.copyData = new Uint8ClampedArray(this.imgOrigin.pixels);
+
+    // flow line
+    for (let i = 0; i < 1; i++) {if (window.CP.shouldStopExecution(0)) break;
+      let o = {
+        pixels: null,
+        t1: floor(random(0, 1000)),
+        speed: floor(random(4, 24)),
+        randX: floor(random(24, 80)) };
+
+      this.flowLineImgs.push(o);
+    }
+
+    // shift line
+    window.CP.exitedLoop(0);for (let i = 0; i < 6; i++) {if (window.CP.shouldStopExecution(1)) break;
+      let o = null;
+      this.shiftLineImgs.push(o);
+    }
+
+    // shift RGB
+    window.CP.exitedLoop(1);for (let i = 0; i < 1; i++) {if (window.CP.shouldStopExecution(2)) break;
+      let o = null;
+      this.shiftRGBs.push(o);
+    }
+
+    // scat imgs
+    window.CP.exitedLoop(2);for (let i = 0; i < 3; i++) {if (window.CP.shouldStopExecution(3)) break;
+      let scatImg = {
+        img: null,
+        x: 0,
+        y: 0 };
+
+      this.scatImgs.push(scatImg);
+    }window.CP.exitedLoop(3);
+  }
+
+  replaceData(destImg, srcPixels) {
+    if(srcPixels.length!==destImg.pixels.length)throw Error("PIXEL_RESTORE_LENGTH");
+    destImg.pixels.set(srcPixels);
+    destImg.updatePixels();
+  }
+
+  flowLine(srcImg, obj) {
+
+    let destPixels,
+    tempY;
+    destPixels = new Uint8ClampedArray(srcImg.pixels);
+    obj.t1 %= srcImg.height;
+    obj.t1 += obj.speed;
+    //tempY = floor(noise(obj.t1) * srcImg.height);
+    tempY = floor(obj.t1);
+    for (let y = 0; y < srcImg.height; y++) {if (window.CP.shouldStopExecution(6)) break;
+      if (tempY === y) {
+        for (let x = 0; x < srcImg.width; x++) {if (window.CP.shouldStopExecution(7)) break;
+          let r, g, b, a;
+          let index;
+          index = (y * srcImg.width + x) * this.channelLen;
+          r = index;
+          g = index + 1;
+          b = index + 2;
+          a = index + 3;
+          destPixels[r] = srcImg.pixels[r] + obj.randX;
+          destPixels[g] = srcImg.pixels[g] + obj.randX;
+          destPixels[b] = srcImg.pixels[b] + obj.randX;
+          destPixels[a] = srcImg.pixels[a];
+        }window.CP.exitedLoop(7);
+      }
+    }window.CP.exitedLoop(6);
+    return destPixels;
+  }
+
+  shiftLine(srcImg) {
+
+    let offsetX;
+    let rangeMin, rangeMax;
+    let destPixels;
+    let rangeH;
+
+    destPixels = new Uint8ClampedArray(srcImg.pixels);
+    rangeH = srcImg.height;
+    rangeMin = floor(random(0, rangeH));
+    rangeMax = rangeMin + floor(random(1, rangeH - rangeMin));
+    offsetX = this.channelLen * floor(random(-40, 40));
+
+    for (let y = 0; y < srcImg.height; y++) {if (window.CP.shouldStopExecution(8)) break;
+      if (y > rangeMin && y < rangeMax) {
+        for (let x = 0; x < srcImg.width; x++) {if (window.CP.shouldStopExecution(9)) break;
+          let r, g, b, a;
+          let r2, g2, b2, a2;
+          let index;
+
+          index = (y * srcImg.width + x) * this.channelLen;
+          r = index;
+          g = index + 1;
+          b = index + 2;
+          a = index + 3;
+          r2 = r + offsetX;
+          g2 = g + offsetX;
+          b2 = b + offsetX;
+          destPixels[r] = srcImg.pixels[r2];
+          destPixels[g] = srcImg.pixels[g2];
+          destPixels[b] = srcImg.pixels[b2];
+          destPixels[a] = srcImg.pixels[a];
+        }window.CP.exitedLoop(9);
+      }
+    }window.CP.exitedLoop(8);
+    return destPixels;
+  }
+
+  shiftRGB(srcImg) {
+
+    let randR, randG, randB;
+    let destPixels;
+    let range;
+
+    range = 16;
+    destPixels = new Uint8ClampedArray(srcImg.pixels);
+    randR = (floor(random(-range, range)) * srcImg.width + floor(random(-range, range))) * this.channelLen;
+    randG = (floor(random(-range, range)) * srcImg.width + floor(random(-range, range))) * this.channelLen;
+    randB = (floor(random(-range, range)) * srcImg.width + floor(random(-range, range))) * this.channelLen;
+
+    for (let y = 0; y < srcImg.height; y++) {if (window.CP.shouldStopExecution(10)) break;
+      for (let x = 0; x < srcImg.width; x++) {if (window.CP.shouldStopExecution(11)) break;
+        let r, g, b, a;
+        let r2, g2, b2, a2;
+        let index;
+
+        index = (y * srcImg.width + x) * this.channelLen;
+        r = index;
+        g = index + 1;
+        b = index + 2;
+        a = index + 3;
+        r2 = (r + randR) % srcImg.pixels.length;
+        g2 = (g + randG) % srcImg.pixels.length;
+        b2 = (b + randB) % srcImg.pixels.length;
+        destPixels[r] = srcImg.pixels[r2];
+        destPixels[g] = srcImg.pixels[g2];
+        destPixels[b] = srcImg.pixels[b2];
+        destPixels[a] = srcImg.pixels[a];
+      }window.CP.exitedLoop(11);
+    }window.CP.exitedLoop(10);
+
+    return destPixels;
+  }
+
+  getRandomRectImg(srcImg) {
+    let startX;
+    let startY;
+    let rectW;
+    let rectH;
+    let destImg;
+    startX = floor(random(0, srcImg.width - 30));
+    startY = floor(random(0, srcImg.height - 50));
+    rectW = floor(random(30, srcImg.width - startX));
+    rectH = floor(random(1, 50));
+    destImg = srcImg.get(startX, startY, rectW, rectH);
+    destImg.loadPixels();
+    return destImg;
+  }
+
+  show() {
+
+    // restore the original state
+    this.replaceData(this.imgOrigin, this.copyData);
+
+    // sometimes pass without effect processing
+    let n = floor(random(100));
+    if (n > 75 && this.throughFlag) {
+      this.throughFlag = false;
+      setTimeout(() => {
+        this.throughFlag = true;
+      }, floor(random(40, 400)));
+    }
+    if (!this.throughFlag) {
+      push();
+      translate((width - this.imgOrigin.width) / 2, (height - this.imgOrigin.height) / 2);
+      image(this.imgOrigin, 0, 0);
+      pop();
+      return;
+    }
+
+    // flow line
+    this.flowLineImgs.forEach((v, i, arr) => {
+      arr[i].pixels = this.flowLine(this.imgOrigin, v);
+      if (arr[i].pixels) {
+        this.replaceData(this.imgOrigin, arr[i].pixels);
+      }
+    });
+
+    // shift line
+    this.shiftLineImgs.forEach((v, i, arr) => {
+      if (floor(random(100)) > 50) {
+        arr[i] = this.shiftLine(this.imgOrigin);
+        this.replaceData(this.imgOrigin, arr[i]);
+      } else {
+        if (arr[i]) {
+          this.replaceData(this.imgOrigin, arr[i]);
+        }
+      }
+    });
+
+    // shift rgb
+    this.shiftRGBs.forEach((v, i, arr) => {
+      if (floor(random(100)) > 65) {
+        arr[i] = this.shiftRGB(this.imgOrigin);
+        this.replaceData(this.imgOrigin, arr[i]);
+      }
+    });
+
+    push();
+    translate((width - this.imgOrigin.width) / 2, (height - this.imgOrigin.height) / 2);
+    image(this.imgOrigin, 0, 0);
+    pop();
+
+    // scat image
+    this.scatImgs.forEach(obj => {
+      push();
+      translate((width - this.imgOrigin.width) / 2, (height - this.imgOrigin.height) / 2);
+      if (floor(random(100)) > 80) {
+        obj.x = floor(random(-this.imgOrigin.width * 0.3, this.imgOrigin.width * 0.7));
+        obj.y = floor(random(-this.imgOrigin.height * 0.1, this.imgOrigin.height));
+        obj.img = this.getRandomRectImg(this.imgOrigin);
+      }
+      if (obj.img) {
+        image(obj.img, obj.x, obj.y);
+      }
+      pop();
+    });
+
+  }}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

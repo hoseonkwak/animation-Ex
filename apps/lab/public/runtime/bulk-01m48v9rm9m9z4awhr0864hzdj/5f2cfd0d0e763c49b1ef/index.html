@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m48v9rm9m9z4awhr0864hzdj/5f2cfd0d0e763c49b1ef/"><!-- Source and license: /runtime/bulk-01m48v9rm9m9z4awhr0864hzdj/5f2cfd0d0e763c49b1ef/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Navigation: Responsive Glassy Navbar with ReactJS</title>
+
+    <link rel="canonical" href="https://codepen.io/takaneichinose/pen/abovwoB">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+
+:root {
+  --animation-time: 300ms;
+  --app-font-family: Montserrat, sans-serif;
+  --app-background-image:
+    linear-gradient(to top left, #79a8bb, #b36dd4, #f06699);
+  --cpc-menu-background-color: rgba(0, 0, 0, 0.5);
+  --cpc-menu-max-width: 320px;
+  --cpc-menu-padding: 0.4rem;
+  --cpc-menu-border-radius: 0.7rem;
+  --cpc-menu-box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.5);
+  --cpc-menu-links-color: #ffffff;
+  --cpc-menu-links-padding: 0.9rem 0.7rem;
+  --cpc-menu-links-text-shadow: 0 -1px #000000;
+  --cpc-menu-links-border-radius: 0.7rem;
+  --cpc-menu-links-transition: background-color 300ms ease-in-out;
+  --cpc-menu-links-hover-background-color: rgba(0, 0, 0, 0.5);
+  --cpc-icon-margin-right: 0.5rem;
+  --cpc-caret-margin-left: 0.5rem;
+  --cpc-caret-transform: rotate(0deg) scale(1);
+  --cpc-caret-transforming: rotate(90deg) scale(1.2);
+  --cpc-caret-transformed: rotate(180deg) scale(1);
+  --cpc-sub-menu-background-color: rgba(0, 0, 0, 0.5);
+  --cpc-sub-menu-padding: 0.4rem;
+  --cpc-sub-menu-border-radius: 0.7rem;
+  --cpc-sub-menu-box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.5);
+}
+
+html, body, #app {
+  font-size: 16px;
+  width: 100%;
+  height: 100%;
+}
+
+#app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--app-font-family);
+  background-image: var(--app-background-image);
+  padding: 2rem;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.cpc-menu {
+  width: 100%;
+  max-width: var(--cpc-menu-max-width);
+  background-color: var(--cpc-menu-background-color);
+  padding: var(--cpc-menu-padding);
+  margin: auto;
+  box-sizing: border-box;
+  border-radius: var(--cpc-menu-border-radius);
+  box-shadow: var(--cpc-menu-box-shadow);
+}
+
+.cpc-main, .cpc-sub {
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+.cpc-main > li, .cpc-sub > li {
+  width: 100%;
+}
+.cpc-main > li > a, .cpc-sub > li > a {
+  color: var(--cpc-menu-links-color);
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  width: 100%;
+  padding: var(--cpc-menu-links-padding);
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  text-shadow: var(--cpc-menu-links-text-shadow);
+  border-radius: var(--cpc-menu-links-border-radius);
+  transition: var(--cpc-menu-links-transition);
+}
+.cpc-main > li > a:hover, .cpc-sub > li > a:hover {
+  background-color: var(--cpc-menu-links-hover-background-color);
+}
+
+.cpc-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.cpc-sub {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.cpc-caret {
+  margin-left: var(--cpc-caret-margin-left);
+}
+.cpc-caret .cpc-active {
+  animation: caret-is-active var(--animation-time) linear forwards;
+}
+.cpc-caret .cpc-inactive {
+  animation: caret-is-active var(--animation-time) linear forwards;
+}
+
+.cpc-icon {
+  margin-right: var(--cpc-icon-margin-right);
+}
+
+.cpc-hidden {
+  visibility: hidden;
+}
+
+@keyframes caret-is-inactive {
+  0% {
+    transform: var(--cpc-caret-transform);
+  }
+  50% {
+    transform: var(--cpc-caret-transforming);
+  }
+  100% {
+    transform: var(--cpc-caret-transformed);
+  }
+}
+@keyframes caret-is-active {
+  0% {
+    transform: var(--cpc-caret-transformed);
+  }
+  50% {
+    transform: var(--cpc-caret-transforming);
+  }
+  100% {
+    transform: var(--cpc-caret-transform);
+  }
+}
+@media (min-width: 576px) {
+  .cpc-menu {
+    width: auto;
+    max-width: none;
+  }
+
+  .cpc-main {
+    flex-direction: row;
+    position: relative;
+  }
+  .cpc-main > li > a {
+    position: relative;
+  }
+
+  .cpc-sub {
+    background-color: var(--cpc-sub-menu-background-color);
+    padding: var(--cpc-sub-menu-padding);
+    position: absolute;
+    top: 120%;
+    border-radius: var(--cpc-sub-menu-border-radius);
+    box-shadow: var(--cpc-sub-menu-box-shadow);
+  }
+
+  .cpc-hidden {
+    display: none;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0}*{box-sizing:border-box}:root{--app-font-family:system-ui,sans-serif}.fas{display:inline-block;width:16px;height:16px;flex-shrink:0;position:relative}.fa-caret-down:before{content:"";position:absolute;left:4px;top:4px;border-top:7px solid currentColor;border-left:4px solid transparent;border-right:4px solid transparent}.cpc-icon:before{content:"";display:block;width:10px;height:10px;border:2px solid currentColor;border-radius:3px;margin:2px}.fa-check:before{width:9px;height:5px;border-width:0 0 2px 2px;border-radius:0;transform:rotate(-45deg)}.fa-info-circle:before,.fa-user-tie:before{border-radius:50%}.cpc-main a:focus-visible{outline:3px solid #fff;outline-offset:-3px}@media(max-width:575px){#app{padding:24px}.cpc-main>li>a{min-height:48px}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="app"></div>
+  <script src="/runtime/bulk-01m48v9rm9m9z4awhr0864hzdj/5f2cfd0d0e763c49b1ef/__offline_controls_v4__/controls-react-16.9.0/react.production.min.js"></script>
+<script src="/runtime/bulk-01m48v9rm9m9z4awhr0864hzdj/5f2cfd0d0e763c49b1ef/__offline_controls_v4__/controls-react-dom-16.9.0/react-dom.production.min.js"></script>
+<script src="/runtime/bulk-01m48v9rm9m9z4awhr0864hzdj/5f2cfd0d0e763c49b1ef/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+// TODO: Activate caret active animation
+
+class CpcNavigation extends React.Component {
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      jsxData: [],
+      submenu: [] };
+
+  }
+
+  componentDidMount() {
+    this.setState({ jsxData: this.createMenuJSX() });
+  }
+
+  menuClickEvent(i) {
+    let submenu = this.state.submenu;
+    let tmpmenu = submenu[i];
+    let sub = tmpmenu.sub.current;
+    let caret = tmpmenu.caret.current;
+    gsap.killTweensOf([sub,caret]);
+    sub.querySelectorAll("a").forEach(a=>a.tabIndex=tmpmenu.active?-1:0);
+    sub.previousElementSibling.setAttribute("aria-expanded",String(!tmpmenu.active));
+
+    if (tmpmenu.active === false) {
+      tmpmenu.active = true;
+
+      TweenLite.to(caret, 1, {
+        transform: 'rotate(180deg)',
+        ease: Elastic.easeOut.config(1, 0.3) });
+
+
+      TweenLite.to(sub, 1, {
+        height: sub.scrollHeight,
+        visibility: 'visible',
+        ease: Elastic.easeOut.config(1, 0.3) });
+
+    } else {
+      tmpmenu.active = false;
+
+      TweenLite.to(caret, 1, {
+        transform: 'rotate(0deg)',
+        ease: Elastic.easeOut.config(1, 0.3) });
+
+
+      TweenLite.to(sub, 0.5, {
+        height: 0,
+        ease: Bounce.easeOut }).
+      eventCallback('onComplete', () => {
+        TweenLite.to(sub, 0, {
+          visibility: 'hidden' });
+
+      });
+    }
+
+    submenu[i] = tmpmenu;
+
+    this.setState({ submenu: submenu });
+  }
+
+  createMenuJSX(menu = this.props.menu) {
+    let link = [];
+
+    for (let i in menu) {
+      let m = menu[i];
+      let ic = /*#__PURE__*/React.createElement("i", { className: "cpc-icon cpc-hidden fas fa-caret-down" });
+
+      if (typeof m.icon !== 'undefined') {
+        ic = /*#__PURE__*/React.createElement("i", { className: 'cpc-icon ' + m.icon });
+      }
+
+      if (typeof m.menu === 'undefined') {
+        link.push( /*#__PURE__*/
+        React.createElement("li", null, /*#__PURE__*/
+        React.createElement("a", { href: m.link, tabIndex: menu===this.props.menu?0:-1 },
+        ic, /*#__PURE__*/
+        React.createElement("span", null, i), /*#__PURE__*/
+        React.createElement("i", { className: "cpc-caret cpc-hidden fas fa-caret-down" }))));
+
+
+
+      } else if (typeof m.menu === 'object') {
+        let tmpSubmenu = this.state.submenu;
+        let tmpLength = tmpSubmenu.length;
+
+        tmpSubmenu.push({
+          'id': m.link,
+          'active': false,
+          'caret': React.createRef(),
+          'sub': React.createRef() });
+
+
+        link.push( /*#__PURE__*/
+        React.createElement("li", null, /*#__PURE__*/
+        React.createElement("a", {
+          href: m.link,
+          "aria-expanded": false,
+          onKeyDown: e => { if(e.key===" "){e.preventDefault();this.menuClickEvent(tmpLength)} },
+          onClick: this.menuClickEvent.bind(this, tmpLength) },
+
+        ic, /*#__PURE__*/
+        React.createElement("span", null, i), /*#__PURE__*/
+        React.createElement("i", {
+          className: "cpc-caret fas fa-caret-down",
+          ref: tmpSubmenu[tmpLength].caret })), /*#__PURE__*/
+
+
+        React.createElement("ul", { className: "cpc-sub", ref: tmpSubmenu[tmpLength].sub },
+        this.createMenuJSX(m.menu))));
+
+
+
+
+        this.setState({ submenu: tmpSubmenu });
+      }
+    }
+
+    return link;
+  }
+
+  render() {
+    return /*#__PURE__*/(
+      React.createElement("nav", { className: "cpc-menu" }, /*#__PURE__*/
+      React.createElement("ul", { className: "cpc-main" },
+      this.state.jsxData)));
+
+
+
+  }}
+
+
+// Navigation menu builder
+const menu = {
+  'Home': {
+    'link': '#home',
+    'icon': 'fas fa-home' },
+
+  'About': {
+    'link': '#about',
+    'icon': 'fas fa-info-circle' },
+
+  'Clients': {
+    'link': '#clients',
+    'icon': 'fas fa-user-tie',
+    'menu': {
+      'Burger King': {
+        'link': '#burger_king',
+        'icon': 'fas fa-check' },
+
+      'Southwest Airlines': {
+        'link': '#southwest_airlines',
+        'icon': 'fas fa-check' },
+
+      'Levi Strauss': {
+        'link': '#levi_strauss',
+        'icon': 'fas fa-check' } } },
+
+
+
+  'Services': {
+    'link': '#services',
+    'icon': 'fas fa-cogs',
+    'menu': {
+      'Print Design': {
+        'link': '#print_design',
+        'icon': 'fas fa-check' },
+
+      'Web Design': {
+        'link': '#web_design',
+        'icon': 'fas fa-check' },
+
+      'Mobile App Development': {
+        'link': '#mobile_app_development',
+        'icon': 'fas fa-check' } } },
+
+
+
+  'Contact': {
+    'link': '#contact',
+    'icon': 'fas fa-phone-square' } };
+
+
+
+ReactDOM.render( /*#__PURE__*/
+React.createElement(CpcNavigation, { menu: menu }),
+document.querySelector('#app'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

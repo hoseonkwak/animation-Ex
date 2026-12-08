@@ -1,0 +1,498 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a755kvwrwnkn67kmk50548/bde66fbdde86c7e4663f/"><!-- Source and license: /runtime/bulk-01m7a755kvwrwnkn67kmk50548/bde66fbdde86c7e4663f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Google Photos Material Gallery</title>
+
+    <link rel="canonical" href="https://codepen.io/ettrics/pen/VvxmPV">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+  
+  
+<style>
+/*------------------------------------*\
+    MATERIAL PHOTO GALLERY
+\*------------------------------------*/
+.m-p-g {
+  max-width: 100%;
+  margin: 0 auto;
+}
+.m-p-g__thumbs-img {
+  margin: 0;
+  float: left;
+  vertical-align: bottom;
+  cursor: pointer;
+  z-index: 1;
+  position: relative;
+  opacity: 0;
+  filter: brightness(100%);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  will-change: opacity, transform;
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.m-p-g__thumbs-img.active {
+  z-index: 50;
+}
+.m-p-g__thumbs-img.layout-completed {
+  opacity: 1;
+}
+.m-p-g__thumbs-img.hide {
+  opacity: 0;
+}
+.m-p-g__thumbs-img:hover {
+  filter: brightness(110%);
+}
+.m-p-g__fullscreen {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0);
+  visibility: hidden;
+  transition: background 0.25s ease-out, visibility 0.01s 0.5s linear;
+  will-change: background, visibility;
+  backface-visibility: hidden;
+}
+.m-p-g__fullscreen.active {
+  transition: background 0.25s ease-out, visibility 0.01s 0s linear;
+  visibility: visible;
+  background: rgba(0, 0, 0, 0.95);
+}
+.m-p-g__fullscreen-img {
+  pointer-events: none;
+  position: absolute;
+  transform-origin: left top;
+  top: 50%;
+  left: 50%;
+  max-height: 100vh;
+  max-width: 100%;
+  visibility: hidden;
+  will-change: visibility;
+  transition: opacity 0.5s ease-out;
+}
+.m-p-g__fullscreen-img.active {
+  visibility: visible;
+  opacity: 1 !important;
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.5s ease-out;
+}
+.m-p-g__fullscreen-img.almost-active {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) !important;
+}
+.m-p-g__controls {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 200;
+  height: 20vh;
+  background: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.m-p-g__controls.active {
+  opacity: 1;
+  visibility: visible;
+}
+.m-p-g__controls-close, .m-p-g__controls-arrow {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  border: none;
+  background: none;
+}
+.m-p-g__controls-close:focus, .m-p-g__controls-arrow:focus {
+  outline: none;
+}
+.m-p-g__controls-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: 20%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  opacity: 0;
+}
+.m-p-g__controls-arrow:hover {
+  opacity: 1;
+}
+.m-p-g__controls-arrow--prev {
+  left: 0;
+  padding-left: 3vw;
+  justify-content: flex-start;
+}
+.m-p-g__controls-arrow--next {
+  right: 0;
+  padding-right: 3vw;
+  justify-content: flex-end;
+}
+.m-p-g__controls-close {
+  position: absolute;
+  top: 3vh;
+  left: 3vw;
+  z-index: 5;
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.m-p-g__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  transition: all 0.25s ease-out;
+}
+.m-p-g__btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.m-p-g__alertBox {
+  position: fixed;
+  z-index: 999;
+  max-width: 700px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 25px;
+  border-radius: 3px;
+  text-align: center;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.23), 0 10px 40px rgba(0, 0, 0, 0.19);
+  color: grey;
+}
+.m-p-g__alertBox h2 {
+  color: red;
+}
+
+/* DEMO */
+body {
+  background: #fefefe;
+  color: white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: center;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h2 {
+  font-weight: 300;
+  margin: 4vh 4vw;
+  letter-spacing: 3px;
+  color: grey;
+  text-transform: uppercase;
+}
+
+.demo-btn {
+  display: inline-block;
+  margin: 0 2.5px 4vh 2.5px;
+  text-decoration: none;
+  color: grey;
+  padding: 15px;
+  line-height: 1;
+  min-width: 140px;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 6px;
+}
+
+.demo-btn:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 640px) {
+  .demo-btn {
+    min-width: 0;
+    font-size: 14px;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="m-p-g">
+	<div class="m-p-g__thumbs" data-google-image-layout="" data-max-height="350">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23c2d6dd%22%2F%3E%3Ccircle%20cx%3D%22420%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%2373959d%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23315565%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20940%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22800%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23c2d6dd%22%2F%3E%3Ccircle%20cx%3D%22420%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%2373959d%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23315565%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20940%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22450%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23d1dcc4%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23829d87%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%2335594d%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20906%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221280%22%20height%3D%22900%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23d1dcc4%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23829d87%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%2335594d%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20906%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22550%22%20height%3D%22420%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23dfc6bc%22%2F%3E%3Ccircle%20cx%3D%22365%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23ab8b91%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23604d60%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20885%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221100%22%20height%3D%22840%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23dfc6bc%22%2F%3E%3Ccircle%20cx%3D%22365%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23ab8b91%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23604d60%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20885%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22650%22%20height%3D%22450%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22383%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20823%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221300%22%20height%3D%22900%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22383%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20823%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22350%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22375%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20815%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22700%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22375%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20815%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22560%22%20height%3D%22500%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23dfc6bc%22%2F%3E%3Ccircle%20cx%3D%22397%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23ab8b91%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23604d60%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20677%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221120%22%20height%3D%221000%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23dfc6bc%22%2F%3E%3Ccircle%20cx%3D%22397%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23ab8b91%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23604d60%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20677%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22670%22%20height%3D%22410%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23dfc6bc%22%2F%3E%3Ccircle%20cx%3D%22361%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23ab8b91%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23604d60%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20401%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221340%22%20height%3D%22820%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23dfc6bc%22%2F%3E%3Ccircle%20cx%3D%22361%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%23ab8b91%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23604d60%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20401%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22620%22%20height%3D%22340%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22423%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20623%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221240%22%20height%3D%22680%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22423%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20623%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+		<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22790%22%20height%3D%22390%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22379%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20339%3C%2Ftext%3E%3C%2Fsvg%3E" data-full="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221580%22%20height%3D%22780%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22%23cec9dc%22%2F%3E%3Ccircle%20cx%3D%22379%22%20cy%3D%2290%22%20r%3D%2265%22%20fill%3D%22%23f2d697%22%2F%3E%3Cpath%20d%3D%22M0%20280%20125%2090%20265%20230%20390%20120%20600%20275v125H0%22%20fill%3D%22%238884a0%22%2F%3E%3Cpath%20d%3D%22M0%20360%20190%20205%20370%20340%20495%20220%20600%20300v100H0%22%20fill%3D%22%23464a67%22%2F%3E%3Cpath%20d%3D%22M220%20400%20315%20285%20420%20400%22%20fill%3D%22%23d7e3d9%22%20opacity%3D%22.4%22%2F%3E%3Ctext%20x%3D%2222%22%20y%3D%22375%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22sans-serif%22%3ESample%20339%3C%2Ftext%3E%3C%2Fsvg%3E" class="m-p-g__thumbs-img">
+	</div>
+
+	<div class="m-p-g__fullscreen"></div>
+</div>
+
+<script>
+	var elem = document.querySelector('.m-p-g');
+
+	document.addEventListener('DOMContentLoaded', function() {
+		var gallery = new MaterialPhotoGallery(elem);globalThis.__motionMaterialGallery=gallery;
+	});
+</script>
+  <script src="/runtime/bulk-01m7a755kvwrwnkn67kmk50548/bde66fbdde86c7e4663f/__responsive_vendors__/material-gallery-mit-local-v1/gallery-local.js"></script>
+  
+  
+
+
+
+</body></html>

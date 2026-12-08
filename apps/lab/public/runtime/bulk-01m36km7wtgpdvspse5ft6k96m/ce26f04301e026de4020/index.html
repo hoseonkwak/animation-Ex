@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m36km7wtgpdvspse5ft6k96m/ce26f04301e026de4020/"><!-- Source and license: /runtime/bulk-01m36km7wtgpdvspse5ft6k96m/ce26f04301e026de4020/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Video svg mask with follow mouse</title>
+
+    <link rel="canonical" href="https://codepen.io/supah/pen/yLeExKP">
+  
+  
+
+  
+  
+<style>
+body {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.cover__wrap {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  overflow: hidden;
+}
+.cover__embed {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  cursor: pointer;
+}
+
+#svg-mask {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  fill: blue;
+  mix-blend-mode: overlay;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif} html,body{margin:0;width:100%;height:100%}.cover{position:fixed;inset:0;overflow:hidden}.harbor-clouds{animation:harbor-clouds 12s ease-in-out infinite alternate}.harbor-boat{animation:harbor-boat 7s ease-in-out infinite alternate;transform-origin:0 0}.harbor-waves{animation:harbor-waves 5s linear infinite}@keyframes harbor-clouds{from{transform:translateX(-45px)}to{transform:translateX(60px)}}@keyframes harbor-boat{from{transform:translate(550px,615px) rotate(-2deg)}to{transform:translate(630px,619px) rotate(2deg)}}@keyframes harbor-waves{from{stroke-dashoffset:0}to{stroke-dashoffset:125}}.mask-hint{position:fixed;bottom:16px;left:16px;right:16px;color:#fff8e8;z-index:10;font:13px/1.6 Arial,system-ui,sans-serif;text-align:center;pointer-events:none;text-shadow:0 1px 3px #182d44}</style></head>
+
+<body translate="no"><p class="mask-hint">포인터를 움직여 보고 · 누르면 원이 커져요</p>
+  <!--
+
+Follow me on
+Instagram: https://www.instagram.com/supahfunk/
+Dribbble: https://dribbble.com/supahfunk
+Twitter: https://twitter.com/supahfunk
+Codepen: https://codepen.io/supah/
+
+-->
+
+
+<div class="cover" id="cover">
+  <div class="cover__wrap">
+    <svg class="cover__embed harbor-sample" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="코드로 움직이는 샘플 항구 장면"><defs><linearGradient id="harbor-sky" x2="0" y2="1"><stop stop-color="#172d50"/><stop offset="1" stop-color="#d9917f"/></linearGradient><linearGradient id="harbor-sea" x2="0" y2="1"><stop stop-color="#367385"/><stop offset="1" stop-color="#0e334d"/></linearGradient></defs><rect width="1200" height="800" fill="url(#harbor-sky)"/><circle cx="820" cy="270" r="110" fill="#f7d68a"/><g class="harbor-clouds" fill="#f5e5d1" opacity=".45"><path d="M120 180Q150 130 210 165Q260 100 310 163Q370 157 390 192H120Z"/><path d="M650 135Q690 90 735 126Q790 78 832 130Q870 119 905 154H650Z"/></g><path d="M0 480L150 290L310 480L515 275L750 510L980 350L1200 495V800H0Z" fill="#3c6573"/><path d="M0 525L210 390L385 530L680 385L1000 550L1200 445V800H0Z" fill="#244d61"/><rect y="545" width="1200" height="255" fill="url(#harbor-sea)"/><g fill="#183547"><path d="M0 520H140V430H165V520H275V470H300V520H390V450H415V520H500V560H0Z"/><path d="M1060 545V380H1090V545H1200V570H1000V545Z"/></g><g stroke="#f9dfa0" stroke-width="9" opacity=".7"><path d="M35 494H95M185 500H230M322 485H365M1070 412H1080"/></g><g class="harbor-boat" transform="translate(680 615)"><path d="M-110 0H120L80 42H-76Z" fill="#e9c59c"/><path d="M-25-84H58V-8H-25Z" fill="#f8e6ce"/><path d="M20-83L20-155L100-83Z" fill="#e08f79"/><path d="M-15 15H85" stroke="#8d5b59" stroke-width="6"/></g><g class="harbor-waves" fill="none" stroke="#9bbdba" stroke-width="5" stroke-linecap="round" stroke-dasharray="70 55" opacity=".65"><path d="M-200 655H1400M-180 708H1380M-140 760H1400"/></g></svg>
+
+  </div>
+</div>
+<svg id="svg-mask">
+  <defs>
+    <filter id="svg-mask--blur" x="0" y="0">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3"></feGaussianBlur>
+    </filter>
+    <mask id="svg-mask--mask">
+      <rect class="svg-mask--rect" fill="white"></rect>
+      <circle class="svg-mask--circle" cx="100" cy="100" r="30" fill="black" filter="url(#svg-mask--blur)"></circle>
+    </mask>
+  </defs>
+  <rect class="svg-mask--rect" mask="url(#svg-mask--mask)"></rect>
+</svg>
+  <script src="/runtime/bulk-01m36km7wtgpdvspse5ft6k96m/ce26f04301e026de4020/__gsap_vendor__/gsap.min.js"></script>
+    <script id="rendered-js">
+class MaskSVG {
+  constructor(obj) {
+    this.el = document.body.querySelector('#svg-mask');
+    this.rect = document.body.querySelectorAll('.svg-mask--rect');
+    this.circle = document.body.querySelectorAll('.svg-mask--circle');
+    this.clicked = false;
+    this.init();
+  }
+
+  init() {
+    this.handleResize();
+    this.binds();
+    this.events();
+  }
+
+  binds() {
+    this.handleResize = this.handleResize.bind(this);
+    this.handleMouse = this.handleMouse.bind(this);
+    this.handleClick = this.handleClick.bind(this);
+  }
+
+  events() {
+    window.addEventListener('resize', this.handleResize);
+    window.addEventListener('mousemove', this.handleMouse);
+    window.addEventListener('touchmove', this.handleMouse);
+    window.addEventListener('click', this.handleClick);
+  }
+
+  handleMouse(e) {
+    gsap.to(this.circle, {
+      duration: .7,
+      cx: e.clientX ?? e.touches?.[0]?.clientX ?? 0,
+      cy: e.clientY ?? e.touches?.[0]?.clientY ?? 0,
+      ease: 'power2.out' });
+
+  }
+
+  handleResize() {
+    this.minRadius = window.innerWidth * 0.1;
+    this.maxRadius = window.innerWidth * 1.1;
+    gsap.set([this.el, this.rect], {
+      width: `${window.innerWidth}px`,
+      height: `${window.innerHeight}px` });
+
+    gsap.set(this.circle, {
+      r: `${this.minRadius}px` });
+
+  }
+
+  handleClick() {
+    this.clicked = !this.clicked;
+    gsap.to(this.circle, {
+      duration: 1,
+      r: this.clicked ? this.maxRadius : this.minRadius,
+      ease: 'power3.inOut' });
+
+  }}
+
+
+new MaskSVG();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

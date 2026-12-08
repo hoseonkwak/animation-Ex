@@ -1,3 +1,5 @@
+import { prepareTvGlitchV60 } from './repair-tv-glitch-v60.mjs'
+import { prepareRetroVisualsV59 } from './repair-retro-visuals-v59.mjs'
 import { prepareOfflineControlsV94 } from './offline-controls-v94.mjs'
 import { assertHumanPortraitBindings } from './validate-authored-human-portraits-v26.mjs'
 import { assertReconstructionPlanInputs } from './reconstruction-plan-contracts.mjs'
@@ -923,6 +925,41 @@ if (reconstructionMode) {
   if (portraitRepairs.length !== portraitRepairSlugs.size)
     throw Error('HUMAN_PORTRAIT_PLAN_MISSING')
   await assertHumanPortraitBindings({ root, items: portraitRepairs })
+  const retroPlans = reconstructions.filter((plan) => plan.authoredRetroAudio)
+  if (retroPlans.length) {
+    const receipt = JSON.parse(
+      await readFile(
+        path.join(root, '../../docs/evidence/SELF_HOSTED_EXISTING_VISUALS_LOCAL_V59_PLAN.json'),
+        'utf8',
+      ),
+    )
+    const moduleHash = hash(
+      (await readFile(path.join(root, 'scripts/repair-retro-visuals-v59.mjs'), 'utf8')).replaceAll(
+        '\r\n',
+        '\n',
+      ),
+    )
+    if (moduleHash !== receipt.transformer.sha256)
+      throw Error('RETRO_VISUAL_PACKAGER_HASH_MISMATCH')
+    Object.assign(candidates, await prepareRetroVisualsV59({ root, stage, plans: retroPlans }))
+  }
+  const tvPlans = reconstructions.filter((plan) => plan.authoredTvPixels)
+  if (tvPlans.length) {
+    const receipt = JSON.parse(
+      await readFile(
+        path.join(root, '../../docs/evidence/SELF_HOSTED_EXISTING_VISUALS_LOCAL_V60_PLAN.json'),
+        'utf8',
+      ),
+    )
+    const moduleHash = hash(
+      (await readFile(path.join(root, 'scripts/repair-tv-glitch-v60.mjs'), 'utf8')).replaceAll(
+        '\r\n',
+        '\n',
+      ),
+    )
+    if (moduleHash !== receipt.transformer.sha256) throw Error('TV_VISUAL_PACKAGER_HASH_MISMATCH')
+    Object.assign(candidates, await prepareTvGlitchV60({ root, stage, plans: tvPlans }))
+  }
   Object.assign(
     candidates,
     await prepareLocalExistingVisualsV3({
@@ -931,7 +968,10 @@ if (reconstructionMode) {
       plans: reconstructions.filter(
         (plan) =>
           plan.existingVisualRepair?.localExecution?.strategy ===
-            'source-visual-local-dependencies-v3' && !plan.variableFontRepair,
+            'source-visual-local-dependencies-v3' &&
+          !plan.variableFontRepair &&
+          !plan.authoredRetroAudio &&
+          !plan.authoredTvPixels,
       ),
     }),
   )
@@ -1056,6 +1096,10 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_MATERIAL_GALLERY1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_STAG_HOTSPOTS1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_PAPER_TRIANGLE1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_WINDOWS_STACK1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_PENCIL_SKETCH1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_ANIME_INTRO1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_STATIC_CHARACTER1_REPAIRS.json',

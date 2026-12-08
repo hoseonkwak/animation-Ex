@@ -1,0 +1,97 @@
+{
+  "checkedAt": "2026-12-08T22:13:58.233Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-tv-glitch-v60.mjs",
+    "sha256": "7cc71fd7cfd8d918a4707ca4bad3ae73b43e515e122006456b4d5717618f86d6",
+    "baseTransformer": {
+      "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+      "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "hashNormalization": "UTF-8 LF"
+    }
+  },
+  "items": [
+    {
+      "slug": "bulk-01m37akwn3men86vknhzgz8vra",
+      "title": "[Image] 예기치 않은 고장난 TV화면을 연상하는 이미지 이펙트",
+      "kind": "adapted-original",
+      "sourceSignature": "bc0ad0e9d0ef20b8dd15ab71f6007c6d1ad5b6ab2ee9a37017aaa6520784c844",
+      "baseVersion": "1360480b347f72db5ed7",
+      "baseArtifactSha256": "3232e725977344d6a608f3ec8108c3c426ab6441a35e47db572995a4174ebfa7",
+      "sourceCanonicalUrl": "https://codepen.io/tksiiii/pen/xdQgJX",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 Glitch 클래스의 흐르는 밝은 scan line1개/수평 band shift6개/RGB channel shift1개/조각3개 분산 및 잠깐 무효과로 복귀하는 알고리즘을 보존한 재구성 예제이며 원본 화면 동일성은 미검증입니다. p5 0.5.7 파일 전체를 제외하고 실제 사용하는 pixel-surface/get/loadPixels/updatePixels/Canvas transform·draw/math 기능만 독립 MIT native Canvas backend로 새 구현합니다(원래 p5 소스/완전한 API·렌더러 동일성 주장 없음). 원문 inline JPEG는 SHA·바이트수·1등장을 확인 후 전체제외하고 직접 그린 CC0 TV색상 testcard로 바꿔 원문 bitmap을 배포하지 않습니다. 동일 fullbuffer복구는 typedarray.set으로 대응하고 새 backend는 최초 이미지 로드시 창 안에 비율로 맞추며 native resize에서 canvas크기를 갱신합니다. 원래 입력 없는 timed-only 예제로 화면은 실제 픽셀 코드로 실행됩니다.",
+      "existingVisualRepair": {
+        "method": "source-syntax-repair-v1",
+        "removeScriptUrls": [
+          "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.5.7/p5.min.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "let windowW = window.innerWidth;",
+            "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\n*/\n/* global window, document, Image, ImageData, innerWidth, innerHeight, requestAnimationFrame, cancelAnimationFrame, setup, draw */\nvar nativeGlitchRenderer = {\n    frames: 0,\n    loaded: 0,\n    kind: 'independent-native-canvas-pixel-surface',\n    sourceCodeCopied: false,\n  },\n  width = innerWidth,\n  height = innerHeight\nvar nativeTvCanvas,\n  nativeTvContext,\n  nativeTvFrame,\n  pendingTvBackground = 0\nfunction floor(n) {\n  return Math.floor(n)\n}\nfunction random(a, b) {\n  if (b === undefined) {\n    b = a === undefined ? 1 : a\n    a = 0\n  }\n  return a + Math.random() * (b - a)\n}\nfunction createCanvas(w, h) {\n  if (nativeTvCanvas) throw Error('ONLY_ONE_TV_CANVAS')\n  nativeTvCanvas = document.createElement('canvas')\n  nativeTvCanvas.width = width = w\n  nativeTvCanvas.height = height = h\n  nativeTvCanvas.style.display = 'block'\n  document.body.appendChild(nativeTvCanvas)\n  nativeTvContext = nativeTvCanvas.getContext('2d', { willReadFrequently: true })\n  background(pendingTvBackground)\n  return nativeTvCanvas\n}\nfunction background(n) {\n  pendingTvBackground = n\n  if (!nativeTvContext) return\n  nativeTvContext.save()\n  nativeTvContext.setTransform(1, 0, 0, 1, 0, 0)\n  nativeTvContext.fillStyle = 'rgb(' + n + ',' + n + ',' + n + ')'\n  nativeTvContext.fillRect(0, 0, width, height)\n  nativeTvContext.restore()\n}\nfunction clear() {\n  nativeTvContext.save()\n  nativeTvContext.setTransform(1, 0, 0, 1, 0, 0)\n  nativeTvContext.clearRect(0, 0, width, height)\n  nativeTvContext.restore()\n}\nfunction push() {\n  nativeTvContext.save()\n}\nfunction pop() {\n  nativeTvContext.restore()\n}\nfunction translate(x, y) {\n  nativeTvContext.translate(x, y)\n}\nfunction image(surface, x, y) {\n  if (!(surface instanceof NativeTvPixelSurface)) throw Error('EXPECTED_PIXEL_SURFACE')\n  nativeTvContext.drawImage(surface.canvas, x, y)\n}\nclass NativeTvPixelSurface {\n  constructor(canvas) {\n    this.canvas = canvas\n    this.width = canvas.width\n    this.height = canvas.height\n    this.context = canvas.getContext('2d', { willReadFrequently: true })\n    this.pixels = null\n  }\n  loadPixels() {\n    this.pixels = this.context.getImageData(0, 0, this.width, this.height).data\n  }\n  updatePixels() {\n    if (!this.pixels || this.pixels.length !== this.width * this.height * 4)\n      throw Error('PIXEL_LENGTH')\n    this.context.putImageData(new ImageData(this.pixels, this.width, this.height), 0, 0)\n  }\n  get(x, y, w, h) {\n    const canvas = document.createElement('canvas')\n    canvas.width = Math.max(1, Math.floor(w))\n    canvas.height = Math.max(1, Math.floor(h))\n    canvas.getContext('2d').drawImage(this.canvas, x, y, w, h, 0, 0, canvas.width, canvas.height)\n    return new NativeTvPixelSurface(canvas)\n  }\n}\nfunction loadImage(url, callback) {\n  const source = new Image()\n  source.crossOrigin = 'anonymous'\n  source.onload = function () {\n    const scale = Math.min(\n        1,\n        (innerWidth - 32) / source.naturalWidth,\n        (innerHeight - 40) / source.naturalHeight,\n      ),\n      canvas = document.createElement('canvas')\n    canvas.width = Math.max(1, Math.floor(source.naturalWidth * scale))\n    canvas.height = Math.max(1, Math.floor(source.naturalHeight * scale))\n    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height)\n    nativeGlitchRenderer.loaded++\n    callback(new NativeTvPixelSurface(canvas))\n  }\n  source.onerror = function () {\n    throw Error('LOCAL_TV_IMAGE_FAILED')\n  }\n  source.src = url\n}\nwindow.addEventListener('resize', function () {\n  if (!nativeTvCanvas) return\n  nativeTvCanvas.width = width = innerWidth\n  nativeTvCanvas.height = height = innerHeight\n})\nwindow.addEventListener(\n  'load',\n  function () {\n    setup()\n    function tick() {\n      draw()\n      nativeGlitchRenderer.frames++\n      nativeTvFrame = requestAnimationFrame(tick)\n    }\n    nativeTvFrame = requestAnimationFrame(tick)\n  },\n  { once: true },\n)\nwindow.addEventListener(\n  'pagehide',\n  function () {\n    cancelAnimationFrame(nativeTvFrame)\n  },\n  { once: true },\n)\n\nlet windowW = window.innerWidth;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "replaceData(destImg, srcPixels) {\n    for (let y = 0; y < destImg.height; y++) {if (window.CP.shouldStopExecution(4)) break;\n      for (let x = 0; x < destImg.width; x++) {if (window.CP.shouldStopExecution(5)) break;\n        let r, g, b, a;\n        let index;\n        index = (y * destImg.width + x) * this.channelLen;\n        r = index;\n        g = index + 1;\n        b = index + 2;\n        a = index + 3;\n        destImg.pixels[r] = srcPixels[r];\n        destImg.pixels[g] = srcPixels[g];\n        destImg.pixels[b] = srcPixels[b];\n        destImg.pixels[a] = srcPixels[a];\n      }window.CP.exitedLoop(5);\n    }window.CP.exitedLoop(4);\n    destImg.updatePixels();\n  }",
+            "after": "replaceData(destImg, srcPixels) {\n    if(srcPixels.length!==destImg.pixels.length)throw Error(\"PIXEL_RESTORE_LENGTH\");\n    destImg.pixels.set(srcPixels);\n    destImg.updatePixels();\n  }",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif} html,body{width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "independent-native-canvas-pixel-surface-not-p5",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-tv-pixels-v60/backend.js",
+        "sha256": "fe0adb060847ac41b9015f4c7f272aa2976f1f28bf8c387c4e600c066af27f17",
+        "sourceCodeCopied": false,
+        "externalResources": []
+      },
+      "authoredTvPixels": {
+        "count": 1,
+        "sha256": "a42f3f52f2c6d9466820ee3755cd624a41a009ff9bade912d0a376afdf171c1c",
+        "bytes": 138839,
+        "sourceImageCopied": false,
+        "licenseCode": "CC0-1.0",
+        "assets": [
+          {
+            "file": "content/reconstruction-dependencies/authored-tv-pixels-v60/testcard.svg",
+            "outputPath": "/__authored_tv__/testcard.svg",
+            "sha256": "839ae5e88ad0daf6347a29b353e2654243629686f59613c0accd6be99c84acde"
+          },
+          {
+            "file": "content/reconstruction-dependencies/authored-tv-pixels-v60/SAMPLE_LICENSE.txt",
+            "outputPath": "/__authored_tv__/SAMPLE_LICENSE.txt",
+            "sha256": "06e216df70a890092571112fe413fb98ed2bbe310af7aa6801afc2602d25151f"
+          },
+          {
+            "file": "content/reconstruction-dependencies/authored-tv-pixels-v60/LICENSE.txt",
+            "outputPath": "/__authored_tv__/RUNTIME_LICENSE.txt",
+            "sha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+          },
+          {
+            "file": "content/reconstruction-dependencies/authored-tv-pixels-v60/SOURCE.json",
+            "outputPath": "/__authored_tv__/SOURCE.json",
+            "sha256": "f2200d8e41abdb3d45488b7b21fb9b656b23b96277212133ad0e0ac6d741a6f0"
+          }
+        ]
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-08T22:19:41.184Z"
+}

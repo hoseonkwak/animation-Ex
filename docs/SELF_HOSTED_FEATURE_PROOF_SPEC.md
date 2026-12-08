@@ -31,3 +31,9 @@ V94의 인라인 사진 대체는 원래 data URI 전체를 계획·공개 메�
 D-083 공용 집계는 SHA-bound 원문 행에서 그대로 복구 가능한 중복 상세만 sourceDetailReference로 보관할 수 있다. 검증 필드/observation/출처 없는 값은 보존하며, 출처 해시 변경은 실패한다. 개별 원문 증거를 수정하지 않고 동일 source/version/artifact/viewport/run의 기존 검증 함수 반환값이 바뀌지 않음을 먼저 대조한다.
 
 공용v6는 초기소스스크립트가hash를정하더라도 origin/path/query가같은정확한런타임문서만대기한다. 실제/예상URL을기록하고최종캡처시에도재검사한다. 다른slug/version/path/query/origin은거절하며샌드박스·파일·전경기준은그대로다.
+
+## 특수 후처리와 부분 증거 재사용
+
+기본 포장기 범위를 넘는 파일 부착·인라인 원본 제거 후처리는 별도 동결 helper와 명시적인 dispatch로 등록한다. V59 authoredRetroAudio와 V60 authoredTvPixels는 원문 PLAN의 모듈 SHA를 실행 전에 대조하고 plain V3 경로에서는 제외한다. 새 파일의 경로·바이트 SHA·라이선스·원본 미복구 상태를 검사한 뒤 최종 metadata/hashes를 다시 기록한다. 동결 helper 허용표나 CSP를 조용히 넓히지 않는다. 단독 계약 검사와 공용 실제 포장이 같은 아티팩트를 만들어야 한다.
+
+실패한 큰 실행에서 다른 항목의 정확히 같은 source/version/artifact에 대한 독립4행만 재사용할 수 있다. 전체 실패 세션·해시·제외 원인·담당자를 보존하고 선택한 항목의 모든 행을 실제 파일과 다시 대조한다. 새 네이티브 실행을 했다고 표현하거나 제외된 실패를 통과로 합산하지 않는다. 새 캡처로 원문 기능 증거를 갱신했다면 공용 검증 캐시도 FEATURE_REFRESH_PROOF=1로 재검사해 view.featureRuns와 최신 근거가 일치하게 한다.

@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4xdk9fpz61ydj9n4pfzb4gx/3a0b3db3047b19e6a2ac/"><!-- Source and license: /runtime/bulk-01m4xdk9fpz61ydj9n4pfzb4gx/3a0b3db3047b19e6a2ac/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>A Triangle Lost in Space</title>
+
+    <link rel="canonical" href="https://codepen.io/winkerVSbecks/pen/MWdbvK">
+  
+  
+  
+  
+<style>
+html,
+body {
+	padding: 0;
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">canvas{display:block;width:100%;height:100%}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <canvas id="triangle-lost-in-space" resize="true"></canvas>
+  <script src="/runtime/bulk-01m4xdk9fpz61ydj9n4pfzb4gx/3a0b3db3047b19e6a2ac/__responsive_vendors__/paper-core-0.12.18/paper-core.min.js"></script>
+    <script id="rendered-js">
+paper.install(window);
+var SQRT_3 = Math.pow(3, 0.5);
+var triangle, D, mousePos, position;
+var count = 50;
+
+window.onload = function () {
+  paper.setup('triangle-lost-in-space');
+
+  D = Math.max(paper.view.getSize().width, paper.view.getSize().height);
+
+  mousePos = paper.view.center.add([view.bounds.width / 3, 100]);
+  position = paper.view.center;
+
+  // Draw the BG
+  var background = new Path.Rectangle(view.bounds);
+  background.fillColor = '#3B3251';
+  buildStars();
+  triangle = new Triangle(50);
+
+  paper.view.draw();
+
+  paper.view.onFrame = function (event) {
+    position = position.add(mousePos.subtract(position).divide(10));
+    var vector = view.center.subtract(position).divide(10);
+    moveStars(vector.multiply(3));
+    triangle.update();
+  };
+};
+
+
+
+// ---------------------------------------------------
+//  Helpers
+// ---------------------------------------------------
+window.onresize = function () {
+  project.clear();
+  D = Math.max(paper.view.getSize().width, paper.view.getSize().height);
+  // Draw the BG
+  var background = new Path.Rectangle(view.bounds);
+  background.fillColor = '#3B3251';
+  buildStars();
+  triangle.build(50);
+};
+
+var random = function (minimum, maximum) {
+  return Math.round(Math.random() * (maximum - minimum) + minimum);
+};
+
+var map = function (n, start1, stop1, start2, stop2) {
+  return (n - start1) / (stop1 - start1) * (stop2 - start2) + start2;
+};
+
+
+// ---------------------------------------------------
+//  Triangle
+// ---------------------------------------------------
+var Triangle = function (a) {
+  this.build(a);
+};
+
+Triangle.prototype.build = function (a) {
+  // The points of the triangle
+  var segments = [new paper.Point(0, -a / SQRT_3),
+  new paper.Point(-a / 2, a * 0.5 / SQRT_3),
+  new paper.Point(a / 2, a * 0.5 / SQRT_3)];
+
+  this.flameSize = a / SQRT_3;
+  var flameSegments = [new paper.Point(0, this.flameSize),
+  new paper.Point(-a / 3, a * 0.4 / SQRT_3),
+  new paper.Point(a / 3, a * 0.4 / SQRT_3)];
+
+  this.flame = new Path({
+    segments: flameSegments,
+    closed: true,
+    fillColor: '#FCE589' });
+
+  this.ship = new Path({
+    segments: segments,
+    closed: true,
+    fillColor: '#FF7885' });
+
+  this.group = new Group({
+    children: [this.flame, this.ship],
+    position: view.center });
+
+};
+
+Triangle.prototype.update = function () {
+  this.flame.segments[0].point.x = random(this.flame.segments[1].point.x, this.flame.segments[2].point.x);
+
+  var dist = mousePos.subtract(paper.view.center).length;
+  var angle = mousePos.subtract(paper.view.center).angle;
+  var spread = map(dist, 0, D / 2, 10, 30);
+
+  this.flame.segments[0].point = paper.view.center.subtract(new Point({
+    length: map(dist, 0, D / 2, 2 * this.flameSize / 3, this.flameSize),
+    angle: random(angle - spread, angle + spread) }));
+
+};
+
+Triangle.prototype.rotate = function () {
+  var angle = paper.view.center.subtract(mousePos).angle - paper.view.center.subtract(this.ship.segments[0].point).angle;
+
+  this.group.rotate(angle, paper.view.center);
+};
+
+
+
+// ---------------------------------------------------
+//  Stars (from paperjs.org examples section)
+// ---------------------------------------------------
+window.onmousemove = function (event) {
+  mousePos.x = event.x;
+  mousePos.y = event.y;
+  triangle.rotate();
+};
+
+var buildStars = function () {
+  // Create a symbol, which we will use to place instances of later:
+  var path = new Path.Circle({
+    center: [0, 0],
+    radius: 5,
+    fillColor: 'white',
+    strokeColor: 'white' });
+
+
+  var symbol = new paper.SymbolDefinition(path);
+
+  // Place the instances of the symbol:
+  for (var i = 0; i < count; i++) {if (window.CP.shouldStopExecution(0)) break;
+    // The center position is a random point in the view:
+    var center = Point.random().multiply(paper.view.size);
+    var placed = symbol.place(center);
+    placed.scale(i / count + 0.01);
+    placed.data = {
+      vector: new Point({
+        angle: Math.random() * 360,
+        length: i / count * Math.random() / 5 }) };
+
+
+  }window.CP.exitedLoop(0);
+
+  var vector = new Point({
+    angle: 45,
+    length: 0 });
+
+};
+
+var keepInView = function (item) {
+  var position = item.position;
+  var viewBounds = paper.view.bounds;
+  if (position.isInside(viewBounds))
+  return;
+  var itemBounds = item.bounds;
+  if (position.x > viewBounds.width + 5) {
+    position.x = -item.bounds.width;
+  }
+
+  if (position.x < -itemBounds.width - 5) {
+    position.x = viewBounds.width;
+  }
+
+  if (position.y > viewBounds.height + 5) {
+    position.y = -itemBounds.height;
+  }
+
+  if (position.y < -itemBounds.height - 5) {
+    position.y = viewBounds.height;
+  }
+};
+
+var moveStars = function (vector) {
+  // Run through the active layer's children list and change
+  // the position of the placed symbols:
+  var layer = project.activeLayer;
+  for (var i = 1; i < count + 1; i++) {if (window.CP.shouldStopExecution(1)) break;
+    var item = layer.children[i];
+    var size = item.bounds.size;
+    var length = vector.length / 10 * size.width / 10;
+    item.position = item.position.add(vector.normalize(length).add(item.data.vector));
+    keepInView(item);
+  }window.CP.exitedLoop(1);
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
