@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m4xds67qezyrr2d1449z0f5d/b46cf4d5df4d41e6a1ab/"><!-- Source and license: /runtime/bulk-01m4xds67qezyrr2d1449z0f5d/b46cf4d5df4d41e6a1ab/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Pixel Repulsion </title>
+
+    <link rel="canonical" href="https://codepen.io/mendieta/pen/PowaQEm">
+  
+  
+
+  
+  
+<style>
+canvas,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background-color: black;
+  overflow: hidden;
+}
+
+img {
+  visibility: hidden;
+  display: none;
+}
+
+footer {
+  color: white;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  padding: 15px;
+  font-family: "Helvetica", "Roboto", "Sans";
+}
+
+footer a {
+  color: white;
+  font-family: "Helvetica", "Roboto", "Sans";
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <canvas></canvas>
+<img src="/runtime/bulk-01m4xds67qezyrr2d1449z0f5d/b46cf4d5df4d41e6a1ab/__sample_visual_images__/07d1f64f682b847d2e8d.svg" alt="" crossorigin="anonymous">
+<footer>
+  자체제작 CC0 풍경 샘플 · 원본사진 참고: <a href="https://unsplash.com/photos/01duuef6tAM">Ruiming Zhang</a>
+</footer>
+  <script src="/runtime/bulk-01m4xds67qezyrr2d1449z0f5d/b46cf4d5df4d41e6a1ab/__local_visual_dependencies__/stats-js-0.17.0-08e7a83306.js"></script>
+<script src="/runtime/bulk-01m4xds67qezyrr2d1449z0f5d/b46cf4d5df4d41e6a1ab/__local_visual_dependencies__/dat-gui-0.7.3-2ae2999b0e.js"></script>
+
+    <script id="rendered-js">
+const canvas = document.querySelector("canvas");
+const context = canvas.getContext("2d");
+const img = document.querySelector("img");
+
+let built = false;
+let pixels = [];
+const config = {
+  strength: 2000,
+  easeFactor: 0.1,
+  glow: true,
+  stats: false,
+  pxSize: 15 };
+
+const mousePosition = { x: 0, y: 0 };
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  buildPixelData();
+}
+
+function draw() {
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  stats.begin();
+  if (!built) {
+    this.buildPixelData();
+  }
+
+  for (let i = 0; i < pixels.length; i++) {
+    const pixel = pixels[i];
+    const deltaX = pixel.x - mousePosition.x;
+    const deltaY = pixel.y - mousePosition.y;
+    const angle = Math.atan2(deltaY, deltaX);
+    let distance =
+    config.strength / Math.max(1,Math.sqrt(deltaX * deltaX + deltaY * deltaY));
+
+    if (config.glow) {
+      pixel.r += distance;
+      pixel.g += distance;
+      pixel.b += distance;
+      pixel.r += (pixel.or - pixel.r) * config.easeFactor;
+      pixel.g += (pixel.og - pixel.g) * config.easeFactor;
+      pixel.b += (pixel.ob - pixel.b) * config.easeFactor;
+      context.fillStyle = `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`;
+    } else {
+      context.fillStyle = `rgb(${pixel.or}, ${pixel.og}, ${pixel.ob})`;
+    }
+
+    pixel.x += Math.cos(angle) * distance;
+    pixel.y += Math.sin(angle) * distance;
+    pixel.x += (pixel.ox - pixel.x) * config.easeFactor;
+    pixel.y += (pixel.oy - pixel.y) * config.easeFactor;
+
+    context.beginPath();
+    context.arc(pixel.x, pixel.y, pixel.size / 2, 0, Math.PI * 2);
+    context.fill();
+  }
+  stats.end();
+  window.requestAnimationFrame(draw);
+}
+
+function getPixels() {
+  const data = context.getImageData(0, 0, img.width, img.height);
+  const pxs = [];
+  for (let x = 0; x < data.width; x += config.pxSize) {
+    for (let y = 0; y < data.height; y += config.pxSize) {
+      let index = x * 4 + y * 4 * img.width;
+      let alpha = data.data[index + 3];
+      if (alpha > 0) {
+        pxs.push({
+          x: canvas.width / 2 - img.width / 2 + x,
+          y: canvas.height / 2 - img.height / 2 + y,
+          ox: canvas.width / 2 - img.width / 2 + x,
+          oy: canvas.height / 2 - img.height / 2 + y,
+          size: config.pxSize,
+          oSize: config.pxSize,
+          r: data.data[index],
+          g: data.data[index + 1],
+          b: data.data[index + 2],
+          or: data.data[index],
+          og: data.data[index + 1],
+          ob: data.data[index + 2],
+          rgb:
+          "rgb(" +
+          data.data[index] +
+          "," +
+          data.data[index + 1] +
+          "," +
+          data.data[index + 2] +
+          ")" });
+
+      }
+    }
+  }
+  return pxs;
+}
+
+function buildPixelData() {
+  if (img.width === 0 || img.height === 0) {
+    return;
+  }
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  const fit = Math.min(1,canvas.width*.8/img.naturalWidth,canvas.height*.75/img.naturalHeight);
+  img.width = Math.max(1,Math.round(img.naturalWidth*fit));
+  img.height = Math.max(1,Math.round(img.naturalHeight*fit));
+  context.drawImage(img, 0, 0,img.width,img.height);
+  pixels = [];
+  pixels = getPixels();
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  if (pixels.length > 0) {
+    built = true;
+  }
+}
+
+function buildGUI() {
+  const gui = new dat.GUI({ closed: true });
+  gui.closed = true;
+  gui.add(config, "strength", 0, 7000);
+  gui.add(config, "easeFactor", 0.05, 0.2);
+  gui.add(config, "glow");
+  const sizeController = gui.add(config, "pxSize", 8, 80, 1);
+  const statsController = gui.add(config, "stats");
+  sizeController.onFinishChange(() => {
+    buildPixelData();
+  });
+  statsController.onChange(value => {
+    if (value) {
+      document.body.appendChild(stats.dom);
+    } else {
+      stats.dom.parentNode.removeChild(stats.dom);
+    }
+  });
+}
+
+function onMouseMove(event) {
+  mousePosition.x = event.clientX;
+  mousePosition.y = event.clientY;
+}
+
+function touchMoveHandler(event) {
+  mousePosition.x = event.touches[0].clientX;
+  mousePosition.y = event.touches[0].clientY;
+}
+
+const stats = new Stats();
+stats.showPanel(0);
+
+window.addEventListener("DOMContentLoaded", event => {
+  buildGUI();
+  resize();
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("touchmove", touchMoveHandler);
+  window.addEventListener("resize", resize);
+  window.requestAnimationFrame(draw);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -10,7 +10,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { chromium } from '@playwright/test'
-import { PNG } from 'pngjs'
+import { captureRuntimeSurface } from './runtime-surface-capture.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { verifiedAuthoredFeatureRuns } from './authored-feature-proof.mjs'
 import {
@@ -93,8 +93,9 @@ try {
         files: item.hashes,
         clockMode: 'real-clock',
         surfaceWaitMs: 2500,
+        maximumAdditionalSurfaceWaitMs: 1400,
         entryDocument: item.entryDocument ?? 'index',
-        validator: 'reconstruction-feature-probe-real-clock-v4',
+        validator: 'reconstruction-feature-probe-real-clock-v5',
         reconstruction: item.reconstruction,
         referenceComparison: 'not-verified',
         runtime: 'failed',
@@ -169,6 +170,11 @@ try {
             await scope.locator('body').evaluate(() => document.fonts.ready.then(() => true))
             // Source intros may intentionally start after 1.2 seconds; observe after entry.
             await page.waitForTimeout(2500)
+            const surface = await captureRuntimeSurface(
+              () => page.locator('iframe').screenshot(),
+              (ms) => page.waitForTimeout(ms),
+            )
+            const { bytes, foreground } = surface
             const content = await scope.locator('body').evaluate((body) => ({
               children: body.children.length,
               text: body.innerText,
@@ -186,18 +192,6 @@ try {
                 viewport,
                 current,
               )
-            }
-            const bytes = await page.locator('iframe').screenshot()
-            const png = PNG.sync.read(bytes)
-            let foreground = 0
-            for (let i = 0; i < png.data.length && foreground < 32; i += 4) {
-              if (
-                Math.abs(png.data[i] - png.data[0]) +
-                  Math.abs(png.data[i + 1] - png.data[1]) +
-                  Math.abs(png.data[i + 2] - png.data[2]) >
-                24
-              )
-                foreground++
             }
             if (
               errors.length ||
@@ -223,6 +217,7 @@ try {
               localContent: content,
               contentRendered: true,
               foregroundPixelsAtLeast: foreground,
+              surfaceCaptures: surface.captures,
               activityObserved: true,
               activityBasis: 'same-artifact-two-independent-feature-runs',
               featureRuns,
@@ -287,6 +282,7 @@ console.log(
         'reconstruction-feature-probe-real-clock-v2',
         'reconstruction-feature-probe-real-clock-v3',
         'reconstruction-feature-probe-real-clock-v4',
+        'reconstruction-feature-probe-real-clock-v5',
       ].includes(row.validator) && row.reconstructionPassed,
   ).length,
 )

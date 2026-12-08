@@ -43,6 +43,7 @@ describe('재구성 예제의 독립 실행 검증', () => {
         'reconstruction-feature-probe-real-clock-v2',
         'reconstruction-feature-probe-real-clock-v3',
         'reconstruction-feature-probe-real-clock-v4',
+        'reconstruction-feature-probe-real-clock-v5',
       ]).toContain(proof.validator)
       expect(proof.referenceComparison).toBe('not-verified')
       expect(proof.visual).toBe('not-applicable')
@@ -61,12 +62,20 @@ describe('재구성 예제의 독립 실행 검증', () => {
         expect(view.localErrors).toEqual([])
         expect(view.blockedCodepen).toEqual([])
         expect(view.activityObserved).toBe(true)
+        if (proof.validator === 'reconstruction-feature-probe-real-clock-v5') {
+          expect(proof.maximumAdditionalSurfaceWaitMs).toBe(1400)
+          expect(view.surfaceCaptures.length).toBeGreaterThan(0)
+          expect(view.surfaceCaptures.length).toBeLessThanOrEqual(5)
+          expect(view.surfaceCaptures.at(-1).foregroundPixelsAtLeast).toBeGreaterThanOrEqual(32)
+          expect(view.surfaceCaptures.at(-1).captureSha256).toBe(view.captureSha256.local)
+        }
         if (
           [
             'authored-feature-probe-real-clock-v1',
             'reconstruction-feature-probe-real-clock-v2',
             'reconstruction-feature-probe-real-clock-v3',
             'reconstruction-feature-probe-real-clock-v4',
+            'reconstruction-feature-probe-real-clock-v5',
           ].includes(proof.validator)
         ) {
           expect(proof.clockMode).toBe('real-clock')
@@ -99,12 +108,7 @@ describe('재구성 예제의 독립 실행 검증', () => {
         expect(createHash('sha256').update(bytes).digest('hex'), slug + file.path).toBe(file.sha256)
       }
       if (record.reconstruction.kind === 'authored') {
-        const behavior = JSON.parse(
-          readFileSync(
-            path.resolve('../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
-            'utf8',
-          ),
-        )
+        const behavior = semantic
         expect(behavior.complete).toBe(true)
         for (const width of [1280, 390])
           expect(

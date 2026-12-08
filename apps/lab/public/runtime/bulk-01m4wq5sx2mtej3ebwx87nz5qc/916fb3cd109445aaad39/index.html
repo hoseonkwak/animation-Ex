@@ -1,0 +1,1805 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4wq5sx2mtej3ebwx87nz5qc/916fb3cd109445aaad39/"><!-- Source and license: /runtime/bulk-01m4wq5sx2mtej3ebwx87nz5qc/916fb3cd109445aaad39/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();(()=>{for(const name of ['localStorage','sessionStorage']){try{void globalThis[name].length;continue}catch{}const values=new Map();const storage={get length(){return values.size},key(index){return [...values.keys()][index]??null},getItem(key){return values.get(String(key))??null},setItem(key,value){key=String(key);value=String(value);if(value.length>1048576||(!values.has(key)&&values.size>=128))throw new DOMException('Preview storage limit','QuotaExceededError');values.set(key,value)},removeItem(key){values.delete(String(key))},clear(){values.clear()}};Object.defineProperty(globalThis,name,{value:storage,configurable:true})}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Weather App, built with jQuery and Yahoo Weather API (4 color schemes) ⭐</title>
+
+    <link rel="canonical" href="https://codepen.io/tns301/pen/yXLWjQ">
+  
+ 
+
+ 
+
+<meta name="viewport" content="width=device-width, initial-scale=0.95">
+  
+
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #fbfbfb;
+  -webkit-font-smoothing: subpixel-antialiased;
+  transition: background 0.75s;
+}
+body.green {
+  background: #6cd089;
+}
+body.green #copyright,
+body.green #forget {
+  color: #fff;
+}
+body.green #copyright a,
+body.green #forget a {
+  color: #fff;
+}
+body.purple {
+  background: #b557b7;
+}
+body.purple #copyright,
+body.purple #forget {
+  color: #fff;
+}
+body.purple #copyright a,
+body.purple #forget a {
+  color: #fff;
+}
+body.blue {
+  background: #6eadfd;
+}
+body.blue #copyright,
+body.blue #forget {
+  color: #fff;
+}
+body.blue #copyright a,
+body.blue #forget a {
+  color: #fff;
+}
+body.turqoise {
+  background: #31cec2;
+}
+body.turqoise #copyright,
+body.turqoise #forget {
+  color: #fff;
+}
+body.turqoise #copyright a,
+body.turqoise #forget a {
+  color: #fff;
+}
+.wrapper {
+  width: 100%;
+  min-height: 840px;
+}
+.wrapper .align {
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 40px 0;
+}
+.wrapper .app {
+  position: relative;
+  -webkit-transform: translate3d(0, 0, 0);
+  -webkit-perspective: 1000;
+  width: 394px;
+  min-height: 716px;
+  margin: 0 auto;
+  border-radius: 22px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  font-family: sans-serif;
+  overflow: hidden;
+}
+.wrapper .app #main {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #444;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+  -webkit-mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAA5JREFUeNpiYGBgAAgwAAAEAAGbA+oJAAAAAElFTkSuQmCC);
+  /*
+			#info-msg.show + #settings.show{
+				filter:blur(2px);
+			}
+			*/
+}
+.wrapper .app #main #introscreen {
+  visibility: visible;
+  opacity: 1;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+  transition: 1s;
+  -webkit-backface-visibility: hidden;
+  text-align: center;
+}
+.wrapper .app #main #introscreen img {
+  height: 300px;
+  color: #f5c34f;
+  transition: 1s;
+}
+.wrapper .app #main #introscreen.sunloading img {
+  transform: rotate(90deg) scale(5, 5);
+}
+.wrapper .app #main #introscreen.animfin {
+  visibility: hidden;
+  opacity: 0;
+}
+.wrapper .app #main #btn-right {
+  position: absolute;
+  width: 26px;
+  height: 22px;
+  text-align: center;
+  text-decoration: none;
+  z-index: 5;
+  color: #fff;
+}
+.wrapper .app #main #btn-right span {
+  display: block;
+  position: absolute;
+  opacity: 1;
+  background: #fff;
+  transition: 0.5s;
+}
+.wrapper .app #main #btn-right {
+  top: 16px;
+  right: 5px;
+  margin-right: 15px;
+}
+.wrapper .app #main #btn-right:hover {
+  cursor: pointer;
+}
+.wrapper .app #main #btn-right span:nth-child(n + 1):nth-child(-n + 4) {
+  width: 100%;
+  height: 3px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+}
+.wrapper .app #main #btn-right span:nth-child(1) {
+  top: 0px;
+}
+.wrapper .app #main #btn-right span:nth-child(n + 2):nth-child(-n + 3) {
+  top: 8px;
+}
+.wrapper .app #main #btn-right span:nth-child(4) {
+  top: 16px;
+}
+.wrapper .app #main #btn-right.open span {
+  background: #444;
+}
+.wrapper .app #main #btn-right.open span:nth-child(1),
+.wrapper .app #main #btn-right.open span:nth-child(4) {
+  top: 8px;
+  width: 0;
+}
+.wrapper .app #main #btn-right.open span:nth-child(2) {
+  transform: rotate(45deg);
+}
+.wrapper .app #main #btn-right.open span:nth-child(3) {
+  transform: rotate(-45deg);
+}
+.wrapper .app #main #info-msg {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 9000;
+  transition: 0.5s;
+  -webkit-backface-visibility: hidden;
+}
+.wrapper .app #main #info-msg.show {
+  opacity: 1;
+  visibility: visible;
+}
+.wrapper .app #main #info-msg .msg-box {
+  position: absolute;
+  width: 80%;
+  min-height: 150px;
+  left: 0;
+  right: 0;
+  transform: scale(0);
+  opacity: 0;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.97) 0%, rgba(245, 245, 245, 0.97) 100%);
+  text-align: center;
+  transition: 0.5s;
+}
+.wrapper .app #main #info-msg .msg-box .loader {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin: -5px auto;
+  color: #444;
+  font-size: 10px;
+  border-radius: 50%;
+  text-indent: -9999em;
+  animation: load1 1s infinite linear;
+  transform: translateZ(0);
+}
+.wrapper .app #main #info-msg .msg-box.hide {
+  opacity: 0;
+}
+@keyframes load1 {
+  0%,
+  100% {
+    box-shadow: 0 -3em 0 0.2em, 2em -2em 0 0em, 3em 0 0 -1em, 2em 2em 0 -1em, 0 3em 0 -1em, -2em 2em 0 -1em, -3em 0 0 -1em, -2em -2em 0 0;
+  }
+  12.5% {
+    box-shadow: 0 -3em 0 0, 2em -2em 0 0.2em, 3em 0 0 0, 2em 2em 0 -1em, 0 3em 0 -1em, -2em 2em 0 -1em, -3em 0 0 -1em, -2em -2em 0 -1em;
+  }
+  25% {
+    box-shadow: 0 -3em 0 -0.5em, 2em -2em 0 0, 3em 0 0 0.2em, 2em 2em 0 0, 0 3em 0 -1em, -2em 2em 0 -1em, -3em 0 0 -1em, -2em -2em 0 -1em;
+  }
+  37.5% {
+    box-shadow: 0 -3em 0 -1em, 2em -2em 0 -1em, 3em 0em 0 0, 2em 2em 0 0.2em, 0 3em 0 0em, -2em 2em 0 -1em, -3em 0em 0 -1em, -2em -2em 0 -1em;
+  }
+  50% {
+    box-shadow: 0 -3em 0 -1em, 2em -2em 0 -1em, 3em 0 0 -1em, 2em 2em 0 0em, 0 3em 0 0.2em, -2em 2em 0 0, -3em 0em 0 -1em, -2em -2em 0 -1em;
+  }
+  62.5% {
+    box-shadow: 0 -3em 0 -1em, 2em -2em 0 -1em, 3em 0 0 -1em, 2em 2em 0 -1em, 0 3em 0 0, -2em 2em 0 0.2em, -3em 0 0 0, -2em -2em 0 -1em;
+  }
+  75% {
+    box-shadow: 0em -3em 0 -1em, 2em -2em 0 -1em, 3em 0em 0 -1em, 2em 2em 0 -1em, 0 3em 0 -1em, -2em 2em 0 0, -3em 0em 0 0.2em, -2em -2em 0 0;
+  }
+  87.5% {
+    box-shadow: 0em -3em 0 0, 2em -2em 0 -1em, 3em 0 0 -1em, 2em 2em 0 -1em, 0 3em 0 -1em, -2em 2em 0 0, -3em 0em 0 0, -2em -2em 0 0.2em;
+  }
+}
+.wrapper .app #main #info-msg .msg-box.open {
+  opacity: 1;
+  transform: scale(1);
+  animation: open 0.5s;
+}
+@keyframes open {
+  0% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  60% {
+    transform: scale(0.9);
+  }
+  80% {
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.wrapper .app #main #info-msg .msg-box h1 {
+  color: #444;
+  font-size: 18px;
+  width: 92%;
+  height: auto;
+  line-height: 23px;
+  margin: 20px auto 0 auto;
+}
+.wrapper .app #main #info-msg .msg-box p {
+  color: #444;
+  font-size: 14px;
+  width: 87%;
+  min-height: 30px;
+  line-height: 30px;
+  margin: 13px auto 10px auto;
+  transition: 0.25s;
+}
+.wrapper .app #main #info-msg .msg-box p.load {
+  margin-top: 40px;
+}
+.wrapper .app #main #info-msg .msg-box p.show {
+  opacity: 1;
+}
+.wrapper .app #main #info-msg .msg-box p.hide {
+  opacity: 0;
+}
+.wrapper .app #main #info-msg .msg-box #ok-btn {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: bold;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border-top: solid 1px rgba(0, 0, 0, 0.15);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+.wrapper .app #main #info-msg .msg-box #ok-btn:hover {
+  background: #f9f9f9;
+}
+.wrapper .app #main #info-msg .msg-box #ok-btn:active {
+  background: #eaeaea;
+  line-height: 42px;
+}
+.wrapper .app #main #settings {
+  position: absolute;
+  width: 394px;
+  height: 100%;
+  top: 0;
+  right: 0;
+  background: #f2f2f2;
+  z-index: 3;
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.01);
+  border-radius: 20px;
+  -webkit-transform: translate3d(0, 0, 0);
+  transition: 0.6s;
+  transform: translateX(394px);
+}
+.wrapper .app #main #settings.show {
+  transform: translateX(0px);
+}
+.wrapper .app #main #settings.show #settings-info {
+  color: #444;
+  background: #f9f9f9;
+}
+.wrapper .app #main #settings #settings-info {
+  height: 52px;
+  line-height: 52px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+  background: #f9f9f9;
+  border-top-left-radius: 20px;
+  text-align: left;
+  text-indent: 10px;
+  font-size: 24px;
+  color: #f2f2f2;
+  letter-spacing: -1px;
+  transition: 0.65s ease-out;
+}
+.wrapper .app #main #settings ul {
+  width: 90%;
+  height: auto;
+  margin: 10px auto 0 auto;
+}
+.wrapper .app #main #settings ul li {
+  width: 100%;
+  height: auto;
+  margin: 10px auto;
+  list-style: none;
+  transition: 0.4s;
+  transform: translateX(75px);
+}
+.wrapper .app #main #settings ul li .text {
+  width: 100%;
+  min-height: 40px;
+  line-height: 40px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #444;
+  text-indent: 12px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.wrapper .app #main #settings ul li .text .row {
+  width: 100%;
+}
+.wrapper .app #main #settings ul li .text .row span {
+  display: inline-block;
+  width: 20%;
+  height: 50px;
+  margin-left: 4px;
+  margin-right: 5px;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: 0.2s;
+}
+.wrapper .app #main #settings ul li .text .row span.green {
+  background: linear-gradient(135deg, #bcec68 -20%, #0eb9a4 120%);
+}
+.wrapper .app #main #settings ul li .text .row span.blue {
+  background: linear-gradient(135deg, #80ecf7 -20%, #706aff 120%);
+}
+.wrapper .app #main #settings ul li .text .row span.turqoise {
+  background: linear-gradient(135deg, #5de2ff -20%, #08bb8a 120%);
+}
+.wrapper .app #main #settings ul li .text .row span.purple {
+  background: linear-gradient(135deg, #f572c1 -20%, #6a37ab 120%);
+}
+.wrapper .app #main #settings ul li .text .row span.green.current,
+.wrapper .app #main #settings ul li .text .row span.blue.current,
+.wrapper .app #main #settings ul li .text .row span.turqoise.current,
+.wrapper .app #main #settings ul li .text .row span.purple.current {
+  transform: scale(1);
+}
+.wrapper .app #main #settings ul li .text .row span.green.current::before,
+.wrapper .app #main #settings ul li .text .row span.blue.current::before,
+.wrapper .app #main #settings ul li .text .row span.turqoise.current::before,
+.wrapper .app #main #settings ul li .text .row span.purple.current::before {
+  content: "\f00c";
+  position: absolute;
+  text-align: center;
+  color: #fff;
+  text-shadow: none;
+  font-size: 25px;
+  font-family: 'FontAwesome';
+  top: 5px;
+  left: 12px;
+}
+.wrapper .app #main #settings ul li .text .row span:hover {
+  transform: scale(0.9);
+}
+.wrapper .app #main #settings ul li .sub-info {
+  width: 90%;
+  height: 20px;
+  line-height: 20px;
+  margin: 2px auto -8px auto;
+  color: #727272;
+  font-size: 12px;
+  transition: 0.4s;
+}
+.wrapper .app #main #settings ul li.slideAnimation {
+  transform: translateX(0px);
+}
+.wrapper .app #main #settings ul li .switch {
+  position: absolute;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+  right: 7px;
+  top: 6px;
+  text-shadow: none;
+}
+.wrapper .app #main #settings ul li .switch input {
+  display: none;
+}
+.wrapper .app #main #settings ul li .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ececec;
+  transition: background 0.25s;
+  border-radius: 34px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+.wrapper .app #main #settings ul li .slider span {
+  transform: translate(-6px, -6px);
+}
+.wrapper .app #main #settings ul li .slider .left,
+.wrapper .app #main #settings ul li .slider .right {
+  position: absolute;
+  width: 26px;
+  height: 28px;
+  top: 0px;
+  font-size: 18px;
+  z-index: 1;
+  text-align: center;
+  color: #727272;
+  transition: 0s;
+}
+.wrapper .app #main #settings ul li .slider .left {
+  left: 0px;
+}
+.wrapper .app #main #settings ul li .slider .left i {
+  position: relative;
+  top: 4px;
+  left: 1px;
+  font-size: 17px;
+}
+.wrapper .app #main #settings ul li .slider .left i.c {
+  position: relative;
+  top: 5px;
+  left: 0px;
+  font-size: 18px;
+  font-style: normal;
+}
+.wrapper .app #main #settings ul li .slider .right {
+  right: 0px;
+}
+.wrapper .app #main #settings ul li .slider .right i {
+  position: relative;
+  top: 4px;
+  right: 1px;
+  font-size: 17px;
+}
+.wrapper .app #main #settings ul li .slider .right i.f {
+  position: relative;
+  top: 5px;
+  right: 3px;
+  font-size: 18px;
+  font-style: normal;
+}
+.wrapper .app #main #settings ul li .slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 2px;
+  bottom: 2px;
+  background: #fff;
+  transition: 0.2s ease-out;
+  border-radius: 50%;
+  box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+.wrapper .app #main #settings ul li input:checked + .slider:before {
+  transition: 0.2s ease-out;
+  transform: translateX(24px);
+}
+.wrapper .app #main #settings ul li input:checked + .slider p {
+  color: #fff;
+}
+.wrapper .app #main #settings ul li input:not(:checked) + .slider {
+  background: #ececec;
+}
+.wrapper .app #main #settings .search-container {
+  position: relative;
+  width: 90%;
+  height: 50px;
+  margin: 30px auto 0 auto;
+  transition: 0.4s;
+  transform: translateX(75px);
+}
+.wrapper .app #main #settings .search-container.slideAnimation {
+  transform: translateX(0px);
+}
+.wrapper .app #main #settings .search-container #search {
+  position: relative;
+  width: 60%;
+  height: 35px;
+  margin: 0 auto;
+  float: left;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.05);
+  border: none;
+  border-radius: 15px;
+  background: #fff;
+  color: #444;
+  font-weight: bold;
+  text-indent: 30px;
+}
+.wrapper .app #main #settings .search-container #search:focus {
+  outline: none;
+}
+.wrapper .app #main #settings .search-container #search::-webkit-input-placeholder {
+  color: #444;
+  opacity: 1;
+  -webkit-transition: 0.4s;
+}
+.wrapper .app #main #settings .search-container #search:focus::-webkit-input-placeholder {
+  text-indent: 100%;
+  opacity: 0;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+.wrapper .app #main #settings .search-container #search::-moz-placeholder {
+  color: #444;
+  opacity: 1;
+  -moz-transition: 0.4s;
+}
+.wrapper .app #main #settings .search-container #search:focus::-moz-placeholder {
+  text-indent: 100%;
+  opacity: 0;
+  -moz-transition: 0.4s;
+}
+.wrapper .app #main #settings .search-container #search:-ms-input-placeholder {
+  color: #444;
+  opacity: 1;
+}
+.wrapper .app #main #settings .search-container #search:focus:-ms-input-placeholder {
+  text-indent: 100%;
+  opacity: 0;
+  -ms-transition: 0.4s;
+  transition: 0.4s;
+}
+.wrapper .app #main #settings .search-container i {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  font-size: 17px;
+  left: 10px;
+  top: 8px;
+  color: #444;
+}
+.wrapper .app #main #settings #update-button,
+.wrapper .app #main #settings #save-button {
+  position: relative;
+  width: 35%;
+  height: 35px;
+  float: right;
+  border: none;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: bold;
+  font-family: sans-serif;
+  color: #fff;
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
+  outline: none;
+  cursor: pointer;
+}
+.wrapper .app #main #settings #save-button {
+  position: absolute;
+  float: none;
+  margin: 0 auto;
+  bottom: 25px;
+  right: 0;
+  left: 0;
+}
+.wrapper .app #main #settings #update-button:hover,
+.wrapper .app #main #settings #save-button:hover {
+  opacity: 0.9;
+}
+.wrapper .app #main #settings #update-button:active,
+.wrapper .app #main #settings #save-button:active {
+  opacity: 1;
+  box-shadow: inset 0 1px 7px rgba(0, 0, 0, 0.25);
+  line-height: 37px;
+}
+.wrapper .app #main #settings.show + #central {
+  transform: scale(0.87) translateX(25px);
+}
+.wrapper .app #main #central {
+  position: absolute;
+  width: 394px;
+  height: 100%;
+  top: 0;
+  right: 0;
+  border-radius: 20px;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.25);
+  transition: 0.6s;
+}
+.wrapper .app #main #central #top-menu-info {
+  position: absolute;
+  width: 100%;
+  height: 62px;
+  top: 0;
+  margin-top: 1px;
+}
+.wrapper .app #main #central #top-menu-info #location {
+  font-size: 27px;
+  text-align: center;
+  line-height: 50px;
+  color: #fff;
+  letter-spacing: -1px;
+}
+.wrapper .app #main #central #top-menu-info #location i {
+  font-size: 22px;
+  transform: translateY(-2px);
+}
+.wrapper .app #main #central #top-menu-info #date {
+  position: relative;
+  top: -8px;
+  left: 3px;
+  font-size: 13px;
+  text-align: center;
+  text-shadow: none;
+  color: #fff;
+}
+.wrapper .app #main #central #temp-div {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  -webkit-transform: translateY(-50%);
+  -webkit-perspective: 1000;
+  transition: 0.75s ease-in-out;
+}
+.wrapper .app #main #central #temp-div #icon-temp {
+  margin: 0 auto;
+  width: 100%;
+  text-align: Center;
+  font-size: 45px;
+  color: #fff;
+}
+.wrapper .app #main #central #temp-div #icon-temp i {
+  position: relative;
+  top: 8px;
+}
+.wrapper .app #main #central #temp-div #icon-temp p {
+  display: inline-block;
+  font-size: 28px;
+  max-width: 210px;
+  line-height: 60px;
+}
+.wrapper .app #main #central #temp-div #current-temp-big {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  color: #fff;
+}
+.wrapper .app #main #central #temp-div #current-temp-big #ctb {
+  font-size: 100px;
+  font-weight: bold;
+}
+.wrapper .app #main #central #temp-div #current-temp-big #ctbicon {
+  position: relative;
+  top: -40px;
+  left: -5px;
+  font-weight: 100;
+  font-size: 40px;
+  vertical-align: unset;
+}
+.wrapper .app #main #central #temp-div.weather-menu-show {
+  transform: translate(-80px, -320px) scale(0.75);
+}
+.wrapper .app #main #central #weather-menu {
+  position: absolute;
+  width: 394px;
+  height: auto;
+  bottom: 0;
+  right: 0;
+  color: #fff;
+  transition: all 0.75s ease-in-out;
+  transform: translateY(100%);
+  -webkit-backface-visibility: hidden;
+}
+.wrapper .app #main #central #weather-menu.show {
+  transform: translateY(0%);
+}
+.wrapper .app #main #central #weather-menu.show #weather-menu-btn {
+  transform: rotate(180deg);
+}
+.wrapper .app #main #central #weather-menu.show ul {
+  opacity: 1;
+}
+.wrapper .app #main #central #weather-menu.settings {
+  background: #444;
+  color: #444;
+}
+.wrapper .app #main #central #weather-menu p {
+  width: 100%;
+  height: 40px;
+  text-align: center;
+  font-size: 26px;
+  line-height: 40px;
+  font-weight: 100;
+}
+.wrapper .app #main #central #weather-menu ul {
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  list-style: none;
+  text-align: center;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 0.75s;
+}
+.wrapper .app #main #central #weather-menu ul li {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  min-height: 122px;
+  margin: 0px auto;
+  color: #fff;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.15);
+}
+.wrapper .app #main #central #weather-menu ul li.aswshow {
+  display: block;
+}
+.wrapper .app #main #central #weather-menu ul li.aswhidden {
+  display: none;
+}
+.wrapper .app #main #central #weather-menu ul li .day_left {
+  left: 0px;
+}
+.wrapper .app #main #central #weather-menu ul li .day_right {
+  right: 0px;
+}
+.wrapper .app #main #central #weather-menu ul li .day_left,
+.wrapper .app #main #central #weather-menu ul li .day_right {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  top: 45px;
+  transition: 0.3s;
+  z-index: 100;
+}
+.wrapper .app #main #central #weather-menu ul li .day_left i,
+.wrapper .app #main #central #weather-menu ul li .day_right i {
+  position: relative;
+  top: 7px;
+  font-size: 30px;
+}
+.wrapper .app #main #central #weather-menu ul li .day_left:hover,
+.wrapper .app #main #central #weather-menu ul li .day_right:hover {
+  cursor: pointer;
+  text-shadow: 0 0 20px #ffffff;
+}
+.wrapper .app #main #central #weather-menu ul li .col-1,
+.wrapper .app #main #central #weather-menu ul li .col-2,
+.wrapper .app #main #central #weather-menu ul li .col-3 {
+  display: inline-block;
+  width: 116px;
+  height: 72px;
+  margin: 0 auto;
+}
+.wrapper .app #main #central #weather-menu ul li .li_title {
+  padding: 12px 0;
+  font-size: 15px;
+  width: 100%;
+  height: 8px;
+  line-height: 8px;
+  margin-bottom: 5px;
+  font-weight: 400;
+}
+.wrapper .app #main #central #weather-menu ul li #sunrise i,
+.wrapper .app #main #central #weather-menu ul li #sunset i,
+.wrapper .app #main #central #weather-menu ul li #totallight i,
+.wrapper .app #main #central #weather-menu ul li #humidity i,
+.wrapper .app #main #central #weather-menu ul li #pressure i,
+.wrapper .app #main #central #weather-menu ul li #visibility i,
+.wrapper .app #main #central #weather-menu ul li #chill i,
+.wrapper .app #main #central #weather-menu ul li #direction i,
+.wrapper .app #main #central #weather-menu ul li #speed i,
+.wrapper .app #main #central #weather-menu ul li .day10item i {
+  font-size: 26px;
+}
+.wrapper .app #main #central #weather-menu ul li #sunrise span,
+.wrapper .app #main #central #weather-menu ul li #sunset span,
+.wrapper .app #main #central #weather-menu ul li #totallight span,
+.wrapper .app #main #central #weather-menu ul li #humidity span,
+.wrapper .app #main #central #weather-menu ul li #pressure span,
+.wrapper .app #main #central #weather-menu ul li #visibility span,
+.wrapper .app #main #central #weather-menu ul li #chill span,
+.wrapper .app #main #central #weather-menu ul li #direction span,
+.wrapper .app #main #central #weather-menu ul li #speed span,
+.wrapper .app #main #central #weather-menu ul li .day10item span {
+  display: list-item;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.wrapper .app #main #central #weather-menu ul li #sunrise span i,
+.wrapper .app #main #central #weather-menu ul li #sunset span i,
+.wrapper .app #main #central #weather-menu ul li #totallight span i,
+.wrapper .app #main #central #weather-menu ul li #humidity span i,
+.wrapper .app #main #central #weather-menu ul li #pressure span i,
+.wrapper .app #main #central #weather-menu ul li #visibility span i,
+.wrapper .app #main #central #weather-menu ul li #chill span i,
+.wrapper .app #main #central #weather-menu ul li #direction span i,
+.wrapper .app #main #central #weather-menu ul li #speed span i,
+.wrapper .app #main #central #weather-menu ul li .day10item span i {
+  position: relative;
+  top: 3px;
+  font-size: 14px;
+  font-style: normal;
+}
+.wrapper .app #main #central #weather-menu ul li #sunrise span strong,
+.wrapper .app #main #central #weather-menu ul li #sunset span strong,
+.wrapper .app #main #central #weather-menu ul li #totallight span strong,
+.wrapper .app #main #central #weather-menu ul li #humidity span strong,
+.wrapper .app #main #central #weather-menu ul li #pressure span strong,
+.wrapper .app #main #central #weather-menu ul li #visibility span strong,
+.wrapper .app #main #central #weather-menu ul li #chill span strong,
+.wrapper .app #main #central #weather-menu ul li #direction span strong,
+.wrapper .app #main #central #weather-menu ul li #speed span strong,
+.wrapper .app #main #central #weather-menu ul li .day10item span strong {
+  position: relative;
+  top: 3px;
+  font-size: 20px;
+  font-weight: 100;
+}
+.wrapper .app #main #central #weather-menu ul li #hd,
+.wrapper .app #main #central #weather-menu ul li #pd,
+.wrapper .app #main #central #weather-menu ul li #vd,
+.wrapper .app #main #central #weather-menu ul li #srd,
+.wrapper .app #main #central #weather-menu ul li #td,
+.wrapper .app #main #central #weather-menu ul li #ssd,
+.wrapper .app #main #central #weather-menu ul li #cd,
+.wrapper .app #main #central #weather-menu ul li #dd,
+.wrapper .app #main #central #weather-menu ul li #sd {
+  margin-top: 0px;
+}
+.wrapper .app #main #central #weather-menu ul li .li_row {
+  overflow: hidden;
+  width: 1110px;
+  height: 70px;
+  margin-top: 5px;
+  transition: 0.25s;
+  z-index: 80;
+}
+.wrapper .app #main #central #weather-menu ul li #dotmenu {
+  width: 100%;
+  height: 27px;
+  margin: 10px auto 0 auto;
+  z-index: 1000;
+}
+.wrapper .app #main #central #weather-menu ul li #dotmenu span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border-radius: 20px;
+  margin-left: 2px;
+  transition: 0.2s;
+}
+.wrapper .app #main #central #weather-menu ul li #dotmenu span.currentday {
+  transform: scale(1.4);
+}
+.wrapper .app #main #central #weather-menu ul li #dotmenu span:hover {
+  cursor: pointer;
+}
+.wrapper .app #main #central #weather-menu ul li:last-child {
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+}
+.wrapper .app #main #central #weather-menu #weather-menu-btn {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: 40px;
+  height: 40px;
+  font-size: 30px;
+  color: #fff;
+  text-align: center;
+  transition: 0.25s;
+}
+.wrapper .app #main #central #weather-menu #weather-menu-btn:hover {
+  text-shadow: 0 0 10px #ffffff;
+  cursor: pointer;
+}
+.wrapper .app #central.green {
+  background: linear-gradient(135deg, #bcec68 -20%, #0eb9a4 120%);
+}
+.wrapper .app #main.green.poor-Mozilla {
+  background: #f2f2f2;
+}
+.wrapper .app #main.green #settings ul li input:checked + .slider {
+  background: #6cd089;
+}
+.wrapper .app #main.green #settings #update-button,
+.wrapper .app #main.green #settings #save-button {
+  background: linear-gradient(135deg, #bcec68 -20%, #0eb9a4 120%);
+}
+.wrapper .app #main.green #info-msg .msg-box div {
+  color: #6cd089;
+}
+.wrapper .app #main.green > #central {
+  background: linear-gradient(135deg, #bcec68 -20%, #0eb9a4 120%);
+}
+.wrapper .app #central.blue {
+  background: linear-gradient(135deg, #80ecf7 -20%, #706aff 120%);
+}
+.wrapper .app #main.blue.poor-Mozilla {
+  background: #f2f2f2;
+}
+.wrapper .app #main.blue #settings ul li input:checked + .slider {
+  background: #6eadfd;
+}
+.wrapper .app #main.blue #settings #update-button,
+.wrapper .app #main.blue #settings #save-button {
+  background: linear-gradient(135deg, #80ecf7 -20%, #706aff 120%);
+}
+.wrapper .app #main.blue #info-msg .msg-box div {
+  color: #6eadfd;
+}
+.wrapper .app #main.blue > #central {
+  background: linear-gradient(135deg, #80ecf7 -20%, #706aff 120%);
+}
+.wrapper .app #main.purple.poor-Mozilla {
+  background: #f2f2f2;
+}
+.wrapper .app #main.purple #settings ul li input:checked + .slider {
+  background: #b557b7;
+}
+.wrapper .app #main.purple #settings #update-button,
+.wrapper .app #main.purple #settings #save-button {
+  background: linear-gradient(135deg, #f572c1 -20%, #6a37ab 120%);
+}
+.wrapper .app #main.purple #info-msg .msg-box div {
+  color: #b557b7;
+}
+.wrapper .app #main.purple > #central {
+  background: linear-gradient(135deg, #f572c1 -20%, #6a37ab 120%);
+}
+.wrapper .app #central.turqoise {
+  background: linear-gradient(135deg, #5de2ff -20%, #08bb8a 120%);
+}
+.wrapper .app #main.turqoise.poor-Mozilla {
+  background: #f2f2f2;
+}
+.wrapper .app #main.turqoise #settings ul li input:checked + .slider {
+  background: #31cec2;
+}
+.wrapper .app #main.turqoise #settings #update-button,
+.wrapper .app #main.turqoise #settings #save-button {
+  background: linear-gradient(135deg, #5de2ff -20%, #08bb8a 120%);
+}
+.wrapper .app #main.turqoise #info-msg .msg-box div {
+  color: #31cec2;
+}
+.wrapper .app #main.turqoise > #central {
+  background: linear-gradient(135deg, #5de2ff -20%, #08bb8a 120%);
+}
+@-moz-document url-prefix() {
+  .wrapper .app #main #settings ul li .slider .left {
+    top: 1px;
+  }
+  .wrapper .app #main #settings ul li .slider .left i {
+    position: relative;
+    top: 2px;
+    left: 1px;
+  }
+  .wrapper .app #main #settings ul li .slider .left i.c {
+    position: relative;
+    top: 3px;
+    left: 1px;
+  }
+  .wrapper .app #main #settings ul li .slider .right i {
+    position: relative;
+    top: 3px;
+    right: 1px;
+  }
+  .wrapper .app #main #settings ul li .slider .right i.f {
+    position: relative;
+    top: 4px;
+    right: 2px;
+  }
+}
+#copyright {
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.12);
+  text-align: center;
+  font-size: 16px;
+  font-family: sans-serif;
+  color: #757575;
+  width: 250px;
+  margin: 30px auto 0 auto;
+}
+#copyright a {
+  text-decoration: none;
+  color: #5a5a5a;
+  transition: all ease-in-out 0.35s;
+}
+#copyright a:hover {
+  color: #8d8d8d;
+}
+#forget {
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.12);
+  font-size: 16px;
+  color: #757575;
+  margin: 10px auto 25px auto;
+  font-family: sans-serif;
+  width: 350px;
+  text-align: center;
+}
+#forget a {
+  text-decoration: none;
+  color: #5a5a5a;
+  transition: all ease-in-out 0.35s;
+}
+#forget a:hover {
+  color: #8d8d8d;
+}
+#forget.hide {
+  transition: all ease-in-out 0.35s;
+  opacity: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">.fa>svg,.wi>svg{width:1em;height:1em;display:inline-block;vertical-align:middle}#motion-weather-status{margin:8px auto 16px;max-width:380px;padding:0 10px;font:12px/1.5 system-ui,sans-serif;color:#fff;text-align:center}#btn-right:focus-visible,#weather-menu-btn:focus-visible{outline:2px solid white;outline-offset:3px}.wrapper .app #main #settings,.wrapper .app #main #central,.wrapper .app #main #central #weather-menu{left:0;right:auto}.wrapper .app #main #btn-right{left:calc(100% - 46px);right:auto;margin-right:0}.wrapper .app #main{overflow:clip}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({"designWidth":430})</script></head>
+
+<body translate="no">
+  
+<div class="wrapper">
+  <div class="align">
+		<p id="forget">Don't forget to change your <strong>City!</strong><br><br> Default city is set to <strong>London</strong></p>
+
+		<div class="app">
+			<div id="main">
+			<!-- Settings Menu -->
+				<div id="introscreen"><img src="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='20' fill='%23f5c34f'/&gt;&lt;g stroke='%23f5c34f' stroke-width='6' stroke-linecap='round'&gt;&lt;line x1='78' y1='50' x2='90' y2='50'/&gt;&lt;line x1='70' y1='70' x2='78' y2='78'/&gt;&lt;line x1='50' y1='78' x2='50' y2='90'/&gt;&lt;line x1='30' y1='70' x2='22' y2='78'/&gt;&lt;line x1='22' y1='50' x2='10' y2='50'/&gt;&lt;line x1='30' y1='30' x2='22' y2='22'/&gt;&lt;line x1='50' y1='22' x2='50' y2='10'/&gt;&lt;line x1='70' y1='30' x2='78' y2='22'/&gt;&lt;/g&gt;&lt;/svg&gt;"></div>
+
+			<!-- Settings Button -->
+				<span id="btn-right">
+					<span></span>
+					<span></span>
+					<span></span>
+					<span></span>
+				</span>
+			<!-- End Settings Button -->
+
+				<!-- Info Message-->
+				<div id="info-msg">
+					<div class="msg-box">
+						<h1></h1>
+						<p></p>
+					</div>
+				</div>
+				<!-- End Info Message-->
+
+				<div id="settings" class="">
+
+					<p id="settings-info"><i class="fa fa-cog" aria-hidden="true"></i> Settings</p>
+
+					<div class="search-container">
+						<label>
+							<input autocomplete="off" type="text" id="search" placeholder="Search City..." required="">
+							<i class="fa fa-search" aria-hidden="true"></i>
+							<button type="button" id="update-button" placeholder="Update">Update</button>
+						</label>
+					</div>
+					<ul>
+						<li>
+							<div class="text">
+								<p>Temperature Unit</p>
+							</div>
+							<label class="switch">
+								<input type="checkbox" id="unit">
+								<div class="slider">
+									<p class="left"><i class="c" aria-hidden="true">°C</i></p>
+									<p class="right"><i class="f" aria-hidden="true">°F</i></p>
+								</div>
+							</label>
+							<div class="sub-info">Choose between ºC or ºF.</div>
+						</li>
+
+						<li>
+							<div class="text">
+								<p>Atmospheric Conditions</p>
+							</div>
+							<label class="switch">
+								<input type="checkbox" id="atm">
+								<div class="slider">
+									<p class="left"><i class="fa fa-check" aria-hidden="true"></i></p>
+									<p class="right"><i class="fa fa-times" aria-hidden="true"></i></p>
+								</div>
+							</label>
+							<div class="sub-info">Humidity, pressure and visibility of the atmosphere.</div>
+						</li>
+
+						<li>
+							<div class="text">
+								<p>Sunrise/Sunset</p>
+							</div>
+							<label class="switch">
+								<input type="checkbox" id="sun">
+								<div class="slider">
+									<p class="left"><i class="fa fa-check" aria-hidden="true"></i></p>
+									<p class="right"><i class="fa fa-times" aria-hidden="true"></i></p>
+								</div>
+							</label>
+							<div class="sub-info">Sunset/Sunrise hours and total hours of light.</div>
+						</li>
+
+						<li>
+							<div class="text">
+								<p>Wind Conditions</p>
+							</div>
+							<label class="switch">
+								<input type="checkbox" id="wind">
+								<div class="slider">
+									<p class="left"><i class="fa fa-check" aria-hidden="true"></i></p>
+									<p class="right"><i class="fa fa-times" aria-hidden="true"></i></p>
+								</div>
+							</label>
+							<div class="sub-info">Chill, direction and the speed of the wind.</div>
+						</li>
+
+						<li>
+							<div class="text">
+								<p>Choose a theme</p>
+								<div class="row">
+									<span class="green"></span>
+									<span class="turqoise"></span>
+									<span class="blue"></span>
+									<span class="purple"></span>
+								</div>
+							</div>
+							<div class="sub-info">Select the desired theme. Press the "Save" button to update the theme!</div>
+						</li>
+
+					</ul>
+
+					<button type="button" id="save-button" placeholder="Update">Save</button>
+
+				</div>
+				<!-- End Settings Menu  -->
+
+				<div id="central">
+					<div id="top-menu-info">
+						<p id="location">
+							<i class="fa fa-map-marker" aria-hidden="true"></i>
+							<span>London</span>
+						</p>
+						<p id="date">
+							<span>Sun, 19 Jul 2026</span>
+						</p>
+					</div>
+
+					<div id="temp-div">
+						<div id="icon-temp">
+							<p>Partly Cloudy</p>
+							<i class="wi wi-day-cloudy" aria-hidden="true"></i>
+						</div>
+						<p id="current-temp-big">
+							<span id="ctb">24</span>
+							<span id="ctbicon">ºC</span>
+						</p>
+					</div>
+
+					<div id="weather-menu">
+						<span href="#" id="weather-menu-btn">
+							<i class="fa fa-chevron-up" aria-hidden="true"></i>
+						</span>
+
+						<ul>
+							<li id="atmli">
+								<p class="li_title">Atmospheric Conditions</p>
+								<div id="humidity" class="col-1">
+									<i class="wi wi-humidity" aria-hidden="true"></i>
+									<span>Humidity <br> <span id="hd">56%</span></span>
+								</div>
+								<div id="pressure" class="col-2">
+									<i class="wi wi-barometer" aria-hidden="true"></i>
+									<span>Pressure <br> <span id="pd">762 mmHg</span></span>
+								</div>
+								<div id="visibility" class="col-3">
+									<i class="wi wi-day-fog" aria-hidden="true"></i>
+									<span>Visibility <br>  <span id="vd">10 km</span></span>
+								</div>
+							</li>
+							<li id="sunli">
+								<p class="li_title">Sunrise/Sunset</p>
+								<div id="sunrise" class="col-1">
+									<i class="wi wi-sunrise" aria-hidden="true"></i>
+									<span>Sunrise <br> <span id="srd">5:05</span></span>
+								</div>
+								<div id="totallight" class="col-2">
+									<i class="wi wi-time-4" aria-hidden="true"></i>
+									<span>Hours of light<br> <span id="td">16:05</span></span>
+								</div>
+								<div id="sunset" class="col-3">
+									<i class="wi wi-sunset" aria-hidden="true"></i>
+									<span>Sunset <br> <span id="ssd">21:10</span></span>
+								</div>
+							</li>
+							<li id="windli">
+								<p class="li_title">Wind Conditions</p>
+								<div id="chill" class="col-1">
+									<i class="wi wi-thermometer-exterior" aria-hidden="true"></i>
+									<span>Feels Like <br> <span id="cd">25 ºC</span></span>
+								</div>
+								<div id="direction" class="col-2">
+									<i class="wi wi-wind from-270-deg" aria-hidden="true"></i>
+									<span>Direction <br> <span id="dd">270 º</span></span>
+								</div>
+								<div id="speed" class="col-3">
+									<i class="wi wi-strong-wind" aria-hidden="true"></i>
+									<span>Speed <br> <span id="sd">14 km/h</span></span>
+								</div>
+							</li>
+							<li id="forecastli">
+								<p class="li_title">9 Days Forecast</p>
+								<span class="day_left">
+									<i class="fa fa-chevron-left" aria-hidden="true"></i>
+								</span>
+								<span class="day_right">
+									<i class="fa fa-chevron-right" aria-hidden="true"></i>
+								</span>
+									<div class="li_row">
+											<div class="col-1 day10item">
+												<i class="wi wi-day-sunny" aria-hidden="true"></i>
+												<span>Mon <br> <i>24° / 16°</i></span>
+											</div>
+											<div class="col-2 day10item">
+												<i class="wi wi-day-cloudy" aria-hidden="true"></i>
+												<span>Tue <br> <i>22° / 15°</i></span>
+											</div>
+											<div class="col-3 day10item">
+												<i class="wi wi-day-rain" aria-hidden="true"></i>
+												<span>Wed <br> <i>18° / 13°</i></span>
+											</div>
+
+											<div class="col-1 day10item">
+												<i class="wi wi-day-sunny" aria-hidden="true"></i>
+												<span>Thu <br> <i>25° / 16°</i></span>
+											</div>
+											<div class="col-2 day10item">
+												<i class="wi wi-day-cloudy" aria-hidden="true"></i>
+												<span>Fri <br> <i>21° / 14°</i></span>
+											</div>
+											<div class="col-3 day10item">
+												<i class="wi wi-day-rain" aria-hidden="true"></i>
+												<span>Sat <br> <i>19° / 13°</i></span>
+											</div>
+
+											<div class="col-1 day10item">
+												<i class="wi wi-day-sunny" aria-hidden="true"></i>
+												<span>Sun <br> <i>26° / 17°</i></span>
+											</div>
+											<div class="col-2 day10item">
+												<i class="wi wi-day-cloudy" aria-hidden="true"></i>
+												<span>Mon <br> <i>23° / 15°</i></span>
+											</div>
+											<div class="col-3 day10item">
+												<i class="wi wi-day-rain" aria-hidden="true"></i>
+												<span>Tue <br> <i>18° / 12°</i></span>
+											</div>
+									</div>
+
+									<div id="dotmenu">
+										<span class="currentday"></span>
+										<span></span>
+										<span></span>
+									</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<p id="copyright">Made by&nbsp;<strong><a href="https://www.linkedin.com/in/nicolae-stefan-tudoran-b02291127/" target="_blank" rel="noopener">Stefan Tudoran</a></strong><br><br>Also on <strong><a href="https://github.com/tns301/WeatherApp" target="_blank" rel="noopener">GitHub</a></strong></p>
+	</div>
+</div>
+  
+    <script data-motion-weather-offline="sample-v1">(function weatherOfflineController(icons) {
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)]
+  const samples = {
+    London: {
+      temp: 24,
+      humidity: 56,
+      pressure: 1016,
+      wind: 14,
+      text: 'Partly Cloudy',
+      icon: 'cloud',
+    },
+    Seoul: { temp: 27, humidity: 48, pressure: 1012, wind: 9, text: 'Sunny', icon: 'sun' },
+    Tokyo: { temp: 22, humidity: 72, pressure: 1008, wind: 18, text: 'Rain', icon: 'rain' },
+    Paris: { temp: 18, humidity: 61, pressure: 1019, wind: 11, text: 'Cloudy', icon: 'cloud' },
+  }
+  let city = 'London',
+    theme = 'blue',
+    pendingTheme = 'blue',
+    forecastPage = 0
+  const setText = (selector, value) => {
+    $(selector).textContent = String(value)
+  }
+  const symbol = (element, name) => {
+    element.innerHTML = icons[name] ?? icons.cloud
+  }
+  const celsius = () => $('#unit').checked
+  const temperature = (value) => (celsius() ? value : Math.round((value * 9) / 5 + 32))
+  const status = document.createElement('p')
+  status.id = 'motion-weather-status'
+  status.setAttribute('role', 'status')
+  $('#forget').after(status)
+  $('#forget').textContent =
+    '오프라인 샘플 날씨 UI · 실제 날씨를 조회하지 않습니다. London / Seoul / Tokyo / Paris 중 입력하세요.'
+  $('#search').setAttribute('list', 'motion-weather-cities')
+  const cities = document.createElement('datalist')
+  cities.id = 'motion-weather-cities'
+  for (const name of Object.keys(samples)) {
+    const option = document.createElement('option')
+    option.value = name
+    cities.append(option)
+  }
+  $('#search').after(cities)
+  for (const i of $$('.fa,.wi')) {
+    const name = i.className.includes('chevron-left')
+      ? 'left'
+      : i.className.includes('chevron-right')
+        ? 'right'
+        : i.className.includes('chevron-up')
+          ? 'up'
+          : i.className.includes('check')
+            ? 'check'
+            : i.className.includes('times')
+              ? 'cross'
+              : i.className.includes('search')
+                ? 'search'
+                : i.className.includes('cog')
+                  ? 'gear'
+                  : i.className.includes('map-marker')
+                    ? 'pin'
+                    : i.className.includes('humidity')
+                      ? 'drop'
+                      : i.className.includes('wind')
+                        ? 'wind'
+                        : i.className.includes('thermometer')
+                          ? 'temperature'
+                          : i.className.includes('barometer')
+                            ? 'gauge'
+                            : i.className.includes('time')
+                              ? 'clock'
+                              : i.className.includes('sun')
+                                ? 'sun'
+                                : 'cloud'
+    symbol(i, name)
+  }
+  for (const id of ['unit', 'atm', 'sun', 'wind']) $('#' + id).checked = true
+  const render = () => {
+    const data = samples[city],
+      unit = celsius() ? '°C' : '°F'
+    setText('#location span', city)
+    setText('#date span', 'Offline sample · 19 Jul 2026')
+    setText('#ctb', temperature(data.temp))
+    setText('#ctbicon', unit)
+    setText('#icon-temp p', data.text)
+    symbol($('#icon-temp i'), data.icon)
+    for (const [id, value] of Object.entries({
+      hd: data.humidity + '%',
+      pd: data.pressure + ' hPa',
+      vd: '10 km',
+      srd: '05:05',
+      td: '16:05',
+      ssd: '21:10',
+      cd: temperature(data.temp - 1) + ' ' + unit,
+      dd: '270°',
+      sd: data.wind + ' km/h',
+    }))
+      setText('#' + id, value)
+    for (const [checkbox, row] of [
+      ['atm', 'atmli'],
+      ['sun', 'sunli'],
+      ['wind', 'windli'],
+    ])
+      $('#' + row).className = $('#' + checkbox).checked ? 'aswshow' : 'aswhidden'
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue']
+    $$('.day10item').forEach((node, i) => {
+      const high = temperature(data.temp + (i % 3) - 1),
+        low = temperature(data.temp - 7 + (i % 2))
+      symbol(node.querySelector('i'), i % 3 === 2 ? 'rain' : i % 3 === 1 ? 'cloud' : 'sun')
+      node.querySelector('span').innerHTML = days[i] + '<br><i>' + high + '° / ' + low + '°</i>'
+    })
+    for (const node of [document.body, $('#main'), $('#central')]) {
+      node.classList.remove('green', 'turqoise', 'blue', 'purple')
+      node.classList.add(theme)
+    }
+    status.textContent = '샘플 데이터: ' + city + ' · 설정은 현재 실행 화면에서만 유지됩니다.'
+    document.body.dataset.motionWeatherCity = city
+  }
+  const settings = (open) => {
+    $('#settings').classList.toggle('show', open)
+    $('#settings').inert = !open
+    if (!open) $('#btn-right').focus({ preventScroll: true })
+    $$('#settings ul li').forEach((node) => node.classList.toggle('slideAnimation', open))
+    $('#btn-right').classList.toggle('open', open)
+    $('#btn-right').setAttribute('aria-expanded', String(open))
+  }
+  const button = (node, label, handler) => {
+    node.setAttribute('role', 'button')
+    node.tabIndex = 0
+    node.setAttribute('aria-label', label)
+    node.addEventListener('click', handler)
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        handler()
+      }
+    })
+  }
+  button($('#btn-right'), 'Open or close sample weather settings', () =>
+    settings(!$('#settings').classList.contains('show')),
+  )
+  button($('#weather-menu-btn'), 'Show sample weather details', () => {
+    $('#weather-menu').classList.toggle('show')
+    $('#temp-div').classList.toggle('weather-menu-show')
+  })
+  const update = () => {
+    const query = $('#search').value.trim(),
+      match = Object.keys(samples).find((name) => name.toLowerCase() === query.toLowerCase())
+    if (!match) {
+      status.textContent = '지원하는 오프라인 샘플 도시를 입력하세요: London, Seoul, Tokyo, Paris.'
+      $('#search').setAttribute('aria-invalid', 'true')
+      return
+    }
+    city = match
+    $('#search').removeAttribute('aria-invalid')
+    render()
+  }
+  $('#update-button').addEventListener('click', update)
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      update()
+    }
+  })
+  for (const checkbox of $$('#settings input[type=checkbox]'))
+    checkbox.addEventListener('change', render)
+  for (const node of $$('#settings .row span'))
+    button(node, 'Choose ' + node.className + ' theme', () => {
+      pendingTheme = node.classList[0]
+      for (const n of $$('#settings .row span')) n.classList.toggle('current', n === node)
+    })
+  $('#save-button').addEventListener('click', () => {
+    theme = pendingTheme
+    render()
+    settings(false)
+  })
+  const forecast = (page) => {
+    forecastPage = Math.max(0, Math.min(2, page))
+    $('.li_row').style.transform = 'translateX(' + -358 * forecastPage + 'px)'
+    $$('#dotmenu span').forEach((n, i) => n.classList.toggle('currentday', i === forecastPage))
+    document.body.dataset.motionWeatherForecastPage = String(forecastPage)
+  }
+  button($('.day_left'), 'Previous sample forecast days', () => forecast(forecastPage - 1))
+  button($('.day_right'), 'Next sample forecast days', () => forecast(forecastPage + 1))
+  $$('#dotmenu span').forEach((node, i) =>
+    button(node, 'Show sample forecast page ' + (i + 1), () => forecast(i)),
+  )
+  $('#introscreen').classList.add('animfin')
+  $('#search').value = city
+  render()
+  forecast(0)
+})({"sun":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2\"/></svg>","cloud":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 18a4 4 0 0 1-1-8 6 6 0 0 1 11-3 5 5 0 0 1 4 11Z\"/></svg>","rain":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 13a4 4 0 0 1 1-8 6 6 0 0 1 10-1 4 4 0 0 1 4 9ZM7 17l-1 4m6-4-1 4m6-4-1 4\"/></svg>","wind":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 8h14a3 3 0 1 0-3-3M2 12h18M2 16h12a3 3 0 1 1-3 3\"/></svg>","drop":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2C10 6 5 12 5 16a7 7 0 0 0 14 0c0-4-5-10-7-14Z\"/></svg>","temperature":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Z\"/><path d=\"M12 8v10\"/></svg>","gauge":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 19a10 10 0 1 1 18 0Z\"/><path d=\"m12 15 5-7\"/></svg>","clock":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 5v7l4 3\"/></svg>","pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/></svg>","gear":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3\"/></svg>","search":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"m16 16 6 6\"/></svg>","check":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 12 6 6L21 4\"/></svg>","cross":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 5 14 14M5 19 19 5\"/></svg>","left":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 4-8 8 8 8\"/></svg>","right":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 4 8 8-8 8\"/></svg>","up":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m4 16 8-8 8 8\"/></svg>"});</script>
+
+  
+
+
+
+</body></html>

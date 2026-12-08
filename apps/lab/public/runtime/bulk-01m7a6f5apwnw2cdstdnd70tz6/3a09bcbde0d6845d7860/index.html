@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a6f5apwnw2cdstdnd70tz6/3a09bcbde0d6845d7860/"><!-- Source and license: /runtime/bulk-01m7a6f5apwnw2cdstdnd70tz6/3a09bcbde0d6845d7860/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>CSS Strikethrough Text</title>
+
+    <link rel="canonical" href="https://codepen.io/Squidies/pen/YYGJqg">
+  
+  
+  
+  
+<style>
+/* ~sanitize.css */
+/* ~mixins */
+/* ~vars */
+html,
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  background: #161616;
+  color: #f4f4f4;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.strikethrough {
+  position: relative;
+  display: inline;
+}
+.strikethrough:before {
+  position: absolute;
+  content: "";
+  left: 0;
+  top: 50%;
+  right: 0;
+  border-top: 2px solid;
+  border-color: inherit;
+  transform: rotate(8deg);
+}
+
+em {
+  font-size: 0.88rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%}.wrapper{width:min(600px,100vw);padding:24px;box-sizing:border-box}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script><script data-motion-practice="authored-static-style-input-v3">(function initializeResponsivePracticeV3(configuration) {
+  const initialize = () => {
+    const targets = [...document.querySelectorAll(configuration.selector)]
+    if (!targets.length) throw new Error('RESPONSIVE_PRACTICE_TARGET_MISSING')
+    const control = document.createElement('aside')
+    control.dataset.motionPracticeControls = 'true'
+    control.setAttribute('aria-label', '재구성 연습 입력')
+    control.style.cssText =
+      'all:initial;position:fixed!important;display:block!important;left:12px!important;bottom:12px!important;max-width:calc(100vw - 24px)!important;padding:9px 12px!important;background:#fffffff0!important;color:#17212e!important;font:12px system-ui!important;border:1px solid #cbd5e1!important;border-radius:8px!important;z-index:2147483647!important;box-sizing:border-box!important'
+    const label = document.createElement('label')
+    label.style.cssText =
+      'all:initial;display:block!important;font:12px system-ui!important;color:#17212e!important'
+    if (configuration.kind === 'typography-text') {
+      label.textContent = configuration.label ?? '문구를 눌러 편집하세요 · 정적 CSS 연습 입력 추가'
+      for (const target of targets) {
+        const initial = target.textContent
+        const aliases = [...target.attributes]
+          .filter((a) => a.name.startsWith('data-') && a.value === initial)
+          .map((a) => a.name)
+        target.contentEditable = 'true'
+        target.spellcheck = false
+        target.setAttribute('aria-label', 'CSS 효과 문구 편집')
+        target.dataset.motionPracticeTarget = 'typography'
+        target.addEventListener('input', () => {
+          for (const name of aliases) target.setAttribute(name, target.textContent)
+        })
+      }
+    } else if (['book-rotation', 'style-hue'].includes(configuration.kind)) {
+      label.textContent =
+        configuration.label ??
+        (configuration.kind === 'style-hue'
+          ? '색조 조절 · 정적 CSS 연습 입력 추가 '
+          : '표지 기울기 · 정적 CSS 연습 입력 추가 ')
+      const input = document.createElement('input')
+      input.type = 'range'
+      input.min = configuration.kind === 'style-hue' ? '-180' : '-40'
+      input.max = configuration.kind === 'style-hue' ? '180' : '40'
+      input.step = '1'
+      input.value = '0'
+      input.setAttribute(
+        'aria-label',
+        configuration.kind === 'style-hue' ? 'CSS 색조 조절' : '책 표지 기울기',
+      )
+      input.style.cssText =
+        'all:revert;display:inline-block!important;width:150px!important;height:20px!important;vertical-align:middle!important;position:static!important;opacity:1!important;visibility:visible!important'
+      input.addEventListener('input', () => {
+        for (const target of targets) {
+          if (configuration.kind === 'style-hue')
+            target.style.filter = 'hue-rotate(' + Number(input.value) + 'deg)'
+          else target.style.rotate = 'y ' + Number(input.value) + 'deg'
+        }
+      })
+      label.append(input)
+    } else throw new Error('UNSUPPORTED_RESPONSIVE_PRACTICE')
+    control.append(label)
+    document.body.append(control)
+  }
+  if (document.readyState === 'loading')
+    addEventListener('DOMContentLoaded', initialize, { once: true })
+  else initialize()
+})({"kind":"typography-text","selector":"h1.strikethrough","label":"문구 편집 · 원래 정적 CSS 기울어진 취소선 확인"})</script></head>
+
+<body translate="no">
+  <div class="wrapper">
+  <h1 class="strikethrough">CSS Strikethrough</h1>
+  <p class="strikethrough">Although you can apply <em>.strikethrough</em> to any element, this  works well for paragraph sized text or smaller. Lorem ipsum, dolor sit amet consectetur adipisicing elit. Itaque sequi illum excepturi rerum! Maiores a enim ut ipsa odit illum beatae cupiditate quae, veniam fuga reiciendis, illo similique, eligendi esse.</p>
+</div>
+  
+  
+  
+
+
+
+</body></html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m7a70a7psrwn2dg886hbqxk7/6293c8a2fb2e94722c70/"><!-- Source and license: /runtime/bulk-01m7a70a7psrwn2dg886hbqxk7/6293c8a2fb2e94722c70/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Mouse tracker</title>
+
+    <link rel="canonical" href="https://codepen.io/isoden/pen/xRpQMO">
+  
+  
+
+  
+  
+<style>
+canvas {
+  vertical-align: top;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  
+  <script src="/runtime/bulk-01m7a70a7psrwn2dg886hbqxk7/6293c8a2fb2e94722c70/__local_visual_dependencies__/kwak-motion-lab-mouse-trackers-canvas-1.0.0-5b71054b43.js"></script>
+    <script id="rendered-js">
+"use strict";
+const colorMap = [
+    '#1abc9c',
+    '#3498db',
+    '#9b59b6'
+];
+class Mover {
+    constructor(position = createVector(0, 0), velocity = createVector(0, 0), acceleration = createVector(0, 0)) {
+        this.position = position;
+        this.velocity = velocity;
+        this.acceleration = acceleration;
+        this.color = color(random(colorMap));
+        this.maxSpeed = 6;
+    }
+    update() {
+        const mouse = createVector(mouseX, mouseY);
+        this.acceleration = p5.Vector.sub(mouse, this.position);
+        this.acceleration.setMag(0.2);
+        this.velocity.add(this.acceleration);
+        this.velocity.limit(this.maxSpeed);
+        this.position.add(this.velocity);
+        const vd = p5.Vector.sub(mouse, this.position);
+        this.rotation = atan2(vd.y, vd.x);
+    }
+    draw() {
+        push();
+        translate(this.position.x, this.position.y);
+        rotate(this.rotation);
+        noStroke();
+        rect(-20, -5, 20, 5);
+        fill(this.color);
+        rect(0, -5, 5, 5);
+        pop();
+    }
+}
+let movers = [];
+function setup() {
+    const { innerWidth, innerHeight } = window;
+    createCanvas(innerWidth, innerHeight);
+    for (let i = 0; i < 20; i += 1) {
+        movers.push(new Mover(new p5.Vector(random(0, width), random(0, height))));
+    }
+}
+function draw() {
+    background(33);
+    movers.forEach((mover) => {
+        mover.update();
+        mover.draw();
+    });
+}
+function windowResized() {
+    const { innerWidth, innerHeight } = window;
+    resizeCanvas(innerWidth, innerHeight);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>
