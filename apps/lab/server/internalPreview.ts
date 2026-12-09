@@ -1,3 +1,4 @@
+import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import {
   runtimeDocumentPath,
   type RuntimeEntryDocument,
@@ -77,7 +78,7 @@ export async function serveInternalPreview(
   if (!entry) return new Response('Unavailable', { status: 404 })
   const assetUrl = new URL(url)
   if (directoryAlias) assetUrl.pathname += 'index.html'
-  const asset = await assets.fetch(new Request(assetUrl, { method: request.method }))
+  const asset = await fetchRuntimeAsset(assets, new Request(assetUrl, { method: request.method }))
   if (asset.status !== 200) return new Response('Not found', { status: 404 })
   const headers = new Headers(asset.headers)
   headers.set(

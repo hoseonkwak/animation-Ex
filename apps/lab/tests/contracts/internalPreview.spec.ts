@@ -228,3 +228,30 @@ describe('검증된 자체 실행 스냅샷', () => {
     }
   })
 })
+
+describe('공개 runtime index canonical binding 응답', () => {
+  it('DB 공개게이트 뒤 canonical bytes를 같은 CSP로 제공한다', async () => {
+    const { sqlite, d1 } = createMigratedDatabase()
+    try {
+      const fetch = vi.fn(async (req: Request) =>
+        new URL(req.url).pathname.endsWith('index.html')
+          ? new Response(null, {
+              status: 307,
+              headers: { Location: '/runtime/gsap-basic-tween/verified-test-version/' },
+            })
+          : new Response('<body>real index bytes</body>'),
+      )
+      const response = await worker.fetch(
+        new Request('http://localhost/runtime/gsap-basic-tween/verified-test-version/index.html'),
+        { DB: d1, ASSETS: { fetch } } as never,
+        context,
+      )
+      expect(response.status).toBe(200)
+      expect(await response.text()).toBe('<body>real index bytes</body>')
+      expect(response.headers.get('content-security-policy')).toContain('sandbox allow-scripts;')
+      expect(fetch).toHaveBeenCalledTimes(2)
+    } finally {
+      sqlite.close()
+    }
+  })
+})

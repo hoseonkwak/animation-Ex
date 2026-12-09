@@ -503,3 +503,30 @@ describe('자체실행 공개 재시도와 민감한 실패문구', () => {
     expect(entry(t.entry)).toMatchObject({ status: 'draft', runtime_verified: 0 })
   })
 })
+
+describe('배포된 index canonical redirect 회귀', () => {
+  it.each([false, true])(
+    'ASSETS canonical index 이후에도 최종SHA를필수대조한다(tampered=%s)',
+    async (tampered) => {
+      const t = seed(),
+        r = await ready(t),
+        prefix = '/runtime/' + t.slug + '/' + version
+      const e = env(async (req: Request) => {
+        const pathname = new URL(req.url).pathname
+        if (pathname === prefix + '/index.html')
+          return new Response(null, { status: 307, headers: { Location: prefix + '/' } })
+        if (pathname === prefix + '/')
+          return new Response(
+            tampered ? 'SPA fallback wrong bytes' : r.deployment.assets['/index.html'],
+          )
+        return r.deployment.fetch(req)
+      })
+      const action = publishSelfHosting(JSON.stringify({ candidateIds: [t.id] }), e)
+      if (tampered) {
+        await expect(action).rejects.toThrow('DEPLOYED_ASSET_HASH_MISMATCH')
+        expect(entry(t.entry).status).toBe('draft')
+      } else
+        expect((await action).items[0]).toMatchObject({ published: true, runtimeVerified: true })
+    },
+  )
+})

@@ -1,3 +1,4 @@
+import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import automatedData from './automatedPreviewCatalog.json'
 import originalData from './internalPreviewCatalog.json'
 import reconstructedData from './reconstructedPreviewCatalog.json'
@@ -366,7 +367,8 @@ async function verifyAssets(snapshot: Snapshot, slug: string, env: Env): Promise
   )
     fail(500, 'SELF_HOSTING_SANDBOX_POLICY_INVALID')
   for (const file of proof.files) {
-    const response = await env.ASSETS.fetch(
+    const response = await fetchRuntimeAsset(
+      env.ASSETS,
       new Request(prefix + file.path.slice(1), { method: 'GET', redirect: 'manual' }),
     )
     if (response.status !== 200) fail(409, 'SELF_HOSTING_DEPLOYED_ASSET_MISSING')

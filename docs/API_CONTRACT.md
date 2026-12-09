@@ -396,3 +396,7 @@ preview.runtimeUrl은 승인 HTML의 첫 base와 같은 문서를 가리키도�
 bootstrap `{items:[{slug,canonicalUrl}]}`는 최대 50개의 기존 공개 CodePen을 숨기지 않고 큐에 넣는다. ready는 공개 대상이 아닌 배포 대기 `{candidateId,slug,version,commit}` 목록이다. publish `{candidateIds:[...]}`는 한 번에 한 개이며 배포 증거·모든 파일 바이트 SHA를 확인한다. 패키지 전체 40파일 상한으로 Worker 검증 요청을 제한한다. 불일치는 409이며 이미 게시된 동일 증거는 idempotent다.
 
 `GET /api/v1/admin/self-hosting`은 소유자 인증을 요구하며 상태별 counts와 최근 15개 title/state/attempts/failureCode만 반환한다. lease·원문·비밀 값은 노출하지 않는다. 자동 카탈로그의 API/runtime 선택은 D1 `selfHosting.state=published` 및 version 일치가 필수다. 기존 원본·재구성 카탈로그 선택은 유지한다. [상세 절차](AUTOMATIC_SELF_HOSTING.md).
+
+### 내부 ASSETS의 HTML canonical 처리
+
+Cloudflare ASSETS binding도 HTML canonical 규칙을 적용하므로 runtime의 `index.html`이 같은 폴더로 307/308을 반환할 수 있다. 내부 자산 조회는 정확한 `/runtime/{slug}/{version}/index.html`에 한해 같은 origin·slug·version의 폴더 주소 두 표기만 최대 2회 따라간다. 외부·다른 버전·query·fragment·루프는 거절하며 CSS/JS 등 다른 파일의 조회 방식은 유지한다. publish는 마지막 파일의 SHA/바이트까지 검증하고 공개 serving은 D1/버전/allowlist/CSP를 그대로 적용한다. 브라우저에는 이 내부 이동을 전달하지 않는다.

@@ -41,3 +41,5 @@ node --experimental-transform-types scripts/automatic-self-hosting.mjs run --lim
 Actions 결과 artifact는 안전한 `report.json`만 14일 보관한다. `ready` 뒤 CI dispatch가 실패하면 다음 실행이 재dispatch하고, 별도 `Publish self-hosted examples`는 수동 또는 매일 12:17 KST에 복구한다. 보류를 성공으로 세거나 runtime 배포 성공만으로 신규 공개 성공을 보고하지 않는다.
 
 배포 후 공개는 CI 내부 job이 직접 실행한다. 봇의 `GITHUB_TOKEN`으로 dispatch한 CI 뒤에 `workflow_run`이 이어지지 않은 운영 사례를 확인했기 때문이다. 별도 workflow 간 완료 이벤트를 필수 연결로 삼지 않는다. [GitHub의 토큰 이벤트 제한](https://docs.github.com/en/actions/concepts/security/github_token)을 참고한다.
+
+Cloudflare ASSETS의 정상 index canonical 이동은 내부 binding에서 같은 예제·버전의 두 폴더 표기만 최대 2회 처리한다. 원격 파일의 일반 redirect를 허용하는 규칙이 아니며 최종 SHA/바이트와 D1 공개 조건은 유지한다. 같은 기본 설정의 작은 Miniflare Worker에서 원래 index307/폴더200과 수정 후 4개 파일의 SHA 일치를 재현했다.
