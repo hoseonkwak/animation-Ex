@@ -162,3 +162,12 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - 신규 수집에도 같은 제목 규칙을 적용한다. 제목만으로 적용 영역이 드러나지 않는 예제에는 추가 근거가 필요하다.
 - CodeMyUI의 공개 태그로 27개를 추가 분류했다. 폼 15, 슬라이더 7, 내비게이션 3, 버튼과 로딩 각각 1개다. 운영 Discovery API에서 전체 2,998개, 카테고리 합계 2,998개, 미분류 907개를 확인했다.
 - CodePen 2.0의 스크린샷은 [공식 경로](https://blog.codepen.io/docs/pens/screenshots/)에 맞춰 이미지 주소에서 `/editor/`를 뺀다. 운영 브라우저에서 홈에 빠졌던 썸네일 7개와 대표 실행 모달을 확인했다. [배포 실행](https://github.com/hoseonkwak/animation-Ex/actions/runs/43992211335)
+
+## 19. 발견 누락 수선과 일간 RSS 확장 · D-084 (2026-12-09)
+
+- 기존 Spark의 최근 예약 실행은 정상 종료했지만 `issues=10`, `newIssues=0`, 신규/중복/실패 0, `NO_NEW_ISSUES`였다. 현재 피드의 실제 Pen 59개 중 제목 필터가 20개를 버렸고, 버린 20개는 기존 공개 카탈로그에 없었다. 호 단위 완료 건너뛰기가 누락 회복을 막았다.
+- 제목 필터를 제거하고 완료 호도 Pen별 저장 ID와 다시 대조한다. 회귀 검사는 완료 호에 추가된 Pen·실패한 Pen의 재시도·완료 이력 유지와 UUID를 포함한다. `NO_UNSEEN_PENS`는 피드에서 발견한 Pen이 모두 처리된 경우만 표시한다.
+- 일간 발견 출처로 CodePen Blog 전체 본문 RSS와 CSS-Tricks RSS/실제 기사 메타데이터를 추가했다. 사전 확인에서 Blog 100글에 Pen 링크 64건, CSS-Tricks 8기사에 20건을 찾았다. 이는 운영 신규·공개 수가 아니며 출처 간 중복과 기존 원본 중복은 등록 API가 판정한다.
+- Codrops는 RSS까지 허용됐지만 첫 기사에서 403/429 계열 차단을 반환해 즉시 멈췄다. 예약 matrix에서 제외하고 수집기 live/preflight를 요청 전에 차단했다. 다른 실행 위치·주소로 우회하지 않는다.
+- 새 경로는 매일 10:11 KST, Spark는 매일 09:53 KST에 예약한다. GitHub 예약 지연이 가능하므로 실제 시작 시각·결과를 함께 기록한다. WSSS는 일요일 10:37 KST, CodeMyUI·The Animated Web은 기존 주간 보관 점검을 유지한다. 배포할 때마다 정적 목록을 재순회하는 트리거는 제거했다.
+- 관리자 화면은 출처별 결과, 발견 링크·고유 Pen·기처리·신규 대상과 0건 사유를 표시한다. 실행 결과 JSON은 GitHub Actions Summary와 14일 보관 artifact에도 남긴다. 새 실행은 배포 후 실제 등록·공개 API 대조로 별도 입증한다.

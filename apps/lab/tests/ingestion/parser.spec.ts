@@ -238,17 +238,17 @@ describe('CodePen canonicalization과 태그', () => {
 describe('CodePen Spark 피드', () => {
   const xml = readFileSync(path.resolve('fixtures/spark/feed.xml'), 'utf8')
 
-  it('소개된 모션 Pen만 선택하고 광고·정적 예제·중복 링크를 제외한다', () => {
+  it('소개된 모든 Pen을 보존하고 광고·중복 링크를 제외한다', () => {
     const issues = parseSparkFeed(xml)
     expect(issues.map((issue) => issue.id)).toEqual(['532', '531'])
     const result = buildSparkCandidates(issues)
-    expect(result.items).toHaveLength(3)
+    expect(result.items).toHaveLength(4)
     expect(result.items[0]).toMatchObject({
       externalId: 'spark:532:editor~cbolson:01a187ae-e212-756d-8f6c-a76c594987bf',
       discoveredVia: { key: 'spark', url: 'https://codepen.io/spark/532' },
       source: { creatorSlug: 'editor/cbolson' },
     })
-    expect(result.items.some((item) => item.source.title === 'Static random placement')).toBe(false)
+    expect(result.items.some((item) => item.source.title === 'Static random placement')).toBe(true)
   })
 
   it('저장 성공한 Pen만 완료 처리하고 같은 피드는 재수집하지 않는다', () => {
@@ -256,7 +256,7 @@ describe('CodePen Spark 피드', () => {
     const first = buildSparkCandidates(issues)
     const partial = advanceSparkCheckpoint(issues, undefined, [first.items[0]!.externalId])
     expect(partial.completedIssueIds).toEqual([])
-    expect(buildSparkCandidates(issues, partial).items).toHaveLength(2)
+    expect(buildSparkCandidates(issues, partial).items).toHaveLength(3)
     const complete = advanceSparkCheckpoint(
       issues,
       partial,

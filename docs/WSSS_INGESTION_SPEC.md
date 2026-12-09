@@ -290,3 +290,7 @@ fixture HTML은 테스트에 필요한 최소 구조만 보관한다. 원문 전
 - [WSSS GSAP 카테고리](https://wsss.tistory.com/category/Animation/GSAP)
 - [CodePen Pen 문서](https://blog.codepen.io/docs/pens/)
 - [CodePen 이용약관](https://blog.codepen.io/legal/terms-of-service/)
+
+## 예약 주기 보정 · 2026-12-09
+
+D-084 이후 WSSS는 일요일 10:37 KST 주간 보관 점검이다. 초기 backfill·수동 실행·checkpoint 계약은 그대로이며 현재 일간 신규 발견은 Spark와 Editorial RSS가 맡는다. 배포나 실행 횟수만 늘려 오래된 GSAP 목록에서 신규가 생긴다고 가정하지 않는다.

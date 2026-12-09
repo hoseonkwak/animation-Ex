@@ -41,9 +41,25 @@ const latestScheduled = computed(() => scheduledRuns.value[0] ?? null)
 const latestSpark = computed(
   () => props.runs.find((run) => run.sourceName === 'CodePen Spark') ?? null,
 )
+const editorialRuns = computed(() => {
+  const seen = new Set<string>()
+  return props.runs.filter((run) => {
+    const category = checkpointFor(run)?.category
+    if (run.sourceName !== 'Editorial RSS' || typeof category !== 'string' || seen.has(category))
+      return false
+    seen.add(category)
+    return true
+  })
+})
 const recentRuns = computed(() => props.runs.slice(0, 7))
 const todayHasNoRun = computed(() => {
   if (props.loading || props.error) return false
+  if (
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(
+      clock.value,
+    ) !== 'Sun'
+  )
+    return false
   if (kstHour.format(clock.value) < '10:37') return false
   const today = kstDay.format(clock.value)
   return !scheduledRuns.value.some((run) => kstDay.format(new Date(run.startedAt)) === today)
@@ -62,10 +78,54 @@ function statusLabel(run: IngestionRun): string {
   return '진행 중'
 }
 
+function checkpointFor(run: IngestionRun): Record<string, unknown> | null {
+  try {
+    return run.checkpointAfter ? (JSON.parse(run.checkpointAfter) as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+function sourceDisplayName(run: IngestionRun): string {
+  const category = checkpointFor(run)?.category
+  const labels: Record<string, string> = {
+    'Editorial/codepenblog': 'CodePen Blog',
+    'Editorial/csstricks': 'CSS-Tricks',
+    'Editorial/codrops': 'Codrops',
+  }
+  return typeof category === 'string' ? (labels[category] ?? run.sourceName) : run.sourceName
+}
+function metricSummary(run: IngestionRun): string | null {
+  const metrics = checkpointFor(run)?.metrics
+  if (!metrics || typeof metrics !== 'object') return null
+  const m = metrics as Record<string, unknown>
+  const count = (key: string) =>
+    typeof m[key] === 'number' && Number.isSafeInteger(m[key]) && (m[key] as number) >= 0
+      ? m[key]
+      : null
+  if (count('discoveredPens') === null) return null
+  return [
+    count('issuesSeen') !== null
+      ? '확인한 호 ' + count('issuesSeen')
+      : count('articlesSeen') !== null
+        ? '확인한 글 ' + count('articlesSeen')
+        : null,
+    count('uniquePens') !== null
+      ? '발견 링크 ' + count('discoveredPens') + ' · 고유 Pen ' + count('uniquePens')
+      : '발견 Pen ' + count('discoveredPens'),
+    count('alreadyProcessedPens') !== null ? '이미 처리 ' + count('alreadyProcessedPens') : null,
+    count('pendingPens') !== null ? '신규 처리 대상 ' + count('pendingPens') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
 function zeroReasonLabel(run: IngestionRun): string | null {
   if (run.acceptedCount > 0 || !run.checkpointAfter) return null
   try {
     const checkpoint = JSON.parse(run.checkpointAfter) as { zeroReason?: string }
+    if (checkpoint.zeroReason === 'NO_UNSEEN_PENS') return '피드의 Pen을 모두 이미 처리했습니다.'
+    if (checkpoint.zeroReason === 'EMPTY_FEED') return '피드에 게시물이 없습니다.'
+    if (checkpoint.zeroReason === 'NO_DUE_ARTICLES') return '새 글이나 재확인할 글이 없습니다.'
+    if (checkpoint.zeroReason === 'NO_CODEPEN_LINKS') return '확인한 글에 CodePen 예제가 없습니다.'
     if (checkpoint.zeroReason === 'NO_NEW_ISSUES') return '피드에 새 호가 없습니다.'
     if (checkpoint.zeroReason === 'NO_MOTION_PENS') return '새 호에서 모션 후보를 찾지 못했습니다.'
     if (checkpoint.zeroReason === 'ALL_DUPLICATES') return '발견한 Pen은 모두 이미 처리했습니다.'
@@ -88,7 +148,7 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
     <div class="ingestion-report-heading">
       <div>
         <h2>수집 결과</h2>
-        <p>WSSS와 CodePen Spark 예약 수집의 마지막 실행과 최근 기록입니다.</p>
+        <p>매일 Spark·공개 RSS를 확인하고 WSSS는 매주 일요일 점검합니다.</p>
       </div>
       <div class="ingestion-report-actions">
         <button type="button" :disabled="loading" @click="emit('refresh')">새로고침</button>
@@ -103,6 +163,12 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
           target="_blank"
           rel="noopener noreferrer"
           >Spark 실행 기록</a
+        >
+        <a
+          href="https://github.com/hoseonkwak/animation-Ex/actions/workflows/editorial-ingestion.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          >RSS 실행 기록</a
         >
       </div>
     </div>
@@ -155,9 +221,36 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
         >
       </div>
       <p v-if="latestSpark.failureCode">원인 코드: {{ latestSpark.failureCode }}</p>
+      <p v-if="metricSummary(latestSpark)">{{ metricSummary(latestSpark) }}</p>
       <p v-if="zeroReasonLabel(latestSpark)">{{ zeroReasonLabel(latestSpark) }}</p>
     </div>
     <p v-else-if="!loading && !error">Spark 수집 기록이 아직 없습니다.</p>
+    <div
+      v-for="run in editorialRuns"
+      :key="run.id"
+      class="ingestion-latest"
+      :data-status="run.status"
+    >
+      <div>
+        <span
+          >{{ sourceDisplayName(run) }} 최근
+          {{ run.trigger === 'schedule' ? '예약' : '수동' }} 실행</span
+        ><strong>{{ statusLabel(run) }}</strong
+        ><time :datetime="run.startedAt">{{ formatTime(run.startedAt) }} KST</time>
+      </div>
+      <div class="ingestion-counts">
+        <span
+          >신규 <strong>{{ run.acceptedCount }}</strong></span
+        ><span
+          >중복 <strong>{{ run.duplicateCount }}</strong></span
+        ><span
+          >실패 <strong>{{ run.failedCount }}</strong></span
+        >
+      </div>
+      <p v-if="metricSummary(run)">{{ metricSummary(run) }}</p>
+      <p v-if="zeroReasonLabel(run)">{{ zeroReasonLabel(run) }}</p>
+      <p v-if="run.failureCode">원인 코드: {{ run.failureCode }}</p>
+    </div>
 
     <details v-if="recentRuns.length" class="ingestion-history">
       <summary>최근 실행 {{ recentRuns.length }}건 보기</summary>
@@ -178,7 +271,9 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
               <td>
                 <time :datetime="run.startedAt">{{ formatTime(run.startedAt) }}</time>
               </td>
-              <td>{{ run.sourceName }} · {{ run.trigger === 'schedule' ? '예약' : '수동' }}</td>
+              <td>
+                {{ sourceDisplayName(run) }} · {{ run.trigger === 'schedule' ? '예약' : '수동' }}
+              </td>
               <td>
                 {{ statusLabel(run) }}<small v-if="run.failureCode">{{ run.failureCode }}</small>
               </td>

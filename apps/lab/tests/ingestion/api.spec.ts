@@ -339,11 +339,11 @@ describe('P1-CONTENT WSSS signed batch API', () => {
     const first = await submit('spark-fixture-1')
     expect(first.status).toBe(200)
     expect((await first.json()) as { data: { accepted: number; failed: number } }).toMatchObject({
-      data: { accepted: 3, failed: 0 },
+      data: { accepted: 4, failed: 0 },
     })
     const second = await submit('spark-fixture-2')
     expect((await second.json()) as { data: { duplicates: number } }).toMatchObject({
-      data: { duplicates: 3 },
+      data: { duplicates: 4 },
     })
     expect(
       sqlite
@@ -351,7 +351,7 @@ describe('P1-CONTENT WSSS signed batch API', () => {
           "SELECT COUNT(*) AS count FROM source_discoveries WHERE discovery_source_id = 'discovery-spark'",
         )
         .get(),
-    ).toEqual({ count: 3 })
+    ).toEqual({ count: 4 })
     const candidate = sqlite
       .prepare(
         "SELECT metadata_json FROM candidates WHERE source_category = 'CodePen/Spark' LIMIT 1",
@@ -683,5 +683,202 @@ describe('P1-CONTENT WSSS signed batch API', () => {
         )
         .get(),
     ).toEqual({ status: 'partial', accepted_count: 1, failed_count: 1 })
+  })
+})
+
+function editorialFixture() {
+  const canonical = 'https://codepen.io/editor/rssdemo/pen/01a20b14-49eb-7bdb-bc82-1d54deef4d4b'
+  return {
+    externalId:
+      'editorial:codepenblog:0123456789abcdef:editor~rssdemo:01a20b14-49eb-7bdb-bc82-1d54deef4d4b',
+    discoveredVia: {
+      key: 'editorial',
+      url: 'https://blog.codepen.io/2026/12/09/orbit-demo/',
+      category: 'Editorial/codepenblog',
+    },
+    source: {
+      type: 'codepen',
+      url: canonical,
+      canonicalUrl: canonical,
+      creatorSlug: 'editor/rssdemo',
+      creatorName: 'rssdemo',
+      title: 'Orbit demo',
+    },
+    suggestedTitleKo: 'Orbit demo',
+    tags: [],
+  }
+}
+
+describe('Editorial RSS 서명 수집 계약', () => {
+  it('출처별 발견을 보존하고 중복이나 공개 중지 상태를 다시 공개하지 않는다', async () => {
+    const item = editorialFixture()
+    const submit = (runId: string, items: unknown[]) =>
+      signedRequest('/api/v1/ingestion/batches', {
+        runId,
+        sourceKey: 'editorial',
+        trigger: 'manual',
+        checkpointBefore: null,
+        items,
+      })
+    expect(await (await submit('editorial-first', [item])).json()).toMatchObject({
+      data: { accepted: 1, duplicates: 0, failed: 0 },
+    })
+    sqlite
+      .prepare(
+        "UPDATE animation_entries SET status='unpublished',published_at=NULL WHERE candidate_id IN (SELECT id FROM candidates WHERE source_category='Editorial/codepenblog')",
+      )
+      .run()
+    const other = {
+      ...item,
+      externalId: item.externalId.replace(
+        'codepenblog:0123456789abcdef',
+        'csstricks:fedcba9876543210',
+      ),
+      discoveredVia: {
+        key: 'editorial',
+        url: 'https://css-tricks.com/orbit-demo/',
+        category: 'Editorial/csstricks',
+      },
+    }
+    expect(await (await submit('editorial-again', [other])).json()).toMatchObject({
+      data: { accepted: 0, duplicates: 1, failed: 0 },
+    })
+    expect(
+      sqlite
+        .prepare(
+          "SELECT COUNT(*) AS count FROM source_discoveries WHERE discovery_source_id='discovery-editorial'",
+        )
+        .get(),
+    ).toEqual({ count: 2 })
+    expect(
+      sqlite
+        .prepare(
+          "SELECT COUNT(*) AS count FROM animation_entries WHERE status='published' AND candidate_id IN(SELECT id FROM candidates WHERE source_category LIKE 'Editorial/%')",
+        )
+        .get(),
+    ).toEqual({ count: 0 })
+  })
+
+  it('임의 host·관리자 경로·출처 category·외부 ID 위조를 거부한다', async () => {
+    const item = editorialFixture()
+    const items = [
+      { ...item, discoveredVia: { ...item.discoveredVia, url: 'https://evil.test/article/' } },
+      {
+        ...item,
+        discoveredVia: { ...item.discoveredVia, url: 'https://blog.codepen.io/wp-admin/' },
+      },
+      { ...item, discoveredVia: { ...item.discoveredVia, category: 'Editorial/csstricks' } },
+      { ...item, externalId: item.externalId.replace('editor~rssdemo', 'editor~other') },
+    ]
+    const distinct = items.map((item, index) => ({
+      ...item,
+      externalId: item.externalId.replace('0123456789abcdef', String(index).padStart(16, '0')),
+    }))
+    const response = await signedRequest('/api/v1/ingestion/batches', {
+      runId: 'editorial-invalid',
+      sourceKey: 'editorial',
+      trigger: 'manual',
+      checkpointBefore: null,
+      items: distinct,
+    })
+    expect(await response.json()).toMatchObject({ data: { accepted: 0, duplicates: 0, failed: 4 } })
+  })
+
+  it('일부 기사 실패를 partial과 실패 URL로 남기고 출처별 checkpoint를 이어받는다', async () => {
+    const item = editorialFixture(),
+      runId = 'editorial-partial'
+    await signedRequest('/api/v1/ingestion/batches', {
+      runId,
+      sourceKey: 'editorial',
+      trigger: 'manual',
+      checkpointBefore: null,
+      items: [item],
+    })
+    const checkpoint = {
+      category: 'Editorial/codepenblog',
+      processedExternalIds: [item.externalId],
+      failedArticles: [
+        { url: 'https://blog.codepen.io/2026/12/09/missing-demo/', code: 'SOURCE_UNAVAILABLE' },
+      ],
+    }
+    const response = await signedRequest('/api/v1/ingestion/runs/' + runId + '/complete', {
+      checkpointAfter: checkpoint,
+      sourceFailures: checkpoint.failedArticles,
+    })
+    expect(response.status).toBe(200)
+    expect(
+      sqlite
+        .prepare(
+          'SELECT status,accepted_count,failed_count,failure_code FROM ingestion_runs WHERE id=?',
+        )
+        .get(runId),
+    ).toEqual({
+      status: 'partial',
+      accepted_count: 1,
+      failed_count: 1,
+      failure_code: 'SOURCE_ARTICLE_FAILED',
+    })
+    expect(
+      await (
+        await signedRequest('/api/v1/ingestion/checkpoint', {
+          sourceKey: 'editorial',
+          category: 'Editorial/codepenblog',
+        })
+      ).json(),
+    ).toMatchObject({ data: { checkpoint } })
+    expect(
+      await (
+        await signedRequest('/api/v1/ingestion/checkpoint', {
+          sourceKey: 'editorial',
+          category: 'Editorial/csstricks',
+        })
+      ).json(),
+    ).toMatchObject({ data: { checkpoint: null } })
+    const invalid = await signedRequest('/api/v1/ingestion/runs/' + runId + '/complete', {
+      checkpointAfter: checkpoint,
+      sourceFailures: [{ url: 'https://example.com/private', code: 'SOURCE_UNAVAILABLE' }],
+    })
+    expect(invalid.status).toBe(400)
+  })
+})
+
+describe('Editorial RSS 빈 실행', () => {
+  it('새 Pen이 없는 정상 실행도 source별 checkpoint와 0건 사유를 보존한다', async () => {
+    const runId = 'editorial-empty'
+    const batch = await signedRequest('/api/v1/ingestion/batches', {
+      runId,
+      sourceKey: 'editorial',
+      trigger: 'schedule',
+      checkpointBefore: null,
+      items: [],
+    })
+    expect(await batch.json()).toMatchObject({ data: { accepted: 0, duplicates: 0, failed: 0 } })
+    const checkpoint = {
+      category: 'Editorial/csstricks',
+      sourceId: 'csstricks',
+      processedExternalIds: [],
+      articleStates: [],
+      cursor: 0,
+      zeroReason: 'NO_DUE_ARTICLES',
+      metrics: { articlesSeen: 0, discoveredPens: 0, alreadyProcessedPens: 0, pendingPens: 0 },
+    }
+    const complete = await signedRequest('/api/v1/ingestion/runs/' + runId + '/complete', {
+      checkpointAfter: checkpoint,
+      sourceFailures: [],
+    })
+    expect(complete.status).toBe(200)
+    expect(
+      sqlite
+        .prepare('SELECT status,accepted_count,failed_count FROM ingestion_runs WHERE id=?')
+        .get(runId),
+    ).toEqual({ status: 'success', accepted_count: 0, failed_count: 0 })
+    expect(
+      await (
+        await signedRequest('/api/v1/ingestion/checkpoint', {
+          sourceKey: 'editorial',
+          category: 'Editorial/csstricks',
+        })
+      ).json(),
+    ).toMatchObject({ data: { checkpoint } })
   })
 })

@@ -24,7 +24,7 @@ afterEach(() => vi.useRealTimers())
 describe('IngestionRunsPanel', () => {
   it('0건 성공을 정상 실행으로 표시하고 당일 기록 부재를 실패로 단정하지 않는다', async () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-11-04T02:00:00.000Z'))
+    vi.setSystemTime(new Date('2026-12-13T02:00:00.000Z'))
     const wrapper = mount(IngestionRunsPanel, {
       props: { runs: [emptySuccess], loading: false, error: '' },
     })
@@ -62,6 +62,74 @@ describe('IngestionRunsPanel', () => {
     expect(wrapper.text()).toContain('신규 38')
     expect(
       wrapper.findAll('a').some((link) => link.attributes('href')?.includes('spark-ingestion.yml')),
+    ).toBe(true)
+  })
+
+  it('보관 출처를 점검하지 않는 평일에는 WSSS 미실행 경고를 띄우지 않는다', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-09T06:00:00.000Z'))
+    const wrapper = mount(IngestionRunsPanel, {
+      props: { runs: [emptySuccess], loading: false, error: '' },
+    })
+    expect(wrapper.text()).not.toContain('오늘 10:37 이후 예약 실행 기록이 아직 없습니다.')
+  })
+
+  it('호는 같아도 Pen 단위로 검사한 실제 발견·기처리 수를 표시한다', () => {
+    const wrapper = mount(IngestionRunsPanel, {
+      props: {
+        runs: [
+          {
+            ...emptySuccess,
+            sourceName: 'CodePen Spark',
+            checkpointAfter: JSON.stringify({
+              zeroReason: 'NO_UNSEEN_PENS',
+              metrics: {
+                issuesSeen: 10,
+                discoveredPens: 59,
+                alreadyProcessedPens: 59,
+                pendingPens: 0,
+              },
+            }),
+          },
+        ],
+        loading: false,
+        error: '',
+      },
+    })
+    expect(wrapper.text()).toContain('확인한 호 10 · 발견 Pen 59 · 이미 처리 59 · 신규 처리 대상 0')
+    expect(wrapper.text()).toContain('피드의 Pen을 모두 이미 처리했습니다.')
+  })
+
+  it('새 RSS 출처도 개별 결과와 0건 원인을 보여준다', () => {
+    const wrapper = mount(IngestionRunsPanel, {
+      props: {
+        runs: [
+          {
+            ...emptySuccess,
+            sourceName: 'Editorial RSS',
+            checkpointAfter: JSON.stringify({
+              category: 'Editorial/csstricks',
+              zeroReason: 'NO_CODEPEN_LINKS',
+              metrics: {
+                articlesSeen: 8,
+                discoveredPens: 0,
+                alreadyProcessedPens: 0,
+                pendingPens: 0,
+              },
+            }),
+          },
+        ],
+        loading: false,
+        error: '',
+      },
+    })
+    expect(wrapper.text()).toContain('CSS-Tricks 최근 예약 실행')
+    expect(wrapper.text()).toContain('확인한 글 8')
+    expect(wrapper.text()).toContain('확인한 글에 CodePen 예제가 없습니다.')
+    expect(
+      wrapper
+        .findAll('a')
+        .some((link) => link.attributes('href')?.includes('editorial-ingestion.yml')),
     ).toBe(true)
   })
 

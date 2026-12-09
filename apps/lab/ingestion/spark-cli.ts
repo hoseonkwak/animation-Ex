@@ -8,6 +8,7 @@ import {
   advanceSparkCheckpoint,
   buildSparkCandidates,
   parseSparkFeed,
+  sparkZeroReason,
   type SparkCheckpoint,
 } from './spark.ts'
 
@@ -80,9 +81,16 @@ async function run(): Promise<void> {
     }
   }
   const result = buildSparkCandidates(issues, checkpoint)
+  const metrics = {
+    issuesSeen: result.issuesSeen,
+    previouslyCompletedIssues: result.previouslyCompletedIssues,
+    discoveredPens: result.discoveredPens,
+    alreadyProcessedPens: result.alreadyProcessedPens,
+    pendingPens: result.pendingPens,
+  }
   if (args.includes('--preflight-live')) {
     process.stdout.write(
-      `${JSON.stringify({ issues: issues.length, newIssues: result.issueIds.length, motionPens: result.discoveredPens, candidates: result.items.length, sample: result.items.slice(0, 5) }, null, 2)}\n`,
+      `${JSON.stringify({ ...metrics, issues: result.issuesSeen, newIssues: result.issueIds.length, candidates: result.items.length, sample: result.items.slice(0, 5) }, null, 2)}\n`,
     )
     return
   }
@@ -121,9 +129,11 @@ async function run(): Promise<void> {
     .filter((item) => item.result !== 'failed')
     .map((item) => item.externalId)
   const nextCheckpoint = advanceSparkCheckpoint(issues, checkpoint, savedIds)
-  if (result.issueIds.length === 0) nextCheckpoint.zeroReason = 'NO_NEW_ISSUES'
-  else if (result.discoveredPens === 0) nextCheckpoint.zeroReason = 'NO_MOTION_PENS'
-  else if (result.items.length === 0) nextCheckpoint.zeroReason = 'ALL_DUPLICATES'
+  nextCheckpoint.metrics = metrics
+  const zeroReason = sparkZeroReason(result)
+  if (zeroReason) nextCheckpoint.zeroReason = zeroReason
+  else if (batch.accepted === 0 && batch.duplicates > 0 && batch.failed === 0)
+    nextCheckpoint.zeroReason = 'ALL_DUPLICATES'
   await sendSignedJson(
     apiBase,
     `/api/v1/ingestion/runs/${runId}/complete`,
@@ -131,7 +141,7 @@ async function run(): Promise<void> {
     credentials,
   )
   process.stdout.write(
-    `${JSON.stringify({ runId, issues: issues.length, newIssues: result.issueIds.length, motionPens: result.discoveredPens, ...batch, checkpoint: nextCheckpoint }, null, 2)}\n`,
+    `${JSON.stringify({ runId, ...metrics, issues: result.issuesSeen, newIssues: result.issueIds.length, ...batch, checkpoint: nextCheckpoint }, null, 2)}\n`,
   )
 }
 

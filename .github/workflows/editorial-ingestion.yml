@@ -1,0 +1,68 @@
+name: Editorial RSS ingestion
+
+on:
+  schedule:
+    - cron: "11 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [codepenblog, csstricks]
+    concurrency:
+      group: editorial-ingestion-${{ matrix.source }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Validate ingestion fixtures
+        run: npm run test:ingestion
+      - name: Discover editorial CodePen references
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+          EDITORIAL_SOURCE: ${{ matrix.source }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            set -- --scheduled
+          else
+            set --
+          fi
+          node --experimental-transform-types ingestion/editorial-cli.ts \
+            --source "$EDITORIAL_SOURCE" --live --remote-checkpoint "$@" \
+            | tee editorial-result.json
+      - name: Write source result summary
+        if: always()
+        working-directory: apps/lab
+        env:
+          EDITORIAL_SOURCE: ${{ matrix.source }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          let summary = `## ${process.env.EDITORIAL_SOURCE}\n\n`;
+          try {
+            const result = JSON.parse(fs.readFileSync('editorial-result.json', 'utf8'));
+            const compact = Object.fromEntries(Object.entries(result).filter(([key]) => !['checkpoint', 'items', 'sample'].includes(key)));
+            summary += '```json\n' + JSON.stringify(compact, null, 2) + '\n```\n';
+          } catch {
+            summary += '수집이 결과 기록 전에 중단됐습니다. 실패한 단계의 로그를 확인하세요.\n';
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-result-${{ matrix.source }}
+          path: apps/lab/editorial-result.json
+          if-no-files-found: ignore
+          retention-days: 14

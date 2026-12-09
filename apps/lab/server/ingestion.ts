@@ -1,3 +1,4 @@
+import { EDITORIAL_SOURCES, assertAllowedEditorialArticleUrl } from '../ingestion/editorial-sources'
 import type { IngestionCandidate, SuggestedTag } from '../ingestion/types'
 import { parseCodePenUrl } from '../src/shared/codepenUrl'
 import { suggestCandidateCopy } from '../src/shared/candidateCopy'
@@ -10,7 +11,7 @@ interface IngestionEnv {
 
 interface BatchBody {
   runId: string
-  sourceKey?: 'wsss' | 'spark' | 'freefrontend' | 'animatedweb' | 'codemyui'
+  sourceKey?: 'wsss' | 'spark' | 'freefrontend' | 'animatedweb' | 'codemyui' | 'editorial'
   trigger: 'manual' | 'schedule'
   checkpointBefore: string | null
   items: unknown[]
@@ -155,11 +156,14 @@ function parseBatch(rawBody: string): BatchBody {
   if (
     typeof body.runId !== 'string' ||
     (body.sourceKey !== undefined &&
-      !['wsss', 'spark', 'freefrontend', 'animatedweb', 'codemyui'].includes(body.sourceKey)) ||
+      !['wsss', 'spark', 'freefrontend', 'animatedweb', 'codemyui', 'editorial'].includes(
+        body.sourceKey,
+      )) ||
     (body.sourceKey === 'spark' && !/^spark-/.test(body.runId)) ||
     (body.sourceKey === 'freefrontend' && !/^freefrontend-/.test(body.runId)) ||
     (body.sourceKey === 'animatedweb' && !/^animatedweb-/.test(body.runId)) ||
     (body.sourceKey === 'codemyui' && !/^codemyui-/.test(body.runId)) ||
+    (body.sourceKey === 'editorial' && !/^editorial-/.test(body.runId)) ||
     !['manual', 'schedule'].includes(body.trigger ?? '') ||
     !Array.isArray(body.items) ||
     body.items.length > 50
@@ -169,9 +173,31 @@ function parseBatch(rawBody: string): BatchBody {
   return body as BatchBody
 }
 
+function validEditorialDiscovery(value: Partial<IngestionCandidate>): boolean {
+  const match = value.externalId?.match(
+    /^editorial:(codepenblog|csstricks|codrops):[a-f0-9]{16}:([A-Za-z0-9_~-]+):([A-Za-z0-9-]+)$/,
+  )
+  const source = EDITORIAL_SOURCES.find((source) => source.id === match?.[1])
+  const pen = parseCodePenUrl(value.source?.canonicalUrl ?? '')
+  if (
+    !source ||
+    !pen ||
+    value.discoveredVia?.category !== source.category ||
+    pen.creatorSlug.replaceAll('/', '~') !== match?.[2] ||
+    pen.penId !== match?.[3]
+  )
+    return false
+  try {
+    assertAllowedEditorialArticleUrl(source.id, value.discoveredVia.url)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function validCandidate(
   item: unknown,
-  expectedSourceKey: 'wsss' | 'spark' | 'freefrontend' | 'animatedweb' | 'codemyui',
+  expectedSourceKey: 'wsss' | 'spark' | 'freefrontend' | 'animatedweb' | 'codemyui' | 'editorial',
 ): item is IngestionCandidate {
   if (!item || typeof item !== 'object' || Array.isArray(item)) return false
   const value = item as Partial<IngestionCandidate>
@@ -202,7 +228,8 @@ function validCandidate(
     (sourceKey === 'codemyui' &&
       /^codemyui:\d+:[A-Za-z0-9_-]+:[A-Za-z0-9]+$/.test(value.externalId ?? '') &&
       /^https:\/\/codemyui\.com\/[a-z0-9-]+\/$/i.test(value.discoveredVia?.url ?? '') &&
-      value.discoveredVia?.category === 'CodeMyUI/All')
+      value.discoveredVia?.category === 'CodeMyUI/All') ||
+    (sourceKey === 'editorial' && validEditorialDiscovery(value))
   const normalized = parseCodePenUrl(value.source?.canonicalUrl ?? '')
   const canonicalValid =
     normalized?.canonicalUrl === value.source?.canonicalUrl &&
@@ -557,6 +584,12 @@ export async function handleIngestionBatch(
        VALUES ('discovery-codemyui', 'codemyui', 'CodeMyUI', 'https://codemyui.com/wp-json/wp/v2/posts', 1, '{}')`,
     ).run()
   }
+  if (sourceKey === 'editorial') {
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO discovery_sources (id, key, name, base_url, active, config_json)
+       VALUES ('discovery-editorial', 'editorial', 'Editorial RSS', 'https://blog.codepen.io/feed/', 1, '{}')`,
+    ).run()
+  }
   await env.DB.prepare(
     `INSERT OR IGNORE INTO ingestion_runs (
         id, discovery_source_id, status, trigger, checkpoint_before, started_at
@@ -601,9 +634,13 @@ export async function completeIngestionRun(
   runId: string,
   env: IngestionEnv,
 ): Promise<void> {
-  let body: { checkpointAfter?: unknown; sourceInvalidPostIds?: unknown }
+  let body: { checkpointAfter?: unknown; sourceInvalidPostIds?: unknown; sourceFailures?: unknown }
   try {
-    body = JSON.parse(rawBody) as { checkpointAfter?: unknown; sourceInvalidPostIds?: unknown }
+    body = JSON.parse(rawBody) as {
+      checkpointAfter?: unknown
+      sourceInvalidPostIds?: unknown
+      sourceFailures?: unknown
+    }
   } catch {
     throw new IngestionApiError(400, 'INVALID_JSON', 'JSON 요청 본문을 확인해주세요.')
   }
@@ -630,6 +667,44 @@ export async function completeIngestionRun(
       'CodeMyUI 실패 ID만 기록할 수 있습니다.',
     )
   }
+  const sourceFailures = body.sourceFailures ?? []
+  if (
+    !Array.isArray(sourceFailures) ||
+    sourceFailures.length > 8 ||
+    (sourceFailures.length > 0 && run.discovery_source_id !== 'discovery-editorial')
+  )
+    throw new IngestionApiError(
+      400,
+      'INVALID_SOURCE_FAILURES',
+      'RSS 기사 실패 목록을 확인해주세요.',
+    )
+  const category = (body.checkpointAfter as { category?: unknown } | undefined)?.category
+  const editorialSource = EDITORIAL_SOURCES.find((source) => source.category === category)
+  for (const failure of sourceFailures) {
+    if (
+      !editorialSource ||
+      !failure ||
+      typeof failure.url !== 'string' ||
+      typeof failure.code !== 'string' ||
+      !/^[A-Z][A-Z0-9_]{1,80}$/.test(failure.code)
+    )
+      throw new IngestionApiError(
+        400,
+        'INVALID_SOURCE_FAILURES',
+        'RSS 기사 실패 정보가 잘못됐습니다.',
+      )
+    try {
+      assertAllowedEditorialArticleUrl(editorialSource.id, failure.url)
+    } catch {
+      throw new IngestionApiError(
+        400,
+        'INVALID_SOURCE_FAILURES',
+        '허용된 RSS 기사만 실패로 기록합니다.',
+      )
+    }
+  }
+  if (new Set(sourceFailures.map((failure) => failure.url)).size !== sourceFailures.length)
+    throw new IngestionApiError(400, 'INVALID_SOURCE_FAILURES', 'RSS 기사 실패 URL이 중복됐습니다.')
   const counts = await env.DB.prepare(
     `SELECT
         SUM(CASE WHEN result = 'accepted' THEN 1 ELSE 0 END) AS accepted,
@@ -649,7 +724,7 @@ export async function completeIngestionRun(
     throw new IngestionApiError(404, 'INGESTION_RUN_NOT_FOUND', '수집 실행을 찾을 수 없습니다.')
   const accepted = counts.accepted ?? 0
   const duplicates = counts.duplicates ?? 0
-  const failed = (counts.failed ?? 0) + invalidPostIds.length
+  const failed = (counts.failed ?? 0) + invalidPostIds.length + sourceFailures.length
   const status = failed > 0 ? (accepted + duplicates > 0 ? 'partial' : 'failed') : 'success'
   await env.DB.prepare(
     `UPDATE ingestion_runs SET status = ?, checkpoint_after = ?, discovered_count = ?,
@@ -659,12 +734,20 @@ export async function completeIngestionRun(
     .bind(
       status,
       JSON.stringify(body.checkpointAfter ?? null),
-      counts.discovered + invalidPostIds.length,
+      counts.discovered + invalidPostIds.length + sourceFailures.length,
       accepted,
       duplicates,
       failed,
-      invalidPostIds.length ? 'SOURCE_ITEM_PARSE_FAILED' : null,
-      invalidPostIds.length ? `CodeMyUI post IDs: ${invalidPostIds.join(',')}` : null,
+      invalidPostIds.length
+        ? 'SOURCE_ITEM_PARSE_FAILED'
+        : sourceFailures.length
+          ? 'SOURCE_ARTICLE_FAILED'
+          : null,
+      invalidPostIds.length
+        ? `CodeMyUI post IDs: ${invalidPostIds.join(',')}`
+        : sourceFailures.length
+          ? JSON.stringify({ sourceFailures })
+          : null,
       new Date().toISOString(),
       runId,
     )
@@ -689,9 +772,11 @@ export async function readIngestionCheckpoint(
       sourceKey !== 'spark' &&
       sourceKey !== 'freefrontend' &&
       sourceKey !== 'animatedweb' &&
-      sourceKey !== 'codemyui') ||
+      sourceKey !== 'codemyui' &&
+      sourceKey !== 'editorial') ||
     typeof category !== 'string' ||
     category.length > 100 ||
+    (sourceKey === 'editorial' && !/^Editorial\/(codepenblog|csstricks|codrops)$/.test(category)) ||
     category.includes('..') ||
     !/^[\p{L}\p{N}][\p{L}\p{N} .-]*(?:\/[\p{L}\p{N}][\p{L}\p{N} .-]*)+$/u.test(category)
   ) {

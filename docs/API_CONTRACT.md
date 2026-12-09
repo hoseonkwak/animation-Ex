@@ -4,7 +4,7 @@
 기준 경로: `/api/v1`
 목적: Vue 화면, 관리자 검수, GitHub Actions 수집기가 같은 요청과 응답 규칙을 사용하게 한다.
 
-수집 서명 API의 `sourceKey`는 `wsss`, `spark`, `freefrontend`, `animatedweb`, `codemyui`를 허용한다. FreeFrontend 후보는 지정한 여섯 공개 목록의 CodePen URL과 `freefrontend.com` 개별 글 URL만 받아들인다. The Animated Web 후보는 CodePen 원본과 `theanimatedweb.com/inspiration/{slug}/` 발견 URL만 받아들인다. CodeMyUI 후보는 개별 `codemyui.com/{slug}/` 글 URL과 원본 CodePen URL을 받는다. 출처별 checkpoint와 실행 기록은 분리한다.
+수집 서명 API의 `sourceKey`는 `wsss`, `spark`, `freefrontend`, `animatedweb`, `codemyui`, `editorial`을 허용한다. FreeFrontend 후보는 지정한 여섯 공개 목록의 CodePen URL과 `freefrontend.com` 개별 글 URL만 받아들인다. The Animated Web 후보는 CodePen 원본과 `theanimatedweb.com/inspiration/{slug}/` 발견 URL만 받아들인다. CodeMyUI 후보는 개별 `codemyui.com/{slug}/` 글 URL과 원본 CodePen URL을 받는다. 출처별 checkpoint와 실행 기록은 분리한다.
 
 ## 1. 공통 규칙
 
@@ -382,3 +382,9 @@ CodePen 중복 판정에서 제작자 이름의 대소문자 차이는 같은 �
 ### 자체 실행 진입 URL 호환
 
 preview.runtimeUrl은 승인 HTML의 첫 base와 같은 문서를 가리키도록 /runtime/{slug}/{version}/ 또는 해당 경로의 index.html을 반환할 수 있다. 클라이언트는 이 URL을 그대로 사용하고 파일명을 덧붙이지 않는다. 폴더 alias는 공개 상태·버전·파일 검사 후 동일 index.html을 redirect 없이 제공하며 기존 파일 주소도 유효하다.
+
+### Editorial RSS 수집 확장 · D-084
+
+`sourceKey: editorial`의 category는 `Editorial/codepenblog`, `Editorial/csstricks`, `Editorial/codrops`로 분리한다. 마지막 항목은 현재 자동 접근 차단으로 CLI/예약이 비활성이다. 외부 ID는 `editorial:{sourceId}:{articleURL의 SHA-256 앞 16자리}:{creatorSlug의 /를 ~로 치환}:{penId}`다. 기사 URL은 지정 호스트·기사 경로여야 하며 외부 ID의 제공자·제작자·Pen과 category/canonical이 일치해야 한다.
+
+완료 본문의 선택 필드 `sourceFailures: [{url, code}]`는 editorial에만 허용하며 최대 8개의 같은 출처 기사 실패를 기록한다. 일부 저장 성공과 기사 실패가 함께 있으면 `partial`, 성공 없이 실패하면 `failed`이며 `SOURCE_ARTICLE_FAILED`와 URL/코드를 보존한다. 기존 CodeMyUI의 `sourceInvalidPostIds` 계약은 유지한다. 빈 batch도 실행을 만든 뒤 완료 checkpoint에 category와 0건 사유를 저장한다. 기사별 성공 상태와 processedExternalIds, 회전 cursor, 탐색 metrics를 checkpointAfter에 보관한다.

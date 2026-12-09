@@ -83,3 +83,10 @@ npm run ingest:wsss:fixture --workspace @kwak-motion/lab
 - `self-hosted-catalog.mjs reconstruct:stage / reconstruct:serve / reconstruct:verify / reconstruct:repeat / reconstruct:publish`는 별도 stage·검증 보고서·공개 카탈로그를 사용한다.
 - `QUALITY_GATES.md` 9절을 따른다. 원본 파일 해시·라이선스와 수정 근거를 보존하고 무관한 템플릿을 원본의 대체 성공으로 집계하지 않는다.
 - 기존 원본 복구·비교 결과를 덮어쓰지 않는다. 재구성 공개에는 `재구성 예제` 표시와 원본 화면 미검증 안내를 유지한다.
+
+## 일간 RSS 발견 · D-084 (2026-12-09)
+
+- Spark는 소개된 모든 유효 Pen을 발견한다. 완료한 호라도 현재 Pen 목록을 다시 대조하고 API가 저장한 external ID만 건너뛴다. 키워드가 없다는 이유로 후보를 버리지 않는다.
+- Editorial 수집은 `CodePen Blog /feed/`와 `CSS-Tricks /feed/` 및 그 피드에 실제 실린 동일 출처 기사만 읽는다. 고정 경로 allowlist·robots 검사, 요청 간격, 기사별 checkpoint·부분 실패를 지킨다. 코드·에셋·CodePen 페이지는 발견 수집에서 요청하지 않는다.
+- 새 출처의 fixture/API 계약 검사 후 `npm run ingest:editorial:preflight --workspace @kwak-motion/lab -- --source codepenblog` 또는 CLI `--source csstricks --preflight-live`로 쓰기 없이 확인한다. 실제 등록은 배포 확인 후 `Editorial RSS ingestion` workflow에서 수행한다.
+- Codrops는 2026-12-09 첫 기사 접근에서 `SOURCE_RATE_LIMITED`로 중지됐다. config의 `automationDisabledReason`을 유지하고 공식 접근 허용 근거가 생기기 전에는 live/preflight·다른 위치 요청을 하지 않는다. 차단된 출처가 없는 것처럼 신규 0건 성공으로 기록하지 않는다.

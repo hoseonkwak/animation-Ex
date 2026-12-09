@@ -139,7 +139,7 @@ any active state → source-unavailable | validation-failed
 | `status`                         | TEXT    | `draft`, `published`, `unpublished`    |
 | `difficulty`                     | TEXT    | `beginner`, `intermediate`, `advanced` |
 | `featured`                       | INTEGER | 기본 0                                 |
-| `runtime_verified`               | INTEGER | 기본 1, 미검증 일괄 공개는 0            |
+| `runtime_verified`               | INTEGER | 기본 1, 미검증 일괄 공개는 0           |
 | `active_code_package_version_id` | TEXT    | Phase 2까지 nullable                   |
 | `published_at`                   | TEXT    | nullable                               |
 | `created_at`                     | TEXT    | 필수                                   |
@@ -154,18 +154,18 @@ any active state → source-unavailable | validation-failed
 
 ### `codepen_refs`
 
-| 열                   | 형식    | 규칙                               |
-| -------------------- | ------- | ---------------------------------- |
-| `id`                 | TEXT    | PK                                 |
-| `animation_entry_id` | TEXT    | FK, UNIQUE                         |
-| `pen_key`            | TEXT    | `creator/pen-id`, UNIQUE           |
-| `pen_id`             | TEXT    | 필수                               |
-| `creator_slug`       | TEXT    | 필수                               |
-| `canonical_url`      | TEXT    | UNIQUE                             |
-| `embed_url`          | TEXT    | 필수, 서버가 canonical 값으로 생성 |
-| `theme_id`           | TEXT    | 기본 `light`                       |
-| `default_tab`        | TEXT    | 기본 `result`                      |
-| `active`             | INTEGER | 기본 1                             |
+| 열                   | 형식    | 규칙                                     |
+| -------------------- | ------- | ---------------------------------------- |
+| `id`                 | TEXT    | PK                                       |
+| `animation_entry_id` | TEXT    | FK, UNIQUE                               |
+| `pen_key`            | TEXT    | `creator/pen-id`, UNIQUE                 |
+| `pen_id`             | TEXT    | 필수                                     |
+| `creator_slug`       | TEXT    | 필수                                     |
+| `canonical_url`      | TEXT    | UNIQUE                                   |
+| `embed_url`          | TEXT    | 필수, 서버가 canonical 값으로 생성       |
+| `theme_id`           | TEXT    | 기본 `light`                             |
+| `default_tab`        | TEXT    | 기본 `result`                            |
+| `active`             | INTEGER | 기본 1                                   |
 | `last_verified_at`   | TEXT    | 필수. 미검증 일괄 공개는 1970년 sentinel |
 
 클라이언트가 보낸 임의 embed URL을 그대로 저장하지 않는다. 검증한 creator와 Pen ID로 서버가 생성한다.
@@ -402,3 +402,7 @@ candidate version/status 확인
 `0014_practice_kits.sql`은 `code_package_versions`와 `practice_kits`를 추가한다. CodePackageVersion은 Entry별 양의 정수 버전과 실행 코드, 외부 리소스 목록, Preview 정책, 제작 근거와 라이선스를 보관하며 한 번 생성한 버전의 UPDATE를 거부한다. PracticeKit은 Entry 하나에 하나만 연결되고 시작 코드 버전이 같은 Entry에 속해야 한다. 상태는 `draft`, `ready`, `paused`다.
 
 공개 API는 `published` Entry의 `ready` Kit만 읽는다. 초기 실행 정책은 외부 스크립트·스타일·에셋이 모두 빈 배열이고 `allow-scripts`·네트워크 차단일 때만 허용한다. `runtime_policy_json.libraries`는 없거나 `[]`, 고정 버전 `gsap@3.15.0`, 또는 코어와 `gsap-scrolltrigger@3.15.0`의 조합만 허용한다. 중복 선언은 허용하지 않는다. `db/seeds/practice_phase2.sql`의 자체 제작 Kit 10개는 **로컬 전용 fixture**이며 Production seed 명령에 포함하지 않는다.
+
+## Editorial 출처 추가 · D-084
+
+`discovery_sources`에 `editorial`(표시 이름 Editorial RSS)을 최초 서명 batch에서 등록한다. 기존 테이블을 사용하며 스키마 migration은 필요 없다. 실제 제공자는 `source_discoveries.discovered_url`과 `candidates.source_category=Editorial/{provider}` 및 각 실행의 checkpoint category로 구분한다. 신규 source·candidate·Entry 저장, 원본 중복·공개 중지 보존 계약은 기존과 같다. `ingestion_runs.failure_detail`의 editorial 기사 실패는 `{sourceFailures:[{url,code}]}` 형태로 기록한다.
