@@ -26,10 +26,10 @@
 | 공개 전체                     | 3,009 |
 | 원본 비교 이력                | 2,002 |
 | 격리 후 활성 원본 비교 패키지 | 1,967 |
-| 확보 코드 조정 재구성         |   865 |
+| 확보 코드 조정 재구성         |   873 |
 | 독립 제작 재구성              |   105 |
-| 로컬 공개 패키지 합계         | 2,937 |
-| 미전환                        |    72 |
+| 로컬 공개 패키지 합계         | 2,945 |
+| 미전환                        |    64 |
 
 - 이 표는 **로컬 릴리스 목록**이며 전체 완료나 운영 반영 증거가 아니다. 최신 수량은 [전체 대응 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json)를 따른다. 원본 확보 이력 2,913개는 새 제작 수와 합산하지 않는다.
 - 사용자의 병렬 작업 지시에 따라 인터랙션·폼, 시각 효과, 반응형·GSAP 의존성을 세 작업으로 나눴다. 공통 릴리스·발행·운영 대조는 한 담당자가 순서대로 실행해 동시 쓰기를 방지한다.
@@ -384,3 +384,10 @@ master와 작업 브랜치에 푸시한 e4ac4459의 [CI·운영 배포](https://
 - [c4e1c67 운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48191084978) 및 [12개 API·72개 파일·4개 실제 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_DELTA_C4E1_2026-12-09.json)를 완료했다. 이 운영 버전의 자체 실행은 2,929개다.
 - 그 뒤 SVG 점/선 타임라인, 3D 글자, 3D 회전 링, Velocity 슬라이더, 112칸 페이지 전환, 독립 손 메시, Lottie 까마귀, 360도 비디오 8개가 개별 4회·공통 실행 검사에 통과했다. 로컬 자체 실행 2,937개·미전환 72개이며 아직 이 증가분의 운영 성공 증거를 뜻하지 않는다.
 - 배포 제한 폰트는 외부 로딩과 패키지에서 제외했다. 원래 variable font 대신 시스템 글꼴의 새 scale·윤곽 렌더링을 쓴 경우 명시한다. 미확인 임베드 폰트 제외는 별도 V134 포장기에 정확한 baseline 경로·SHA·자체 대체 근거를 묶고 정상·stale SHA·경로 탈출·중복/근거 누락 경계 4개를 검사했다. 기존 V65 허용표는 바꾸지 않았다.
+
+### 추가 8개 및 제한 원문 격리 · 2026-12-09
+
+- [fe1915e 운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48196428477) 및 [8개 API·53개 파일·4개 실제 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_DELTA_FE19_2026-12-09.json)를 완료했다. 이 운영 버전의 자체 실행은 2,937개다.
+- 다음 8개가 실제 반복·공통 검사를 통과해 로컬 자체 실행은 2,945개, 미전환 64개가 됐다. 공개 전체 3,009개와 원본 비교 활성 1,967개는 그대로이며 신규 운영 배포 완료를 뜻하지 않는다.
+- [명시적 비상업 원문 발견](evidence/SELF_HOSTED_VISUALS_NONCOMMERCIAL_SOURCE_DISCOVERY_V1.json)은 일반 MIT 추정과 충돌한다. [읽기 전용 운영 확인](evidence/SELF_HOSTED_RESTRICTED_SOURCE_PRODUCTION_EXPOSURE_2026-12-09.json)에서 원본은 CodePen 외부 실행만 연결되고 옛 자체 실행 경로는 404였다. 원문 HTML/JS·모델·텍스처 포트를 차단하고 [격리 상태](evidence/SELF_HOSTED_SOURCE_RESTRICTION_HOLDS.json)를 남긴다.
+- 해당 출처는 기존 독립 저작 3파일 경로만 허용한다. 출처 코드 복사 없음은 작성·검토 기록으로 판단하며, 결정적 검사는 경로/manifest·명시 제한 header·알려진 원문/에셋 SHA 재유입을 검사한다. 이 검사가 저작물의 모든 의미적 독립성이나 법적 권리를 증명한다고 주장하지 않는다.

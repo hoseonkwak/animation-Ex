@@ -1,0 +1,204 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/isladjan/pen/bGpjZwN",
+  "sourceSignature": "726c11be8505215c8a9bd67d56ada1b6e22b9a7e66ada5e73f63104499e9b860",
+  "baseVersion": "5cd5bca6081cdc9d0bfb",
+  "baseArtifactSha256": "ec8ee3dc6737405c70714ed564261979577ead18dcf633c441417b492ab2852d",
+  "existingVisualRepair": {
+    "method": "sample-dead-images-v1",
+    "removeScriptUrls": [
+      "https://cdn.jsdelivr.net/npm/three@0.121.1/build/three.min.js",
+      "https://cdn.jsdelivr.net/npm/three@0.121.1/examples/js/controls/OrbitControls.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "<script id=\"rendered-js\">",
+        "after": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.121.1/build/three.module.js\"}}</script>\n<script type=\"module\" id=\"rendered-js\">\nimport * as THREE from \"https://cdn.jsdelivr.net/npm/three@0.121.1/build/three.module.js\";\nimport {OrbitControls} from \"https://cdn.jsdelivr.net/npm/three@0.121.1/examples/jsm/controls/OrbitControls.js\";",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "new THREE.OrbitControls(camera, renderer.domElement)",
+        "after": "new OrbitControls(camera, renderer.domElement)",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "//# sourceURL=pen.js",
+        "after": "globalThis.__spaceReadRuntime=()=>({THREE,renderer,camera,scene,nucleus,sphereBg,stars,controls});\n//# sourceURL=pen.js",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "/*     Fullscreen btn     */\nlet fullscreen;\nlet fsEnter = document.querySelector(\".fullscr\");\nfsEnter.addEventListener('click', function (e) {\n  e.preventDefault();\n  if (!fullscreen) {\n    fullscreen = true;\n    document.documentElement.requestFullscreen();\n    fsEnter.innerHTML = \"Exit Fullscreen\";\n  } else\n  {\n    fullscreen = false;\n    document.exitFullscreen();\n    fsEnter.innerHTML = \"Go Fullscreen\";\n  }\n});\n",
+        "after": "/* Fullscreen remains permission-aware; sandbox policy is not expanded. */\nconst fsEnter=document.querySelector('.fullscr');\nif(!document.fullscreenEnabled){fsEnter.disabled=true;fsEnter.textContent='Fullscreen unavailable';fsEnter.title='Fullscreen is disabled by the preview sandbox';fsEnter.setAttribute('aria-disabled','true');}\nfsEnter.addEventListener('click',async e=>{e.preventDefault();try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{fsEnter.disabled=true;fsEnter.textContent='Fullscreen unavailable';fsEnter.setAttribute('aria-disabled','true');}});\ndocument.addEventListener('fullscreenchange',()=>{fsEnter.textContent=document.fullscreenElement?'Exit Fullscreen':'Go Fullscreen';});\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "</head>",
+        "after": "<style data-motion-repair=\"space-controls-v76\">.btn{font-size:12px;max-width:44vw}.btn_works{left:18px!important;transform:none}.fullscr{right:18px;transform:none}.fullscr:disabled{cursor:default;opacity:.65}.btn:focus-visible{outline:2px solid #f9d060;outline-offset:4px}</style></head>",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [
+        {
+          "packageName": "three",
+          "version": "0.121.1",
+          "file": "content/reconstruction-dependencies/three-0.121.1-visuals-v76/three.module.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.121.1-visuals-v76/LICENSE.txt",
+          "sha256": "96be5ed7838175ed0c526241a4f57390da02f1d30c699fdf222df77201ced0a6",
+          "licenseSha256": "b53cfcb10e8642d82814dc14de5b4ea363300aa6a2de35f0669b33cd7d3f5c39",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.121.1/build/three.module.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.121.1.tgz"
+        },
+        {
+          "packageName": "three",
+          "version": "0.121.1",
+          "file": "content/reconstruction-dependencies/three-0.121.1-visuals-v76/OrbitControls.local-import.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.121.1-visuals-v76/LICENSE.txt",
+          "sha256": "cc4b3170ce56843e4cf6910bbd74b1352818b8abca7b930c10f01608ce1a2f58",
+          "licenseSha256": "b53cfcb10e8642d82814dc14de5b4ea363300aa6a2de35f0669b33cd7d3f5c39",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.121.1/examples/jsm/controls/OrbitControls.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.121.1.tgz"
+        },
+        {
+          "packageName": "simplex-noise",
+          "version": "2.4.0",
+          "file": "content/reconstruction-dependencies/simplex-noise-2.4.0-visuals-v76/simplex-noise.js",
+          "licenseFile": "content/reconstruction-dependencies/simplex-noise-2.4.0-visuals-v76/LICENSE.txt",
+          "sha256": "bbc9e3369cc4ffb7f3291493ec4bb7f271022b015111e2cc922a546aeaa03e96",
+          "licenseSha256": "f1f3a7fd9895e26924bfbf71d28e353e68d387df6a430621d65d05b6dff26bed",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js",
+          "evidenceUrl": "https://registry.npmjs.org/simplex-noise/-/simplex-noise-2.4.0.tgz"
+        }
+      ],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+      "sampleAssetOverrides": [
+        {
+          "sourceUrl": "https://i.ibb.co/HC0vxMw/sky2.jpg",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/sky.svg",
+          "sha256": "64cbf6750cd697159e81acd22c6784102dd7611af09c00118335b07c54ffdbfb",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "independent-starry-sky-map"
+        },
+        {
+          "sourceUrl": "https://i.ibb.co/hcN2qXk/star-nc8wkw.jpg",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/nucleus.svg",
+          "sha256": "bbdfc7714930310fb4cc00db9def547271da56fbfb5c2205b9e3f33bfbb75052",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "independent-painted-nucleus-map"
+        },
+        {
+          "sourceUrl": "https://i.ibb.co/ZKsdYSz/p1-g3zb2a.png",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/star-0.svg",
+          "sha256": "cf6dd196ab643c74927ddb49a1932c62d55c1ee83385f9689a5ed74929f44100",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "transparent-radial-star-point"
+        },
+        {
+          "sourceUrl": "https://i.ibb.co/F8by6wW/p2-b3gnym.png",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/star-1.svg",
+          "sha256": "085a43d9a5154581286c465ecf5ca35cede0759cf4cb37dc536b8cc67b39c5c1",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "transparent-cross-star-point"
+        },
+        {
+          "sourceUrl": "https://i.ibb.co/yYS2yx5/p3-ttfn70.png",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/star-2.svg",
+          "sha256": "55d8f0bf0462de5c063daaf20e0c06f52c70168dfee4dd2fb436a50899b39609",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "transparent-violet-star-point"
+        },
+        {
+          "sourceUrl": "https://i.ibb.co/yWfKkHh/p4-avirap.png",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/star-3.svg",
+          "sha256": "0b1caebb9016d14733297ba0a00b10021c3d8fd8d6a8a2c66675784ab95a97e3",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "transparent-warm-star-point"
+        },
+        {
+          "sourceUrl": "https://user-images.githubusercontent.com/26748614/96337246-f14d4580-1085-11eb-8793-a86d929e034d.jpg",
+          "file": "content/reconstruction-dependencies/authored-space-textures-v76/sky.svg",
+          "sha256": "64cbf6750cd697159e81acd22c6784102dd7611af09c00118335b07c54ffdbfb",
+          "licenseCode": "CC0-1.0",
+          "sampleRole": "independent-starry-page-background"
+        }
+      ]
+    },
+    "sampleImageGenerator": "semantic-role-svg-v1",
+    "sampleImageAuthor": "Kwak Motion Lab",
+    "sampleImageLicense": "CC0-1.0",
+    "sampleImages": [
+      {
+        "sourceUrl": "https://i.ibb.co/HC0vxMw/sky2.jpg",
+        "role": "pattern",
+        "aliases": [
+          "https://i.ibb.co/HC0vxMw/sky2.jpg"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://i.ibb.co/hcN2qXk/star-nc8wkw.jpg",
+        "role": "pattern",
+        "aliases": [
+          "https://i.ibb.co/hcN2qXk/star-nc8wkw.jpg"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://i.ibb.co/ZKsdYSz/p1-g3zb2a.png",
+        "role": "pattern",
+        "aliases": [
+          "https://i.ibb.co/ZKsdYSz/p1-g3zb2a.png"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://i.ibb.co/F8by6wW/p2-b3gnym.png",
+        "role": "pattern",
+        "aliases": [
+          "https://i.ibb.co/F8by6wW/p2-b3gnym.png"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://i.ibb.co/yYS2yx5/p3-ttfn70.png",
+        "role": "pattern",
+        "aliases": [
+          "https://i.ibb.co/yYS2yx5/p3-ttfn70.png"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://i.ibb.co/yWfKkHh/p4-avirap.png",
+        "role": "pattern",
+        "aliases": [
+          "https://i.ibb.co/yWfKkHh/p4-avirap.png"
+        ],
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "https://user-images.githubusercontent.com/26748614/96337246-f14d4580-1085-11eb-8793-a86d929e034d.jpg",
+        "role": "pattern",
+        "aliases": [
+          "https://user-images.githubusercontent.com/26748614/96337246-f14d4580-1085-11eb-8793-a86d929e034d.jpg"
+        ],
+        "assetPaths": []
+      }
+    ]
+  }
+}

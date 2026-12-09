@@ -1,0 +1,310 @@
+{
+  "checkedAt": "2026-12-09T00:10:04.452Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m36egstkqfe1mkf2v8pz7db2",
+      "title": "둥글게 돌아가는 듯한 이미지 슬라이드",
+      "kind": "adapted-original",
+      "sourceSignature": "6b6b5ce7509c0d8ed0e7d2c38174566198437b4e6a4e84a30927f97669232603",
+      "baseVersion": "3a2aaba859d49a49ebd5",
+      "baseArtifactSha256": "b8313be9ee52e0a04e5cba128c1d2743b89520a5b5290d294758526b17d775a2",
+      "sourceCanonicalUrl": "https://codepen.io/jh3y/pen/OEWZaN",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된원래20card/MAGIC3 원형active±1/wrap위치계산·원래CSS perspective/rotateY·투명도/회색조·대각contentclip·avatar/hero/제목/prevnext를유지한재구성예제이며원본화면동일성미검증입니다. Angular6/JIT/compiler/Rx/zone/corejs/Faker전체제외하고독립MIT nativeDOM포트로연결합니다(원래Angular런타임/컴파일동일성주장없음). random Faker/stock데이터는20개고정샘플문구와자체CC0 주제그림/사람avatar로전체대체하며 samples.invalid는새그림매핑식별자일뿐외부요청하지않습니다. 원래카드체적/전환좌표는보존하고inactive이웃의의도적부분보임만별도fullwidth320px window로한정해문서넘침을막으며active내용/controls는자르지않습니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [
+          "https://unpkg.com/core-js@2.5.7/client/core.min.js",
+          "https://unpkg.com/rxjs@6.2.0/bundles/rxjs.umd.js",
+          "https://cdn.jsdelivr.net/npm/zone.js@0.8.26/dist/zone.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/Faker/3.1.0/faker.js",
+          "https://unpkg.com/@angular/compiler@6.0.4/bundles/compiler.umd.js",
+          "https://unpkg.com/@angular/core@6.0.4/bundles/core.umd.js",
+          "https://unpkg.com/@angular/common@6.0.4/bundles/common.umd.js",
+          "https://unpkg.com/@angular/platform-browser@6.0.4/bundles/platform-browser.umd.js",
+          "https://unpkg.com/@angular/platform-browser-dynamic@6.0.4/bundles/platform-browser-dynamic.umd.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "\n\"use strict\";\nvar __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {\n    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;\n    if (typeof Reflect === \"object\" && typeof Reflect.decorate === \"function\") r = Reflect.decorate(decorators, target, key, desc);\n    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;\n    return c > 3 && r && Object.defineProperty(target, key, r), r;\n};\nvar __metadata = (this && this.__metadata) || function (k, v) {\n    if (typeof Reflect === \"object\" && typeof Reflect.metadata === \"function\") return Reflect.metadata(k, v);\n};\nconst AMOUNT = 20;\nvar { platformBrowser, platformBrowserDynamic, core, } = ng;\nvar { BrowserModule, } = platformBrowser;\nvar { Component, NgModule, Input, } = core;\nlet Taco = class Taco {\n};\nTaco = __decorate([\n    Component({\n        selector: 'taco',\n        template: `\n    <h1>🌮</h1>\n  `\n    })\n], Taco);\nclass AuthorType {\n}\nclass Post {\n}\nconst POSTS = new Array(AMOUNT).fill('').map((d, i) => ({\n    author: {\n        firstName: faker.name.firstName(),\n        lastName: faker.name.lastName(),\n        avatar: faker.internet.avatar(),\n    },\n    title: faker.company.bs(),\n    hero: `https://picsum.photos/420/320?image=${i}`,\n}));\nlet Card = class Card {\n};\n__decorate([\n    Input(),\n    __metadata(\"design:type\", Post)\n], Card.prototype, \"post\", void 0);\n__decorate([\n    Input(),\n    __metadata(\"design:type\", Number)\n], Card.prototype, \"pos\", void 0);\n__decorate([\n    Input(),\n    __metadata(\"design:type\", Number)\n], Card.prototype, \"active\", void 0);\n__decorate([\n    Input(),\n    __metadata(\"design:type\", Number)\n], Card.prototype, \"index\", void 0);\nCard = __decorate([\n    Component({\n        selector: 'Card',\n        template: `\n    <div\n      class='card'\n      [attr.data-gone]='pos < 0 && pos !== 0'\n      [attr.data-coming]='pos > 0 && pos !== 0'\n      [attr.data-pos]='pos'>\n      <img class='card__hero' [src]='post.hero'/>\n      <div class='card__content-mark'>\n        <article class='card__content'>\n          <h1 class='card__title'>{{post.title.charAt(0).toUpperCase() + post.title.slice(1)}}</h1>\n          <h2 class='card__author'>{{post.author.firstName}} {{post.author.lastName}}</h2>\n        </article>\n      </div>\n      <img class='card__avatar' [src]='post.author.avatar'/>\n    </div>\n  `\n    })\n], Card);\nlet App = class App {\n    constructor() {\n        this.active = 0;\n        this.posts = POSTS;\n        this.amount = 20;\n        this.magicNumber = 3;\n        this.setActive = (active) => this.active = active;\n        this.getPos = (i) => {\n            const { active, amount, magicNumber, } = this;\n            let pos = i - active;\n            if (active >= amount - magicNumber && i <= magicNumber) {\n                pos = i + (amount - active);\n            }\n            else if (active <= magicNumber && i >= amount - magicNumber) {\n                pos = 0 - (amount - i + active);\n            }\n            return pos;\n        };\n    }\n};\nApp = __decorate([\n    Component({\n        selector: 'app',\n        template: `\n    <ul class='card-track'>\n      <Card *ngFor='let post of posts; let i = index' [post]='post' [index]='i' [active]='active' [pos]='getPos(i)'></Card>\n    </ul>\n    <div class='card-actions'>\n      <button (click)='setActive(active - 1 >= 0 ? active - 1 : amount - 1)'>\n        <svg viewBox=\"0 0 24 24\">\n          <path fill=\"#fff\" d=\"M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z\" />\n        </svg>\n      </button>\n      <button (click)='setActive(active + 1 > amount - 1 ? 0 : active + 1)'>\n        <svg viewBox=\"0 0 24 24\">\n          <path fill=\"#fff\" d=\"M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z\" />\n        </svg>\n      </button>\n    </div>\n  `\n    })\n], App);\nlet AppModule = class AppModule {\n};\nAppModule = __decorate([\n    NgModule({\n        imports: [BrowserModule],\n        declarations: [App, Taco, Card],\n        bootstrap: [App],\n    })\n], AppModule);\nplatformBrowserDynamic.platformBrowserDynamic().bootstrapModule(AppModule);\n//# sourceURL=pen.js\n  ",
+            "after": "\n/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Native DOM port of the acquired 20-card circular-position contract.\n// Angular runtime/compiler, Faker and original random stock assets are not included.\n;(() => {\n  const root = document.querySelector('app')\n  root.replaceChildren()\n  root.classList.add('native-card-app')\n  const windowElement = document.createElement('div')\n  windowElement.className = 'native-card-window'\n  const track = document.createElement('ul')\n  track.className = 'card-track'\n  windowElement.append(track)\n  root.append(windowElement)\n  const heroes = [\n    'https://picsum.photos/420/320?image=0',\n    'https://picsum.photos/420/320?image=1',\n    'https://picsum.photos/420/320?image=2',\n    'https://picsum.photos/420/320?image=3',\n    'https://picsum.photos/420/320?image=4',\n    'https://picsum.photos/420/320?image=5',\n  ]\n  const avatars = [\n    'https://samples.invalid/v75/avatar-0.svg',\n    'https://samples.invalid/v75/avatar-1.svg',\n    'https://samples.invalid/v75/avatar-2.svg',\n    'https://samples.invalid/v75/avatar-3.svg',\n  ]\n  const themes = ['Nature', 'Travel', 'Fashion', 'Animals', 'Business', 'Art']\n  const count = 20\n  const cards = []\n  let selected = 0\n  for (let i = 0; i < count; i++) {\n    const item = document.createElement('li')\n    item.className = 'card'\n    item.dataset.index = String(i)\n    const hero = document.createElement('img')\n    hero.className = 'card__hero'\n    hero.src = heroes[i % heroes.length]\n    hero.alt = themes[i % themes.length] + ' sample'\n    const mark = document.createElement('div')\n    mark.className = 'card__content-mark'\n    const content = document.createElement('article')\n    content.className = 'card__content'\n    const title = document.createElement('h1')\n    title.className = 'card__title'\n    title.textContent = themes[i % themes.length] + ' Field ' + String(i + 1).padStart(2, '0')\n    const author = document.createElement('h2')\n    author.className = 'card__author'\n    author.textContent = 'Sample Designer ' + String(i + 1).padStart(2, '0')\n    content.append(title, author)\n    mark.append(content)\n    const avatar = document.createElement('img')\n    avatar.className = 'card__avatar'\n    avatar.src = avatars[i % avatars.length]\n    avatar.alt = 'Independently drawn sample person'\n    item.append(hero, mark, avatar)\n    track.append(item)\n    cards.push(item)\n  }\n  const update = () => {\n    root.dataset.active = String(selected)\n    cards.forEach((card, i) => {\n      let offset = i - selected\n      if (selected >= count - 3 && i <= 3) offset = i + count - selected\n      else if (selected <= 3 && i >= count - 3) offset = i - count - selected\n      card.dataset.pos = String(offset)\n      card.dataset.gone = String(offset < 0)\n      card.dataset.coming = String(offset > 0)\n      card.setAttribute('aria-hidden', String(offset !== 0))\n    })\n  }\n  const controls = document.createElement('div')\n  controls.className = 'card-actions'\n  for (const [direction, label, path] of [\n    [-1, '이전 카드', 'M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18Z'],\n    [1, '다음 카드', 'M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18Z'],\n  ]) {\n    const button = document.createElement('button')\n    button.type = 'button'\n    button.setAttribute('aria-label', label)\n    button.dataset.direction = String(direction)\n    button.innerHTML =\n      '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"white\" d=\"' + path + '\"/></svg>'\n    button.addEventListener('click', () => {\n      selected = (selected + direction + count) % count\n      update()\n    })\n    controls.append(button)\n  }\n  root.append(controls)\n  root.tabIndex = 0\n  root.setAttribute('aria-label', '20개 카드 원형 전환 예제')\n  root.addEventListener('keydown', (e) => {\n    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {\n      e.preventDefault()\n      selected = (selected + (e.key === 'ArrowLeft' ? -1 : 1) + count) % count\n      update()\n    }\n  })\n  update()\n})()\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"native-card-window-v75\">html,body{margin:0;max-width:100%}.native-card-app{display:block;width:100vw;max-width:100%}.native-card-window{position:relative;width:100%;height:320px;overflow:hidden}.native-card-window .card-track{position:absolute;left:calc(50% - 100px);top:10px}.card[data-pos=\"0\"]{transform:none;z-index:10}.card-actions{min-height:74px}.card__title{font-size:20px;line-height:1.15}.card__author{font-size:12px;line-height:1.2}.card-actions button{padding:0;flex:0 0 44px}.card-actions button:focus-visible{outline:2px solid #f9d060;outline-offset:4px}</style></head>",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/normalize-5.0.0.min.css"
+          ],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://picsum.photos/420/320?image=0",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/nature.svg",
+              "sha256": "387d79f38a28c5435dd5214451237db8cf3b1e0dc8c7fe9c5e01cc0b8d2a4c0a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "nature-thematic-sample"
+            },
+            {
+              "sourceUrl": "https://picsum.photos/420/320?image=1",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/travel.svg",
+              "sha256": "f69e145c6ec1b4d42032d5d7799a297cb2770859d694d6c9303a978f7a0e4c5a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "travel-thematic-sample"
+            },
+            {
+              "sourceUrl": "https://picsum.photos/420/320?image=2",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/fashion.svg",
+              "sha256": "18a207510184a74491fb0bbe36d3687edfbe22aa84a9c5dbfd85a5f3a92b7e79",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "person-in-coat"
+            },
+            {
+              "sourceUrl": "https://picsum.photos/420/320?image=3",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/animals.svg",
+              "sha256": "d31c40d23f1db69ba935ef10ea8619926f2521be845287c6488d58293cebe0e2",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "cat"
+            },
+            {
+              "sourceUrl": "https://picsum.photos/420/320?image=4",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/business.svg",
+              "sha256": "a23da78fa14f50e48d5074b3af0728f81349c6e6e0f81548d3797bd5b6887474",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "business-thematic-sample"
+            },
+            {
+              "sourceUrl": "https://picsum.photos/420/320?image=5",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/art.svg",
+              "sha256": "8a42eeb8b57514d882bf1b4c8843e5863f0c8a18347f9ca19623270f7ba48fe5",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "art-thematic-sample"
+            },
+            {
+              "sourceUrl": "https://samples.invalid/v75/avatar-0.svg",
+              "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-1.svg",
+              "sha256": "d240335aa721610b5c566e9ce2b3d52b05d37f1cb528872bad1830fc9d2427c5",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "human-portrait"
+            },
+            {
+              "sourceUrl": "https://samples.invalid/v75/avatar-1.svg",
+              "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-2.svg",
+              "sha256": "8b25fdff869c2daa75dd81a8e9e1f246fdd4b5a34a43d3078c1d1543a222e559",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "human-portrait"
+            },
+            {
+              "sourceUrl": "https://samples.invalid/v75/avatar-2.svg",
+              "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-3.svg",
+              "sha256": "33bc58f6e6d5b43ced7e8c4b66dc41e3c686a2e39336345056f88afe84a4cfd0",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "human-portrait"
+            },
+            {
+              "sourceUrl": "https://samples.invalid/v75/avatar-3.svg",
+              "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-4.svg",
+              "sha256": "afdacab9c6de5ea52f597d5035bc360e7ddae3bcc2815350589ae704349ea38a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "human-portrait"
+            }
+          ]
+        },
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=0",
+            "role": "pattern",
+            "aliases": [
+              "https://picsum.photos/420/320?image=0"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=1",
+            "role": "pattern",
+            "aliases": [
+              "https://picsum.photos/420/320?image=1"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=2",
+            "role": "pattern",
+            "aliases": [
+              "https://picsum.photos/420/320?image=2"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=3",
+            "role": "pattern",
+            "aliases": [
+              "https://picsum.photos/420/320?image=3"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=4",
+            "role": "pattern",
+            "aliases": [
+              "https://picsum.photos/420/320?image=4"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=5",
+            "role": "pattern",
+            "aliases": [
+              "https://picsum.photos/420/320?image=5"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-0.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://samples.invalid/v75/avatar-0.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-1.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://samples.invalid/v75/avatar-1.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-2.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://samples.invalid/v75/avatar-2.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-3.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://samples.invalid/v75/avatar-3.svg"
+            ],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredSupport": {
+        "kind": "independent-native-DOM-port-not-Angular-framework-runtime",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-card-ring-v75/controller.js",
+        "sha256": "e0629d41d58f7554206dd21ec16b59590b3efdd2b4bcf22c091c9f85eb258e7b",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-card-ring-v75/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      },
+      "authoredTextureSamples": {
+        "author": "Kwak Motion Lab",
+        "licenseCode": "CC0-1.0",
+        "sourceImagesCopied": false,
+        "assets": [
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=0",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/nature.svg",
+            "sha256": "387d79f38a28c5435dd5214451237db8cf3b1e0dc8c7fe9c5e01cc0b8d2a4c0a",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "nature-thematic-sample"
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=1",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/travel.svg",
+            "sha256": "f69e145c6ec1b4d42032d5d7799a297cb2770859d694d6c9303a978f7a0e4c5a",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "travel-thematic-sample"
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=2",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/fashion.svg",
+            "sha256": "18a207510184a74491fb0bbe36d3687edfbe22aa84a9c5dbfd85a5f3a92b7e79",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "person-in-coat"
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=3",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/animals.svg",
+            "sha256": "d31c40d23f1db69ba935ef10ea8619926f2521be845287c6488d58293cebe0e2",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "cat"
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=4",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/business.svg",
+            "sha256": "a23da78fa14f50e48d5074b3af0728f81349c6e6e0f81548d3797bd5b6887474",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "business-thematic-sample"
+          },
+          {
+            "sourceUrl": "https://picsum.photos/420/320?image=5",
+            "file": "content/reconstruction-dependencies/authored-hover-topics-v68/art.svg",
+            "sha256": "8a42eeb8b57514d882bf1b4c8843e5863f0c8a18347f9ca19623270f7ba48fe5",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "art-thematic-sample"
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-0.svg",
+            "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-1.svg",
+            "sha256": "d240335aa721610b5c566e9ce2b3d52b05d37f1cb528872bad1830fc9d2427c5",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "human-portrait"
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-1.svg",
+            "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-2.svg",
+            "sha256": "8b25fdff869c2daa75dd81a8e9e1f246fdd4b5a34a43d3078c1d1543a222e559",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "human-portrait"
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-2.svg",
+            "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-3.svg",
+            "sha256": "33bc58f6e6d5b43ced7e8c4b66dc41e3c686a2e39336345056f88afe84a4cfd0",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "human-portrait"
+          },
+          {
+            "sourceUrl": "https://samples.invalid/v75/avatar-3.svg",
+            "file": "content/reconstruction-dependencies/authored-human-portraits-v26/portrait-4.svg",
+            "sha256": "afdacab9c6de5ea52f597d5035bc360e7ddae3bcc2815350589ae704349ea38a",
+            "licenseCode": "CC0-1.0",
+            "sampleRole": "human-portrait"
+          }
+        ]
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-09T00:13:08.922Z"
+}

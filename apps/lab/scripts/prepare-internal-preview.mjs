@@ -1,3 +1,9 @@
+import {
+  restrictedSources,
+  restrictedSourceFor,
+  assertRestrictedSourcePlan,
+  assertRestrictedRuntime,
+} from './source-restriction-guards.mjs'
 import { prepareOfflineControlsV134 } from './offline-controls-v134.mjs'
 import { prepareAdditionalGsapVisuals } from './additional-gsap-visuals-v1.mjs'
 import { prepareTvGlitchV60 } from './repair-tv-glitch-v60.mjs'
@@ -122,6 +128,7 @@ const reconstructions = reconstructionMode
     ).items
   : []
 assertReconstructionPlanInputs(reconstructions)
+for (const plan of reconstructions) assertRestrictedSourcePlan(plan)
 const layoutModuleHash = reconstructionMode
   ? hash(
       (await readFile(path.join(root, 'scripts/reconstruction-layout.mjs'), 'utf8')).replaceAll(
@@ -167,6 +174,7 @@ const license = (item) =>
 for (const item of manifest.items.filter(
   (record) => record.status === 'acquired' && record.source.licenseCode === 'MIT',
 )) {
+  if (restrictedSourceFor(item)) continue
   const sourceSignature = hash(
     JSON.stringify(item.files.map(({ path, sha256 }) => ({ path, sha256 }))),
   )
@@ -1114,6 +1122,9 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_WHITE_STRIPES1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_ADVERT_TEXT1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_AUTHORED_LOTTIE2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_PANORAMA_MEDIA1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_CROW_LOTTIE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_PIXI_STARS1_REPAIRS.json',
@@ -1174,6 +1185,7 @@ if (reconstructionMode) {
 await mkdir(stage, { recursive: true })
 for (const [slug, item] of Object.entries(candidates)) {
   const html = await readFile(path.join(stage, 'runtime', slug, item.version, 'index.html'), 'utf8')
+  assertRestrictedRuntime(slug, item, html)
   item.entryDocument = detectRuntimeEntryDocument(slug, item.version, html)
   if (reconstructionMode)
     item.origins = reconstructionOrigins(
@@ -1181,6 +1193,19 @@ for (const [slug, item] of Object.entries(candidates)) {
       reconstructions.find((plan) => plan.slug === slug),
     )
 }
+await atomicJson(path.join(root, '../../docs/evidence/SELF_HOSTED_SOURCE_RESTRICTION_HOLDS.json'), {
+  checkedAt: new Date().toISOString(),
+  basis: 'explicit-source-restriction-not-generic-license-inference',
+  items: restrictedSources.map((record) => ({
+    slug: record.slug,
+    sourceCanonicalUrl: record.sourceCanonicalUrl,
+    evidence: record.evidence,
+    originalSourceExcluded: true,
+    state: candidates[record.slug]
+      ? 'independent-prototype-prepared-not-publication-proof'
+      : 'blocked-awaiting-independent-reconstruction',
+  })),
+})
 await atomicJson(path.join(stage, 'catalog.json'), candidates)
 
 if (process.argv[2] === 'serve') {
