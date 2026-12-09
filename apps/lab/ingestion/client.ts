@@ -56,9 +56,39 @@ export async function sendSignedJson<T>(
     },
     body,
   })
-  const payload = (await response.json()) as T & { error?: { message?: string } }
-  if (!response.ok)
-    throw new Error(payload.error?.message ?? `Ingestion API HTTP ${response.status}`)
+  let payload: T & { error?: { message?: unknown; code?: unknown } }
+  try {
+    payload = (await response.json()) as typeof payload
+  } catch {
+    throw Object.assign(
+      new Error(
+        response.ok
+          ? 'Ingestion API invalid JSON response'
+          : `Ingestion API HTTP ${response.status}`,
+      ),
+      {
+        code: response.ok ? 'INVALID_RESPONSE' : `INGESTION_HTTP_${response.status}`,
+        status: response.status,
+      },
+    )
+  }
+  if (!response.ok) {
+    const apiError = payload && typeof payload === 'object' ? payload.error : undefined
+    throw Object.assign(
+      new Error(
+        typeof apiError?.message === 'string'
+          ? apiError.message
+          : `Ingestion API HTTP ${response.status}`,
+      ),
+      {
+        code:
+          typeof apiError?.code === 'string' && /^[A-Z][A-Z0-9_]{0,99}$/.test(apiError.code)
+            ? apiError.code
+            : `INGESTION_HTTP_${response.status}`,
+        status: response.status,
+      },
+    )
+  }
   return payload
 }
 
