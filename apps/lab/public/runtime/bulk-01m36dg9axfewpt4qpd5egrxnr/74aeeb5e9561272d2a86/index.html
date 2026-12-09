@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36dg9axfewpt4qpd5egrxnr/74aeeb5e9561272d2a86/"><!-- Source and license: /runtime/bulk-01m36dg9axfewpt4qpd5egrxnr/74aeeb5e9561272d2a86/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>DISINTEGRATION | GSAP ScrollTrigger Demo</title>
+
+    <link rel="canonical" href="https://codepen.io/dev_loop/pen/mdVWRMv">
+  
+  
+  
+
+  
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 100%;
+  height: 300vh;
+}
+
+.capture-canvas {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#capture {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 400px;
+}
+#capture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: inline-block;
+}
+
+.support {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  padding: 10px;
+  display: flex;
+}
+.support a {
+  margin: 0 10px;
+  color: #000;
+  font-size: 1.8rem;
+  backface-visibility: hidden;
+  transition: all 150ms ease;
+}
+.support a:hover {
+  transform: scale(1.1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html{width:100%}body{font-family:system-ui}#capture,.capture-canvas{width:min(600px,70vw);height:auto;aspect-ratio:3/2}.support a{font-size:12px}#motion-sand-notice{position:fixed;top:12px;left:12px;right:12px;padding:6px;font:12px/1.4 system-ui;color:#573f34;background:#fff9;z-index:80;pointer-events:none}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div id="capture">
+	<img alt="새로 제작한 사막 모래 언덕 샘플" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22400%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f9e7cd%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f0ccb0%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22dune%22%20x2%3D%22.6%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f3bc90%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23dc9166%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b85e40%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22front%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f5b27e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23db8a5d%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22465%22%20cy%3D%2277%22%20r%3D%2235%22%20fill%3D%22%23ffe9af%22%2F%3E%3Cpath%20d%3D%22M0%20161q71-52%20157-22t168%2012q105-61%20275-6v255H0Z%22%20fill%3D%22%23efc29b%22%2F%3E%3Cpath%20d%3D%22M0%20206q147-132%20343-34q90%2045%20257-10v238H0Z%22%20fill%3D%22url(%23dune)%22%2F%3E%3Cpath%20d%3D%22M0%20248q132-73%20274-16q141%2057%20326-31v199H0Z%22%20fill%3D%22%23f4b583%22%2F%3E%3Cpath%20d%3D%22M0%20316q163-98%20321-31q139%2059%20279-30v145H0Z%22%20fill%3D%22url(%23front)%22%2F%3E%3Cpath%20d%3D%22M0%20320q175-86%20330-30%22%20fill%3D%22none%22%20stroke%3D%22%23ffe1ac%22%20stroke-width%3D%223%22%20opacity%3D%22.7%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c57f55%22%20stroke-width%3D%221.3%22%20opacity%3D%22.35%22%3E%3Cpath%20d%3D%22M23%20351q90-15%20181%203M0%20365q115-19%20255%2010M37%20382q103-14%20230%204M412%20321q93%2019%20188-18M434%20336q70%2014%20166-12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+</div>
+
+<div class="support">
+	<a href="https://twitter.com/DevLoop01" target="_blank"><span>제작자 Twitter ↗</span></a>
+	<a href="https://dribbble.com/devloop01" target="_blank"><span>Dribbble ↗</span></a>
+</div>
+  <script src="/runtime/bulk-01m36dg9axfewpt4qpd5egrxnr/74aeeb5e9561272d2a86/__responsive_vendors__/imagesloaded-4.1.4/imagesloaded.pkgd.min.js"></script>
+<script src="/runtime/bulk-01m36dg9axfewpt4qpd5egrxnr/74aeeb5e9561272d2a86/__responsive_vendors__/gsap-standard-3.15.0/gsap.min.js"></script>
+<script src="/runtime/bulk-01m36dg9axfewpt4qpd5egrxnr/74aeeb5e9561272d2a86/__responsive_vendors__/gsap-standard-3.15.0/ScrollTrigger.min.js"></script>
+<script>window.html2canvas=async function responsiveSingleImageCaptureV1(element) {
+  const images = element.querySelectorAll('img')
+  if (images.length !== 1 || element.children.length !== 1)
+    throw new Error('SAND_SINGLE_IMAGE_ADAPTER_SCOPE')
+  const image = images[0]
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = 300
+  canvas.height = 200
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(image, 0, 0, 300, 200)
+  return canvas
+};</script>
+    <script id="rendered-js">
+console.clear();
+
+// the disintegration effect is taken from --> https://www.youtube.com/watch?v=5DGZhWDl6XM 
+
+
+gsap.registerPlugin(ScrollTrigger);
+
+const COUNT = 75;
+const REPEAT_COUNT = 3;
+
+const capture = document.querySelector("#capture");
+
+function createCanvases(captureEl) {
+  html2canvas(captureEl).then(async canvas => {
+    const width = canvas.width;
+    const height = canvas.height;
+    const ctx = canvas.getContext("2d");
+    const imageData = ctx.getImageData(0, 0, width, height);
+    let dataList = [];
+    captureEl.style.display = "none";
+
+    for (let i = 0; i < COUNT; i++) {if (window.CP.shouldStopExecution(0)) break;
+      dataList.push(ctx.createImageData(width, height));
+    }window.CP.exitedLoop(0);
+
+    for(let sourceBatchStart=0;sourceBatchStart<width;sourceBatchStart+=8){
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    for (let x = sourceBatchStart; x < Math.min(width,sourceBatchStart+8); x++) {if (window.CP.shouldStopExecution(1)) break;
+      for (let y = 0; y < height; y++) {if (window.CP.shouldStopExecution(2)) break;
+        for (let l = 0; l < REPEAT_COUNT; l++) {if (window.CP.shouldStopExecution(3)) break;
+          const index = (x + y * width) * 4;
+          const dataIndex = Math.floor(
+          COUNT * (Math.random() + 2 * x / width) / 3);
+
+          for (let p = 0; p < 4; p++) {if (window.CP.shouldStopExecution(4)) break;
+            dataList[dataIndex].data[index + p] = imageData.data[index + p];
+          }window.CP.exitedLoop(4);
+        }window.CP.exitedLoop(3);
+      }window.CP.exitedLoop(2);
+    }window.CP.exitedLoop(1);
+
+    }
+
+    dataList.forEach((data, i) => {
+      let clonedCanvas = canvas.cloneNode();
+      clonedCanvas.getContext("2d").putImageData(data, 0, 0);
+      clonedCanvas.className = "capture-canvas";
+      document.body.appendChild(clonedCanvas);
+
+      const randomAngle = (Math.random() - 0.5) * 2 * Math.PI;
+      const randomRotationAngle = 30 * (Math.random() - 0.5);
+
+      let tl = gsap.timeline({
+        scrollTrigger: {
+          scrub: 1,
+          start: () => 0,
+          end: () => window.innerHeight * 2 } });
+
+
+
+      tl.to(clonedCanvas, {
+        duration: 1,
+        rotate: randomRotationAngle,
+        translateX: 40 * Math.sin(randomAngle),
+        translateY: 40 * Math.cos(randomAngle),
+        opacity: 0,
+        delay: i / dataList.length * 2 });
+
+    });
+  });
+}
+
+const images = gsap.utils.toArray("img");
+
+imagesLoaded(images).on("always", () => {
+  createCanvases(capture);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p id="motion-sand-notice">아래로 스크롤: 원문 모래 분해 / 위로 복원 · 재구성 · 원본 사진 대신 자체 사막 SVG / 300×200 raster</p></body></html>

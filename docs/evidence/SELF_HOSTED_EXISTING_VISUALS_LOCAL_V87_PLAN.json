@@ -1,0 +1,223 @@
+{
+  "checkedAt": "2026-12-09T01:57:49.119Z",
+  "decision": "D-080",
+  "frozen": true,
+  "supersedesUnadopted": "V85 notice said systemserif but actual preserved generic local baseline is Arial/system-ui. No runtime behavior/font change; correct notice and revalidate new artifact all4.",
+  "transformer": {
+    "path": "scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m36dnr3kc1dpd09bpbhaaz4p",
+      "title": "비행기의 움직임이 좋은 패럴랙스 사이트",
+      "kind": "adapted-original",
+      "sourceSignature": "586797c3f29d0fe3df9038a06d55ab37af6f89726f78b6cc91d2ae26cae4ede6",
+      "baseVersion": "9147a9b3da450d3cfbd8",
+      "baseArtifactSha256": "9ad5580f048ec22cb0e15485fcf51128e2b8499865dbeb1207ed60612e5fcd8b",
+      "sourceCanonicalUrl": "https://codepen.io/ste-vg/pen/GRooLza",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래ScrollTrigger비행경로·회전·단계문구·지면/구름 parallax·blueprint두카메라 scissor·SVGDraw 구조를 보존한 재구성이며 원본화면/모델동일성 미검증입니다. 원래Google OBJ모델·배경/구름/노을사진·옛Three117/loader/GSAP/제한플러그인 파일 전체를 제외하고, 동체/기수/조종석/후퇴익/두엔진/꼬리날개를 자체geometry로 제작해 한 Mesh로 합칩니다. 실제EdgesGeometry는 이 새 전체비행기에서 생성합니다. 자체 CC0 지형/구름/노을SVG로 교체하고 공식Three151ESM MIT·공식GSAP3.15 core/ScrollTrigger/DrawSVG와 전문라이선스를 사용합니다. 원래모델크기/사진/폰트/라이브러리광학동일성은 주장하지 않으며 systemfont와 모바일전체장면camera fit을 사용합니다. 원래두fromTo가역방향에서경쟁해wireframe높이가1에남는실제오류는동일top/bottom viewport앵커의단일scissor수식으로수선하며입장0→1/퇴장1→0,bottom0→1을보존합니다. 원래비행경로의 화면밖입장·근접통과·퇴장은 의도된 동작입니다. 실행화면의 원래Google모델저작표시는 현재자체모델로 바꾸며 원본출처는참고자료로유지합니다.",
+      "existingVisualRepair": {
+        "method": "current-gsap-v1",
+        "removeScriptUrls": [
+          "https://unpkg.com/three@0.117.1/build/three.min.js",
+          "https://unpkg.com/three@0.117.1/examples/js/loaders/OBJLoader.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/gsap.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/ScrollTrigger.min.js"
+        ],
+        "removeAssetPaths": [
+          "/__codepen_assets__/15b1ab378e41d022afe64101.js",
+          "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+        ],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<script id=\"rendered-js\">",
+            "after": "<script type=\"module\" id=\"rendered-js\">\nimport * as THREE from \"https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js\";\n// Own unbranded aircraft geometry; original OBJ/model not used.\nfunction createSampleAirplane(){\n const pieces=[];const add=(geometry,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);mesh.updateMatrix();const buffer=(geometry.index?geometry.toNonIndexed():geometry.clone()).applyMatrix4(mesh.matrix);pieces.push(buffer);};\n add(new THREE.CylinderGeometry(2,1.8,34,8),0,0,0,Math.PI/2);\n add(new THREE.ConeGeometry(2,10,8),0,0,22,Math.PI/2);\n add(new THREE.ConeGeometry(1.8,8,8),0,0,-21,-Math.PI/2);\n add(new THREE.SphereGeometry(3.4,8,6),0,1.7,10,0,0,0,.75,.4,2);\n const wing=new THREE.Shape();wing.moveTo(-28,-4);for(const p of [[-4,6],[4,6],[28,-4],[27,-8],[3,0],[-3,0],[-27,-8]])wing.lineTo(...p);wing.closePath();add(new THREE.ExtrudeGeometry(wing,{depth:1,bevelEnabled:false}),0,.5,0,Math.PI/2);\n const tail=new THREE.Shape();tail.moveTo(-10,-20);for(const p of [[-2,-15],[2,-15],[10,-20],[9,-23],[-9,-23]])tail.lineTo(...p);tail.closePath();add(new THREE.ExtrudeGeometry(tail,{depth:.8,bevelEnabled:false}),0,.5,0,Math.PI/2);\n const fin=new THREE.Shape();fin.moveTo(14,0);for(const p of [[24,0],[22,12],[19,12]])fin.lineTo(...p);fin.closePath();add(new THREE.ExtrudeGeometry(fin,{depth:.9,bevelEnabled:false}),-.45,0,0,0,Math.PI/2);\n for(const x of [-10,10])add(new THREE.CylinderGeometry(2.4,2,7,8),x,-2,0,Math.PI/2);\n const positions=[],normals=[];for(const geometry of pieces){positions.push(...geometry.attributes.position.array);normals.push(...geometry.attributes.normal.array);geometry.dispose();}\n const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));merged.computeBoundingBox();merged.computeBoundingSphere();\n const model=new THREE.Group(),mesh=new THREE.Mesh(merged,new THREE.MeshPhongMaterial({color:0x171511,specular:0xd0cbc7,shininess:5,flatShading:true}));mesh.name='independent-aircraft-fuselage-wings-engines-tail';model.add(mesh);return model;\n}\n\n// Own single-valued scissor mapping, same source top/bottom viewport anchors; fixes competing fromTo reverse state.\nfunction updateBlueprintScissor(scene){const box=document.querySelector('.blueprint').getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(1,n)),enter=clamp((scene.h-box.top)/scene.h),leave=clamp((scene.h-box.bottom)/scene.h);scene.views[1].height=enter*(1-leave);scene.views[1].bottom=leave;}\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "console.clear();",
+            "after": "// Keep diagnostic console intact.",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function loadModel()\n{\n  gsap.registerPlugin(ScrollTrigger);\n  gsap.registerPlugin(DrawSVGPlugin);\n  gsap.set('#line-length', { drawSVG: 0 });\n  gsap.set('#line-wingspan', { drawSVG: 0 });\n  gsap.set('#circle-phalange', { drawSVG: 0 });\n\n  var object;\n\n  function onModelLoaded() {\n    object.traverse(function (child) {\n      let mat = new THREE.MeshPhongMaterial({ color: 0x171511, specular: 0xD0CBC7, shininess: 5, flatShading: true });\n      child.material = mat;\n    });\n\n    setupAnimation(object);\n  }\n\n  var manager = new THREE.LoadingManager(onModelLoaded);\n  manager.onProgress = (item, loaded, total) => console.log(item, loaded, total);\n\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://assets.codepen.io/557388/1405+Plane_1.obj', function (obj) {object = obj;});\n}\n\n",
+            "after": "function loadModel(){gsap.registerPlugin(ScrollTrigger,DrawSVGPlugin);gsap.set('#line-length,#line-wingspan,#circle-phalange',{drawSVG:0});setupAnimation(createSampleAirplane());}\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "let camZ = (screen.width - this.w * 1) / 3;\n        camera.position.z = camZ < 180 ? 180 : camZ;",
+            "after": "camera.position.z=180*Math.max(1,.9/(this.w/this.h));camera.lookAt(new THREE.Vector3(0,5,0));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      for (var ii = 0; ii < this.views.length; ++ii) {if (window.CP.shouldStopExecution(3)) break;if (window.CP.shouldStopExecution(0)) break;\n\n        var view = this.views[ii];",
+            "after": "      updateBlueprintScissor(this);this.observedRenderViews=[];\n      for (var ii = 0; ii < this.views.length; ++ii) {if (window.CP.shouldStopExecution(3)) break;if (window.CP.shouldStopExecution(0)) break;\n\n        var view = this.views[ii];",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "        this.renderer.render(this.scene, camera);",
+            "after": "        this.renderer.render(this.scene,camera);this.observedRenderViews.push({height,bottom,triangles:this.renderer.info.render.triangles,lines:this.renderer.info.render.lines,calls:this.renderer.info.render.calls,layer:camera.layers.mask});",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  gsap.fromTo(scene.views[1],\n  { height: 1, bottom: 0 },\n  {\n    height: 0, bottom: 1,\n    ease: 'none',\n    scrollTrigger: {\n      trigger: \".blueprint\",\n      scrub: true,\n      start: \"bottom bottom\",\n      end: \"bottom top\" } });\n\n\n\n  gsap.fromTo(scene.views[1],\n  { height: 0, bottom: 0 },\n  {\n    height: 1, bottom: 0,\n    ease: 'none',\n    scrollTrigger: {\n      trigger: \".blueprint\",\n      scrub: true,\n      start: \"top bottom\",\n      end: \"top top\" } });\n\n\n\n",
+            "after": "  // Own single-valued blueprint scissor mapping is computed in scene.render.\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  tl.to(scene.light.position, { duration: sectionDuration, x: 0, y: 0, z: 0 }, delay);",
+            "after": "  tl.to(scene.light.position, { duration: sectionDuration, x: 0, y: 0, z: 0 }, delay);\n  globalThis.__readAirplane=()=>({scene,plane,tl,three:THREE,ScrollTrigger,gsap});",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "@import url(\"https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;",
+            "after": "/* External font omitted; system serif. */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "font-family: \"Libre Baskerville\", serif;",
+            "after": "font-family: Georgia, serif;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<li>Plane model by <a href=\"https://poly.google.com/view/8ciDd9k8wha\" target=\"_blank\">Google</a></li>",
+            "after": "<li>독립 제작 비행기 · 원래 OBJ 미복구</li>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<h3>The beginners guide.</h3>",
+            "after": "<h3>The beginners guide.</h3><p style=\"font-size:12px\">재구성 · 자체 비행기/배경 · 원본 모델 미복구</p>",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            },
+            {
+              "filename": "ScrollTrigger.min.js",
+              "sha256": "b0b14d67b55b0c43c756ac0b106cfcb09d0879945f6ead64451065b0672916a2"
+            },
+            {
+              "filename": "DrawSVGPlugin.min.js",
+              "sha256": "beb19529f54c1212f1f5117d027be01afda2f363a4926d32aa979bc11140edc1"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://unpkg.com/three@0.117.1/build/three.min.js",
+            "https://unpkg.com/three@0.117.1/examples/js/loaders/OBJLoader.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/gsap.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/ScrollTrigger.min.js"
+          ],
+          "managedAssetPaths": [
+            "/__codepen_assets__/15b1ab378e41d022afe64101.js",
+            "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+          ]
+        },
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "three",
+              "version": "0.151.0",
+              "file": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/three.module.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/LICENSE.txt",
+              "sha256": "7a98efe8dca64edb19eb70cf1019320950a1ed994689cb234cf90152f490f46e",
+              "licenseSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.151.0.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://assets.codepen.io/557388/background-reduced.jpg",
+              "file": "content/reconstruction-dependencies/authored-airplane-v85/ground.svg",
+              "sha256": "6fc9296639af914d383b7c97d6c3bced1f6679835d69bf636342e818969133bd",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independently-authored-ground.svg"
+            },
+            {
+              "sourceUrl": "https://assets.codepen.io/557388/clouds.png",
+              "file": "content/reconstruction-dependencies/authored-airplane-v85/clouds.svg",
+              "sha256": "557160f2f806f1a7e9b931cf603cea05633f59584e034aeeca88e32bc8c30005",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independently-authored-clouds.svg"
+            },
+            {
+              "sourceUrl": "https://assets.codepen.io/557388/sunset-reduced.jpg",
+              "file": "content/reconstruction-dependencies/authored-airplane-v85/sunset.svg",
+              "sha256": "8fd121dc3cbef656fa6ee76b1e042f718ab09fbe73928c802343785848ec8546",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independently-authored-sunset.svg"
+            }
+          ]
+        },
+        "sampleImages": [
+          {
+            "sourceUrl": "https://assets.codepen.io/557388/background-reduced.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://assets.codepen.io/557388/background-reduced.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/557388/clouds.png",
+            "role": "pattern",
+            "aliases": [
+              "https://assets.codepen.io/557388/clouds.png"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/557388/sunset-reduced.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://assets.codepen.io/557388/sunset-reduced.jpg"
+            ],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredSupport": {
+        "kind": "independent-unbranded-aircraft-geometry-not-original-OBJ",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-airplane-v85/support.js",
+        "sha256": "839fb44d39fc71eb3e2aaf26d587d1b0c3e40a7bd9a0558a280cb1e8c8c19ee4",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-airplane-v85/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": []
+      }
+    }
+  ],
+  "frozenAt": "2026-12-09T02:01:27.246Z"
+}

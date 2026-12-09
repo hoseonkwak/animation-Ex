@@ -1,0 +1,152 @@
+{
+  "checkedAt": "2026-12-09T02:10:23.538Z",
+  "decision": "D-080",
+  "frozen": true,
+  "transformer": {
+    "path": "scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m36kmf5xwdqk2f39pmnw7ycf",
+      "title": "마우스 움직임에 따라 변하는 배경 애니메이션",
+      "kind": "adapted-original",
+      "sourceSignature": "4424e8338686902250f70038ec4eb3ca431fba214c2a4e53a6ddd577fbbc460e",
+      "baseVersion": "ac5fd121907984f1c648",
+      "baseArtifactSha256": "00556ecf22316f5861e8f0bdf2b6241901566eb8e7b6a17ff78029b4c7e96674",
+      "sourceCanonicalUrl": "https://codepen.io/jscottsmith/pen/dRBOzE",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래Theremin의pointer→32.703195..1046.502261Hz 선형음높이·y→gain·0.1초ramp·Canvas radial색수식/파형/점/문구·play버튼 및mouse/touch동작을 보존한 재구성이며 원본화면/폰트/장치동일성 미검증입니다. 미복구GyroNorm과Typekit 및기울기센서용옛CodePen debug링크를 통째로 제외하며 카메라/센서 권한을 넓히거나 가상센서를 흉내내지 않고 기울기버튼을미지원으로명시비활성화합니다. AudioContext와gain은실제사용자입력때만생성/재개하고 touchstart호환mouse중복을막고globalmouseup/blur/touchcancel을정리하며 oscillatorstop/disconnect·fade중반복stop을수선해wall/audio clock지연으로fade종료뒤gain이남지않게명시적으로0정리하고 동시oscillator1개를유지합니다. 실제오디오출력을확인하는Analyser는gain과destination사이에투명하게연결합니다. 외부음원·이미지·폰트·JS요청은없으며시스템폰트로표시하고센서입력복구성공으로집계하지않습니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [
+          "https://use.typekit.net/esj2lad.js",
+          "https://assets.codepen.io/105988/gyronorm.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "function _defineProperty",
+            "after": "// Own gesture-only AudioContext lifecycle and output meter; no gyro/device permission.\nconst localThereminAudio={started:0,stopped:0,active:0,contexts:0};\nfunction ensureThereminAudio(t){if(!t.audioCtx){const AudioCtx=window.AudioContext||window.webkitAudioContext;t.audioCtx=new AudioCtx();localThereminAudio.contexts++;t.setupMasterGain();}if(t.audioCtx.state==='suspended')t.audioCtx.resume().catch(error=>console.error(error));}\nfunction stopThereminAudio(t){if(!t.osc||t.gainTimeout)return;const oscillator=t.osc;t.updateGain(0,()=>{t.setGain(0);t.setState({isPlaying:false});oscillator.stop();oscillator.disconnect();localThereminAudio.stopped++;localThereminAudio.active--;if(t.osc===oscillator)t.osc=null;});}\n\nfunction _defineProperty",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "const AudioCtx = window.AudioContext || window.webkitAudioContext;this.audioCtx = new AudioCtx();",
+            "after": "this.audioCtx=null;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.setCanvasSize();this.setupMasterGain();this.addListeners();",
+            "after": "this.setCanvasSize();this.addListeners();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "setupGyro() {// Gyro\n    const gn = new GyroNorm();const args = { frequency: 50, // ( How often the object sends the values - milliseconds )\n      gravityNormalized: true, // ( If the gravity related values to be normalized )\n      orientationBase: GyroNorm.GAME, decimalCount: 3, // ( How many digits after the decimal point will there be in the return values )\n      logger: null, // ( Function to be called to log messages from gyronorm.js )\n      screenAdjusted: false // ( If set to true it will return screen adjusted values. )\n    };gn.init(args).then(() => {gn.start(this.handleGyro);}).catch(e => {console.warn('Error: Device does not support DeviceOrientation or DeviceMotion is not supported by the browser or device');});}",
+            "after": "setupGyro(){this.gyroButton.disabled=true;this.gyroButton.title='센서 미사용 · 마우스/터치로 조작';this.gyroButton.setAttribute('aria-label','기울기 센서 미사용');}",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      this.updateGain(0, () => {\n        this.setState({\n          isPlaying: false });\n\n        this.osc.stop();\n        this.osc = null;\n      });\n",
+            "after": "      stopThereminAudio(this);\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      e.stopPropagation();",
+            "after": "      e.stopPropagation();if(e.type==='touchstart')e.preventDefault();",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "window.addEventListener('resize', this.handlerResize, false);",
+            "after": "window.addEventListener('resize',this.handlerResize,false);window.addEventListener('mouseup',this.handleInteractEnd,false);window.addEventListener('blur',this.handleInteractEnd,false);this.canvas.addEventListener('touchcancel',this.handleInteractEnd,false);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      if (this.osc) {",
+            "after": "      if(this.gainTimeout)return;ensureThereminAudio(this);\n      if (this.osc) {",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "        this.osc.stop();\n        this.osc = null;",
+            "after": "        this.osc.stop();this.osc.disconnect();localThereminAudio.stopped++;localThereminAudio.active--;\n        this.osc = null;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      this.osc.start();",
+            "after": "      this.osc.start();localThereminAudio.started++;localThereminAudio.active++;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.masterGainNode.connect(this.audioCtx.destination);",
+            "after": "this.analyser=this.audioCtx.createAnalyser();this.analyser.fftSize=1024;this.masterGainNode.connect(this.analyser);this.analyser.connect(this.audioCtx.destination);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.playButton.className = 'play-btn';",
+            "after": "this.playButton.className = 'play-btn';this.playButton.setAttribute('aria-label','소리 켜기/끄기');",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "const theremin = new Theremin(root);",
+            "after": "const theremin=new Theremin(root);globalThis.__readTheremin=()=>({theremin,audioStats:localThereminAudio});const notice=document.createElement('p');notice.className='theremin-notice';notice.textContent='재구성 · 좌우: 음높이 / 위아래: 크기 · 눌러서 소리 · 센서 미사용';document.body.appendChild(notice);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style>html,body{margin:0;width:100%;height:100%}canvas{display:block;touch-action:none}.theremin-notice{position:fixed;left:16px;right:16px;bottom:94px;margin:0;text-align:center;font:12px/1.5 system-ui;color:white;pointer-events:none}.gyro-btn:disabled{opacity:.45;cursor:not-allowed}.play-btn:focus-visible{outline:2px solid white;outline-offset:4px}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script>try{Typekit.load({ async: true });}catch(e){}</script>",
+            "after": "<!-- External Typekit loader omitted. -->",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<a href=\"https://s.codepen.io/jscottsmith/debug/dRBOzE\" rel=\"noopener\" target=\"_blank\" class=\"fullscreen\">\n    <svg version=\"1.1\" x=\"0px\" y=\"0px\" width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\">\n        <polygon fill=\"#FFF\" points=\"16.5,15 23.1,8.3 26,11.2 26,4 18.8,4 21.7,6.9 15,13.5 8.3,6.9 11.2,4 4,4 4,11.2 6.9,8.3 13.5,15  6.9,21.7 4,18.8 4,26 11.2,26 8.3,23.1 15,16.5 21.7,23.1 18.8,26 26,26 26,18.8 23.1,21.7 \t\"></polygon>\n    </svg>\n</a>",
+            "after": "<!-- Old CodePen debug navigation omitted; gyro remains explicitly unsupported. -->",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/reset-2.0.min.css"
+          ],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "gesture-only-audio-lifecycle-output-meter-and-explicit-unsupported-gyro",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-theremin-lifecycle-v86/support.js",
+        "sha256": "649369fbefba2d28a7c696cb16e66e7a31e3a39f73e8749b8812c7abab1f88dd",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-theremin-lifecycle-v86/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": []
+      }
+    }
+  ],
+  "frozenAt": "2026-12-09T02:13:26.715Z"
+}

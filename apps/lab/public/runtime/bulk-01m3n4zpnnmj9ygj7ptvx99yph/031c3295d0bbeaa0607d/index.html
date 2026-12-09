@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head><!-- Source and license: /runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/031c3295d0bbeaa0607d/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Science Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/rvBMmM">
+  
+
+  
+  
+  
+<style>
+body {
+ background-color: #1B4965;
+ overflow: hidden;
+ text-align:center;
+  display: flex;
+  align-items: center;
+  justify-content: center;  
+}
+
+body,
+html {
+ height: 100%;
+ width: 100%;
+ margin: 0;
+ padding: 0;
+}
+
+svg {
+ width: 100%;
+ height: 100%;
+ visibility: hidden;
+ 
+}
+
+.label, .dragLabel{
+ text-anchor:middle;
+ font-family:"Gaegu", cursive;
+ fill:#FFFCF9;
+ font-size:28px;
+ user-select:none;
+ stroke:none;
+}
+
+.dragLabel{
+
+ /* font-family:Helvetica,sans-serif; */
+ font-size:23px;
+ fill:#FFFCF9;
+ stroke:none;
+ font-weight:700;
+ letter-spacing:-4px;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}.label,.dragLabel{font-family:system-ui,sans-serif}.dragLabel{font-size:28px;letter-spacing:-1px}.dragger{touch-action:none}.dragger:focus-visible{outline:2px solid #f0dd8f;outline-offset:4px}.tube-instruction{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#e4f3f3;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+      <filter id="blur" x="-100%" y="-100%" width="250%" height="250%">
+        <feGaussianBlur stdDeviation="2" result="coloredBlur"></feGaussianBlur>
+        <feOffset dx="0" dy="28" result="offsetblur"></feOffset>
+             <feFlood id="glowAlpha" flood-color="#0F2939" flood-opacity="0.2"></feFlood>
+        <!-- <feFlood id="glowAlpha" flood-color="red" flood-opacity="1"></feFlood> -->
+        <feComposite in2="offsetblur" operator="in"></feComposite>
+        <feMerge>
+          <feMergeNode></feMergeNode>          
+          <feMergeNode in="SourceGraphic"></feMergeNode>
+        </feMerge>
+      </filter>  
+        <path id="testTubeOutline" d="M166.91,253H134.45a2.72,2.72,0,0,0-2.71,2.71v2.7a2.72,2.72,0,0,0,2.71,2.71h2.77c0,.44-.07.89-.07,1.35V304.4a13.53,13.53,0,0,0,27,0V262.47c0-.46,0-.91-.07-1.35h2.78a2.72,2.72,0,0,0,2.7-2.71v-2.7A2.72,2.72,0,0,0,166.91,253Z"></path>  
+  
+  <clipPath id="testTubeMask">
+   <use xlink:href="#testTubeOutline" fill="red"></use>
+   </clipPath>
+      <g class="popGroup" stroke="#62B6CB" stroke-width="2" stroke-linecap="round">
+        <line x1="37" y1="37" y2="0" x2="37" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" y1="37" x2="63.16" y2="10.84" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" y1="37" x2="74" y2="37" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" y1="37" x2="63.16" y2="63.16" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" y1="37" x2="37" y2="74" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" y1="37" x2="10.84" y2="63.16" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" x2="0" y1="37" y2="37" fill="none" stroke-miterlimit="10"></line>
+        <line x1="37" y1="37" x2="10.84" y2="10.84" fill="none" stroke-miterlimit="10"></line>
+      </g>  
+   <circle class="singleBubble" cx="150" cy="270" r="10" fill="#62B6CB" stroke="none" stroke-width="1"></circle>  
+  <g class="valueBubble" id="numBubble">
+   <circle cx="150" cy="270" r="20" fill="#62B6CB" stroke="none" stroke-width="1" fill-opacity="0.8"></circle>
+   <circle cx="150" cy="270" r="15" fill="none" stroke="#FFFCF9" stroke-width="2" stroke-dasharray="10 89" stroke-dashoffset="45" opacity="0.5" stroke-linecap="round"></circle>
+   <text class="label" x="150" y="280">8</text> 
+   </g>
+  </defs>
+ <g filter="url(#blur)">
+  <line x1="150" x2="650" y1="300" y2="300" stroke="#FFFCF9" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></line>
+ <g class="draggerOld" opacity="0">
+  <circle cx="150" cy="300" r="18" fill="#62B6CB" fill-opacity="1" stroke="#FFFCF9" stroke-width="4"></circle>
+   <circle cx="150" cy="300" r="12" fill="none" stroke="#FFFCF9" stroke-width="2" stroke-dasharray="10 100" stroke-dashoffset="70" opacity="0.5"></circle>  
+  </g>
+ <g class="bubbleContainer"></g>
+      <g class="testTubeGroup dragger" stroke="#FFFCF9">
+       <g class="liquidGroup" clip-path="url(#testTubeMask)">
+  <rect class="testTubeLiquid" x="31" y="276" width="238" height="143" fill="#62B6CB" stroke="none"></rect>
+        </g>
+ <use xlink:href="#testTubeOutline" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></use>
+
+        <g class="testTubeScale" stroke="#FFFCF9" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+        <line class="lip" x1="145.27" y1="261.12" x2="137.15" y2="261.12" opacity="0"></line>        
+         <line class="shine" x1="144" y1="270" x2="144" y2="305" stroke-width="3" opacity="0.3" stroke-dasharray="20 8" stroke-dashoffset="17" stroke-linecap="none" stroke-linejoin="none"></line>
+          <line x1="163.53" y1="269.23" x2="158.12" y2="269.23"></line>
+          <line x1="163.53" y1="282.76" x2="158.12" y2="282.76"></line>
+          <line x1="163.53" y1="296.28" x2="158.12" y2="296.28"></line>
+        </g>
+  <text class="dragLabel" x="149" y="274" opacity="0">1</text> 
+      </g> 
+ <circle class="follower" cx="150" cy="240" r="0" fill="#62B6CB" fill-opacity="1" stroke="#FFFCF9" stroke-width="0"></circle>
+  </g>
+</svg>
+  <script src="/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/031c3295d0bbeaa0607d/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/031c3295d0bbeaa0607d/__gsap_vendor__/InertiaPlugin.min.js"></script><script src="/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/031c3295d0bbeaa0607d/__gsap_vendor__/Draggable.min.js"></script><script src="/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/031c3295d0bbeaa0607d/__gsap_vendor__/DrawSVGPlugin.min.js"></script>
+
+
+
+
+    <script id="rendered-js">
+gsap.registerPlugin(Draggable,InertiaPlugin,DrawSVGPlugin);
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+follower = select('.follower'),
+testTubeGroup = select('.testTubeGroup'),
+testTubeLiquid = select('.testTubeLiquid'),
+popGroup = select('.popGroup'),
+dragger = select('.dragger'),
+dragLabel = select('.dragLabel'),
+bubbleContainer = select('.bubbleContainer'),
+singleBubble = select('.singleBubble'),
+valueBubble = select('.valueBubble'),
+myDragger,
+numBubbles = 2,
+maxDrag = 500,
+step = maxDrag / 9,
+dragCount = 0,
+dragId = 0,
+oldDragId = -1,
+followerVX = 0,
+liquidSpeed = 0,
+friction = 0.59,
+spring = 0.1;
+
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+
+TweenMax.set([valueBubble, singleBubble], {
+  transformOrigin: '50% 50%' });
+
+
+TweenMax.set(testTubeLiquid, {
+  transformOrigin: '50% 0%' });
+
+
+TweenMax.set(testTubeGroup, {
+  transformOrigin: '50% 10%' });
+
+
+function init() {
+
+  myDragger = Draggable.create(dragger, {
+    type: 'x, y',
+    bounds: { minX: 0, maxX: maxDrag, minY: 10, maxY: 10 },
+    onDrag: createBubbleCloud,
+    onThrowUpdate: createBubbleCloud,
+    inertia: true,
+    onPress:function(){TweenMax.killTweensOf(dragger)},
+    overshootTolerance: 0
+    /*   snap:function(value){
+       return Math.round(value / step) * step;
+      } */ });
+
+
+  TweenMax.to(follower, 1, {
+    x: '+=0',
+    repeat: -1,
+    modifiers: {
+      x: function (x, target) {
+        followerVX += (Number(gsap.getProperty(dragger,"x")) - Number(gsap.getProperty(follower,"x"))) * 0.3;
+        followerVX *= 0.9;
+        return Number(gsap.getProperty(follower,"x")) + followerVX;
+      } } });
+
+
+
+  TweenMax.to(testTubeLiquid, 1, {
+    rotation: '+=0',
+    repeat: -1,
+    modifiers: {
+      rotation: function (rotation, target) {
+        return parseFloat(rotation) + followerVX * 0.5;
+
+      } } });
+
+
+
+  TweenMax.from(dragger, 2, {
+    x: maxDrag,
+    ease: Power1.easeInOut,
+    onUpdate: createBubbleCloud });
+
+
+}
+
+function createBubbleCloud() {
+  dragCount++;
+  var i = numBubbles,clone,tweenDuration,id,originX,originY,tl;
+
+  dragId = Math.round(Number(gsap.getProperty(dragger,"x")) / step) + 1;
+  dragLabel.textContent = dragId;dragger.setAttribute("aria-valuenow",String(dragId));
+
+  originX = randomBetween(-50, 50);
+  originY = randomBetween(-50, 50);
+
+  while (--i > -1) {if (window.CP.shouldStopExecution(0)) break;
+    clone = i > 0 ? singleBubble.cloneNode(true) : valueBubble.cloneNode(true);
+
+    clone.removeAttribute("id");bubbleContainer.appendChild(clone);
+    tweenDuration = i > 0 ? randomBetween(5, 30) / 10 : 1;
+    if (i > 0) {
+      tl = new TimelineMax();
+      tl.fromTo(clone, tweenDuration, {
+        attr: {
+          r: tweenDuration * 2.7 },
+
+        x: Number(gsap.getProperty(dragger,"x")) + 6,
+        y: randomBetween(Number(gsap.getProperty(dragger,"y")) + 10, Number(gsap.getProperty(dragger,"y")) - 45),
+        alpha: randomBetween(1, 10) / 10,
+        transformOrigin: originX + '%,' + originY + '%',
+        rotation: 0 },
+      {
+        rotation: randomBetween(12, 120),
+        x: randomBetween(Number(gsap.getProperty(dragger,"x")) - 25, Number(gsap.getProperty(dragger,"x")) + 25),
+        y: randomBetween(-60, -150),
+        ease: Expo.easeOut }).
+
+      to(clone, tweenDuration / 3, {
+        alpha: 0,
+        attr: {
+          r: 0 },
+
+        ease: Expo.easeIn,
+        onComplete: removeClone,
+        onCompleteParams: [clone] },
+      '-=' + tweenDuration);
+
+
+
+    } else {
+      if (dragCount % 15) {removeClone(clone);window.CP.exitedLoop(0);return;};
+      //Main bubble
+      clone.querySelector('.label').textContent = dragId;
+      tl = new TimelineMax({ onComplete: removeClone,
+        onCompleteParams: [clone, true] });
+      tl.from(clone, 2, {
+        scaleY: 0,
+        ease: Elastic.easeOut.config(0.9, 0.3) }).
+
+      from(clone, 2, {
+        scaleX: 0,
+        ease: Elastic.easeOut.config(0.7, 0.3) },
+      '-=2').
+      fromTo(clone, 2.2, {
+        x: randomBetween(Number(gsap.getProperty(dragger,"x")) - 6, Number(gsap.getProperty(dragger,"x")) + 6),
+        y: randomBetween(-30, Number(gsap.getProperty(dragger,"y")) - 60) },
+      {
+        x: Number(gsap.getProperty(dragger,"x")),
+        y: randomBetween(-30, -120),
+        ease: Linear.easeNone },
+      '-=2');
+
+    }
+
+  }window.CP.exitedLoop(0);
+
+}
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
+
+
+function removeClone(clone, willpop) {
+  if(!clone.parentNode)return;clone.parentNode.removeChild(clone);
+
+  var pop, tl;
+  if (willpop) {
+    pop = popGroup.cloneNode(true);
+    bubbleContainer.appendChild(pop);
+    //console.log(pop.querySelectorAll('line'))
+    tl = new TimelineMax({ onComplete: removeClone, onCompleteParams: [pop] }).timeScale(3.6);
+    tl.set(pop, {
+      x: Number(gsap.getProperty(clone,"x")) + 150 - 37,
+      y: Number(gsap.getProperty(clone,"y")) + 270 - 37 }).
+
+    fromTo(pop.querySelectorAll('line'), 0.4, {
+      drawSVG: '30% 30%' },
+    {
+      drawSVG: '60% 80%',
+      ease: Linear.easeNone }).
+
+    to(pop.querySelectorAll('line'), 1, {
+      drawSVG: '100% 100%' });
+
+  }
+}
+init();dragger.setAttribute("tabindex","0");dragger.setAttribute("role","slider");dragger.setAttribute("aria-label","시험관 값");dragger.setAttribute("aria-valuemin","1");dragger.setAttribute("aria-valuemax","10");dragger.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();myDragger[0].tween?.kill();TweenMax.killTweensOf(dragger);const x=Number(gsap.getProperty(dragger,"x")),target=e.key==="Home"?0:e.key==="End"?maxDrag:Math.max(0,Math.min(maxDrag,x+(e.key==="ArrowRight"?step:-step)));TweenMax.to(dragger,.25,{x:target,onUpdate:createBubbleCloud,onComplete:()=>myDragger[0].update()})}});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p class="tube-instruction">시험관 드래그 / ← → / Home / End · 1~10</p><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m36kmf5xwdqk2f39pmnw7ycf/712e47a8c7b645d16ea3/"><!-- Source and license: /runtime/bulk-01m36kmf5xwdqk2f39pmnw7ycf/712e47a8c7b645d16ea3/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Theremin Oscillator</title>
+
+    <link rel="canonical" href="https://codepen.io/jscottsmith/pen/dRBOzE">
+  
+<!-- External Typekit loader omitted. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+button {
+  z-index: 1;
+  font-size: 1rem;
+  font-family: Futura, helvetica;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+  font-weight: bold;
+  color: #fff;
+  border: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.play-btn {
+  position: fixed;
+  top: 1rem;
+  right: 50%;
+  margin-right: -40px;
+}
+
+.gyro-btn {
+  position: fixed;
+  bottom: 1rem;
+  right: 50%;
+  margin-right: -40px;
+}
+
+.fullscreen {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+}
+
+canvas {
+  cursor: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style>html,body{margin:0;width:100%;height:100%}canvas{display:block;touch-action:none}.theremin-notice{position:fixed;left:16px;right:16px;bottom:94px;margin:0;text-align:center;font:12px/1.5 system-ui;color:white;pointer-events:none}.gyro-btn:disabled{opacity:.45;cursor:not-allowed}.play-btn:focus-visible{outline:2px solid white;outline-offset:4px}</style><style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <div id="root"></div>
+
+<!-- Old CodePen debug navigation omitted; gyro remains explicitly unsupported. -->
+  
+    <script id="rendered-js">
+// Own gesture-only AudioContext lifecycle and output meter; no gyro/device permission.
+const localThereminAudio={started:0,stopped:0,active:0,contexts:0};
+function ensureThereminAudio(t){if(!t.audioCtx){const AudioCtx=window.AudioContext||window.webkitAudioContext;t.audioCtx=new AudioCtx();localThereminAudio.contexts++;t.setupMasterGain();}if(t.audioCtx.state==='suspended')t.audioCtx.resume().catch(error=>console.error(error));}
+function stopThereminAudio(t){if(!t.osc||t.gainTimeout)return;const oscillator=t.osc;t.updateGain(0,()=>{t.setGain(0);t.setState({isPlaying:false});oscillator.stop();oscillator.disconnect();localThereminAudio.stopped++;localThereminAudio.active--;if(t.osc===oscillator)t.osc=null;});}
+
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;} /*------------------------------*\
+|* Theremin Oscillator
+\*------------------------------*/
+
+/*
+ *
+ * NOTES:
+ *
+ * Pitch on the theremin is controlled by the pointers x position.
+ * Amplitude is controlled by the pointers y position.
+ * Mousedown or Touch to start the Oscillator. Toggle on/off with osc UI.
+ * Must view in debug mode to use the Gyroscope. Toggle on/off with gyro UI.
+ *
+ **/
+
+/*------------------------------*\
+|* Utils / Constants
+\*------------------------------*/
+
+const FREQ_LOW = 32.7031956625748294; // C1 in Hz
+const FREQ_HIGH = 1046.502261202394538; // C6 in Hz
+const DPR = window.devicePixelRatio || 1;
+
+function scaleBetween(value, newMin, newMax, oldMin, oldMax) {
+  return (newMax - newMin) * (value - oldMin) / (oldMax - oldMin) + newMin;
+}
+
+/*------------------------------*\
+|* UI Icons
+\*------------------------------*/
+
+const gyroOnIcon = `
+<svg version="1.1" width="60px" height="60px" x="0px" y="0px" viewBox="0 0 60 60">
+    <ellipse fill="none" stroke="#FFF" stroke-width="2" cx="30" cy="30" rx="5.5" ry="18"/>
+    <ellipse fill="none" stroke="#FFF" stroke-width="2" cx="30" cy="30" rx="18" ry="5.5"/>
+    <circle fill="#FFF" cx="30" cy="30" r="1"/>
+    <circle fill="none" stroke="#FFF" stroke-width="2" cx="30" cy="30" r="25"/>
+</svg>`;
+
+const gyroOffIcon = `
+<svg version="1.1" width="60px" height="60px" x="0px" y="0px" viewBox="0 0 60 60">
+    <circle fill="none" stroke="#FFF" stroke-width="2" cx="30" cy="30" r="25"/>
+    <line fill="none" stroke="#FFF" stroke-width="2" x1="19" y1="19" x2="41" y2="41"/>
+    <line fill="none" stroke="#FFF" stroke-width="2" x1="41" y1="19" x2="19" y2="41"/>
+</svg>`;
+
+const oscOn = `
+<svg version="1.1" width="60px" height="60px" x="0px" y="0px" viewBox="0 0 60 60">
+    <path fill="none" stroke="#FFF" stroke-width="2" d="M4,30c0.8,6,1.6,12,3.2,12c3.2,0,3.2-24,6.5-24c3.2,0,3.2,24,6.5,24c3.2,0,3.2-24,6.5-24c3.2,0,3.2,24,6.5,24 c3.2,0,3.2-24,6.5-24c3.2,0,3.2,24,6.5,24c3.3,0,3.3-24,6.5-24c1.6,0,2.4,6,3.3,12"/>
+    <polyline fill="none" stroke="#FFF" stroke-width="2" points="4,13.7 4,4 56,4 56,13.7 "/>
+    <polyline fill="none" stroke="#FFF" stroke-width="2" points="56,46.5 56,56 4,56 4,46.5 "/>
+</svg>`;
+
+const oscOff = `
+<svg version="1.1" width="60px" height="60px" x="0px" y="0px" viewBox="0 0 60 60">
+    <polyline fill="none" stroke="#FFF" stroke-width="2" points="4.8,13.7 4.8,4 56.8,4 56.8,13.7 "/>
+    <polyline fill="none" stroke="#FFF" stroke-width="2" points="56.8,46.5 56.8,56 4.8,56 4.8,46.5 "/>
+    <line fill="none" stroke="#FFF" stroke-width="2" x1="19" y1="19.8" x2="41" y2="41.8"/>
+    <line fill="none" stroke="#FFF" stroke-width="2" x1="41" y1="19.8" x2="19" y2="41.8"/>
+</svg>`;
+
+/*------------------------------*\
+|* Theremin Class
+\*------------------------------*/
+
+class Theremin {
+  constructor(root) {_defineProperty(this, "state",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    {
+      isPlaying: false,
+      userInteracting: false // flag for mouse or touch interaction
+    });_defineProperty(this, "handlerResize",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    () => {
+      this.setCanvasSize();
+    });_defineProperty(this, "handleInteractStart",
+
+    e => {
+      e.stopPropagation();if(e.type==='touchstart')e.preventDefault();
+
+      if (!this.state.userInteracting) {
+        this.setState({
+          userInteracting: true });
+
+      }
+
+      if (this.state.isPlaying) {
+        this.stop();
+      } else {
+        this.play();
+      }
+    });_defineProperty(this, "handleInteractEnd",
+
+    () => {
+      this.stop();
+    });_defineProperty(this, "handlePlayButton",
+
+    e => {
+      e.stopPropagation();if(e.type==='touchstart')e.preventDefault();
+      this.state.isPlaying ? this.stop() : this.play();
+    });_defineProperty(this, "handleGyroButton",
+
+    () => {
+      this.setState({
+        userInteracting: !this.state.userInteracting });
+
+    });_defineProperty(this, "handleGyro",
+
+    data => {
+      if (this.state.userInteracting) return;
+
+      this.x = scaleBetween(data.do.gamma, 0, this.w, -90, 90);
+      this.y = scaleBetween(data.do.beta, 0, this.w, -45, 45);
+
+      this.updateOsc();
+    });_defineProperty(this, "handleInteractMove",
+
+    (event, touch) => {
+      if (!this.state.userInteracting) {
+        this.setState({
+          userInteracting: !this.state.userInteracting });
+
+      }
+
+      if (event.targetTouches) {
+        event.preventDefault();
+        this.x = event.targetTouches[0].clientX * DPR;
+        this.y = event.targetTouches[0].clientY * DPR;
+      } else {
+        this.x = event.clientX * DPR;
+        this.y = event.clientY * DPR;
+      }
+
+      this.updateOsc();
+    });_defineProperty(this, "play",
+
+
+
+    () => {
+      if(this.gainTimeout)return;ensureThereminAudio(this);
+      if (this.osc) {
+        this.osc.stop();this.osc.disconnect();localThereminAudio.stopped++;localThereminAudio.active--;
+        this.osc = null;
+      }
+
+      if (this.gainTimeout) return; // wait for any fading gains
+
+      this.setState({
+        isPlaying: true });
+
+
+      this.updateGain();
+
+      // new osc
+      this.osc = this.audioCtx.createOscillator();
+      this.setFreq();
+      this.osc.connect(this.masterGainNode);
+      this.osc.start();localThereminAudio.started++;localThereminAudio.active++;
+
+      return this.osc;
+    });_defineProperty(this, "stop",
+
+    () => {
+      stopThereminAudio(this);
+    });this.root = root;this.setupUI();this.renderDom();this.updateDom();this.x = window.innerWidth / 2 * DPR;this.y = window.innerWidth / 1.8 * DPR;this.w = window.innerWidth;this.h = window.innerHeight;this.audioCtx=null;this.visualizer = new Visualizer(this);this.setupGyro();this.setCanvasSize();this.addListeners();}setState(nextState) {this.state = Object.assign({}, this.state, nextState);this.updateDom();}setupUI() {this.canvas = document.createElement('canvas');this.playButton = document.createElement('button');this.playButton.className = 'play-btn';this.playButton.setAttribute('aria-label','소리 켜기/끄기');this.gyroButton = document.createElement('button');this.gyroButton.className = 'gyro-btn';}setupGyro(){this.gyroButton.disabled=true;this.gyroButton.title='센서 미사용 · 마우스/터치로 조작';this.gyroButton.setAttribute('aria-label','기울기 센서 미사용');}addListeners() {['mousedown', 'touchstart'].forEach(event => {this.canvas.addEventListener(event, this.handleInteractStart, false);});['mouseup', 'touchend'].forEach(event => {this.canvas.addEventListener(event, this.handleInteractEnd, false);});['mousemove', 'touchmove'].forEach((event, touch) => {this.canvas.addEventListener(event, this.handleInteractMove, false);});window.addEventListener('resize',this.handlerResize,false);window.addEventListener('mouseup',this.handleInteractEnd,false);window.addEventListener('blur',this.handleInteractEnd,false);this.canvas.addEventListener('touchcancel',this.handleInteractEnd,false);this.playButton.addEventListener('click', this.handlePlayButton, false);this.gyroButton.addEventListener('click', this.handleGyroButton, false);}setupMasterGain() {console.log('master gain setup');this.masterGainNode = this.audioCtx.createGain();this.analyser=this.audioCtx.createAnalyser();this.analyser.fftSize=1024;this.masterGainNode.connect(this.analyser);this.analyser.connect(this.audioCtx.destination);this.masterGainNode.gain.value = 0;}setGain(value) {// cancel any future value
+    const currentTime = this.audioCtx.currentTime;this.masterGainNode.gain.cancelScheduledValues(currentTime);this.masterGainNode.gain.value = value;}updateGain(nextGain, cb) {if (typeof nextGain === "undefined") {nextGain = scaleBetween(this.y, 0, 1, 0, this.h);}const rampTime = 0.1;const prevGain = this.masterGainNode.gain.value;const currentTime = this.audioCtx.currentTime;const endTime = currentTime + rampTime;this.masterGainNode.gain.cancelScheduledValues(currentTime);this.masterGainNode.gain.setValueAtTime(prevGain, currentTime);this.masterGainNode.gain.linearRampToValueAtTime(nextGain, endTime); // probably a nicer way to do this without callback nonsense...
+    if (typeof cb === 'function') {if (this.gainTimeout) {clearTimeout(this.gainTimeout);}this.gainTimeout = setTimeout(() => {this.gainTimeout = null;cb();}, rampTime * 1000);}}setFreq() {const frequency = scaleBetween(this.x, FREQ_LOW, FREQ_HIGH, 0, this.w);this.osc.frequency.value = frequency;}setCanvasSize() {this.w = window.innerWidth * DPR;this.h = window.innerHeight * DPR;this.canvas.width = this.w;this.canvas.height = this.h;this.canvas.style.width = window.innerWidth + 'px';this.canvas.style.height = window.innerHeight + 'px';} // Interaction and Event Handlers
+  updateOsc() {if (this.osc && !this.gainTimeout) {this.updateGain();this.setFreq();}} // DOM View
+
+  renderDom() {
+    this.root.appendChild(this.canvas);
+    this.root.appendChild(this.playButton);
+    this.root.appendChild(this.gyroButton);
+  }
+
+  updateDom() {
+    this.playButton.innerHTML = this.state.isPlaying ? oscOff : oscOn;
+    this.gyroButton.innerHTML = this.state.userInteracting ?
+    gyroOnIcon :
+    gyroOffIcon;
+  }}
+
+
+/*------------------------------*\
+|* Visualizer
+\*------------------------------*/
+
+class Visualizer {
+  constructor(theremin) {_defineProperty(this, "draw",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    () => {
+      this.drawBackground();
+      this.drawOsc();
+      this.drawText();
+      this.drawPoint();
+
+      ++this.tick;
+
+      window.requestAnimationFrame(this.draw);
+    });this.theremin = theremin;this.ctx = this.theremin.canvas.getContext('2d');this.ctx.scale(DPR, DPR);this.tick = 0;this.draw();}drawOsc() {const xAxis = this.theremin.h / 2;this.ctx.beginPath();this.ctx.lineJoin = 'round';this.ctx.lineWidth = 2 * DPR;this.ctx.strokeStyle = '#222';this.ctx.moveTo(0, xAxis); // Draw Oscillator or flat line
+    if (this.theremin.osc) {const phase = this.tick * Math.PI / 180 * this.theremin.w / 8;const amplitude = this.theremin.masterGainNode.gain.value * this.theremin.h / 4;const frequency = this.theremin.osc.frequency.value / this.theremin.w * this.theremin.w / 10;const step = 1;const c = this.theremin.w / Math.PI / (frequency * 2);for (let i = 0; i < this.theremin.w; i += step) {const y = amplitude * Math.sin(i / c + phase);this.ctx.lineTo(i, xAxis + y);}this.ctx.stroke();} else {this.ctx.lineTo(this.theremin.w, xAxis);this.ctx.stroke();}}drawBackground() {const { x, y, w, h } = this.theremin;const w2 = w / 2;const h2 = h / 2; // this.ctx.fillStyle = '#FFFFFF';
+    // this.ctx.fillRect(0, 0, w, h);
+    const r1 = Math.floor(scaleBetween(y, 50, 155, h, 0));const g1 = Math.floor(scaleBetween(y, 200, 50, h, 0));const b1 = Math.floor(scaleBetween(x, 100, 255, 0, w));const r2 = Math.floor(scaleBetween(y, 95, 255, 0, h));const g2 = Math.floor(scaleBetween(y, 155, 95, 0, h));const b2 = Math.floor(scaleBetween(x, 95, 255, 0, w));const color1 = `rgb(${r1}, ${g1}, ${b1})`;const color2 = `rgb(${r2}, ${g2}, ${b2})`;const r = Math.max(w, h) * 2;const grad1 = this.ctx.createRadialGradient(w2, h2, r, x, y, 0);grad1.addColorStop(0, color1);grad1.addColorStop(1, color2);this.ctx.fillStyle = grad1;this.ctx.fillRect(0, 0, w, h);}drawPoint() {const r1 = 16 * DPR;const r2 = 2 * DPR;this.ctx.lineWidth = 2 * DPR;this.ctx.strokeStyle = '#222';this.ctx.beginPath();this.ctx.arc(this.theremin.x, this.theremin.y, r1, 0, Math.PI * 2, true);this.ctx.closePath();this.ctx.stroke();this.ctx.fillStyle = '#FFFFFF';this.ctx.beginPath();this.ctx.arc(this.theremin.x, this.theremin.y, r2, 0, Math.PI * 2, true);this.ctx.closePath();this.ctx.fill();}drawText() {const ms = Math.min(this.theremin.w, this.theremin.h);const size = ms / 12;this.ctx.font = `900 italic ${size}px futura-pt, futura, sans-serif`;this.ctx.textAlign = 'center';this.ctx.fillStyle = 'white';const copy = 'Theremin Oscillator';this.ctx.fillText(copy, this.theremin.w / 2, this.theremin.h / 2 + size / 3);} // Animation Loop
+}const root = document.getElementById('root');
+const theremin=new Theremin(root);globalThis.__readTheremin=()=>({theremin,audioStats:localThereminAudio});const notice=document.createElement('p');notice.className='theremin-notice';notice.textContent='재구성 · 좌우: 음높이 / 위아래: 크기 · 눌러서 소리 · 센서 미사용';document.body.appendChild(notice);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

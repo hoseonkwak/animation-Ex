@@ -1,0 +1,620 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/"><!-- Source and license: /runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Airplanes.</title>
+
+    <link rel="canonical" href="https://codepen.io/ste-vg/pen/GRooLza">
+  
+  
+  
+  
+<style>
+/* External font omitted; system serif. */0,700;1,400&display=swap");
+svg {
+  z-index: 100;
+}
+
+:root {
+  --padding: 10vmin;
+  --color-background: #D0CBC7;
+  --font-size-large: 8vw;
+  --font-size-medium: 4vw;
+  --font-size-normal: 2vw;
+}
+@media only screen and (min-width: 800px) {
+  :root {
+    --font-size-large: 64px;
+    --font-size-medium: 32px;
+    --font-size-normal: 16px;
+  }
+}
+@media only screen and (max-width: 500px) {
+  :root {
+    --font-size-large: 40px;
+    --font-size-medium: 20px;
+    --font-size-normal: 14px;
+  }
+}
+
+a {
+  color: white;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  margin-top: 10px;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  min-width: 100%;
+  font-family: Georgia, serif;
+  background-color: var(--color-background);
+  font-weight: 400;
+  font-size: var(--font-size-normal);
+  overflow-x: hidden;
+}
+
+canvas {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.solid {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.wireframe {
+  clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+.content .trigger {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.content .section {
+  position: relative;
+  padding: var(--padding);
+  --pad2: calc(var(--padding) * 2);
+  width: calc(100vw - var(--pad2));
+  height: calc(100vh - var(--pad2));
+  margin: 0 auto;
+  z-index: 2;
+}
+.content .section.dark {
+  color: white;
+  background-color: black;
+}
+.content .section.right {
+  text-align: right;
+}
+.content .blueprint {
+  position: relative;
+  background-color: #131C2A;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -2px -2px, -2px -2px, -1px -1px, -1px -1px;
+  background-attachment: fixed;
+}
+.content .blueprint svg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  stroke: white;
+  pointer-events: none;
+  visibility: hidden;
+}
+.content .blueprint .dark {
+  background-color: transparent;
+}
+.content .ground-container {
+  position: relative;
+  overflow: hidden;
+}
+.content .ground-container .parallax {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: -100px;
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: cover;
+  transform-origin: top center;
+}
+.content .ground-container .ground {
+  z-index: -1;
+  background-image: url("/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__sample_visual_images__/c04eb4ef24ba9c6cfbab.svg");
+}
+.content .ground-container .clouds {
+  z-index: 2;
+  background-image: url("/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__sample_visual_images__/c6050e9076074700d806.svg");
+}
+.content .scroll-cta, .content .credits {
+  position: absolute;
+  bottom: var(--padding);
+}
+.content .scroll-cta {
+  font-size: var(--font-size-medium);
+  opacity: 0;
+}
+.content .sunset {
+  background: url("/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__sample_visual_images__/81a1477645560beae739.svg") no-repeat top center;
+  background-size: cover;
+  transform-origin: top center;
+}
+.content h1, .content h2 {
+  font-size: var(--font-size-large);
+  margin: 0vmin 0 2vmin 0;
+  font-weight: 700;
+  display: inline;
+}
+.content h3 {
+  font-size: var(--font-size-medium);
+  font-weight: 400;
+  margin: 0;
+}
+.content .end h2 {
+  margin-bottom: 50vh;
+}
+.content .loading {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-medium);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <div class="content">
+	<div class="loading">Loading</div>
+	<div class="trigger"></div>
+	<div class="section">
+		
+		<h1>Airplanes.</h1>
+		<h3>The beginners guide.</h3><p style="font-size:12px">재구성 · 자체 비행기/배경 · 원본 모델 미복구</p>
+		<p>You've probably forgotten what these are.</p>
+<!-- 		<div class="phonetic">/ ˈɛərˌpleɪn /</div> -->
+		<div class="scroll-cta">Scroll</div>
+	</div>
+	
+	<div class="section right">
+		<h2>They're kinda like buses...</h2>
+	</div>
+	
+	<div class="ground-container">
+		<div class="parallax ground"></div>
+		<div class="section right">
+			<h2>..except they leave the ground.</h2>
+			<p>Saaay what!?.</p>
+		</div>
+
+		<div class="section">
+			<h2>They fly through the sky.</h2>
+			<p>For realsies!</p>
+		</div>
+		
+		<div class="section right">
+			<h2>Defying all known physical laws.</h2>
+			<p>It's actual magic!</p>
+		</div>
+		<div class="parallax clouds"></div>
+	</div>
+	
+	<div class="blueprint">
+		<svg width="100%" height="100%" viewBox="0 0 100 100">
+			<line id="line-length" x1="10" y1="80" x2="90" y2="80" stroke-width="0.5"></line>
+			<path id="line-wingspan" d="M10 50, L40 35, M60 35 L90 50" stroke-width="0.5"></path>
+			<circle id="circle-phalange" cx="60" cy="60" r="15" fill="transparent" stroke-width="0.5"></circle>
+		</svg>
+		<div class="section dark ">
+			<h2>The facts and figures.</h2>
+			<p>Lets get into the nitty gritty...</p>
+		</div>
+		<div class="section dark length">
+			<h2>Length.</h2>
+			<p>Long.</p>
+		</div>
+		<div class="section dark wingspan">
+			<h2>Wing Span.</h2>
+			<p>I dunno, longer than a cat probably.</p>
+		</div>
+		<div class="section dark phalange">
+			<h2>Left Phalange</h2>
+			<p>Missing</p>
+		</div>
+		<div class="section dark">
+			<h2>Engines</h2>
+			<p>Turbine funtime</p>
+		</div>
+<!-- 		<div class="section"></div> -->
+	</div>
+	<div class="sunset">
+		<div class="section"></div>
+		<div class="section end">
+			<h2>Fin.</h2>
+			<ul class="credits">
+				<li>독립 제작 비행기 · 원래 OBJ 미복구</li>
+				<li>Animated using <a href="https://greensock.com/scrolltrigger/" target="_blank">GSAP ScrollTrigger</a></li>
+			</ul>
+		</div>
+	</div>
+</div>
+  <script src="/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__gsap_vendor__/ScrollTrigger.min.js"></script><script src="/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__gsap_vendor__/DrawSVGPlugin.min.js"></script>
+
+
+
+
+
+    <script type="module" id="rendered-js">
+import * as THREE from "/runtime/bulk-01m36dnr3kc1dpd09bpbhaaz4p/a747add1b0e152504a9b/__local_visual_dependencies__/three-0.151.0-0fa6083801.js";
+// Own unbranded aircraft geometry; original OBJ/model not used.
+function createSampleAirplane(){
+ const pieces=[];const add=(geometry,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);mesh.updateMatrix();const buffer=(geometry.index?geometry.toNonIndexed():geometry.clone()).applyMatrix4(mesh.matrix);pieces.push(buffer);};
+ add(new THREE.CylinderGeometry(2,1.8,34,8),0,0,0,Math.PI/2);
+ add(new THREE.ConeGeometry(2,10,8),0,0,22,Math.PI/2);
+ add(new THREE.ConeGeometry(1.8,8,8),0,0,-21,-Math.PI/2);
+ add(new THREE.SphereGeometry(3.4,8,6),0,1.7,10,0,0,0,.75,.4,2);
+ const wing=new THREE.Shape();wing.moveTo(-28,-4);for(const p of [[-4,6],[4,6],[28,-4],[27,-8],[3,0],[-3,0],[-27,-8]])wing.lineTo(...p);wing.closePath();add(new THREE.ExtrudeGeometry(wing,{depth:1,bevelEnabled:false}),0,.5,0,Math.PI/2);
+ const tail=new THREE.Shape();tail.moveTo(-10,-20);for(const p of [[-2,-15],[2,-15],[10,-20],[9,-23],[-9,-23]])tail.lineTo(...p);tail.closePath();add(new THREE.ExtrudeGeometry(tail,{depth:.8,bevelEnabled:false}),0,.5,0,Math.PI/2);
+ const fin=new THREE.Shape();fin.moveTo(14,0);for(const p of [[24,0],[22,12],[19,12]])fin.lineTo(...p);fin.closePath();add(new THREE.ExtrudeGeometry(fin,{depth:.9,bevelEnabled:false}),-.45,0,0,0,Math.PI/2);
+ for(const x of [-10,10])add(new THREE.CylinderGeometry(2.4,2,7,8),x,-2,0,Math.PI/2);
+ const positions=[],normals=[];for(const geometry of pieces){positions.push(...geometry.attributes.position.array);normals.push(...geometry.attributes.normal.array);geometry.dispose();}
+ const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));merged.computeBoundingBox();merged.computeBoundingSphere();
+ const model=new THREE.Group(),mesh=new THREE.Mesh(merged,new THREE.MeshPhongMaterial({color:0x171511,specular:0xd0cbc7,shininess:5,flatShading:true}));mesh.name='independent-aircraft-fuselage-wings-engines-tail';model.add(mesh);return model;
+}
+
+// Own single-valued scissor mapping, same source top/bottom viewport anchors; fixes competing fromTo reverse state.
+function updateBlueprintScissor(scene){const box=document.querySelector('.blueprint').getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(1,n)),enter=clamp((scene.h-box.top)/scene.h),leave=clamp((scene.h-box.bottom)/scene.h);scene.views[1].height=enter*(1-leave);scene.views[1].bottom=leave;}
+
+function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;} // clearing the console (just a CodePen thing)
+
+// Keep diagnostic console intact.
+
+// there are 3 parts to this
+//
+// Scene:           Setups and manages threejs rendering
+// loadModel:       Loads the 3d obj file
+// setupAnimation:  Creates all the GSAP 
+//                  animtions and scroll triggers 
+//
+// first we call loadModel, once complete we call
+// setupAnimation which creates a new Scene
+
+class Scene
+{
+  constructor(model)
+  {_defineProperty(this, "render",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    () =>
+    {
+      updateBlueprintScissor(this);this.observedRenderViews=[];
+      for (var ii = 0; ii < this.views.length; ++ii) {if (window.CP.shouldStopExecution(3)) break;if (window.CP.shouldStopExecution(0)) break;
+
+        var view = this.views[ii];
+        var camera = view.camera;
+
+        var bottom = Math.floor(this.h * view.bottom);
+        var height = Math.floor(this.h * view.height);
+
+        this.renderer.setViewport(0, 0, this.w, this.h);
+        this.renderer.setScissor(0, bottom, this.w, height);
+        this.renderer.setScissorTest(true);
+
+        camera.aspect = this.w / this.h;
+        this.renderer.render(this.scene,camera);this.observedRenderViews.push({height,bottom,triangles:this.renderer.info.render.triangles,lines:this.renderer.info.render.lines,calls:this.renderer.info.render.calls,layer:camera.layers.mask});
+      }window.CP.exitedLoop(3);window.CP.exitedLoop(0);
+    });_defineProperty(this, "onResize",
+
+    () =>
+    {
+      this.w = window.innerWidth;
+      this.h = window.innerHeight;
+
+      for (var ii = 0; ii < this.views.length; ++ii) {if (window.CP.shouldStopExecution(4)) break;if (window.CP.shouldStopExecution(1)) break;
+        var view = this.views[ii];
+        var camera = view.camera;
+        camera.aspect = this.w / this.h;
+        camera.position.z=180*Math.max(1,.9/(this.w/this.h));camera.lookAt(new THREE.Vector3(0,5,0));
+        camera.updateProjectionMatrix();
+      }window.CP.exitedLoop(4);window.CP.exitedLoop(1);
+
+      this.renderer.setSize(this.w, this.h);
+      this.render();
+    });this.views = [{ bottom: 0, height: 1 }, { bottom: 0, height: 0 }];this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });this.renderer.setSize(window.innerWidth, window.innerHeight);this.renderer.shadowMap.enabled = true;this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;this.renderer.setPixelRatio(window.devicePixelRatio);document.body.appendChild(this.renderer.domElement); // scene
+    this.scene = new THREE.Scene();for (var _ii = 0; _ii < this.views.length; ++_ii) {if (window.CP.shouldStopExecution(2)) break;var _view = this.views[_ii];var _camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);_camera.position.fromArray([0, 0, 180]);_camera.layers.disableAll();_camera.layers.enable(_ii);_view.camera = _camera;_camera.lookAt(new THREE.Vector3(0, 5, 0));} //light
+    window.CP.exitedLoop(2);this.light = new THREE.PointLight(0xffffff, 0.75);this.light.position.z = 150;this.light.position.x = 70;this.light.position.y = -20;this.scene.add(this.light);this.softLight = new THREE.AmbientLight(0xffffff, 1.5);this.scene.add(this.softLight); // group
+    this.onResize();window.addEventListener('resize', this.onResize, false);var edges = new THREE.EdgesGeometry(model.children[0].geometry);let line = new THREE.LineSegments(edges);line.material.depthTest = false;line.material.opacity = 0.5;line.material.transparent = true;line.position.x = 0.5;line.position.z = -1;line.position.y = 0.2;this.modelGroup = new THREE.Group();model.layers.set(0);line.layers.set(1);this.modelGroup.add(model);this.modelGroup.add(line);this.scene.add(this.modelGroup);}}function loadModel(){gsap.registerPlugin(ScrollTrigger,DrawSVGPlugin);gsap.set('#line-length,#line-wingspan,#circle-phalange',{drawSVG:0});setupAnimation(createSampleAirplane());}
+function setupAnimation(model)
+{
+  let scene = new Scene(model);
+  let plane = scene.modelGroup;
+
+  gsap.fromTo('canvas', { x: "50%", autoAlpha: 0 }, { duration: 1, x: "0%", autoAlpha: 1 });
+  gsap.to('.loading', { autoAlpha: 0 });
+  gsap.to('.scroll-cta', { opacity: 1 });
+  gsap.set('svg', { autoAlpha: 1 });
+
+  let tau = Math.PI * 2;
+
+  gsap.set(plane.rotation, { y: tau * -.25 });
+  gsap.set(plane.position, { x: 80, y: -32, z: -60 });
+
+  scene.render();
+
+  var sectionDuration = 1;
+  // Own single-valued blueprint scissor mapping is computed in scene.render.
+
+  gsap.to('.ground', {
+    y: "30%",
+    scrollTrigger: {
+      trigger: ".ground-container",
+      scrub: true,
+      start: "top bottom",
+      end: "bottom top" } });
+
+
+
+  gsap.from('.clouds', {
+    y: "25%",
+    scrollTrigger: {
+      trigger: ".ground-container",
+      scrub: true,
+      start: "top bottom",
+      end: "bottom top" } });
+
+
+
+  gsap.to('#line-length', {
+    drawSVG: 100,
+    scrollTrigger: {
+      trigger: ".length",
+      scrub: true,
+      start: "top bottom",
+      end: "top top" } });
+
+
+
+  gsap.to('#line-wingspan', {
+    drawSVG: 100,
+    scrollTrigger: {
+      trigger: ".wingspan",
+      scrub: true,
+      start: "top 25%",
+      end: "bottom 50%" } });
+
+
+
+  gsap.to('#circle-phalange', {
+    drawSVG: 100,
+    scrollTrigger: {
+      trigger: ".phalange",
+      scrub: true,
+      start: "top 50%",
+      end: "bottom 100%" } });
+
+
+
+  gsap.to('#line-length', {
+    opacity: 0,
+    drawSVG: 0,
+    scrollTrigger: {
+      trigger: ".length",
+      scrub: true,
+      start: "top top",
+      end: "bottom top" } });
+
+
+
+  gsap.to('#line-wingspan', {
+    opacity: 0,
+    drawSVG: 0,
+    scrollTrigger: {
+      trigger: ".wingspan",
+      scrub: true,
+      start: "top top",
+      end: "bottom top" } });
+
+
+
+  gsap.to('#circle-phalange', {
+    opacity: 0,
+    drawSVG: 0,
+    scrollTrigger: {
+      trigger: ".phalange",
+      scrub: true,
+      start: "top top",
+      end: "bottom top" } });
+
+
+
+  let tl = new gsap.timeline(
+  {
+    onUpdate: scene.render,
+    scrollTrigger: {
+      trigger: ".content",
+      scrub: true,
+      start: "top top",
+      end: "bottom bottom" },
+
+    defaults: { duration: sectionDuration, ease: 'power2.inOut' } });
+
+
+  let delay = 0;
+
+  tl.to('.scroll-cta', { duration: 0.25, opacity: 0 }, delay);
+  tl.to(plane.position, { x: -10, ease: 'power1.in' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * .25, y: 0, z: -tau * 0.05, ease: 'power1.inOut' }, delay);
+  tl.to(plane.position, { x: -40, y: 0, z: -60, ease: 'power1.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * .25, y: 0, z: tau * 0.05, ease: 'power3.inOut' }, delay);
+  tl.to(plane.position, { x: 40, y: 0, z: -60, ease: 'power2.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * .2, y: 0, z: -tau * 0.1, ease: 'power3.inOut' }, delay);
+  tl.to(plane.position, { x: -40, y: 0, z: -30, ease: 'power2.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: 0, z: 0, y: tau * .25 }, delay);
+  tl.to(plane.position, { x: 0, y: -10, z: 50 }, delay);
+
+  delay += sectionDuration;
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * 0.25, y: tau * .5, z: 0, ease: 'power4.inOut' }, delay);
+  tl.to(plane.position, { z: 30, ease: 'power4.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * 0.25, y: tau * .5, z: 0, ease: 'power4.inOut' }, delay);
+  tl.to(plane.position, { z: 60, x: 30, ease: 'power4.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * 0.35, y: tau * .75, z: tau * 0.6, ease: 'power4.inOut' }, delay);
+  tl.to(plane.position, { z: 100, x: 20, y: 0, ease: 'power4.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { x: tau * 0.15, y: tau * .85, z: -tau * 0, ease: 'power1.in' }, delay);
+  tl.to(plane.position, { z: -150, x: 0, y: 0, ease: 'power1.inOut' }, delay);
+
+  delay += sectionDuration;
+
+  tl.to(plane.rotation, { duration: sectionDuration, x: -tau * 0.05, y: tau, z: -tau * 0.1, ease: 'none' }, delay);
+  tl.to(plane.position, { duration: sectionDuration, x: 0, y: 30, z: 320, ease: 'power1.in' }, delay);
+
+  tl.to(scene.light.position, { duration: sectionDuration, x: 0, y: 0, z: 0 }, delay);
+  globalThis.__readAirplane=()=>({scene,plane,tl,three:THREE,ScrollTrigger,gsap});
+}
+
+loadModel();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a558btq2dba1prq5jr3q0q/32f013be624abd1940f8/"><!-- Source and license: /runtime/bulk-01m7a558btq2dba1prq5jr3q0q/32f013be624abd1940f8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>21.</title>
+
+    <link rel="canonical" href="https://codepen.io/ycw/pen/jOMepLX">
+  
+  
+
+  
+  
+<style>
+canvas {
+    display:block; width:100%; height:100vh; cursor: grab;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%;height:100%;margin:0}#motion-three21-notice{position:fixed;left:12px;top:12px;max-width:calc(100% - 24px);font:12px/1.5 system-ui;color:#344;background:#fff9;padding:5px;z-index:2;pointer-events:none}#motion-clay-quality{position:fixed;bottom:12px;left:12px;right:12px;padding:8px;background:#fff9;color:#344;font:12px/1.5 system-ui;z-index:3}#motion-clay-quality select{background:#fff;color:#344;max-width:100%}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  
+  
+    <script src="/runtime/bulk-01m7a558btq2dba1prq5jr3q0q/32f013be624abd1940f8/__responsive_vendors__/responsive-three-0.124.0-local/three-local.js"></script><script id="rendered-js">
+const {THREE:$,OrbitControls,EffectComposer,ShaderPass,CopyShader}=globalThis.__motionThree124;
+// ---- boot
+
+const renderer = new $.WebGLRenderer({});
+const scene = new $.Scene();
+const camera = new $.PerspectiveCamera(100, 2, .1, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+window.addEventListener('resize', () => {
+  const { clientWidth, clientHeight } = renderer.domElement;
+  renderer.setSize(clientWidth, clientHeight, false);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  camera.aspect = clientWidth / clientHeight;
+  camera.updateProjectionMatrix();
+});
+document.body.prepend(renderer.domElement);
+window.dispatchEvent(new Event('resize'));
+
+// ---- setup
+
+camera.position.set(-1, 1, 8);
+renderer.shadowMap.enabled = true;
+scene.background = new $.Color('cornsilk');
+
+const light0 = new $.DirectionalLight('cornsilk', 2.45);
+light0.position.set(2, 5, 1);
+light0.castShadow = true;
+light0.shadow.bias = -0.004;
+scene.add(light0);
+
+// ---- shader
+
+//https://unsplash.com/photos/Id6U55AZMpg
+const url0 = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22head%22%20cx%3D%2245%25%22%20cy%3D%2234%25%22%20r%3D%2270%25%22%3E%3Cstop%20stop-color%3D%22%23c9c9c9%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23a6a6a6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237b7b7b%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22nose%22%3E%3Cstop%20stop-color%3D%22%23d0d0d0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a4a4a4%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22soft%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%23818181%22%2F%3E%3Cg%20filter%3D%22url(%23soft)%22%3E%3Cpath%20d%3D%22M115%20512q10-115%20142-110q130-4%20143%20110%22%20fill%3D%22%23747474%22%2F%3E%3Cpath%20d%3D%22M211%20359h91l15%2094H198Z%22%20fill%3D%22%23929292%22%2F%3E%3Cellipse%20cx%3D%22257%22%20cy%3D%22230%22%20rx%3D%22118%22%20ry%3D%22166%22%20fill%3D%22url(%23head)%22%2F%3E%3Cellipse%20cx%3D%22143%22%20cy%3D%22239%22%20rx%3D%2220%22%20ry%3D%2247%22%20fill%3D%22%23949494%22%2F%3E%3Cellipse%20cx%3D%22372%22%20cy%3D%22239%22%20rx%3D%2220%22%20ry%3D%2247%22%20fill%3D%22%23858585%22%2F%3E%3Cpath%20d%3D%22M143%20170Q112%2037%20251%2041q150-5%20119%20143l-28-70-87-7-75%2027Z%22%20fill%3D%22%23747474%22%2F%3E%3Cellipse%20cx%3D%22207%22%20cy%3D%22211%22%20rx%3D%2230%22%20ry%3D%2214%22%20fill%3D%22%237e7e7e%22%2F%3E%3Cellipse%20cx%3D%22307%22%20cy%3D%22211%22%20rx%3D%2230%22%20ry%3D%2214%22%20fill%3D%22%23828282%22%2F%3E%3Cpath%20d%3D%22M185%20185q24-17%2048-2m50-1q26-16%2050%202%22%20fill%3D%22none%22%20stroke%3D%22%23878787%22%20stroke-width%3D%228%22%2F%3E%3Cellipse%20cx%3D%22257%22%20cy%3D%22254%22%20rx%3D%2227%22%20ry%3D%2247%22%20fill%3D%22url(%23nose)%22%2F%3E%3Cpath%20d%3D%22M215%20312q43%2022%2085-3%22%20fill%3D%22none%22%20stroke%3D%22%23858585%22%20stroke-width%3D%2210%22%2F%3E%3Cellipse%20cx%3D%22211%22%20cy%3D%22267%22%20rx%3D%2231%22%20ry%3D%2230%22%20fill%3D%22%23b1b1b1%22%2F%3E%3Cellipse%20cx%3D%22311%22%20cy%3D%22267%22%20rx%3D%2231%22%20ry%3D%2230%22%20fill%3D%22%23aaa%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E';
+const pass0 = new ShaderPass({
+  uniforms: $.UniformsUtils.merge([CopyShader.uniforms, {
+    t: { value: 0 },
+    map: { value: null } }]),
+
+  vertexShader: CopyShader.vertexShader,
+  fragmentShader: `
+    #define SPEED 0.68
+    #define OFFSET (texel.r * 7.0)
+    uniform sampler2D map;
+    uniform float t;
+    varying vec2 vUv;
+    void main() {
+        vec4 texel = texture2D(map, vUv);
+        float h = sin((-t*0.01-OFFSET+dot(vUv,vUv))*SPEED)*0.5+0.5; 
+        gl_FragColor = vec4(h, 0.0, 0.0, 1.0);
+    }
+    ` });
+
+const tex0 = new $.TextureLoader().load(url0, t => mesh.scale.set(t.image.width / t.image.height, 1, 1));
+pass0.material.uniforms.map.value = tex0;
+
+// ---- gen disp map
+
+const composer = new EffectComposer(renderer);
+composer.renderToScreen = false;
+composer.addPass(pass0);
+window.addEventListener('resize', () => {
+  composer.setPixelRatio(devicePixelRatio);
+  composer.setSize(renderer.domElement.clientWidth, renderer.domElement.clientHeight);
+});
+
+// ---- clay
+
+const mesh = new $.Mesh(
+new $.PlaneBufferGeometry(10, 10, 128, 128),
+new $.MeshStandardMaterial({
+  displacementMap: null, displacementScale: 2, displacementBias: 1, roughness: 1, metalness: 0,
+  transparent: true, opacity: 0.9 }));
+
+mesh.castShadow = mesh.receiveShadow = true;
+mesh.customDepthMaterial = new $.MeshDepthMaterial({
+  depthPacking: $.RGBADepthPacking,
+  displacementMap: mesh.material.displacementMap,
+  displacementScale: mesh.material.displacementScale,
+  displacementBias: mesh.material.displacementBias });
+
+scene.add(mesh);
+(function installResponsiveClayQualityV1(mesh, THREE, texture) {
+  const label = document.createElement('label'),
+    select = document.createElement('select')
+  label.id = 'motion-clay-quality'
+  label.dataset.motionPracticeControls = ''
+  label.append('평면 품질 · ')
+  select.setAttribute('aria-label', '변위 평면 분할 품질')
+  for (const [value, text] of [
+    ['128', '가벼움 · 128×128'],
+    ['512', '원래 분할 · 512×512'],
+  ]) {
+    const o = document.createElement('option')
+    o.value = value
+    o.textContent = text
+    select.append(o)
+  }
+  select.addEventListener('change', () => {
+    const size = Number(select.value)
+    if (![128, 512].includes(size)) return
+    const old = mesh.geometry
+    mesh.geometry = new THREE.PlaneBufferGeometry(10, 10, size, size)
+    old.dispose()
+  })
+  label.append(select, ' · 실제 셰이더/빛/시간 유지')
+  const displayLabel = document.createElement('label'),
+    toggle = document.createElement('input')
+  toggle.type = 'checkbox'
+  toggle.checked = true
+  toggle.setAttribute('aria-label', '새 샘플 텍스처 표시')
+  function showTexture() {
+    mesh.material.map = toggle.checked ? texture : null
+    mesh.material.needsUpdate = true
+  }
+  toggle.addEventListener('change', showTexture)
+  displayLabel.append(toggle, ' 새 샘플 텍스처 표시 · 끄면 원래 조명면')
+  label.append(document.createElement('br'), displayLabel)
+  showTexture()
+  document.body.append(label)
+})(mesh,$,tex0);
+
+// ---- wall
+
+const wall = new $.Mesh(
+new $.PlaneBufferGeometry(100, 100),
+new $.ShadowMaterial());
+
+wall.receiveShadow = true;
+scene.add(wall);
+
+// ---- anim
+
+let motionFrames=0;window.__motionThree21Read=()=>({frames:motionFrames,camera:camera.position.toArray(),target:controls.target.toArray(),geometryVertices:mesh.geometry.attributes.position.count,sampleTextureVisible:mesh.material.map===tex0,width:renderer.domElement.width,height:renderer.domElement.height,cssWidth:renderer.domElement.clientWidth,cssHeight:renderer.domElement.clientHeight,time:pass0.material.uniforms.t.value,meshScale:mesh.scale.toArray(),textureWidth:tex0.image?.naturalWidth,textureHeight:tex0.image?.naturalHeight,renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometryCount:renderer.info.memory.geometries,textureCount:renderer.info.memory.textures,shader:pass0.material.fragmentShader});
+renderer.setAnimationLoop(t => {motionFrames++;
+  composer.render();
+  mesh.material.displacementMap = mesh.customDepthMaterial.displacementMap = composer.readBuffer.texture;
+  renderer.render(scene, camera);
+  controls.update();
+  pass0.material.uniforms.t.value = t;
+  const a = t * 0.001;
+  light0.position.set(7 * Math.sin(a), 7 * Math.cos(a), 3);
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p id="motion-three21-notice">드래그: 시점 회전 · 휠: 거리 조절 · 재구성 / 원본 사진 대신 자체 익명 인물 SVG</p></body></html>

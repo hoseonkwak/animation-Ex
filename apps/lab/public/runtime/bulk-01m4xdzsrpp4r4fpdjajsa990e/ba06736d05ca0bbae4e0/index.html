@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4xdzsrpp4r4fpdjajsa990e/ba06736d05ca0bbae4e0/"><!-- Source and license: /runtime/bulk-01m4xdzsrpp4r4fpdjajsa990e/ba06736d05ca0bbae4e0/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>RetroArch Menu Ribbon</title>
+
+    <link rel="canonical" href="https://codepen.io/editor/bsehovac/pen/0168c508-0e10-751d-94bd-0597b87d528e">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+#container {
+  position: absolute;
+  width: 100vmax;
+  height: 100vmax;
+  left: 50%;
+  top: 50%;
+  background: linear-gradient(to bottom, #000, #111);
+  transform: translate3d(-50%, -40%, 0);
+}
+
+canvas {
+  display: block;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}#container{position:fixed;inset:0;width:100%;height:100%;transform:none;background:linear-gradient(to bottom,#000,#111)}#container canvas{display:block;width:100%;height:100%}.ribbon-notice{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#9faeb7;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="container"></div>
+  
+    
+
+  
+
+
+
+<p class="ribbon-notice">자체 WebGL 리본 재구성 · 원문 셰이더 복구 아님</p><script>(function mountOwnRibbonV146() {
+  const container = document.querySelector('#container')
+  if (!container) throw new Error('OWN_RIBBON_CONTAINER_MISSING')
+  const canvas = document.createElement('canvas')
+  canvas.setAttribute('aria-label', '자체 WebGL 수식으로 움직이는 입체 리본')
+  container.appendChild(canvas)
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false })
+  if (!gl) throw new Error('OWN_RIBBON_WEBGL_UNAVAILABLE')
+  const vertexSource = `
+precision highp float;
+attribute vec2 a_xz;
+uniform float u_time;
+varying vec3 v_normal;
+varying float v_depth;
+void main(){
+  float x=a_xz.x;
+  float z=a_xz.y;
+  float phase=x*3.2+u_time*1.2;
+  float detail=(x+z)*7.0+u_time*0.5;
+  float height=0.12*sin(phase)+0.045*sin(z*6.4-u_time*0.8)+0.03*cos(detail);
+  float dx=0.384*cos(phase)-0.21*sin(detail);
+  float dz=0.288*cos(z*6.4-u_time*0.8)-0.21*sin(detail);
+  v_normal=normalize(vec3(-dx,1.0,-dz));
+  v_depth=z;
+  gl_Position=vec4(x*1.06,height+z*0.35,z*0.03,1.0);
+}`
+  const fragmentSource = `
+precision mediump float;
+varying vec3 v_normal;
+varying float v_depth;
+void main(){
+  vec3 normal=normalize(v_normal);
+  float light=0.25+0.75*max(dot(normal,normalize(vec3(-0.5,0.8,1.2))),0.0);
+  float edge=pow(abs(v_depth)*2.0,1.6);
+  float opacity=(0.12+0.5*light)*(0.25+0.75*edge);
+  vec3 tone=mix(vec3(0.45,0.65,0.78),vec3(1.0),light);
+  gl_FragColor=vec4(tone,opacity);
+}`
+  const compile = (type, source) => {
+    const shader = gl.createShader(type)
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw new Error('OWN_RIBBON_SHADER_ERROR: ' + gl.getShaderInfoLog(shader))
+    return shader
+  }
+  const vertex = compile(gl.VERTEX_SHADER, vertexSource)
+  const fragment = compile(gl.FRAGMENT_SHADER, fragmentSource)
+  const program = gl.createProgram()
+  gl.attachShader(program, vertex)
+  gl.attachShader(program, fragment)
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw new Error('OWN_RIBBON_LINK_ERROR: ' + gl.getProgramInfoLog(program))
+  gl.useProgram(program)
+  const positions = [],
+    columns = 96,
+    rows = 40
+  for (let row = rows - 1; row >= 0; row--) {
+    const z0 = row / rows - 0.5,
+      z1 = (row + 1) / rows - 0.5
+    for (let column = 0; column < columns; column++) {
+      const x0 = (column / columns) * 2 - 1,
+        x1 = ((column + 1) / columns) * 2 - 1
+      positions.push(x0, z0, x1, z0, x0, z1, x1, z0, x1, z1, x0, z1)
+    }
+  }
+  const buffer = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW)
+  const attribute = gl.getAttribLocation(program, 'a_xz')
+  gl.enableVertexAttribArray(attribute)
+  gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0)
+  const timeLocation = gl.getUniformLocation(program, 'u_time')
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+  gl.disable(gl.CULL_FACE)
+  gl.clearColor(0, 0, 0, 0)
+  const resize = () => {
+    const ratio = Math.min(2, window.devicePixelRatio || 1)
+    canvas.width = Math.max(1, Math.round(window.innerWidth * ratio))
+    canvas.height = Math.max(1, Math.round(window.innerHeight * ratio))
+    gl.viewport(0, 0, canvas.width, canvas.height)
+  }
+  resize()
+  window.addEventListener('resize', resize)
+  const start = performance.now()
+  let frames = 0,
+    time = 0,
+    request = 0,
+    stopped = false
+  const render = (now) => {
+    if (stopped) return
+    time = (now - start) / 1000
+    gl.uniform1f(timeLocation, time)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.drawArrays(gl.TRIANGLES, 0, positions.length / 2)
+    frames++
+    request = requestAnimationFrame(render)
+  }
+  request = requestAnimationFrame(render)
+  Object.defineProperty(canvas, 'ownRibbonSnapshot', {
+    get() {
+      return Object.freeze({
+        time,
+        uniformTime: gl.getUniform(program, timeLocation),
+        frames,
+        vertices: positions.length / 2,
+        bufferBytes: positions.length * 4,
+        width: canvas.width,
+        height: canvas.height,
+        shaderLinked: gl.getProgramParameter(program, gl.LINK_STATUS),
+        glError: gl.getError(),
+        clock: 'monotonic-performance',
+        originalShaderRecovered: false,
+      })
+    },
+  })
+  window.addEventListener(
+    'pagehide',
+    () => {
+      stopped = true
+      cancelAnimationFrame(request)
+      window.removeEventListener('resize', resize)
+      gl.deleteBuffer(buffer)
+      gl.deleteProgram(program)
+      gl.deleteShader(vertex)
+      gl.deleteShader(fragment)
+    },
+    { once: true },
+  )
+})();</script><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

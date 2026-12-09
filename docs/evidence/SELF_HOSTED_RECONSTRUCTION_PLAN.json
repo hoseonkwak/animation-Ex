@@ -6188,19 +6188,206 @@
       "title": "비행기의 움직임이 좋은 패럴랙스 사이트",
       "kind": "adapted-original",
       "sourceSignature": "586797c3f29d0fe3df9038a06d55ab37af6f89726f78b6cc91d2ae26cae4ede6",
-      "reason": [
-        "HTTP_404: https://assets.codepen.io/557388/1405+Plane_1.obj",
-        "Failed to load resource: the server responded with a status of 404 ()",
-        "Cannot read properties of undefined (reading 'traverse')"
-      ],
+      "baseVersion": "9147a9b3da450d3cfbd8",
+      "baseArtifactSha256": "9ad5580f048ec22cb0e15485fcf51128e2b8499865dbeb1207ed60612e5fcd8b",
+      "sourceCanonicalUrl": "https://codepen.io/ste-vg/pen/GRooLza",
       "referenceStatus": "not-verified",
       "label": "재구성 예제",
-      "sampleImages": [
-        "https://assets.codepen.io/557388/background-reduced.jpg",
-        "https://assets.codepen.io/557388/clouds.png",
-        "https://assets.codepen.io/557388/sunset-reduced.jpg"
-      ],
-      "notice": "원본 애니메이션 코드에 샘플 이미지를 적용한 재구성 예제입니다. 원본 화면과의 일치는 확인하지 못했습니다."
+      "notice": "확보된 원래ScrollTrigger비행경로·회전·단계문구·지면/구름 parallax·blueprint두카메라 scissor·SVGDraw 구조를 보존한 재구성이며 원본화면/모델동일성 미검증입니다. 원래Google OBJ모델·배경/구름/노을사진·옛Three117/loader/GSAP/제한플러그인 파일 전체를 제외하고, 동체/기수/조종석/후퇴익/두엔진/꼬리날개를 자체geometry로 제작해 한 Mesh로 합칩니다. 실제EdgesGeometry는 이 새 전체비행기에서 생성합니다. 자체 CC0 지형/구름/노을SVG로 교체하고 공식Three151ESM MIT·공식GSAP3.15 core/ScrollTrigger/DrawSVG와 전문라이선스를 사용합니다. 원래모델크기/사진/폰트/라이브러리광학동일성은 주장하지 않으며 systemfont와 모바일전체장면camera fit을 사용합니다. 원래두fromTo가역방향에서경쟁해wireframe높이가1에남는실제오류는동일top/bottom viewport앵커의단일scissor수식으로수선하며입장0→1/퇴장1→0,bottom0→1을보존합니다. 원래비행경로의 화면밖입장·근접통과·퇴장은 의도된 동작입니다. 실행화면의 원래Google모델저작표시는 현재자체모델로 바꾸며 원본출처는참고자료로유지합니다.",
+      "existingVisualRepair": {
+        "method": "current-gsap-v1",
+        "removeScriptUrls": [
+          "https://unpkg.com/three@0.117.1/build/three.min.js",
+          "https://unpkg.com/three@0.117.1/examples/js/loaders/OBJLoader.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/gsap.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/ScrollTrigger.min.js"
+        ],
+        "removeAssetPaths": [
+          "/__codepen_assets__/15b1ab378e41d022afe64101.js",
+          "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+        ],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<script id=\"rendered-js\">",
+            "after": "<script type=\"module\" id=\"rendered-js\">\nimport * as THREE from \"https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js\";\n// Own unbranded aircraft geometry; original OBJ/model not used.\nfunction createSampleAirplane(){\n const pieces=[];const add=(geometry,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);mesh.updateMatrix();const buffer=(geometry.index?geometry.toNonIndexed():geometry.clone()).applyMatrix4(mesh.matrix);pieces.push(buffer);};\n add(new THREE.CylinderGeometry(2,1.8,34,8),0,0,0,Math.PI/2);\n add(new THREE.ConeGeometry(2,10,8),0,0,22,Math.PI/2);\n add(new THREE.ConeGeometry(1.8,8,8),0,0,-21,-Math.PI/2);\n add(new THREE.SphereGeometry(3.4,8,6),0,1.7,10,0,0,0,.75,.4,2);\n const wing=new THREE.Shape();wing.moveTo(-28,-4);for(const p of [[-4,6],[4,6],[28,-4],[27,-8],[3,0],[-3,0],[-27,-8]])wing.lineTo(...p);wing.closePath();add(new THREE.ExtrudeGeometry(wing,{depth:1,bevelEnabled:false}),0,.5,0,Math.PI/2);\n const tail=new THREE.Shape();tail.moveTo(-10,-20);for(const p of [[-2,-15],[2,-15],[10,-20],[9,-23],[-9,-23]])tail.lineTo(...p);tail.closePath();add(new THREE.ExtrudeGeometry(tail,{depth:.8,bevelEnabled:false}),0,.5,0,Math.PI/2);\n const fin=new THREE.Shape();fin.moveTo(14,0);for(const p of [[24,0],[22,12],[19,12]])fin.lineTo(...p);fin.closePath();add(new THREE.ExtrudeGeometry(fin,{depth:.9,bevelEnabled:false}),-.45,0,0,0,Math.PI/2);\n for(const x of [-10,10])add(new THREE.CylinderGeometry(2.4,2,7,8),x,-2,0,Math.PI/2);\n const positions=[],normals=[];for(const geometry of pieces){positions.push(...geometry.attributes.position.array);normals.push(...geometry.attributes.normal.array);geometry.dispose();}\n const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));merged.computeBoundingBox();merged.computeBoundingSphere();\n const model=new THREE.Group(),mesh=new THREE.Mesh(merged,new THREE.MeshPhongMaterial({color:0x171511,specular:0xd0cbc7,shininess:5,flatShading:true}));mesh.name='independent-aircraft-fuselage-wings-engines-tail';model.add(mesh);return model;\n}\n\n// Own single-valued scissor mapping, same source top/bottom viewport anchors; fixes competing fromTo reverse state.\nfunction updateBlueprintScissor(scene){const box=document.querySelector('.blueprint').getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(1,n)),enter=clamp((scene.h-box.top)/scene.h),leave=clamp((scene.h-box.bottom)/scene.h);scene.views[1].height=enter*(1-leave);scene.views[1].bottom=leave;}\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "console.clear();",
+            "after": "// Keep diagnostic console intact.",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function loadModel()\n{\n  gsap.registerPlugin(ScrollTrigger);\n  gsap.registerPlugin(DrawSVGPlugin);\n  gsap.set('#line-length', { drawSVG: 0 });\n  gsap.set('#line-wingspan', { drawSVG: 0 });\n  gsap.set('#circle-phalange', { drawSVG: 0 });\n\n  var object;\n\n  function onModelLoaded() {\n    object.traverse(function (child) {\n      let mat = new THREE.MeshPhongMaterial({ color: 0x171511, specular: 0xD0CBC7, shininess: 5, flatShading: true });\n      child.material = mat;\n    });\n\n    setupAnimation(object);\n  }\n\n  var manager = new THREE.LoadingManager(onModelLoaded);\n  manager.onProgress = (item, loaded, total) => console.log(item, loaded, total);\n\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://assets.codepen.io/557388/1405+Plane_1.obj', function (obj) {object = obj;});\n}\n\n",
+            "after": "function loadModel(){gsap.registerPlugin(ScrollTrigger,DrawSVGPlugin);gsap.set('#line-length,#line-wingspan,#circle-phalange',{drawSVG:0});setupAnimation(createSampleAirplane());}\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "let camZ = (screen.width - this.w * 1) / 3;\n        camera.position.z = camZ < 180 ? 180 : camZ;",
+            "after": "camera.position.z=180*Math.max(1,.9/(this.w/this.h));camera.lookAt(new THREE.Vector3(0,5,0));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      for (var ii = 0; ii < this.views.length; ++ii) {if (window.CP.shouldStopExecution(3)) break;if (window.CP.shouldStopExecution(0)) break;\n\n        var view = this.views[ii];",
+            "after": "      updateBlueprintScissor(this);this.observedRenderViews=[];\n      for (var ii = 0; ii < this.views.length; ++ii) {if (window.CP.shouldStopExecution(3)) break;if (window.CP.shouldStopExecution(0)) break;\n\n        var view = this.views[ii];",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "        this.renderer.render(this.scene, camera);",
+            "after": "        this.renderer.render(this.scene,camera);this.observedRenderViews.push({height,bottom,triangles:this.renderer.info.render.triangles,lines:this.renderer.info.render.lines,calls:this.renderer.info.render.calls,layer:camera.layers.mask});",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  gsap.fromTo(scene.views[1],\n  { height: 1, bottom: 0 },\n  {\n    height: 0, bottom: 1,\n    ease: 'none',\n    scrollTrigger: {\n      trigger: \".blueprint\",\n      scrub: true,\n      start: \"bottom bottom\",\n      end: \"bottom top\" } });\n\n\n\n  gsap.fromTo(scene.views[1],\n  { height: 0, bottom: 0 },\n  {\n    height: 1, bottom: 0,\n    ease: 'none',\n    scrollTrigger: {\n      trigger: \".blueprint\",\n      scrub: true,\n      start: \"top bottom\",\n      end: \"top top\" } });\n\n\n\n",
+            "after": "  // Own single-valued blueprint scissor mapping is computed in scene.render.\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  tl.to(scene.light.position, { duration: sectionDuration, x: 0, y: 0, z: 0 }, delay);",
+            "after": "  tl.to(scene.light.position, { duration: sectionDuration, x: 0, y: 0, z: 0 }, delay);\n  globalThis.__readAirplane=()=>({scene,plane,tl,three:THREE,ScrollTrigger,gsap});",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "@import url(\"https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;",
+            "after": "/* External font omitted; system serif. */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "font-family: \"Libre Baskerville\", serif;",
+            "after": "font-family: Georgia, serif;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<li>Plane model by <a href=\"https://poly.google.com/view/8ciDd9k8wha\" target=\"_blank\">Google</a></li>",
+            "after": "<li>독립 제작 비행기 · 원래 OBJ 미복구</li>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<h3>The beginners guide.</h3>",
+            "after": "<h3>The beginners guide.</h3><p style=\"font-size:12px\">재구성 · 자체 비행기/배경 · 원본 모델 미복구</p>",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            },
+            {
+              "filename": "ScrollTrigger.min.js",
+              "sha256": "b0b14d67b55b0c43c756ac0b106cfcb09d0879945f6ead64451065b0672916a2"
+            },
+            {
+              "filename": "DrawSVGPlugin.min.js",
+              "sha256": "beb19529f54c1212f1f5117d027be01afda2f363a4926d32aa979bc11140edc1"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://unpkg.com/three@0.117.1/build/three.min.js",
+            "https://unpkg.com/three@0.117.1/examples/js/loaders/OBJLoader.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/gsap.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.1/ScrollTrigger.min.js"
+          ],
+          "managedAssetPaths": [
+            "/__codepen_assets__/15b1ab378e41d022afe64101.js",
+            "/__codepen_assets__/1f8d8b92abe0ad301724bc72.js"
+          ]
+        },
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "three",
+              "version": "0.151.0",
+              "file": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/three.module.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/LICENSE.txt",
+              "sha256": "7a98efe8dca64edb19eb70cf1019320950a1ed994689cb234cf90152f490f46e",
+              "licenseSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.151.0.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://assets.codepen.io/557388/background-reduced.jpg",
+              "file": "content/reconstruction-dependencies/authored-airplane-v85/ground.svg",
+              "sha256": "6fc9296639af914d383b7c97d6c3bced1f6679835d69bf636342e818969133bd",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independently-authored-ground.svg"
+            },
+            {
+              "sourceUrl": "https://assets.codepen.io/557388/clouds.png",
+              "file": "content/reconstruction-dependencies/authored-airplane-v85/clouds.svg",
+              "sha256": "557160f2f806f1a7e9b931cf603cea05633f59584e034aeeca88e32bc8c30005",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independently-authored-clouds.svg"
+            },
+            {
+              "sourceUrl": "https://assets.codepen.io/557388/sunset-reduced.jpg",
+              "file": "content/reconstruction-dependencies/authored-airplane-v85/sunset.svg",
+              "sha256": "8fd121dc3cbef656fa6ee76b1e042f718ab09fbe73928c802343785848ec8546",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "independently-authored-sunset.svg"
+            }
+          ]
+        },
+        "sampleImages": [
+          {
+            "sourceUrl": "https://assets.codepen.io/557388/background-reduced.jpg",
+            "role": "pattern",
+            "aliases": [
+              "https://assets.codepen.io/557388/background-reduced.jpg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/557388/clouds.png",
+            "role": "pattern",
+            "aliases": ["https://assets.codepen.io/557388/clouds.png"],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://assets.codepen.io/557388/sunset-reduced.jpg",
+            "role": "pattern",
+            "aliases": ["https://assets.codepen.io/557388/sunset-reduced.jpg"],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredSupport": {
+        "kind": "independent-unbranded-aircraft-geometry-not-original-OBJ",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-airplane-v85/support.js",
+        "sha256": "839fb44d39fc71eb3e2aaf26d587d1b0c3e40a7bd9a0558a280cb1e8c8c19ee4",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-airplane-v85/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": []
+      }
     },
     {
       "slug": "bulk-01m36dnrd0gevefbscbpyhtfb3",
@@ -48684,6 +48871,865 @@
           "baselineCss": ".section-heading{font-family:Arial,sans-serif;font-size:clamp(24px,4.5vw,60px);max-width:100%;overflow-wrap:anywhere}.additional-text{font-family:Arial,sans-serif;font-size:clamp(12px,2vw,20px);max-width:calc(100% - 4rem)}.sidebar-real:focus-within{max-width:30rem}.sidebar-real:focus-within .nav-elem{transform:translateX(0)}@media(max-width:640px){.sidebar-hover,.left-part,.pagination{width:64px}.sidebar-real{left:64px;width:220px}.content{left:64px;width:calc(100% - 64px)}.sidebar-hover:hover~.sidebar-real,.sidebar-real:hover,.sidebar-real:focus-within{max-width:220px}.sidebar-hover:hover~.sections .content,.sidebar-real:hover~.sections .content{transform:none}.section-heading{padding:0 12px 25px}.additional-text{left:12px;max-width:calc(100% - 24px)}.scroll-down{left:80px;width:calc(100% - 100px);font-size:20px}.pagination:after{right:3px}}.motion-example-note{position:fixed;bottom:6px;left:6px;right:6px;z-index:1000;text-align:center;pointer-events:none;font:11px/1.4 Arial,sans-serif;color:white;text-shadow:0 1px 3px black}"
         }
       }
+    },
+    {
+      "slug": "bulk-01m4xdzsrpp4r4fpdjajsa990e",
+      "title": "WebGL을 이용한 리얼한 리본 효과",
+      "kind": "adapted-original",
+      "bundle": "controls-offline-146",
+      "sourceSignature": "d334b425db52802ad546c9fab1bcd8fe5d92a54b52e5ebd74a22f27bc0f68d77",
+      "sourceCanonicalUrl": "https://codepen.io/bsehovac/pen/jdawXK",
+      "baseVersion": "ca44f33a6e0fd700fead",
+      "baseArtifactSha256": "0b34f53133e87e668c68c6aad69b7ebf1229c736dfd954bf1ba74eaf705f08aa",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "움직이는 WebGL 리본을 D-080에 따라 새 수식과 렌더러로 재제작했습니다. 원문에 표시된 RetroArch 포트 셰이더와 ShaderProgram 래퍼는 복사·실행·공개하지 않고 해시에 묶어 전체 제외했습니다. 원래 body의 #container와 코드의 .ribbon 참조가 달랐으며 원본 엔진 복구를 주장하지 않습니다. 자체 삼각형 격자·세 파형·해석적 법선 조명·투명 가장자리와 실제 단조 시간으로 움직이는 새 MIT 코드를 사용합니다. 원래 조작 UI가 없으므로 임의 조작을 추가하지 않고 시간 변화·실제 GPU 픽셀·리사이즈를 검증합니다. 원본 셰이더·시간·모양의 동일성 성공으로 집계하지 않습니다.",
+      "basis": "IndependentD080reconstructionofflowingWebGLribbon; originalRetroArchportshaderandShaderProgramwrapper NOTcopied/executed/published, removedbyexactinlineSHAandcachedassetSHA. Originalbodycontainer+darkgradientreference preserved/relaidfullscreen; sourceHTMLcontainerid differsfromoriginalribbonselector recordedwithoutclaimingoriginalenginerestored. Own96x40trianglegrid/threeindependenttrigonometricwaves/analyticnormal-gradientlighting/transparentedge/MITnativeWebGL renderer; monotonicperformance-derivedtime, no originalclock-equivalence claim. Timed-only/no-original-input actualGPU PNG bandchange withstableoutsideband, readonlydeepfrozenuniformtime/frame/drawgeometry andresize; no fabricatedcontrols.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "#container",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": ["#container", ".ribbon-notice"],
+        "layoutCss": "html,body{margin:0;width:100%;height:100%;overflow:hidden}#container{position:fixed;inset:0;width:100%;height:100%;transform:none;background:linear-gradient(to bottom,#000,#111)}#container canvas{display:block;width:100%;height:100%}.ribbon-notice{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#9faeb7;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "6cac2a0bcdd557f82993a6ffbc062e20048e861349d606ff682cf47cb96170b7",
+        "exactControllerRepairs": [],
+        "exactMarkupRepairs": [
+          {
+            "before": "<script src=\"{RUNTIME_PREFIX}/__codepen_assets__/cf01ffb28ab030dc87d05592.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "</body>",
+            "after": "<p class=\"ribbon-notice\">자체 WebGL 리본 재구성 · 원문 셰이더 복구 아님</p><script>(function mountOwnRibbonV146() {\n  const container = document.querySelector('#container')\n  if (!container) throw new Error('OWN_RIBBON_CONTAINER_MISSING')\n  const canvas = document.createElement('canvas')\n  canvas.setAttribute('aria-label', '자체 WebGL 수식으로 움직이는 입체 리본')\n  container.appendChild(canvas)\n  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false })\n  if (!gl) throw new Error('OWN_RIBBON_WEBGL_UNAVAILABLE')\n  const vertexSource = `\nprecision highp float;\nattribute vec2 a_xz;\nuniform float u_time;\nvarying vec3 v_normal;\nvarying float v_depth;\nvoid main(){\n  float x=a_xz.x;\n  float z=a_xz.y;\n  float phase=x*3.2+u_time*1.2;\n  float detail=(x+z)*7.0+u_time*0.5;\n  float height=0.12*sin(phase)+0.045*sin(z*6.4-u_time*0.8)+0.03*cos(detail);\n  float dx=0.384*cos(phase)-0.21*sin(detail);\n  float dz=0.288*cos(z*6.4-u_time*0.8)-0.21*sin(detail);\n  v_normal=normalize(vec3(-dx,1.0,-dz));\n  v_depth=z;\n  gl_Position=vec4(x*1.06,height+z*0.35,z*0.03,1.0);\n}`\n  const fragmentSource = `\nprecision mediump float;\nvarying vec3 v_normal;\nvarying float v_depth;\nvoid main(){\n  vec3 normal=normalize(v_normal);\n  float light=0.25+0.75*max(dot(normal,normalize(vec3(-0.5,0.8,1.2))),0.0);\n  float edge=pow(abs(v_depth)*2.0,1.6);\n  float opacity=(0.12+0.5*light)*(0.25+0.75*edge);\n  vec3 tone=mix(vec3(0.45,0.65,0.78),vec3(1.0),light);\n  gl_FragColor=vec4(tone,opacity);\n}`\n  const compile = (type, source) => {\n    const shader = gl.createShader(type)\n    gl.shaderSource(shader, source)\n    gl.compileShader(shader)\n    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))\n      throw new Error('OWN_RIBBON_SHADER_ERROR: ' + gl.getShaderInfoLog(shader))\n    return shader\n  }\n  const vertex = compile(gl.VERTEX_SHADER, vertexSource)\n  const fragment = compile(gl.FRAGMENT_SHADER, fragmentSource)\n  const program = gl.createProgram()\n  gl.attachShader(program, vertex)\n  gl.attachShader(program, fragment)\n  gl.linkProgram(program)\n  if (!gl.getProgramParameter(program, gl.LINK_STATUS))\n    throw new Error('OWN_RIBBON_LINK_ERROR: ' + gl.getProgramInfoLog(program))\n  gl.useProgram(program)\n  const positions = [],\n    columns = 96,\n    rows = 40\n  for (let row = rows - 1; row >= 0; row--) {\n    const z0 = row / rows - 0.5,\n      z1 = (row + 1) / rows - 0.5\n    for (let column = 0; column < columns; column++) {\n      const x0 = (column / columns) * 2 - 1,\n        x1 = ((column + 1) / columns) * 2 - 1\n      positions.push(x0, z0, x1, z0, x0, z1, x1, z0, x1, z1, x0, z1)\n    }\n  }\n  const buffer = gl.createBuffer()\n  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)\n  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW)\n  const attribute = gl.getAttribLocation(program, 'a_xz')\n  gl.enableVertexAttribArray(attribute)\n  gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0)\n  const timeLocation = gl.getUniformLocation(program, 'u_time')\n  gl.enable(gl.BLEND)\n  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)\n  gl.disable(gl.CULL_FACE)\n  gl.clearColor(0, 0, 0, 0)\n  const resize = () => {\n    const ratio = Math.min(2, window.devicePixelRatio || 1)\n    canvas.width = Math.max(1, Math.round(window.innerWidth * ratio))\n    canvas.height = Math.max(1, Math.round(window.innerHeight * ratio))\n    gl.viewport(0, 0, canvas.width, canvas.height)\n  }\n  resize()\n  window.addEventListener('resize', resize)\n  const start = performance.now()\n  let frames = 0,\n    time = 0,\n    request = 0,\n    stopped = false\n  const render = (now) => {\n    if (stopped) return\n    time = (now - start) / 1000\n    gl.uniform1f(timeLocation, time)\n    gl.clear(gl.COLOR_BUFFER_BIT)\n    gl.drawArrays(gl.TRIANGLES, 0, positions.length / 2)\n    frames++\n    request = requestAnimationFrame(render)\n  }\n  request = requestAnimationFrame(render)\n  Object.defineProperty(canvas, 'ownRibbonSnapshot', {\n    get() {\n      return Object.freeze({\n        time,\n        uniformTime: gl.getUniform(program, timeLocation),\n        frames,\n        vertices: positions.length / 2,\n        bufferBytes: positions.length * 4,\n        width: canvas.width,\n        height: canvas.height,\n        shaderLinked: gl.getProgramParameter(program, gl.LINK_STATUS),\n        glError: gl.getError(),\n        clock: 'monotonic-performance',\n        originalShaderRecovered: false,\n      })\n    },\n  })\n  window.addEventListener(\n    'pagehide',\n    () => {\n      stopped = true\n      cancelAnimationFrame(request)\n      window.removeEventListener('resize', resize)\n      gl.deleteBuffer(buffer)\n      gl.deleteProgram(program)\n      gl.deleteShader(vertex)\n      gl.deleteShader(fragment)\n    },\n    { once: true },\n  )\n})();</script></body>",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [
+          {
+            "path": "/__codepen_assets__/cf01ffb28ab030dc87d05592.js",
+            "sha256": "09ab50e38b4812e3cd357e1d913935b8be69812f699e0954ac00c351f48a06f1",
+            "basis": "wholeoriginalShaderProgramwrapper excluded; independentlyauthorednativeWebGLrenderer"
+          }
+        ],
+        "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430",
+        "removeInlineScriptHashes": [
+          "6cac2a0bcdd557f82993a6ffbc062e20048e861349d606ff682cf47cb96170b7"
+        ],
+        "authoredRibbonEngine": {
+          "module": "scripts/reconstruction-controls-v146-runtime.mjs",
+          "moduleSha256": "aec85ff70914c4337373bdd1712b79767e81c839362eacaed7b98fca8415e1a5",
+          "serializedFunctionSha256": "284404a250d26ef8df4e7b2bfff6cafdbe441cf16d089e8a0ca530c2cfe9305b",
+          "inlineScriptSha256": "01290e0e8df7c1859909f7775b55b82b4a5168463e7801b65cbaba31aaf63ca4",
+          "originalShaderCopied": false,
+          "originalShaderRecovered": false,
+          "sourceCodeCopied": false,
+          "author": "Kwak Motion Lab",
+          "licenseCode": "MIT",
+          "clock": "monotonic-performance",
+          "mesh": {
+            "columns": 96,
+            "rows": 40,
+            "vertices": 23040
+          },
+          "noOriginalInput": true,
+          "readOnlyScalarSnapshot": true
+        },
+        "originalSourceSelectors": {
+          "markupContainer": "container",
+          "originalQuery": ".ribbon",
+          "markupHadRibbonClass": false,
+          "originalEngineRecovered": false
+        }
+      },
+      "ownSampleImages": []
+    },
+    {
+      "slug": "bulk-01m3n4zpnnmj9ygj7ptvx99yph",
+      "title": "뭔가 신기한 슬라이드 애니메이션 효과",
+      "kind": "adapted-original",
+      "bundle": "controls-offline-147",
+      "sourceSignature": "95ef949707d323f44f84bf7f9009a163b431068d32f4550ef35ef464365a2110",
+      "sourceCanonicalUrl": "https://codepen.io/chrisgannon/pen/rvBMmM",
+      "baseVersion": "629122d01b64e4581c9e",
+      "baseArtifactSha256": "6fde49ddc7b9f4554e2b3fa4b830931bd79469ca50b90d347fcca0fa8317a17c",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 시험관 SVG의 500px 드래그·1~10 값 수식·2초 등장·두 버블/15회마다 값 버블·랜덤 범위·2.2초 상승·팝 timeScale3.6을 유지했습니다. 프레임별 속도 (v+(목표-현재)×0.3)×0.9와 액체 회전 0.5v 수식은 그대로 두고 공개 GSAP API로 이행했습니다. 기존 제한 ThrowProps/DrawSVG와 구 Modifiers 파일은 전체 제외하고 공식3.15 Core/Inertia/Draggable/DrawSVG로 대체했습니다. 조기 return의 기존 감시 범위 종료·클론 ID/정리·사용자 누름 시 등장 중지를 보강하고 같은 값 함수의 키보드/접근성을 추가했습니다. 원래 난수·계수·시간은 변경하지 않았으며 원본 엔진 동일성으로 주장하지 않습니다.",
+      "basis": "OriginalSVGtesttube500pxdrag/step500over9→labels1to10/2secondintro/numBubbles2/valuebubbleeach15events/randomranges/rise2point2s/popTimeline timeScale3point6 preserved. OriginalfollowerperrenderVX=(VX+(dragX-followerX)*point3)*point9/followerX+=VX/liquidrotation=point5VX retained; publicGSAP315getProperty/parsedrotationmodifier replaceslegacycache. OldClubThrowProps/DrawSVG+legacyModifiers wholeexcluded; official315coreInertiaDraggableDrawSVG. Earlyreturn closesexistingCPwatchdog scope (sameguardthreshold), cloneIDsremoved/detachedcleanupguard, originalintro stopswhenuserpresses. Relatednativekeyboard0point25positiontween samecreateBubbleCloud/ARIA1to10. OriginalRNG/clock/springcoefficient/animationtiming unchanged fororiginalflows.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "followerVX",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": ["body>svg", ".tube-instruction"],
+        "layoutCss": "html,body{margin:0;width:100%;height:100%;overflow:hidden}.label,.dragLabel{font-family:system-ui,sans-serif}.dragLabel{font-size:28px;letter-spacing:-1px}.dragger{touch-action:none}.dragger:focus-visible{outline:2px solid #f0dd8f;outline-offset:4px}.tube-instruction{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#e4f3f3;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "8d287a6f6a68297358cba65e9cca122a1cdd52a65608715b01ba802338decd82",
+        "exactControllerRepairs": [
+          {
+            "before": "var xmlns =",
+            "after": "gsap.registerPlugin(Draggable,InertiaPlugin,DrawSVGPlugin);\nvar xmlns =",
+            "expectedMatches": 1
+          },
+          {
+            "before": "throwProps: true,",
+            "after": "inertia: true,\n    onPress:function(){TweenMax.killTweensOf(dragger)},",
+            "expectedMatches": 1
+          },
+          {
+            "before": "return rotation + followerVX * 0.5;",
+            "after": "return parseFloat(rotation) + followerVX * 0.5;",
+            "expectedMatches": 1
+          },
+          {
+            "before": "  dragLabel.textContent = dragId;",
+            "after": "  dragLabel.textContent = dragId;dragger.setAttribute(\"aria-valuenow\",String(dragId));",
+            "expectedMatches": 1
+          },
+          {
+            "before": "    bubbleContainer.appendChild(clone);",
+            "after": "    clone.removeAttribute(\"id\");bubbleContainer.appendChild(clone);",
+            "expectedMatches": 1
+          },
+          {
+            "before": "if (dragCount % 15) {removeClone(clone);return;};",
+            "after": "if (dragCount % 15) {removeClone(clone);window.CP.exitedLoop(0);return;};",
+            "expectedMatches": 1
+          },
+          {
+            "before": "  clone.parentNode.removeChild(clone);",
+            "after": "  if(!clone.parentNode)return;clone.parentNode.removeChild(clone);",
+            "expectedMatches": 1
+          },
+          {
+            "before": "init();\n//# sourceURL=pen.js",
+            "after": "init();dragger.setAttribute(\"tabindex\",\"0\");dragger.setAttribute(\"role\",\"slider\");dragger.setAttribute(\"aria-label\",\"시험관 값\");dragger.setAttribute(\"aria-valuemin\",\"1\");dragger.setAttribute(\"aria-valuemax\",\"10\");dragger.addEventListener(\"keydown\",e=>{if([\"ArrowLeft\",\"ArrowRight\",\"Home\",\"End\"].includes(e.key)){e.preventDefault();myDragger[0].tween?.kill();TweenMax.killTweensOf(dragger);const x=Number(gsap.getProperty(dragger,\"x\")),target=e.key===\"Home\"?0:e.key===\"End\"?maxDrag:Math.max(0,Math.min(maxDrag,x+(e.key===\"ArrowRight\"?step:-step)));TweenMax.to(dragger,.25,{x:target,onUpdate:createBubbleCloud,onComplete:()=>myDragger[0].update()})}});\n//# sourceURL=pen.js",
+            "expectedMatches": 1
+          },
+          {
+            "before": "dragger._gsTransform.x",
+            "after": "Number(gsap.getProperty(dragger,\"x\"))",
+            "expectedMatches": 8
+          },
+          {
+            "before": "dragger._gsTransform.y",
+            "after": "Number(gsap.getProperty(dragger,\"y\"))",
+            "expectedMatches": 3
+          },
+          {
+            "before": "follower._gsTransform.x",
+            "after": "Number(gsap.getProperty(follower,\"x\"))",
+            "expectedMatches": 2
+          },
+          {
+            "before": "clone._gsTransform.x",
+            "after": "Number(gsap.getProperty(clone,\"x\"))",
+            "expectedMatches": 1
+          },
+          {
+            "before": "clone._gsTransform.y",
+            "after": "Number(gsap.getProperty(clone,\"y\"))",
+            "expectedMatches": 1
+          }
+        ],
+        "exactMarkupRepairs": [
+          {
+            "before": "<base href=\"{RUNTIME_PREFIX}/\">",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "</body>",
+            "after": "<p class=\"tube-instruction\">시험관 드래그 / ← → / Home / End · 1~10</p></body>",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<link href=\"https://fonts.googleapis.com/css?family=Gaegu\" rel=\"stylesheet\">",
+            "after": "",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [],
+        "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430",
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            },
+            {
+              "filename": "InertiaPlugin.min.js",
+              "sha256": "5ddbc518fe02e79d66713b8af6fab0b91ee5eb58ef3beaf589b70fdfb824733f"
+            },
+            {
+              "filename": "Draggable.min.js",
+              "sha256": "eb28ff7ac2d320ba24a5c065563fcd8f61f2df9d7574b175b9b30942e5867e8c"
+            },
+            {
+              "filename": "DrawSVGPlugin.min.js",
+              "sha256": "beb19529f54c1212f1f5117d027be01afda2f363a4926d32aa979bc11140edc1"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.4/TweenMax.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.4/utils/Draggable.min.js",
+            "/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/629122d01b64e4581c9e/__codepen_assets__/4767cc567d92c8f6a25f04ea.js",
+            "/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/629122d01b64e4581c9e/__codepen_assets__/278c3a20beecc3b4ee7de88a.js",
+            "/runtime/bulk-01m3n4zpnnmj9ygj7ptvx99yph/629122d01b64e4581c9e/__codepen_assets__/d9d211145cd77027aa8d6580.js"
+          ],
+          "managedAssetPaths": [
+            "/__codepen_assets__/4767cc567d92c8f6a25f04ea.js",
+            "/__codepen_assets__/278c3a20beecc3b4ee7de88a.js",
+            "/__codepen_assets__/d9d211145cd77027aa8d6580.js"
+          ]
+        },
+        "replacedLegacyFiles": [
+          {
+            "path": "/__codepen_assets__/4767cc567d92c8f6a25f04ea.js",
+            "sha256": "e1b57b5e290db053e219257413a5d824d3913525f6268298f9ab617378ab2f71",
+            "wholeFileExcluded": true
+          },
+          {
+            "path": "/__codepen_assets__/278c3a20beecc3b4ee7de88a.js",
+            "sha256": "b22966d1ad5110d2b0bcf8be9eb72aa5c38c3d3068245fba4f26addd03ccb7af",
+            "wholeFileExcluded": true
+          },
+          {
+            "path": "/__codepen_assets__/d9d211145cd77027aa8d6580.js",
+            "sha256": "a91314ec6299ef4f31d451d4d6dd6359401c4b544ab12084f3ee53f4d0c6886d",
+            "wholeFileExcluded": true
+          }
+        ]
+      },
+      "ownSampleImages": []
+    },
+    {
+      "slug": "bulk-01m36kmf5xwdqk2f39pmnw7ycf",
+      "title": "마우스 움직임에 따라 변하는 배경 애니메이션",
+      "kind": "adapted-original",
+      "sourceSignature": "4424e8338686902250f70038ec4eb3ca431fba214c2a4e53a6ddd577fbbc460e",
+      "baseVersion": "ac5fd121907984f1c648",
+      "baseArtifactSha256": "00556ecf22316f5861e8f0bdf2b6241901566eb8e7b6a17ff78029b4c7e96674",
+      "sourceCanonicalUrl": "https://codepen.io/jscottsmith/pen/dRBOzE",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래Theremin의pointer→32.703195..1046.502261Hz 선형음높이·y→gain·0.1초ramp·Canvas radial색수식/파형/점/문구·play버튼 및mouse/touch동작을 보존한 재구성이며 원본화면/폰트/장치동일성 미검증입니다. 미복구GyroNorm과Typekit 및기울기센서용옛CodePen debug링크를 통째로 제외하며 카메라/센서 권한을 넓히거나 가상센서를 흉내내지 않고 기울기버튼을미지원으로명시비활성화합니다. AudioContext와gain은실제사용자입력때만생성/재개하고 touchstart호환mouse중복을막고globalmouseup/blur/touchcancel을정리하며 oscillatorstop/disconnect·fade중반복stop을수선해wall/audio clock지연으로fade종료뒤gain이남지않게명시적으로0정리하고 동시oscillator1개를유지합니다. 실제오디오출력을확인하는Analyser는gain과destination사이에투명하게연결합니다. 외부음원·이미지·폰트·JS요청은없으며시스템폰트로표시하고센서입력복구성공으로집계하지않습니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [
+          "https://use.typekit.net/esj2lad.js",
+          "https://assets.codepen.io/105988/gyronorm.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "function _defineProperty",
+            "after": "// Own gesture-only AudioContext lifecycle and output meter; no gyro/device permission.\nconst localThereminAudio={started:0,stopped:0,active:0,contexts:0};\nfunction ensureThereminAudio(t){if(!t.audioCtx){const AudioCtx=window.AudioContext||window.webkitAudioContext;t.audioCtx=new AudioCtx();localThereminAudio.contexts++;t.setupMasterGain();}if(t.audioCtx.state==='suspended')t.audioCtx.resume().catch(error=>console.error(error));}\nfunction stopThereminAudio(t){if(!t.osc||t.gainTimeout)return;const oscillator=t.osc;t.updateGain(0,()=>{t.setGain(0);t.setState({isPlaying:false});oscillator.stop();oscillator.disconnect();localThereminAudio.stopped++;localThereminAudio.active--;if(t.osc===oscillator)t.osc=null;});}\n\nfunction _defineProperty",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "const AudioCtx = window.AudioContext || window.webkitAudioContext;this.audioCtx = new AudioCtx();",
+            "after": "this.audioCtx=null;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.setCanvasSize();this.setupMasterGain();this.addListeners();",
+            "after": "this.setCanvasSize();this.addListeners();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "setupGyro() {// Gyro\n    const gn = new GyroNorm();const args = { frequency: 50, // ( How often the object sends the values - milliseconds )\n      gravityNormalized: true, // ( If the gravity related values to be normalized )\n      orientationBase: GyroNorm.GAME, decimalCount: 3, // ( How many digits after the decimal point will there be in the return values )\n      logger: null, // ( Function to be called to log messages from gyronorm.js )\n      screenAdjusted: false // ( If set to true it will return screen adjusted values. )\n    };gn.init(args).then(() => {gn.start(this.handleGyro);}).catch(e => {console.warn('Error: Device does not support DeviceOrientation or DeviceMotion is not supported by the browser or device');});}",
+            "after": "setupGyro(){this.gyroButton.disabled=true;this.gyroButton.title='센서 미사용 · 마우스/터치로 조작';this.gyroButton.setAttribute('aria-label','기울기 센서 미사용');}",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      this.updateGain(0, () => {\n        this.setState({\n          isPlaying: false });\n\n        this.osc.stop();\n        this.osc = null;\n      });\n",
+            "after": "      stopThereminAudio(this);\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      e.stopPropagation();",
+            "after": "      e.stopPropagation();if(e.type==='touchstart')e.preventDefault();",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "window.addEventListener('resize', this.handlerResize, false);",
+            "after": "window.addEventListener('resize',this.handlerResize,false);window.addEventListener('mouseup',this.handleInteractEnd,false);window.addEventListener('blur',this.handleInteractEnd,false);this.canvas.addEventListener('touchcancel',this.handleInteractEnd,false);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      if (this.osc) {",
+            "after": "      if(this.gainTimeout)return;ensureThereminAudio(this);\n      if (this.osc) {",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "        this.osc.stop();\n        this.osc = null;",
+            "after": "        this.osc.stop();this.osc.disconnect();localThereminAudio.stopped++;localThereminAudio.active--;\n        this.osc = null;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      this.osc.start();",
+            "after": "      this.osc.start();localThereminAudio.started++;localThereminAudio.active++;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.masterGainNode.connect(this.audioCtx.destination);",
+            "after": "this.analyser=this.audioCtx.createAnalyser();this.analyser.fftSize=1024;this.masterGainNode.connect(this.analyser);this.analyser.connect(this.audioCtx.destination);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "this.playButton.className = 'play-btn';",
+            "after": "this.playButton.className = 'play-btn';this.playButton.setAttribute('aria-label','소리 켜기/끄기');",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "const theremin = new Theremin(root);",
+            "after": "const theremin=new Theremin(root);globalThis.__readTheremin=()=>({theremin,audioStats:localThereminAudio});const notice=document.createElement('p');notice.className='theremin-notice';notice.textContent='재구성 · 좌우: 음높이 / 위아래: 크기 · 눌러서 소리 · 센서 미사용';document.body.appendChild(notice);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style>html,body{margin:0;width:100%;height:100%}canvas{display:block;touch-action:none}.theremin-notice{position:fixed;left:16px;right:16px;bottom:94px;margin:0;text-align:center;font:12px/1.5 system-ui;color:white;pointer-events:none}.gyro-btn:disabled{opacity:.45;cursor:not-allowed}.play-btn:focus-visible{outline:2px solid white;outline-offset:4px}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script>try{Typekit.load({ async: true });}catch(e){}</script>",
+            "after": "<!-- External Typekit loader omitted. -->",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<a href=\"https://s.codepen.io/jscottsmith/debug/dRBOzE\" rel=\"noopener\" target=\"_blank\" class=\"fullscreen\">\n    <svg version=\"1.1\" x=\"0px\" y=\"0px\" width=\"30px\" height=\"30px\" viewBox=\"0 0 30 30\">\n        <polygon fill=\"#FFF\" points=\"16.5,15 23.1,8.3 26,11.2 26,4 18.8,4 21.7,6.9 15,13.5 8.3,6.9 11.2,4 4,4 4,11.2 6.9,8.3 13.5,15  6.9,21.7 4,18.8 4,26 11.2,26 8.3,23.1 15,16.5 21.7,23.1 18.8,26 26,26 26,18.8 23.1,21.7 \t\"></polygon>\n    </svg>\n</a>",
+            "after": "<!-- Old CodePen debug navigation omitted; gyro remains explicitly unsupported. -->",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/reset-2.0.min.css"
+          ],
+          "vendors": [],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "gesture-only-audio-lifecycle-output-meter-and-explicit-unsupported-gyro",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-theremin-lifecycle-v86/support.js",
+        "sha256": "649369fbefba2d28a7c696cb16e66e7a31e3a39f73e8749b8812c7abab1f88dd",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-theremin-lifecycle-v86/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": []
+      }
+    },
+    {
+      "slug": "bulk-01m36eaq2h6nfs3bsatpadp56p",
+      "title": "GSAP를 이용한 부드러운 이미지 슬라이드",
+      "kind": "adapted-original",
+      "sourceSignature": "5db9cb688c842b9dd7e6f154bb7271875eb7692f0a0184527a42e2c33d6c5cf0",
+      "baseVersion": "ea8f9f2d326aad01ef98",
+      "baseArtifactSha256": "627020a00eb49e33764561f785e5ad9238c2358b6c398a5e7bd44016c0f97e25",
+      "sourceCanonicalUrl": "https://codepen.io/kurtcodes/pen/BvEPyZ",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "runtimeOrigins": [],
+      "notice": "원래3슬라이드/3초autoplay/500ms전환/제목.6초Back·.05stagger/퇴장.3초·.04역순/배경1.5초±200px수식을 유지합니다. Swiper4.4.1대신공식4.3.5MIT, GSAP315정식/원문charming대신native문자분할, 원문사진2개CSS닫힘누락과중복된미닫힘script블록의문법오류를수선하고Swiper기본Enter접근성을유지하며Space만추가합니다. 사진·아이콘·외부폰트/Bootstrap은 새샘플·자체최소레이아웃으로 교체합니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [
+          "https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<link href=\"https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css\" rel=\"stylesheet\" id=\"bootstrap-css\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.4.1/css/swiper.min.css\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://use.fontawesome.com/releases/v5.0.13/css/all.css\" integrity=\"sha384-DNOHZ68U8hZfKXOrtjWvjxusGo9WQnrNx2sqG0tfsghAvtVlRW3tvkXWZh58N9jp\" crossorigin=\"anonymous\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link href=\"https://fonts.googleapis.com/css?family=Oswald:500\" rel=\"stylesheet\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div class=\"slide-image\" style=\"background-image: url(https://images.unsplash.com/photo-1500375592092-40eb2168fd21?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=e07d2457879a4e15577ec75a31023e47&amp;auto=format&amp;fit=crop&amp;w=2134&amp;q=80\">",
+            "after": "<div class=\"slide-image\" style=\"background-image: url(https://images.unsplash.com/photo-1500375592092-40eb2168fd21?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=e07d2457879a4e15577ec75a31023e47&amp;auto=format&amp;fit=crop&amp;w=2134&amp;q=80)\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div class=\"slide-image\" style=\"background-image: url(https://images.unsplash.com/photo-1482059470115-0aadd6bf6834?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=267bba9a4e280ec64388fe8fb01e9d1b&amp;auto=format&amp;fit=crop&amp;w=1950&amp;q=80\">",
+            "after": "<div class=\"slide-image\" style=\"background-image: url(https://images.unsplash.com/photo-1482059470115-0aadd6bf6834?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=267bba9a4e280ec64388fe8fb01e9d1b&amp;auto=format&amp;fit=crop&amp;w=1950&amp;q=80)\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script>\n    // The Slideshow class.\nclass Slideshow {\n    constructor(el) {\n        \n        this.DOM = {el: el};\n      \n        this.config = {\n          slideshow: {\n            delay: 3000,\n            pagination: {\n              duration: 3,\n            }\n          }\n        };\n        \n        // Set the slideshow\n        this.init();\n      \n    }\n    init() {\n      \n      var self = this;\n      \n      // Charmed title\n      this.DOM.slideTitle = this.DOM.el.querySelectorAll('.slide-title');\n      this.DOM.slideTitle.forEach((slideTitle) => {\n        charming(slideTitle);\n      });\n      \n      // Set the slider\n      this.slideshow = new Swiper (this.DOM.el, {\n          \n          loop: true,\n          autoplay: {\n            delay: this.config.slideshow.delay,\n            disableOnInteraction: false,\n          },\n          speed: 500,\n          preloadImages: true,\n          updateOnImagesReady: true,\n          \n          // lazy: true,\n          // preloadImages: false,\n\n          pagination: {\n            el: '.slideshow-pagination',\n            clickable: true,\n            bulletClass: 'slideshow-pagination-item',\n            bulletActiveClass: 'active',\n            clickableClass: 'slideshow-pagination-clickable',\n            modifierClass: 'slideshow-pagination-',\n            renderBullet: function (index, className) {\n              \n              var slideIndex = index,\n                  number = (index <= 8) ? '0' + (slideIndex + 1) : (slideIndex + 1);\n              \n              var paginationItem = '<span class=\"slideshow-pagination-item\">';\n              paginationItem += '<span class=\"pagination-number\">' + number + '</span>';\n              paginationItem = (index <= 8) ? paginationItem + '<span class=\"pagination-separator\"><span class=\"pagination-separator-loader\"></span></span>' : paginationItem;\n              paginationItem += '</span>';\n            \n              return paginationItem;\n              \n            },\n          },\n\n          // Navigation arrows\n          navigation: {\n            nextEl: '.slideshow-navigation-button.next',\n            prevEl: '.slideshow-navigation-button.prev',\n          },\n\n          // And if we need scrollbar\n          scrollbar: {\n            el: '.swiper-scrollbar',\n          },\n        \n          on: {\n            init: function() {\n              self.animate('next');\n            },\n          }\n        \n        });\n      \n        // Init/Bind events.\n        this.initEvents();\n        \n    }\n    initEvents() {\n        \n        this.slideshow.on('paginationUpdate', (swiper, paginationEl) => this.animatePagination(swiper, paginationEl));\n        //this.slideshow.on('paginationRender', (swiper, paginationEl) => this.animatePagination());\n\n        this.slideshow.on('slideNextTransitionStart', () => this.animate('next'));\n        \n        this.slideshow.on('slidePrevTransitionStart', () => this.animate('prev'));\n            \n    }\n    animate(direction = 'next') {\n      \n        // Get the active slide\n        this.DOM.activeSlide = this.DOM.el.querySelector('.swiper-slide-active'),\n        this.DOM.activeSlideImg = this.DOM.activeSlide.querySelector('.slide-image'),\n        this.DOM.activeSlideTitle = this.DOM.activeSlide.querySelector('.slide-title'),\n        this.DOM.activeSlideTitleLetters = this.DOM.activeSlideTitle.querySelectorAll('span');\n      \n        // Reverse if prev  \n        this.DOM.activeSlideTitleLetters = direction === \"next\" ? this.DOM.activeSlideTitleLetters : [].slice.call(this.DOM.activeSlideTitleLetters).reverse();\n      \n        // Get old slide\n        this.DOM.oldSlide = direction === \"next\" ? this.DOM.el.querySelector('.swiper-slide-prev') : this.DOM.el.querySelector('.swiper-slide-next');\n        if (this.DOM.oldSlide) {\n          // Get parts\n          this.DOM.oldSlideTitle = this.DOM.oldSlide.querySelector('.slide-title'),\n          this.DOM.oldSlideTitleLetters = this.DOM.oldSlideTitle.querySelectorAll('span'); \n          // Animate\n          this.DOM.oldSlideTitleLetters.forEach((letter,pos) => {\n            TweenMax.to(letter, .3, {\n              ease: Quart.easeIn,\n              delay: (this.DOM.oldSlideTitleLetters.length-pos-1)*.04,\n              y: '50%',\n              opacity: 0\n            });\n          });\n        }\n      \n        // Animate title\n        this.DOM.activeSlideTitleLetters.forEach((letter,pos) => {\n\t\t\t\t\tTweenMax.to(letter, .6, {\n\t\t\t\t\t\tease: Back.easeOut,\n\t\t\t\t\t\tdelay: pos*.05,\n\t\t\t\t\t\tstartAt: {y: '50%', opacity: 0},\n\t\t\t\t\t\ty: '0%',\n\t\t\t\t\t\topacity: 1\n\t\t\t\t\t});\n\t\t\t\t});\n      \n        // Animate background\n        TweenMax.to(this.DOM.activeSlideImg, 1.5, {\n            ease: Expo.easeOut,\n            startAt: {x: direction === 'next' ? 200 : -200},\n            x: 0,\n        });\n      \n        //this.animatePagination()\n    \n    }\n    animatePagination(swiper, paginationEl) {\n            \n      // Animate pagination\n      this.DOM.paginationItemsLoader = paginationEl.querySelectorAll('.pagination-separator-loader');\n      this.DOM.activePaginationItem = paginationEl.querySelector('.slideshow-pagination-item.active');\n      this.DOM.activePaginationItemLoader = this.DOM.activePaginationItem.querySelector('.pagination-separator-loader');\n      \n      console.log(swiper.pagination);\n      // console.log(swiper.activeIndex);\n      \n      // Reset and animate\n        TweenMax.set(this.DOM.paginationItemsLoader, {scaleX: 0});\n        TweenMax.to(this.DOM.activePaginationItemLoader, this.config.slideshow.pagination.duration, {\n          startAt: {scaleX: 0},\n          scaleX: 1,\n        });\n      \n      \n    }\n    \n}\n\nconst slideshow = new Slideshow(document.querySelector('.slideshow'));\n  \n    ",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script>!function(e){\"undefined\"==typeof module?this.charming=e:module.exports=e}(function(e,n){\"use strict\";n=n||{};var t=n.tagName||\"span\",o=null!=n.classPrefix?n.classPrefix:\"char\",r=1,a=function(e){for(var n=e.parentNode,a=e.nodeValue,c=a.length,l=-1;++l<c;){var d=document.createElement(t);o&&(d.className=o+r,r++),d.appendChild(document.createTextNode(a[l])),n.insertBefore(d,e)}n.removeChild(e)};return function c(e){for(var n=[].slice.call(e.childNodes),t=n.length,o=-1;++o<t;)c(n[o]);e.nodeType===Node.TEXT_NODE&&a(e)}(e),e});\n</script>",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "charming(slideTitle);",
+            "after": "const text=slideTitle.textContent;slideTitle.replaceChildren(...Array.from(text,c=>{const s=document.createElement('span');s.textContent=c;return s;}));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "    console.log(swiper.pagination);",
+            "after": "    /* library state is inspected by native verification, no debug output */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "const slideshow = new Slideshow(document.querySelector('.slideshow'));",
+            "after": "const slideshow = new Slideshow(document.querySelector('.slideshow'));window.__motionSlideshow=slideshow;document.querySelectorAll('.slideshow-navigation-button,.slideshow-pagination-item').forEach((el,i)=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',el.classList.contains('prev')?'이전 화면':el.classList.contains('next')?'다음 화면':'화면 '+(i-1));el.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();el.click();}});});",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<span class=\"fas fa-chevron-left\"></span>",
+            "after": "<span aria-hidden=\"true\">←</span>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<span class=\"fas fa-chevron-right\"></span>",
+            "after": "<span aria-hidden=\"true\">→</span>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<body translate=\"no\">",
+            "after": "<body translate=\"no\"><p class=\"motion-example-note\">재구성 · 3초 자동재생·화살표·드래그로 탐색하세요. 사진과 글꼴은 샘플로 교체했습니다.</p>",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "managedScriptUrls": [
+            "https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"
+          ],
+          "managedAssetPaths": [],
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            }
+          ]
+        },
+        "managedScriptUrls": [
+          "https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.0.2/TweenMax.min.js"
+        ],
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://images.unsplash.com/photo-1538083024336-555cf8943ddc?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=66b476a51b19889e13182c0e4827af18&amp;auto=format&amp;fit=crop&amp;w=1950&amp;q=80",
+            "aliases": [
+              "https://images.unsplash.com/photo-1538083024336-555cf8943ddc?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=66b476a51b19889e13182c0e4827af18&amp;auto=format&amp;fit=crop&amp;w=1950&amp;q=80"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=e07d2457879a4e15577ec75a31023e47&amp;auto=format&amp;fit=crop&amp;w=2134&amp;q=80",
+            "aliases": [
+              "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=e07d2457879a4e15577ec75a31023e47&amp;auto=format&amp;fit=crop&amp;w=2134&amp;q=80"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://images.unsplash.com/photo-1482059470115-0aadd6bf6834?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=267bba9a4e280ec64388fe8fb01e9d1b&amp;auto=format&amp;fit=crop&amp;w=1950&amp;q=80",
+            "aliases": [
+              "https://images.unsplash.com/photo-1482059470115-0aadd6bf6834?ixlib=rb-0.3.5&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;s=267bba9a4e280ec64388fe8fb01e9d1b&amp;auto=format&amp;fit=crop&amp;w=1950&amp;q=80"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "swiper",
+              "version": "4.3.5",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.4.1/js/swiper.min.js",
+              "file": "content/reconstruction-dependencies/controls-swiper-4.3.5/swiper.min.js",
+              "sha256": "84b8d2fe1999ee412b63c8a0fde3de58d3d4459d51c095bb7b7102af43a41478",
+              "licenseFile": "content/reconstruction-dependencies/controls-swiper-4.3.5/LICENSE.txt",
+              "licenseSha256": "1c115994b4470862e1fa6d694a326f5d745dd8e77027a5ab18e7c285b05fa59e",
+              "licenseCode": "MIT"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "html,body{margin:0;font-family:Arial,sans-serif}*{box-sizing:border-box}",
+          "baselineCss": "/**\n * Swiper 4.3.5\n * Most modern mobile touch slider and framework with hardware accelerated transitions\n * http://www.idangero.us/swiper/\n *\n * Copyright 2014-2018 Vladimir Kharlampidi\n *\n * Released under the MIT License\n *\n * Released on: July 31, 2018\n */\n.swiper-container{margin:0 auto;position:relative;overflow:hidden;list-style:none;padding:0;z-index:1}.swiper-container-no-flexbox .swiper-slide{float:left}.swiper-container-vertical>.swiper-wrapper{-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column}.swiper-wrapper{position:relative;width:100%;height:100%;z-index:1;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-transition-property:-webkit-transform;transition-property:-webkit-transform;-o-transition-property:transform;transition-property:transform;transition-property:transform,-webkit-transform;-webkit-box-sizing:content-box;box-sizing:content-box}.swiper-container-android .swiper-slide,.swiper-wrapper{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}.swiper-container-multirow>.swiper-wrapper{-webkit-flex-wrap:wrap;-ms-flex-wrap:wrap;flex-wrap:wrap}.swiper-container-free-mode>.swiper-wrapper{-webkit-transition-timing-function:ease-out;-o-transition-timing-function:ease-out;transition-timing-function:ease-out;margin:0 auto}.swiper-slide{-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0;width:100%;height:100%;position:relative;-webkit-transition-property:-webkit-transform;transition-property:-webkit-transform;-o-transition-property:transform;transition-property:transform;transition-property:transform,-webkit-transform}.swiper-invisible-blank-slide{visibility:hidden}.swiper-container-autoheight,.swiper-container-autoheight .swiper-slide{height:auto}.swiper-container-autoheight .swiper-wrapper{-webkit-box-align:start;-webkit-align-items:flex-start;-ms-flex-align:start;align-items:flex-start;-webkit-transition-property:height,-webkit-transform;transition-property:height,-webkit-transform;-o-transition-property:transform,height;transition-property:transform,height;transition-property:transform,height,-webkit-transform}.swiper-container-3d{-webkit-perspective:1200px;perspective:1200px}.swiper-container-3d .swiper-cube-shadow,.swiper-container-3d .swiper-slide,.swiper-container-3d .swiper-slide-shadow-bottom,.swiper-container-3d .swiper-slide-shadow-left,.swiper-container-3d .swiper-slide-shadow-right,.swiper-container-3d .swiper-slide-shadow-top,.swiper-container-3d .swiper-wrapper{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.swiper-container-3d .swiper-slide-shadow-bottom,.swiper-container-3d .swiper-slide-shadow-left,.swiper-container-3d .swiper-slide-shadow-right,.swiper-container-3d .swiper-slide-shadow-top{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:10}.swiper-container-3d .swiper-slide-shadow-left{background-image:-webkit-gradient(linear,right top,left top,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(right,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(right,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to left,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-3d .swiper-slide-shadow-right{background-image:-webkit-gradient(linear,left top,right top,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(left,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(left,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-3d .swiper-slide-shadow-top{background-image:-webkit-gradient(linear,left bottom,left top,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(bottom,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(bottom,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-3d .swiper-slide-shadow-bottom{background-image:-webkit-gradient(linear,left top,left bottom,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(top,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(top,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-wp8-horizontal,.swiper-container-wp8-horizontal>.swiper-wrapper{-ms-touch-action:pan-y;touch-action:pan-y}.swiper-container-wp8-vertical,.swiper-container-wp8-vertical>.swiper-wrapper{-ms-touch-action:pan-x;touch-action:pan-x}.swiper-button-next,.swiper-button-prev{position:absolute;top:50%;width:27px;height:44px;margin-top:-22px;z-index:10;cursor:pointer;background-size:27px 44px;background-position:center;background-repeat:no-repeat}.swiper-button-next.swiper-button-disabled,.swiper-button-prev.swiper-button-disabled{opacity:.35;cursor:auto;pointer-events:none}.swiper-button-prev,.swiper-container-rtl .swiper-button-next{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M0%2C22L22%2C0l2.1%2C2.1L4.2%2C22l19.9%2C19.9L22%2C44L0%2C22L0%2C22L0%2C22z'%20fill%3D'%23007aff'%2F%3E%3C%2Fsvg%3E\");left:10px;right:auto}.swiper-button-next,.swiper-container-rtl .swiper-button-prev{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M27%2C22L27%2C22L5%2C44l-2.1-2.1L22.8%2C22L2.9%2C2.1L5%2C0L27%2C22L27%2C22z'%20fill%3D'%23007aff'%2F%3E%3C%2Fsvg%3E\");right:10px;left:auto}.swiper-button-prev.swiper-button-white,.swiper-container-rtl .swiper-button-next.swiper-button-white{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M0%2C22L22%2C0l2.1%2C2.1L4.2%2C22l19.9%2C19.9L22%2C44L0%2C22L0%2C22L0%2C22z'%20fill%3D'%23ffffff'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-next.swiper-button-white,.swiper-container-rtl .swiper-button-prev.swiper-button-white{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M27%2C22L27%2C22L5%2C44l-2.1-2.1L22.8%2C22L2.9%2C2.1L5%2C0L27%2C22L27%2C22z'%20fill%3D'%23ffffff'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-prev.swiper-button-black,.swiper-container-rtl .swiper-button-next.swiper-button-black{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M0%2C22L22%2C0l2.1%2C2.1L4.2%2C22l19.9%2C19.9L22%2C44L0%2C22L0%2C22L0%2C22z'%20fill%3D'%23000000'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-next.swiper-button-black,.swiper-container-rtl .swiper-button-prev.swiper-button-black{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M27%2C22L27%2C22L5%2C44l-2.1-2.1L22.8%2C22L2.9%2C2.1L5%2C0L27%2C22L27%2C22z'%20fill%3D'%23000000'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-lock{display:none}.swiper-pagination{position:absolute;text-align:center;-webkit-transition:.3s opacity;-o-transition:.3s opacity;transition:.3s opacity;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);z-index:10}.swiper-pagination.swiper-pagination-hidden{opacity:0}.swiper-container-horizontal>.swiper-pagination-bullets,.swiper-pagination-custom,.swiper-pagination-fraction{bottom:10px;left:0;width:100%}.swiper-pagination-bullets-dynamic{overflow:hidden;font-size:0}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{-webkit-transform:scale(.33);-ms-transform:scale(.33);transform:scale(.33);position:relative}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active{-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-main{-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev{-webkit-transform:scale(.66);-ms-transform:scale(.66);transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev-prev{-webkit-transform:scale(.33);-ms-transform:scale(.33);transform:scale(.33)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next{-webkit-transform:scale(.66);-ms-transform:scale(.66);transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next-next{-webkit-transform:scale(.33);-ms-transform:scale(.33);transform:scale(.33)}.swiper-pagination-bullet{width:8px;height:8px;display:inline-block;border-radius:100%;background:#000;opacity:.2}button.swiper-pagination-bullet{border:none;margin:0;padding:0;-webkit-box-shadow:none;box-shadow:none;-webkit-appearance:none;-moz-appearance:none;appearance:none}.swiper-pagination-clickable .swiper-pagination-bullet{cursor:pointer}.swiper-pagination-bullet-active{opacity:1;background:#007aff}.swiper-container-vertical>.swiper-pagination-bullets{right:10px;top:50%;-webkit-transform:translate3d(0,-50%,0);transform:translate3d(0,-50%,0)}.swiper-container-vertical>.swiper-pagination-bullets .swiper-pagination-bullet{margin:6px 0;display:block}.swiper-container-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{top:50%;-webkit-transform:translateY(-50%);-ms-transform:translateY(-50%);transform:translateY(-50%);width:8px}.swiper-container-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{display:inline-block;-webkit-transition:.2s top,.2s -webkit-transform;transition:.2s top,.2s -webkit-transform;-o-transition:.2s transform,.2s top;transition:.2s transform,.2s top;transition:.2s transform,.2s top,.2s -webkit-transform}.swiper-container-horizontal>.swiper-pagination-bullets .swiper-pagination-bullet{margin:0 4px}.swiper-container-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{left:50%;-webkit-transform:translateX(-50%);-ms-transform:translateX(-50%);transform:translateX(-50%);white-space:nowrap}.swiper-container-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{-webkit-transition:.2s left,.2s -webkit-transform;transition:.2s left,.2s -webkit-transform;-o-transition:.2s transform,.2s left;transition:.2s transform,.2s left;transition:.2s transform,.2s left,.2s -webkit-transform}.swiper-container-horizontal.swiper-container-rtl>.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{-webkit-transition:.2s right,.2s -webkit-transform;transition:.2s right,.2s -webkit-transform;-o-transition:.2s transform,.2s right;transition:.2s transform,.2s right;transition:.2s transform,.2s right,.2s -webkit-transform}.swiper-pagination-progressbar{background:rgba(0,0,0,.25);position:absolute}.swiper-pagination-progressbar .swiper-pagination-progressbar-fill{background:#007aff;position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transform:scale(0);-ms-transform:scale(0);transform:scale(0);-webkit-transform-origin:left top;-ms-transform-origin:left top;transform-origin:left top}.swiper-container-rtl .swiper-pagination-progressbar .swiper-pagination-progressbar-fill{-webkit-transform-origin:right top;-ms-transform-origin:right top;transform-origin:right top}.swiper-container-horizontal>.swiper-pagination-progressbar,.swiper-container-vertical>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite{width:100%;height:4px;left:0;top:0}.swiper-container-horizontal>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite,.swiper-container-vertical>.swiper-pagination-progressbar{width:4px;height:100%;left:0;top:0}.swiper-pagination-white .swiper-pagination-bullet-active{background:#fff}.swiper-pagination-progressbar.swiper-pagination-white{background:rgba(255,255,255,.25)}.swiper-pagination-progressbar.swiper-pagination-white .swiper-pagination-progressbar-fill{background:#fff}.swiper-pagination-black .swiper-pagination-bullet-active{background:#000}.swiper-pagination-progressbar.swiper-pagination-black{background:rgba(0,0,0,.25)}.swiper-pagination-progressbar.swiper-pagination-black .swiper-pagination-progressbar-fill{background:#000}.swiper-pagination-lock{display:none}.swiper-scrollbar{border-radius:10px;position:relative;-ms-touch-action:none;background:rgba(0,0,0,.1)}.swiper-container-horizontal>.swiper-scrollbar{position:absolute;left:1%;bottom:3px;z-index:50;height:5px;width:98%}.swiper-container-vertical>.swiper-scrollbar{position:absolute;right:3px;top:1%;z-index:50;width:5px;height:98%}.swiper-scrollbar-drag{height:100%;width:100%;position:relative;background:rgba(0,0,0,.5);border-radius:10px;left:0;top:0}.swiper-scrollbar-cursor-drag{cursor:move}.swiper-scrollbar-lock{display:none}.swiper-zoom-container{width:100%;height:100%;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;-ms-flex-pack:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;-ms-flex-align:center;align-items:center;text-align:center}.swiper-zoom-container>canvas,.swiper-zoom-container>img,.swiper-zoom-container>svg{max-width:100%;max-height:100%;-o-object-fit:contain;object-fit:contain}.swiper-slide-zoomed{cursor:move}.swiper-lazy-preloader{width:42px;height:42px;position:absolute;left:50%;top:50%;margin-left:-21px;margin-top:-21px;z-index:10;-webkit-transform-origin:50%;-ms-transform-origin:50%;transform-origin:50%;-webkit-animation:swiper-preloader-spin 1s steps(12,end) infinite;animation:swiper-preloader-spin 1s steps(12,end) infinite}.swiper-lazy-preloader:after{display:block;content:'';width:100%;height:100%;background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20viewBox%3D'0%200%20120%20120'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20xmlns%3Axlink%3D'http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink'%3E%3Cdefs%3E%3Cline%20id%3D'l'%20x1%3D'60'%20x2%3D'60'%20y1%3D'7'%20y2%3D'27'%20stroke%3D'%236c6c6c'%20stroke-width%3D'11'%20stroke-linecap%3D'round'%2F%3E%3C%2Fdefs%3E%3Cg%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(30%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(60%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(90%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(120%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(150%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.37'%20transform%3D'rotate(180%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.46'%20transform%3D'rotate(210%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.56'%20transform%3D'rotate(240%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.66'%20transform%3D'rotate(270%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.75'%20transform%3D'rotate(300%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.85'%20transform%3D'rotate(330%2060%2C60)'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");background-position:50%;background-size:100%;background-repeat:no-repeat}.swiper-lazy-preloader-white:after{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20viewBox%3D'0%200%20120%20120'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20xmlns%3Axlink%3D'http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink'%3E%3Cdefs%3E%3Cline%20id%3D'l'%20x1%3D'60'%20x2%3D'60'%20y1%3D'7'%20y2%3D'27'%20stroke%3D'%23fff'%20stroke-width%3D'11'%20stroke-linecap%3D'round'%2F%3E%3C%2Fdefs%3E%3Cg%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(30%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(60%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(90%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(120%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(150%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.37'%20transform%3D'rotate(180%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.46'%20transform%3D'rotate(210%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.56'%20transform%3D'rotate(240%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.66'%20transform%3D'rotate(270%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.75'%20transform%3D'rotate(300%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.85'%20transform%3D'rotate(330%2060%2C60)'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")}@-webkit-keyframes swiper-preloader-spin{100%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}@keyframes swiper-preloader-spin{100%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}.swiper-container .swiper-notification{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:-1000}.swiper-container-fade.swiper-container-free-mode .swiper-slide{-webkit-transition-timing-function:ease-out;-o-transition-timing-function:ease-out;transition-timing-function:ease-out}.swiper-container-fade .swiper-slide{pointer-events:none;-webkit-transition-property:opacity;-o-transition-property:opacity;transition-property:opacity}.swiper-container-fade .swiper-slide .swiper-slide{pointer-events:none}.swiper-container-fade .swiper-slide-active,.swiper-container-fade .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-container-cube{overflow:visible}.swiper-container-cube .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1;visibility:hidden;-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0;width:100%;height:100%}.swiper-container-cube .swiper-slide .swiper-slide{pointer-events:none}.swiper-container-cube.swiper-container-rtl .swiper-slide{-webkit-transform-origin:100% 0;-ms-transform-origin:100% 0;transform-origin:100% 0}.swiper-container-cube .swiper-slide-active,.swiper-container-cube .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-container-cube .swiper-slide-active,.swiper-container-cube .swiper-slide-next,.swiper-container-cube .swiper-slide-next+.swiper-slide,.swiper-container-cube .swiper-slide-prev{pointer-events:auto;visibility:visible}.swiper-container-cube .swiper-slide-shadow-bottom,.swiper-container-cube .swiper-slide-shadow-left,.swiper-container-cube .swiper-slide-shadow-right,.swiper-container-cube .swiper-slide-shadow-top{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-container-cube .swiper-cube-shadow{position:absolute;left:0;bottom:0;width:100%;height:100%;background:#000;opacity:.6;-webkit-filter:blur(50px);filter:blur(50px);z-index:0}.swiper-container-flip{overflow:visible}.swiper-container-flip .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1}.swiper-container-flip .swiper-slide .swiper-slide{pointer-events:none}.swiper-container-flip .swiper-slide-active,.swiper-container-flip .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-container-flip .swiper-slide-shadow-bottom,.swiper-container-flip .swiper-slide-shadow-left,.swiper-container-flip .swiper-slide-shadow-right,.swiper-container-flip .swiper-slide-shadow-top{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-container-coverflow .swiper-wrapper{-ms-perspective:1200px}\n.slide-title{font-family:Arial,sans-serif;max-width:calc(100% - 100px);font-size:clamp(34px,7vw,90px)}.slideshow-navigation-button{width:45px;font-size:28px}.slideshow-pagination{bottom:60px}.pagination-number{font-family:Arial,sans-serif}.slideshow-navigation-button:focus-visible,.slideshow-pagination-item:focus-visible{outline:3px solid white}.motion-example-note{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;text-align:center;pointer-events:none;font:11px/1.5 Arial,sans-serif;color:white;text-shadow:0 1px 3px black}",
+          "vendoredCssReference": {
+            "file": "content/reconstruction-dependencies/controls-swiper-4.3.5/swiper.min.css",
+            "sha256": "e6dc47605fad19a3bb633afb7b8ef54835ac59fc2f6b5b511f5a176393a5401c",
+            "packageName": "swiper",
+            "version": "4.3.5",
+            "licenseCode": "MIT"
+          }
+        }
+      }
+    },
+    {
+      "slug": "bulk-01m36eaq6ew9pe5ksazdz70ck7",
+      "title": "Swiper를 이용한 드래그 이미지 슬라이드",
+      "kind": "adapted-original",
+      "sourceSignature": "21e462c156ff314100df3a04387fcd2b06bd4c6f11fe43c2b51e1eebd4e67f4d",
+      "baseVersion": "908c11feaaf8a29d611a",
+      "baseArtifactSha256": "bb95bcd5487c2916babbe22cc95cd253b9f32ab1f9d0536583f8d7ec1b481e2e",
+      "sourceCanonicalUrl": "https://codepen.io/rvelarde/pen/xadzaW",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "runtimeOrigins": [],
+      "notice": "원래6개표지/챕터가로슬라이드·데스크톱중앙배치·50px간격·mobile1장·목차배치/900ms메뉴곡선을유지합니다. 원문이Swiper3옵션을4.3.5에전달한오류와없는두번째슬라이더초기화를 새nativeDOM/동일4.3.5MIT의실제API와직접방향키adapter로교체합니다. 원래사진·캐릭터·소셜로고는사용하지않고새풍경/문구로대체합니다. 원래chapter1.html미제공기능은독립샘플챕터오버레이로표시하며원본복구/광학동일성을주장하지않습니다.",
+      "existingVisualRepair": {
+        "method": "sample-dead-images-v1",
+        "removeScriptUrls": [
+          "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js",
+          "https://assets.codepen.io/614007/sliiide.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.18.2/TweenMax.min.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://public.codepenassets.com/css/normalize-5.0.0.min.css\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Rubik:300,400,500,700,900\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.3.5/css/swiper.min.css\">",
+            "after": "",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "\n$(document).ready(function () {\n\n  \"use strict\";\n\n  $('body').removeClass('fade-out');\n\n\n\n  /* Drop down menu\n  -------------------------------------------------------*/\n  var menu = $('.sliding-menu').sliiide({\n    place: 'top',\n    toggle: '#sliiider-toggle',\n    exit_selector: \".slider-exit\",\n    animation_duration: \"0.9s\",\n    animation_curve: \"cubic-bezier(0.23, 1, 0.32, 1)\",\n    body_slide: false,\n    no_scroll: true,\n    auto_close: true });\n\n  menu.activate();\n  menu.deactivate();\n\n\n  /* Swiper Slides 1\n  -------------------------------------------------------*/\n  var mySwiper = new Swiper('.rfa-slide-container--chapter-select', {\n    direction: 'horizontal',\n    keyboardControl: true,\n    paginationType: 'bullets',\n    pagination: '.swiper-pagination',\n    paginationClickable: true,\n    breakpoints: {\n      320: {\n        slidesPerView: 1,\n        spaceBetween: 0,\n        centeredSlides: false },\n\n      414: {\n        slidesPerView: 1,\n        spaceBetween: 0,\n        centeredSlides: false },\n\n      1024: {\n        //slidesPerView: 2.2,\n        slidesPerView: 'auto',\n        spaceBetween: 50,\n        centeredSlides: true },\n\n      2560: {\n        //slidesPerView: 2.2,\n        slidesPerView: 'auto',\n        spaceBetween: 50,\n        centeredSlides: true } },\n\n\n\n    mousewheelControl: true,\n    spaceBetween: 0,\n\n    hashnav: true,\n    hashnavWatchState: true,\n\n    'onInit': function () {\n      console.log('Hey Guys');\n    } });\n\n\n\n\n\n\n\n  /* Swiper Slides 2\n  -------------------------------------------------------*/\n  var mySwiperTwo = new Swiper('.rfa-slide-container--chapter', {\n    slidesPerView: 1,\n    direction: 'horizontal',\n    keyboardControl: true,\n    nextButton: '.swiper-button-next',\n    prevButton: '.swiper-button-prev',\n    mousewheelControl: true,\n    spaceBetween: 0,\n    hashnav: true,\n    hashnavWatchState: true });\n\n\n  /* Swiper Two-way Nav Control\n  -------------------------------------------------------*/\n  var slideLinks = new Swiper('.slide-links-container', {\n    direction: 'horizontal',\n    spaceBetween: 0,\n    centeredSlides: true,\n    slidesPerView: 1,\n    effect: 'fade',\n    fade: { crossFade: true } });\n\n  mySwiperTwo.params.control = slideLinks;\n  slideLinks.params.control = mySwiperTwo;\n\n\n\n\n  mySwiper.on('onSlideChangeStart', function () {\n\n    if (mySwiper.activeIndex > 0) {\n      $('#rfaPagePagination').\n      removeClass('hide-swiper-pagination').\n      addClass('add-swiper-pagination');\n\n\n    } else {\n      $('#rfaPagePagination').\n      addClass('hide-swiper-pagination').\n      removeClass('add-swiper-pagination');\n    }\n  });\n\n  /* Mobile Detect\n     -------------------------------------------------------*/\n  if (/Android|iPhone|iPad|iPod|BlackBerry|Windows Phone/i.test(navigator.userAgent || navigator.vendor || window.opera)) {\n    $('html').addClass('mobile');\n  } else\n  {\n    $('html').removeClass('mobile');\n\n    mySwiper.on('onSlideChangeStart', function () {\n\n      if (mySwiper.activeIndex > 0) {\n        $('#rfaCover').\n        removeClass('show-cover').\n        addClass('hide-cover');\n      } else {\n        $('#rfaCover').\n        addClass('show-cover').\n        removeClass('hide-cover');\n      }\n    });\n  }\n});\n//# sourceURL=pen.js\n  ",
+            "after": "document.body.classList.remove('fade-out');const menu=document.querySelector('.sliding-menu'),toggle=document.querySelector('#sliiider-toggle'),close=document.querySelector('.slider-exit');function setMenu(open){menu.inert=!open;menu.classList.toggle('motion-menu-open',open);toggle.setAttribute('aria-expanded',String(open));}for(const el of[toggle,close]){el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});}toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('motion-menu-open')));close.addEventListener('click',()=>setMenu(false));setMenu(false);const slider=new Swiper('.rfa-slide-container--chapter-select',{direction:'horizontal',keyboard:{enabled:false},mousewheel:{forceToAxis:true},pagination:{el:'.swiper-pagination',clickable:true},spaceBetween:0,slidesPerView:'auto',centeredSlides:true,breakpoints:{414:{slidesPerView:1,spaceBetween:0,centeredSlides:false},1024:{slidesPerView:'auto',spaceBetween:50,centeredSlides:true},2560:{slidesPerView:'auto',spaceBetween:50,centeredSlides:true}},on:{slideChange:function(){document.querySelector('#rfaPagePagination').classList.toggle('hide-swiper-pagination',this.activeIndex===0);document.querySelector('#rfaPagePagination').classList.toggle('add-swiper-pagination',this.activeIndex>0);document.querySelector('#rfaCover').classList.toggle('hide-cover',this.activeIndex>0);}}});window.__motionChapterSlider=slider;document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();slider.slideNext();}if(e.key==='ArrowLeft'){e.preventDefault();slider.slidePrev();}});const hashes=['','blackPanther','storm','lukeCage','bishop','blade'];document.querySelectorAll('a[href]').forEach(a=>{const href=a.getAttribute('href');a.addEventListener('click',e=>{e.preventDefault();const hash=href.split('#')[1],index=hashes.indexOf(hash);if(index>=0){slider.slideTo(index);setMenu(false);}else if(href==='chapter1.html'){const active=slider.activeIndex;document.querySelector('.motion-chapter-content h2').textContent=document.querySelectorAll('.rfa-chap-sect-slide h3')[Math.max(0,active-1)].textContent;document.querySelector('.motion-chapter-content').hidden=false;document.querySelector('.motion-chapter-close').focus();}});});document.querySelector('.motion-chapter-close').addEventListener('click',()=>document.querySelector('.motion-chapter-content').hidden=true);document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);document.querySelector('.motion-chapter-content').hidden=true;}});",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.3.5/js/swiper.min.js\"></script>",
+            "after": "<section class=\"motion-chapter-content\" hidden><button class=\"motion-chapter-close\">닫기</button><h2></h2><p>독립 제작한 학습용 샘플 챕터입니다. 원본의 별도 챕터 문서는 제공되지 않아 복구한 내용이 아닙니다.</p><p>여기서는 가로 드래그, 화면 전환, 목차 메뉴를 연습할 수 있습니다.</p></section><script src=\"https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.3.5/js/swiper.min.js\"></script>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "The World of Black Panther",
+            "after": "A Journey Through Colors",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Tribalism Meets Technology",
+            "after": "Color, space and motion",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Written by  Karla Clark <br>and Lawrence Yee",
+            "after": "재구성 · Kwak Motion Lab",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "HOW TRADITION AND FUTURISM INSPIRE T’CHALLA’S LOOK",
+            "after": "Light and Shadow",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "WHAT INSPIRES THE WAKANDAN WARDROBE",
+            "after": "Textures and Patterns",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "AFROCENTRIC AESTHETICS BEYOND BLACK PANTHER",
+            "after": "Beyond the Horizon",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "T’Challa’s Look",
+            "after": "Light and Shadow",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Wakandan Wardrobe",
+            "after": "Textures and Patterns",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Beyond Black Panther",
+            "after": "Beyond the Horizon",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Black Panther",
+            "after": "Morning Light",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "WAKANDA",
+            "after": "Green Forest",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "Wakanda",
+            "after": "Green Forest",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/arrow_icon.svg",
+            "after": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 20%22%3E%3Cpath d=%22M2 10h34m-9-8 9 8-9 8%22 fill=%22none%22 stroke=%22white%22 stroke-width=%223%22/%3E%3C/svg%3E",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<body translate=\"no\">",
+            "after": "<body translate=\"no\"><p class=\"motion-example-note\">재구성 · 드래그·목차를 눌러 탐색하세요. 별도 챕터는 새 샘플입니다. 사진과 글꼴은 샘플로 교체했습니다.</p>",
+            "expectedCount": 1
+          }
+        ],
+        "sampleImageGenerator": "semantic-role-svg-v1",
+        "sampleImageAuthor": "Kwak Motion Lab",
+        "sampleImageLicense": "CC0-1.0",
+        "sampleImages": [
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_1.png",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_1.png"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_2.png",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_2.png"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_3.png",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_3.png"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_4.png",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_4.png"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_5.jpg",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/chapterImg_5.jpg"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/mobile_cover.jpg",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/mobile_cover.jpg"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "../img/BkgGfx_video.png",
+            "aliases": ["../img/BkgGfx_video.png"],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "../img/bp_01.png",
+            "aliases": ["../img/bp_01.png"],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "../img/bp_02.png",
+            "aliases": ["../img/bp_02.png"],
+            "role": "landscape",
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/Dt_Cover.png",
+            "aliases": [
+              "https://s3-us-west-2.amazonaws.com/s.cdpn.io/614007/Dt_Cover.png"
+            ],
+            "role": "landscape",
+            "assetPaths": []
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "swiper",
+              "version": "4.3.5",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.3.5/js/swiper.min.js",
+              "file": "content/reconstruction-dependencies/controls-swiper-4.3.5/swiper.min.js",
+              "sha256": "84b8d2fe1999ee412b63c8a0fde3de58d3d4459d51c095bb7b7102af43a41478",
+              "licenseFile": "content/reconstruction-dependencies/controls-swiper-4.3.5/LICENSE.txt",
+              "licenseSha256": "1c115994b4470862e1fa6d694a326f5d745dd8e77027a5ab18e7c285b05fa59e",
+              "licenseCode": "MIT"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "html,body{margin:0;font-family:Arial,sans-serif}*{box-sizing:border-box}",
+          "baselineCss": "/**\n * Swiper 4.3.5\n * Most modern mobile touch slider and framework with hardware accelerated transitions\n * http://www.idangero.us/swiper/\n *\n * Copyright 2014-2018 Vladimir Kharlampidi\n *\n * Released under the MIT License\n *\n * Released on: July 31, 2018\n */\n.swiper-container{margin:0 auto;position:relative;overflow:hidden;list-style:none;padding:0;z-index:1}.swiper-container-no-flexbox .swiper-slide{float:left}.swiper-container-vertical>.swiper-wrapper{-webkit-box-orient:vertical;-webkit-box-direction:normal;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column}.swiper-wrapper{position:relative;width:100%;height:100%;z-index:1;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-transition-property:-webkit-transform;transition-property:-webkit-transform;-o-transition-property:transform;transition-property:transform;transition-property:transform,-webkit-transform;-webkit-box-sizing:content-box;box-sizing:content-box}.swiper-container-android .swiper-slide,.swiper-wrapper{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}.swiper-container-multirow>.swiper-wrapper{-webkit-flex-wrap:wrap;-ms-flex-wrap:wrap;flex-wrap:wrap}.swiper-container-free-mode>.swiper-wrapper{-webkit-transition-timing-function:ease-out;-o-transition-timing-function:ease-out;transition-timing-function:ease-out;margin:0 auto}.swiper-slide{-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0;width:100%;height:100%;position:relative;-webkit-transition-property:-webkit-transform;transition-property:-webkit-transform;-o-transition-property:transform;transition-property:transform;transition-property:transform,-webkit-transform}.swiper-invisible-blank-slide{visibility:hidden}.swiper-container-autoheight,.swiper-container-autoheight .swiper-slide{height:auto}.swiper-container-autoheight .swiper-wrapper{-webkit-box-align:start;-webkit-align-items:flex-start;-ms-flex-align:start;align-items:flex-start;-webkit-transition-property:height,-webkit-transform;transition-property:height,-webkit-transform;-o-transition-property:transform,height;transition-property:transform,height;transition-property:transform,height,-webkit-transform}.swiper-container-3d{-webkit-perspective:1200px;perspective:1200px}.swiper-container-3d .swiper-cube-shadow,.swiper-container-3d .swiper-slide,.swiper-container-3d .swiper-slide-shadow-bottom,.swiper-container-3d .swiper-slide-shadow-left,.swiper-container-3d .swiper-slide-shadow-right,.swiper-container-3d .swiper-slide-shadow-top,.swiper-container-3d .swiper-wrapper{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.swiper-container-3d .swiper-slide-shadow-bottom,.swiper-container-3d .swiper-slide-shadow-left,.swiper-container-3d .swiper-slide-shadow-right,.swiper-container-3d .swiper-slide-shadow-top{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:10}.swiper-container-3d .swiper-slide-shadow-left{background-image:-webkit-gradient(linear,right top,left top,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(right,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(right,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to left,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-3d .swiper-slide-shadow-right{background-image:-webkit-gradient(linear,left top,right top,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(left,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(left,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-3d .swiper-slide-shadow-top{background-image:-webkit-gradient(linear,left bottom,left top,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(bottom,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(bottom,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-3d .swiper-slide-shadow-bottom{background-image:-webkit-gradient(linear,left top,left bottom,from(rgba(0,0,0,.5)),to(rgba(0,0,0,0)));background-image:-webkit-linear-gradient(top,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:-o-linear-gradient(top,rgba(0,0,0,.5),rgba(0,0,0,0));background-image:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-container-wp8-horizontal,.swiper-container-wp8-horizontal>.swiper-wrapper{-ms-touch-action:pan-y;touch-action:pan-y}.swiper-container-wp8-vertical,.swiper-container-wp8-vertical>.swiper-wrapper{-ms-touch-action:pan-x;touch-action:pan-x}.swiper-button-next,.swiper-button-prev{position:absolute;top:50%;width:27px;height:44px;margin-top:-22px;z-index:10;cursor:pointer;background-size:27px 44px;background-position:center;background-repeat:no-repeat}.swiper-button-next.swiper-button-disabled,.swiper-button-prev.swiper-button-disabled{opacity:.35;cursor:auto;pointer-events:none}.swiper-button-prev,.swiper-container-rtl .swiper-button-next{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M0%2C22L22%2C0l2.1%2C2.1L4.2%2C22l19.9%2C19.9L22%2C44L0%2C22L0%2C22L0%2C22z'%20fill%3D'%23007aff'%2F%3E%3C%2Fsvg%3E\");left:10px;right:auto}.swiper-button-next,.swiper-container-rtl .swiper-button-prev{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M27%2C22L27%2C22L5%2C44l-2.1-2.1L22.8%2C22L2.9%2C2.1L5%2C0L27%2C22L27%2C22z'%20fill%3D'%23007aff'%2F%3E%3C%2Fsvg%3E\");right:10px;left:auto}.swiper-button-prev.swiper-button-white,.swiper-container-rtl .swiper-button-next.swiper-button-white{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M0%2C22L22%2C0l2.1%2C2.1L4.2%2C22l19.9%2C19.9L22%2C44L0%2C22L0%2C22L0%2C22z'%20fill%3D'%23ffffff'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-next.swiper-button-white,.swiper-container-rtl .swiper-button-prev.swiper-button-white{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M27%2C22L27%2C22L5%2C44l-2.1-2.1L22.8%2C22L2.9%2C2.1L5%2C0L27%2C22L27%2C22z'%20fill%3D'%23ffffff'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-prev.swiper-button-black,.swiper-container-rtl .swiper-button-next.swiper-button-black{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M0%2C22L22%2C0l2.1%2C2.1L4.2%2C22l19.9%2C19.9L22%2C44L0%2C22L0%2C22L0%2C22z'%20fill%3D'%23000000'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-next.swiper-button-black,.swiper-container-rtl .swiper-button-prev.swiper-button-black{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2027%2044'%3E%3Cpath%20d%3D'M27%2C22L27%2C22L5%2C44l-2.1-2.1L22.8%2C22L2.9%2C2.1L5%2C0L27%2C22L27%2C22z'%20fill%3D'%23000000'%2F%3E%3C%2Fsvg%3E\")}.swiper-button-lock{display:none}.swiper-pagination{position:absolute;text-align:center;-webkit-transition:.3s opacity;-o-transition:.3s opacity;transition:.3s opacity;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);z-index:10}.swiper-pagination.swiper-pagination-hidden{opacity:0}.swiper-container-horizontal>.swiper-pagination-bullets,.swiper-pagination-custom,.swiper-pagination-fraction{bottom:10px;left:0;width:100%}.swiper-pagination-bullets-dynamic{overflow:hidden;font-size:0}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{-webkit-transform:scale(.33);-ms-transform:scale(.33);transform:scale(.33);position:relative}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active{-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-main{-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev{-webkit-transform:scale(.66);-ms-transform:scale(.66);transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev-prev{-webkit-transform:scale(.33);-ms-transform:scale(.33);transform:scale(.33)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next{-webkit-transform:scale(.66);-ms-transform:scale(.66);transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next-next{-webkit-transform:scale(.33);-ms-transform:scale(.33);transform:scale(.33)}.swiper-pagination-bullet{width:8px;height:8px;display:inline-block;border-radius:100%;background:#000;opacity:.2}button.swiper-pagination-bullet{border:none;margin:0;padding:0;-webkit-box-shadow:none;box-shadow:none;-webkit-appearance:none;-moz-appearance:none;appearance:none}.swiper-pagination-clickable .swiper-pagination-bullet{cursor:pointer}.swiper-pagination-bullet-active{opacity:1;background:#007aff}.swiper-container-vertical>.swiper-pagination-bullets{right:10px;top:50%;-webkit-transform:translate3d(0,-50%,0);transform:translate3d(0,-50%,0)}.swiper-container-vertical>.swiper-pagination-bullets .swiper-pagination-bullet{margin:6px 0;display:block}.swiper-container-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{top:50%;-webkit-transform:translateY(-50%);-ms-transform:translateY(-50%);transform:translateY(-50%);width:8px}.swiper-container-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{display:inline-block;-webkit-transition:.2s top,.2s -webkit-transform;transition:.2s top,.2s -webkit-transform;-o-transition:.2s transform,.2s top;transition:.2s transform,.2s top;transition:.2s transform,.2s top,.2s -webkit-transform}.swiper-container-horizontal>.swiper-pagination-bullets .swiper-pagination-bullet{margin:0 4px}.swiper-container-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{left:50%;-webkit-transform:translateX(-50%);-ms-transform:translateX(-50%);transform:translateX(-50%);white-space:nowrap}.swiper-container-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{-webkit-transition:.2s left,.2s -webkit-transform;transition:.2s left,.2s -webkit-transform;-o-transition:.2s transform,.2s left;transition:.2s transform,.2s left;transition:.2s transform,.2s left,.2s -webkit-transform}.swiper-container-horizontal.swiper-container-rtl>.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{-webkit-transition:.2s right,.2s -webkit-transform;transition:.2s right,.2s -webkit-transform;-o-transition:.2s transform,.2s right;transition:.2s transform,.2s right;transition:.2s transform,.2s right,.2s -webkit-transform}.swiper-pagination-progressbar{background:rgba(0,0,0,.25);position:absolute}.swiper-pagination-progressbar .swiper-pagination-progressbar-fill{background:#007aff;position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transform:scale(0);-ms-transform:scale(0);transform:scale(0);-webkit-transform-origin:left top;-ms-transform-origin:left top;transform-origin:left top}.swiper-container-rtl .swiper-pagination-progressbar .swiper-pagination-progressbar-fill{-webkit-transform-origin:right top;-ms-transform-origin:right top;transform-origin:right top}.swiper-container-horizontal>.swiper-pagination-progressbar,.swiper-container-vertical>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite{width:100%;height:4px;left:0;top:0}.swiper-container-horizontal>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite,.swiper-container-vertical>.swiper-pagination-progressbar{width:4px;height:100%;left:0;top:0}.swiper-pagination-white .swiper-pagination-bullet-active{background:#fff}.swiper-pagination-progressbar.swiper-pagination-white{background:rgba(255,255,255,.25)}.swiper-pagination-progressbar.swiper-pagination-white .swiper-pagination-progressbar-fill{background:#fff}.swiper-pagination-black .swiper-pagination-bullet-active{background:#000}.swiper-pagination-progressbar.swiper-pagination-black{background:rgba(0,0,0,.25)}.swiper-pagination-progressbar.swiper-pagination-black .swiper-pagination-progressbar-fill{background:#000}.swiper-pagination-lock{display:none}.swiper-scrollbar{border-radius:10px;position:relative;-ms-touch-action:none;background:rgba(0,0,0,.1)}.swiper-container-horizontal>.swiper-scrollbar{position:absolute;left:1%;bottom:3px;z-index:50;height:5px;width:98%}.swiper-container-vertical>.swiper-scrollbar{position:absolute;right:3px;top:1%;z-index:50;width:5px;height:98%}.swiper-scrollbar-drag{height:100%;width:100%;position:relative;background:rgba(0,0,0,.5);border-radius:10px;left:0;top:0}.swiper-scrollbar-cursor-drag{cursor:move}.swiper-scrollbar-lock{display:none}.swiper-zoom-container{width:100%;height:100%;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;-ms-flex-pack:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;-ms-flex-align:center;align-items:center;text-align:center}.swiper-zoom-container>canvas,.swiper-zoom-container>img,.swiper-zoom-container>svg{max-width:100%;max-height:100%;-o-object-fit:contain;object-fit:contain}.swiper-slide-zoomed{cursor:move}.swiper-lazy-preloader{width:42px;height:42px;position:absolute;left:50%;top:50%;margin-left:-21px;margin-top:-21px;z-index:10;-webkit-transform-origin:50%;-ms-transform-origin:50%;transform-origin:50%;-webkit-animation:swiper-preloader-spin 1s steps(12,end) infinite;animation:swiper-preloader-spin 1s steps(12,end) infinite}.swiper-lazy-preloader:after{display:block;content:'';width:100%;height:100%;background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20viewBox%3D'0%200%20120%20120'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20xmlns%3Axlink%3D'http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink'%3E%3Cdefs%3E%3Cline%20id%3D'l'%20x1%3D'60'%20x2%3D'60'%20y1%3D'7'%20y2%3D'27'%20stroke%3D'%236c6c6c'%20stroke-width%3D'11'%20stroke-linecap%3D'round'%2F%3E%3C%2Fdefs%3E%3Cg%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(30%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(60%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(90%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(120%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(150%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.37'%20transform%3D'rotate(180%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.46'%20transform%3D'rotate(210%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.56'%20transform%3D'rotate(240%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.66'%20transform%3D'rotate(270%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.75'%20transform%3D'rotate(300%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.85'%20transform%3D'rotate(330%2060%2C60)'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\");background-position:50%;background-size:100%;background-repeat:no-repeat}.swiper-lazy-preloader-white:after{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20viewBox%3D'0%200%20120%20120'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20xmlns%3Axlink%3D'http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink'%3E%3Cdefs%3E%3Cline%20id%3D'l'%20x1%3D'60'%20x2%3D'60'%20y1%3D'7'%20y2%3D'27'%20stroke%3D'%23fff'%20stroke-width%3D'11'%20stroke-linecap%3D'round'%2F%3E%3C%2Fdefs%3E%3Cg%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(30%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(60%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(90%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(120%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.27'%20transform%3D'rotate(150%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.37'%20transform%3D'rotate(180%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.46'%20transform%3D'rotate(210%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.56'%20transform%3D'rotate(240%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.66'%20transform%3D'rotate(270%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.75'%20transform%3D'rotate(300%2060%2C60)'%2F%3E%3Cuse%20xlink%3Ahref%3D'%23l'%20opacity%3D'.85'%20transform%3D'rotate(330%2060%2C60)'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")}@-webkit-keyframes swiper-preloader-spin{100%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}@keyframes swiper-preloader-spin{100%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}.swiper-container .swiper-notification{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:-1000}.swiper-container-fade.swiper-container-free-mode .swiper-slide{-webkit-transition-timing-function:ease-out;-o-transition-timing-function:ease-out;transition-timing-function:ease-out}.swiper-container-fade .swiper-slide{pointer-events:none;-webkit-transition-property:opacity;-o-transition-property:opacity;transition-property:opacity}.swiper-container-fade .swiper-slide .swiper-slide{pointer-events:none}.swiper-container-fade .swiper-slide-active,.swiper-container-fade .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-container-cube{overflow:visible}.swiper-container-cube .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1;visibility:hidden;-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0;width:100%;height:100%}.swiper-container-cube .swiper-slide .swiper-slide{pointer-events:none}.swiper-container-cube.swiper-container-rtl .swiper-slide{-webkit-transform-origin:100% 0;-ms-transform-origin:100% 0;transform-origin:100% 0}.swiper-container-cube .swiper-slide-active,.swiper-container-cube .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-container-cube .swiper-slide-active,.swiper-container-cube .swiper-slide-next,.swiper-container-cube .swiper-slide-next+.swiper-slide,.swiper-container-cube .swiper-slide-prev{pointer-events:auto;visibility:visible}.swiper-container-cube .swiper-slide-shadow-bottom,.swiper-container-cube .swiper-slide-shadow-left,.swiper-container-cube .swiper-slide-shadow-right,.swiper-container-cube .swiper-slide-shadow-top{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-container-cube .swiper-cube-shadow{position:absolute;left:0;bottom:0;width:100%;height:100%;background:#000;opacity:.6;-webkit-filter:blur(50px);filter:blur(50px);z-index:0}.swiper-container-flip{overflow:visible}.swiper-container-flip .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1}.swiper-container-flip .swiper-slide .swiper-slide{pointer-events:none}.swiper-container-flip .swiper-slide-active,.swiper-container-flip .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-container-flip .swiper-slide-shadow-bottom,.swiper-container-flip .swiper-slide-shadow-left,.swiper-container-flip .swiper-slide-shadow-right,.swiper-container-flip .swiper-slide-shadow-top{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-container-coverflow .swiper-wrapper{-ms-perspective:1200px}\n.rotate-device-wrapper{display:none!important}.sliding-menu{visibility:visible;position:fixed;inset:0;height:100vh;width:100%;z-index:50;transform:translateY(-102%);transition:transform .9s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column;align-items:center;justify-content:center;background:#203550}.sliding-menu.motion-menu-open{transform:translateY(0)}.fan-rfa--hamburger-icon{z-index:60;cursor:pointer}.sliding-menu p{margin:8px;color:white}.rfa-sl-container-start h1{font-family:Arial,sans-serif;font-size:clamp(40px,6vw,80px);max-width:80vw}.rfa-chap-sect-slide h3{max-width:80%;font-family:Arial,sans-serif;font-size:clamp(30px,4vw,45px)}.motion-chapter-content{position:fixed;inset:5vh 5vw;z-index:100;background:#f5f5f5;color:#172333;padding:32px;overflow:auto;font:18px/1.7 Arial,sans-serif}.motion-chapter-content[hidden]{display:none}.social-grp{display:none}.rfa-chap-sect-slide{width:70vw}@media(max-width:414px){.rfa-chap-sect-slide{width:100%}}.motion-example-note{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;text-align:center;pointer-events:none;font:11px/1.5 Arial,sans-serif;color:white;text-shadow:0 1px 3px black}",
+          "vendoredCssReference": {
+            "file": "content/reconstruction-dependencies/controls-swiper-4.3.5/swiper.min.css",
+            "sha256": "e6dc47605fad19a3bb633afb7b8ef54835ac59fc2f6b5b511f5a176393a5401c",
+            "packageName": "swiper",
+            "version": "4.3.5",
+            "licenseCode": "MIT"
+          }
+        }
+      }
+    },
+    {
+      "slug": "bulk-01m36dg9axfewpt4qpd5egrxnr",
+      "title": "스크롤 모래 분해 · 원문 분포 재구성",
+      "kind": "adapted-original",
+      "sourceSignature": "1124013b28c70ff2a7ac1a4f95dcffa050917c6aae10d976c677a057d16dd6cc",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
+    },
+    {
+      "slug": "bulk-01m7a558btq2dba1prq5jr3q0q",
+      "title": "Three 21 변위 평면 · 익명 인물 텍스처 재구성",
+      "kind": "adapted-original",
+      "sourceSignature": "adcf933641e0447fd9222c85a8631cefee5a7acb6528f59a6f816139fa65d849",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
     }
   ]
 }
