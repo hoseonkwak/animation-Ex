@@ -1,0 +1,154 @@
+{
+  "checkedAt": "2026-12-08T23:58:10.479Z",
+  "complete": true,
+  "decision": "D-080",
+  "packager": {
+    "path": "apps/lab/scripts/package-responsive-v3.mjs",
+    "sha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7",
+    "hashNormalization": "utf8-lf",
+    "recipe": "prototype-packaging-v1"
+  },
+  "eligibleForRootPackaging": true,
+  "items": [
+    {
+      "slug": "bulk-01m7a6nsp1tket5pfdwj3v52en",
+      "title": "360 Panorama Video Embed",
+      "kind": "adapted-original",
+      "sourceSignature": "ce7a6617b340fd34a5945d38e00272c3306bf7a660c0dbdc8f201a31fcd16faf",
+      "canonicalUrl": "https://codepen.io/sanchez3/pen/KXpvxO",
+      "baseVersion": "94ba294789dcf87e1ef0",
+      "baseArtifactSha256": "943c771565b65018baeeeb589f3e0a75ef458645d82d5d1283a5c48f2b52f3e7",
+      "strategy": "fit-root-canvas-v3",
+      "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+      "moduleHashFormat": "utf8-lf",
+      "patches": [
+        {
+          "file": "/index.html",
+          "before": "<!DOCTYPE html><html lang=\"en\"><head>",
+          "after": "<!DOCTYPE html><html lang=\"en\"><head><style data-motion-local-baseline=\"before-source\">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/87/three.min.js\"></script>",
+          "after": "<script src=\"__MOTION_RUNTIME_PREFIX__/__responsive_vendors__/three-0.87.0/three.min.js\"></script><script>window.installMotionPanoramaStreamV1=(function installResponsivePanoramaStreamV1(video) {\n  const canvas = document.createElement('canvas')\n  canvas.width = 512\n  canvas.height = 256\n  const ctx = canvas.getContext('2d'),\n    stream = canvas.captureStream(0),\n    track = stream.getVideoTracks()[0],\n    state = {\n      frames: 0,\n      phase: 0,\n      width: 512,\n      height: 256,\n      maxFrameRate: 12,\n      originalVideoRecovered: false,\n    }\n  Object.defineProperty(video, '__motionPanoramaSample', { value: state })\n  video.srcObject = stream\n  let initial = true,\n    raf = 0,\n    last = 0\n  const draw = () => {\n    const sky = ctx.createLinearGradient(0, 0, 0, 150)\n    sky.addColorStop(0, '#477eaa')\n    sky.addColorStop(1, '#cadeda')\n    ctx.fillStyle = sky\n    ctx.fillRect(0, 0, 512, 150)\n    ctx.fillStyle = '#63877b'\n    ctx.fillRect(0, 150, 512, 106)\n    for (let i = 0; i < 16; i++) {\n      ctx.fillStyle = i % 2 ? '#9bb6b9' : '#708f9c'\n      ctx.fillRect(i * 32, 100 + (i % 3) * 12, 24, 55 - (i % 3) * 12)\n      ctx.fillStyle = '#f5dba5'\n      ctx.fillRect(i * 32 + 5, 110 + (i % 3) * 12, 5, 6)\n    }\n    ctx.fillStyle = '#f4e2b4'\n    ctx.beginPath()\n    ctx.arc((80 + state.phase * 12) % 512, 52, 19, 0, Math.PI * 2)\n    ctx.fill()\n    ctx.strokeStyle = '#a6c5b3'\n    ctx.lineWidth = 1\n    for (let i = 0; i <= 16; i++) {\n      ctx.beginPath()\n      ctx.moveTo(i * 32, 150)\n      ctx.lineTo(i * 32, 256)\n      ctx.stroke()\n    }\n    for (let y = 165; y < 256; y += 22) {\n      ctx.beginPath()\n      ctx.moveTo(0, y)\n      ctx.lineTo(512, y)\n      ctx.stroke()\n    }\n    ctx.fillStyle = '#183d52'\n    ctx.font = '700 14px system-ui'\n    ;['NORTH', 'EAST', 'SOUTH', 'WEST'].forEach((t, i) => ctx.fillText(t, i * 128 + 15, 89))\n    ctx.fillStyle = '#edf1d6'\n    ctx.beginPath()\n    ctx.arc((state.phase * 38) % 512, 180, 7, 0, Math.PI * 2)\n    ctx.fill()\n    track.requestFrame()\n    state.frames++\n  }\n  const render = (now) => {\n    if (video.paused || initial) return\n    if (!last || now - last >= 1000 / 12) {\n      state.phase += last ? (now - last) / 1000 : 0\n      last = now\n      draw()\n    }\n    raf = requestAnimationFrame(render)\n  }\n  video.addEventListener('play', () => {\n    if (!initial) {\n      cancelAnimationFrame(raf)\n      last = 0\n      raf = requestAnimationFrame(render)\n    }\n  })\n  video.addEventListener('pause', () => {\n    cancelAnimationFrame(raf)\n    last = 0\n  })\n  video.addEventListener(\n    'loadeddata',\n    () => {\n      if (initial) {\n        initial = false\n        video.pause()\n        state.ready = true\n      }\n    },\n    { once: true },\n  )\n  addEventListener(\n    'pagehide',\n    () => {\n      cancelAnimationFrame(raf)\n      stream.getTracks().forEach((t) => t.stop())\n    },\n    { once: true },\n  )\n  draw()\n  video.play().catch((e) => {\n    state.failure = e.name\n  })\n});</script>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/stats.js/r16/Stats.min.js\"></script>",
+          "after": "",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "video.src = 'http://flimshaw.github.io/Valiant360/videos/overpass-2k.mp4';",
+          "after": "window.installMotionPanoramaStreamV1(video);",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "  function showStats() {\n    var stats = new Stats();\n    stats.showPanel(0); // 0: fps, 1: ms, 2: mb, 3+: custom\n    var fs = document.createElement('div');\n    fs.style.position = 'absolute';\n    fs.style.left = 0;\n    fs.style.top = 0;\n    fs.style.zIndex = 999;\n    fs.appendChild(stats.domElement);\n    document.body.appendChild(fs);\n\n    function animate() {\n      stats.begin();\n      // monitored code goes here\n      stats.end();\n      requestAnimationFrame(animate);\n    }\n    requestAnimationFrame(animate);\n  }\n  showStats();",
+          "after": "  /* Unused developer FPS overlay omitted; source panorama render loop retained. */",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "container.appendChild(renderer.domElement);",
+          "after": "container.appendChild(renderer.domElement);\n        window.__motionPanorama = {video:video,renderer:renderer,camera:camera,geometry:geometry,texture:texture,state:function(){return {lon:lon,lat:lat,interacting:isUserInteracting,loaded:window.loaded}}};",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "document.addEventListener('touchmove', function (e) {\n          e.preventDefault();\n        }, false);",
+          "after": "document.addEventListener('touchmove', function (e) {\n          e.preventDefault();\n        }, {passive:false});",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "document.addEventListener('touchmove', function (e) {\n        e.preventDefault();\n      }, false);",
+          "after": "document.addEventListener('touchmove', function (e) {\n        e.preventDefault();\n      }, {passive:false});",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<a id=\"play_btn\" href=\"javascript:;\">Click to Load</a>",
+          "after": "<button id=\"play_btn\" type=\"button\">Click to Load</button><p id=\"motion-panorama-notice\">재구성 · 원본 영상 미복구 · 자체 코드 360° 샘플 · 두 번 눌러 재생 후 드래그</p>",
+          "expectedCount": 1
+        }
+      ],
+      "baselineCss": "#motion-panorama-notice{position:fixed;left:8px;bottom:8px;max-width:calc(100% - 16px);font:12px/1.4 system-ui;color:white;background:rgba(0,0,0,.65);padding:6px;z-index:5}#play_btn{z-index:4;border:0;font:14px/3rem system-ui}",
+      "probe": {
+        "selector": "#container",
+        "action": "native-panorama-code-media",
+        "initialWaitMs": 3500,
+        "settleMs": 650
+      },
+      "notice": "확보한 원본 DOM·CSS 그림·입력 코드를 유지하며 외부 글꼴/reset을 시스템 글꼴과 로컬 baseline으로 바꾸고 콘텐츠 루트만 화면에 맞춰 축소한 재구성 예제입니다. 원본 화면 동일성은 확인하지 못했으며 overflow 숨김이나 콘텐츠 삭제로 통과하지 않습니다. 로컬 기본 margin/padding baseline은 원문 CSS 앞에 배치해 원문에서 선언한 실제 여백과 레이아웃을 보존했습니다. 원문r87 구면SphereBufferGeometry500/60/40·x반전·VideoTexture·PerspectiveCamera75·거리500·lon/lat마우스/터치드래그·2회로드/재생버튼·resize/기존WebGL렌더loop를보존했습니다. 공식npm Three0.87.0(MIT,r87) 아카이브/SRI/원본byte/라이선스를자체보관했습니다. 회수불가고가도로영상은재요청/복구주장없이새CC0 512x256 equirectangular 코드장면을CanvasStream으로실제video에연결하고원래VideoTexture가이를구면에그립니다. 샘플영상은재생중에만최대12fps수동requestFrame으로생성하고pagehide시track종료,원래구면렌더loop는계속사용합니다. 처음한프레임을decode후정지해검은빈화면대신실제새코드구면을보여주며원래2회버튼입력을유지합니다. 미사용Stats개발자FPS오버레이/별도loop만제외했고터치preventDefault는passive:false를명시합니다. button은javascript링크대신실제동일입력button으로연결합니다. 원본영상/시각동일성미검증이며실제video디코드/프레임/구면카메라/드래그와resource부하를검증합니다.",
+      "authoredSupport": {
+        "kind": "source-three87-360-video-texture-with-independent-equirectangular-canvas-stream",
+        "moduleSha256": "dce72209a4f293cdb00f0852a25f1a0f7b7f1b802a9ee669be01e623a85c3a5e",
+        "sampleLicense": "CC0-1.0",
+        "originalVideoRecovered": false,
+        "officialThreeRevision": "87",
+        "officialThreeLicense": "MIT",
+        "canvasWidth": 512,
+        "canvasHeight": 256,
+        "maxSampleFrameRate": 12,
+        "sourceSphere": {
+          "radius": 500,
+          "widthSegments": 60,
+          "heightSegments": 40,
+          "invertX": true
+        },
+        "statsDeveloperOverlayRemoved": true,
+        "sourceCameraAndDragMathPreserved": true,
+        "externalRequestsRequired": false
+      },
+      "runtimeOrigins": [],
+      "vendorAssets": [
+        {
+          "name": "three",
+          "version": "0.87.0",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/three/-/three-0.87.0.tgz",
+          "integrity": "sha512-6QqZdfYv+m1SJFtOug1202S3oP2mmt4bSwAg+WVbFiAFuox/byLuK9iJ0hnpwbqM4P9afgyda7RBwH5fJ39prA==",
+          "archiveSha256": "9353f71f0637a2bd8b0d35fde7866d9855883d16b88a15ba4308808251767f93",
+          "localPath": "content/reconstruction-dependencies/responsive-three-0.87.0/package.json",
+          "path": "/__responsive_vendors__/three-0.87.0/package.json",
+          "sha256": "489a08f2b166ac5dbd7b092dab13ceb09df462b8674a1c5b50bb02c16956836d",
+          "byteLength": 1751
+        },
+        {
+          "name": "three",
+          "version": "0.87.0",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/three/-/three-0.87.0.tgz",
+          "integrity": "sha512-6QqZdfYv+m1SJFtOug1202S3oP2mmt4bSwAg+WVbFiAFuox/byLuK9iJ0hnpwbqM4P9afgyda7RBwH5fJ39prA==",
+          "archiveSha256": "9353f71f0637a2bd8b0d35fde7866d9855883d16b88a15ba4308808251767f93",
+          "localPath": "content/reconstruction-dependencies/responsive-three-0.87.0/LICENSE.txt",
+          "path": "/__responsive_vendors__/three-0.87.0/LICENSE.txt",
+          "sha256": "e794e783c411031bdc7c13ac4b2e0630d92261cae6e67c0514da44f78d82bc67",
+          "byteLength": 1081
+        },
+        {
+          "name": "three",
+          "version": "0.87.0",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://registry.npmjs.org/three/-/three-0.87.0.tgz",
+          "integrity": "sha512-6QqZdfYv+m1SJFtOug1202S3oP2mmt4bSwAg+WVbFiAFuox/byLuK9iJ0hnpwbqM4P9afgyda7RBwH5fJ39prA==",
+          "archiveSha256": "9353f71f0637a2bd8b0d35fde7866d9855883d16b88a15ba4308808251767f93",
+          "localPath": "content/reconstruction-dependencies/responsive-three-0.87.0/three.min.js",
+          "path": "/__responsive_vendors__/three-0.87.0/three.min.js",
+          "sha256": "649f3e76a1f00e91725ad3c7e2f437fc54423c98954f0a6c310c432032edb076",
+          "byteLength": 511102
+        }
+      ],
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "reason": [
+        "SOURCE_THREE87_SPHERE_VIDEO_TEXTURE_NATIVE_PLAY_DRAG_WITH_NEW_CC0_MEDIA"
+      ]
+    }
+  ]
+}

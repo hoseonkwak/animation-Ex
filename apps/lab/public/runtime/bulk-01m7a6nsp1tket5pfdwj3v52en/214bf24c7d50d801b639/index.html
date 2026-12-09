@@ -1,0 +1,829 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a6nsp1tket5pfdwj3v52en/214bf24c7d50d801b639/"><!-- Source and license: /runtime/bulk-01m7a6nsp1tket5pfdwj3v52en/214bf24c7d50d801b639/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>360° Video</title>
+
+    <link rel="canonical" href="https://codepen.io/sanchez3/pen/KXpvxO">
+  
+  
+  
+  
+<style>
+* {
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+}
+
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #000;
+}
+
+#play_btn {
+    position: absolute;
+    width: 8rem;
+    height: 3rem;
+    color: #000;
+    background-color: #fff;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: auto;
+    text-align: center;
+    line-height: 3rem;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">#motion-panorama-notice{position:fixed;left:8px;bottom:8px;max-width:calc(100% - 16px);font:12px/1.4 system-ui;color:white;background:rgba(0,0,0,.65);padding:6px;z-index:5}#play_btn{z-index:4;border:0;font:14px/3rem system-ui}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div id="container"></div>
+    <button id="play_btn" type="button">Click to Load</button><p id="motion-panorama-notice">재구성 · 원본 영상 미복구 · 자체 코드 360° 샘플 · 두 번 눌러 재생 후 드래그</p>
+  <script src="/runtime/bulk-01m7a6nsp1tket5pfdwj3v52en/214bf24c7d50d801b639/__responsive_vendors__/three-0.87.0/three.min.js"></script><script>window.installMotionPanoramaStreamV1=(function installResponsivePanoramaStreamV1(video) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 256
+  const ctx = canvas.getContext('2d'),
+    stream = canvas.captureStream(0),
+    track = stream.getVideoTracks()[0],
+    state = {
+      frames: 0,
+      phase: 0,
+      width: 512,
+      height: 256,
+      maxFrameRate: 12,
+      originalVideoRecovered: false,
+    }
+  Object.defineProperty(video, '__motionPanoramaSample', { value: state })
+  video.srcObject = stream
+  let initial = true,
+    raf = 0,
+    last = 0
+  const draw = () => {
+    const sky = ctx.createLinearGradient(0, 0, 0, 150)
+    sky.addColorStop(0, '#477eaa')
+    sky.addColorStop(1, '#cadeda')
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, 512, 150)
+    ctx.fillStyle = '#63877b'
+    ctx.fillRect(0, 150, 512, 106)
+    for (let i = 0; i < 16; i++) {
+      ctx.fillStyle = i % 2 ? '#9bb6b9' : '#708f9c'
+      ctx.fillRect(i * 32, 100 + (i % 3) * 12, 24, 55 - (i % 3) * 12)
+      ctx.fillStyle = '#f5dba5'
+      ctx.fillRect(i * 32 + 5, 110 + (i % 3) * 12, 5, 6)
+    }
+    ctx.fillStyle = '#f4e2b4'
+    ctx.beginPath()
+    ctx.arc((80 + state.phase * 12) % 512, 52, 19, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = '#a6c5b3'
+    ctx.lineWidth = 1
+    for (let i = 0; i <= 16; i++) {
+      ctx.beginPath()
+      ctx.moveTo(i * 32, 150)
+      ctx.lineTo(i * 32, 256)
+      ctx.stroke()
+    }
+    for (let y = 165; y < 256; y += 22) {
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(512, y)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#183d52'
+    ctx.font = '700 14px system-ui'
+    ;['NORTH', 'EAST', 'SOUTH', 'WEST'].forEach((t, i) => ctx.fillText(t, i * 128 + 15, 89))
+    ctx.fillStyle = '#edf1d6'
+    ctx.beginPath()
+    ctx.arc((state.phase * 38) % 512, 180, 7, 0, Math.PI * 2)
+    ctx.fill()
+    track.requestFrame()
+    state.frames++
+  }
+  const render = (now) => {
+    if (video.paused || initial) return
+    if (!last || now - last >= 1000 / 12) {
+      state.phase += last ? (now - last) / 1000 : 0
+      last = now
+      draw()
+    }
+    raf = requestAnimationFrame(render)
+  }
+  video.addEventListener('play', () => {
+    if (!initial) {
+      cancelAnimationFrame(raf)
+      last = 0
+      raf = requestAnimationFrame(render)
+    }
+  })
+  video.addEventListener('pause', () => {
+    cancelAnimationFrame(raf)
+    last = 0
+  })
+  video.addEventListener(
+    'loadeddata',
+    () => {
+      if (initial) {
+        initial = false
+        video.pause()
+        state.ready = true
+      }
+    },
+    { once: true },
+  )
+  addEventListener(
+    'pagehide',
+    () => {
+      cancelAnimationFrame(raf)
+      stream.getTracks().forEach((t) => t.stop())
+    },
+    { once: true },
+  )
+  draw()
+  video.play().catch((e) => {
+    state.failure = e.name
+  })
+});</script>
+
+    <script id="rendered-js" type="module">
+/******/(function (modules) {// webpackBootstrap
+  /******/ // The module cache
+  /******/var installedModules = {};
+  /******/
+  /******/ // The require function
+  /******/function __webpack_require__(moduleId) {
+    /******/
+    /******/ // Check if module is in cache
+    /******/if (installedModules[moduleId]) {
+      /******/return installedModules[moduleId].exports;
+      /******/}
+    /******/ // Create a new module (and put it into the cache)
+    /******/var module = installedModules[moduleId] = {
+      /******/i: moduleId,
+      /******/l: false,
+      /******/exports: {}
+      /******/ };
+    /******/
+    /******/ // Execute the module function
+    /******/modules[moduleId].call(module.exports, module, module.exports, __webpack_require__);
+    /******/
+    /******/ // Flag the module as loaded
+    /******/module.l = true;
+    /******/
+    /******/ // Return the exports of the module
+    /******/return module.exports;
+    /******/}
+  /******/
+  /******/
+  /******/ // expose the modules object (__webpack_modules__)
+  /******/__webpack_require__.m = modules;
+  /******/
+  /******/ // expose the module cache
+  /******/__webpack_require__.c = installedModules;
+  /******/
+  /******/ // define getter function for harmony exports
+  /******/__webpack_require__.d = function (exports, name, getter) {
+    /******/if (!__webpack_require__.o(exports, name)) {
+      /******/Object.defineProperty(exports, name, {
+        /******/configurable: false,
+        /******/enumerable: true,
+        /******/get: getter
+        /******/ });
+      /******/}
+    /******/};
+  /******/
+  /******/ // getDefaultExport function for compatibility with non-harmony modules
+  /******/__webpack_require__.n = function (module) {
+    /******/var getter = module && module.__esModule ?
+    /******/function getDefault() {return module['default'];} :
+    /******/function getModuleExports() {return module;};
+    /******/__webpack_require__.d(getter, 'a', getter);
+    /******/return getter;
+    /******/};
+  /******/
+  /******/ // Object.prototype.hasOwnProperty.call
+  /******/__webpack_require__.o = function (object, property) {return Object.prototype.hasOwnProperty.call(object, property);};
+  /******/
+  /******/ // __webpack_public_path__
+  /******/__webpack_require__.p = "";
+  /******/
+  /******/ // Load entry module and return exports
+  /******/return __webpack_require__(__webpack_require__.s = 0);
+  /******/})(
+/************************************************************************/
+/******/[
+/* 0 */
+/***/function (module, __webpack_exports__, __webpack_require__) {
+
+  "use strict";
+  Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
+  /* harmony import */var __WEBPACK_IMPORTED_MODULE_0__css_css_css__ = __webpack_require__(1);
+  /* harmony import */var __WEBPACK_IMPORTED_MODULE_0__css_css_css___default = __webpack_require__.n(__WEBPACK_IMPORTED_MODULE_0__css_css_css__);
+  /**
+   * Created by sanchez 
+   */
+
+  // import CSS
+  // import animate_css from 'animate.css/animate.min.css';
+
+  // import scss from '../css/sass.scss';
+
+
+  // require('aframe');
+  // require('t')
+  // window.Detector = require('./entities/Detector');
+  // require('./entities/CanvasRenderer');
+  // require('./entities/Projector');
+  // require('jquery.valiant360');
+  // import Js Plugins/Entities
+
+  //ES6 Module
+  // import Bar1 from './entities/Bar1';
+  // import Howler from 'howler';
+  // //CommonJS
+  // var Bar2=require('./entities/Bar2');
+
+  if (/Mobile/i.test(navigator.userAgent)) {
+    window.isMobile = true;
+  } else {
+    window.isMobile = false;
+  }
+
+
+  window.h5 = {
+    initThree360: function () {
+      var camera, scene, renderer;
+      var texture_placeholder,
+      isUserInteracting = false,
+      onMouseDownMouseX = 0,
+      onMouseDownMouseY = 0,
+      lon = 0,
+      onMouseDownLon = 0,
+      lat = 0,
+      onMouseDownLat = 0,
+      phi = 0,
+      theta = 0,
+      distance = 500,
+      onPointerDownPointerX = 0,
+      onPointerDownPointerY = 0,
+      onPointerDownLon = 0,
+      onPointerDownLat = 0;
+      init();
+      // animate();
+
+      function init() {
+        var container, mesh;
+        window.loaded = false;
+        container = document.getElementById('container');
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 1100);
+        camera.target = new THREE.Vector3(0, 0, 0);
+        scene = new THREE.Scene();
+        var geometry = new THREE.SphereBufferGeometry(500, 60, 40);
+        // invert the geometry on the x-axis so that all of the faces point inward
+        geometry.scale(-1, 1, 1);
+        var play_btn = document.getElementById('play_btn');
+        var video = document.createElement('video');
+        video.width = 640;
+        video.height = 360;
+        video.loop = true;
+        video.muted = true;
+
+        window.installMotionPanoramaStreamV1(video);
+        video.setAttribute('webkit-playsinline', 'webkit-playsinline');
+        video.setAttribute('playsinline', 'playsinline');
+        video.setAttribute('x5-video-player-fullscreen', 'false');
+        video.setAttribute('x5-video-player-type', 'h5');
+        video.setAttribute('x-webkit-airplay', 'true');
+        video.crossOrigin = "Anonymous";
+
+
+        // play_btn.innerHTML = 'Play';
+        var texture = new THREE.VideoTexture(video);
+        texture.minFilter = THREE.LinearFilter;
+        texture.format = THREE.RGBFormat;
+        var material = new THREE.MeshBasicMaterial({ map: texture });
+        mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+        renderer = new THREE.WebGLRenderer();
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+        window.__motionPanorama = {video:video,renderer:renderer,camera:camera,geometry:geometry,texture:texture,state:function(){return {lon:lon,lat:lat,interacting:isUserInteracting,loaded:window.loaded}}};
+        animate();
+
+
+        play_btn.addEventListener('click', function () {
+          play_btn.innerHTML = 'Play';
+          if (!window.loaded) {
+            // video.pause();
+            window.loaded = true;
+          } else {
+            video.play();
+            play_btn.style.display = 'none';
+          }
+        }, true);
+        var eventstart, eventmove, eventstart;
+
+        document.addEventListener('touchstart', function (e) {}, false);
+        document.addEventListener('touchmove', function (e) {
+          e.preventDefault();
+        }, {passive:false});
+
+        container.addEventListener('touchstart', onDocumenTouchDown, false);
+        container.addEventListener('touchmove', onDocumentTouchMove, false);
+        container.addEventListener('touchend', onDocumentTouchUp, false);
+
+        container.addEventListener('mousedown', onDocumentMouseDown, false);
+        container.addEventListener('mousemove', onDocumentMouseMove, false);
+        container.addEventListener('mouseup', onDocumentMouseUp, false);
+
+
+        window.addEventListener('resize', onWindowResize, false);
+      }
+
+      function onWindowResize() {
+        if (/Mobile/i.test(navigator.userAgent)) {
+          window.isMobile = true;
+        } else {
+          window.isMobile = false;
+        }
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+
+      function onDocumentMouseDown(event) {
+        event.preventDefault();
+        isUserInteracting = true;
+        onPointerDownPointerX = event.clientX;
+        onPointerDownPointerY = event.clientY;
+        onPointerDownLon = lon;
+        onPointerDownLat = lat;
+      }
+
+      function onDocumentMouseMove(event) {
+
+        if (isUserInteracting === true) {
+          lon = (onPointerDownPointerX - event.clientX) * 0.5 + onPointerDownLon;
+          lat = (event.clientY - onPointerDownPointerY) * 0.5 + onPointerDownLat;
+
+        }
+      }
+
+      function onDocumentMouseUp(event) {
+        isUserInteracting = false;
+      }
+
+      function onDocumenTouchDown(event) {
+        event.preventDefault();
+        isUserInteracting = true;
+        onPointerDownPointerX = event.touches[0].clientX;
+        onPointerDownPointerY = event.touches[0].clientY;
+        onPointerDownLon = lon;
+        onPointerDownLat = lat;
+      }
+
+      function onDocumentTouchMove(event) {
+
+        if (isUserInteracting === true) {
+          lon = (onPointerDownPointerX - event.touches[0].clientX) * 0.5 + onPointerDownLon;
+          lat = (event.touches[0].clientY - onPointerDownPointerY) * 0.5 + onPointerDownLat;
+
+        }
+      }
+
+      function onDocumentTouchUp(event) {
+        isUserInteracting = false;
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        update();
+      }
+
+      function update() {
+        lat = Math.max(-85, Math.min(85, lat));
+        phi = THREE.Math.degToRad(90 - lat);
+        theta = THREE.Math.degToRad(lon);
+        camera.position.x = distance * Math.sin(phi) * Math.cos(theta);
+        camera.position.y = distance * Math.cos(phi);
+        camera.position.z = distance * Math.sin(phi) * Math.sin(theta);
+        camera.lookAt(camera.target);
+        /*
+        // distortion
+        camera.position.copy( camera.target ).negate();
+        */
+        renderer.render(scene, camera);
+      }
+
+    },
+    initValiant360: function () {
+      var play_btn = document.getElementById('play_btn');
+      $('.valiantContainer').Valiant360();
+      play_btn.addEventListener('click', function () {
+        // play
+        $('.valiantContainer').Valiant360('play');
+        $('.valiantContainer').Valiant360('pause');
+      }, false);
+      $('.valiantContainer').Valiant360('loadVideo', './assets/media/city.mp4');
+      $('.valiantContainer').Valiant360('play');
+      // $('.valiantContainer').Valiant360('pause');
+
+    },
+    rootResize2: function () {
+      //orientation landscape width=1334px
+      var wFsize;
+      var wWidth = screen.width > 0 ? window.innerWidth >= screen.width || window.innerWidth == 0 ? screen.width :
+      window.innerWidth : window.innerWidth;
+      var wHeight = screen.height > 0 ? window.innerHeight >= screen.height || window.innerHeight == 0 ?
+      screen.height : window.innerHeight : window.innerHeight;
+      if (wWidth > wHeight) {
+        wHeight = wWidth;
+      }
+      wFsize = wHeight / 13.34;
+      document.getElementsByTagName('html')[0].style.fontSize = wFsize + 'px';
+    },
+    rootResize1: function () {
+      //orientation landscape width=1334px
+      var that = this;
+      var Dpr = 1,
+      uAgent = window.navigator.userAgent;
+      var isIOS = uAgent.match(/iphone/i);
+      var isYIXIN = uAgent.match(/yixin/i);
+      var is2345 = uAgent.match(/Mb2345/i);
+      var ishaosou = uAgent.match(/mso_app/i);
+      var isSogou = uAgent.match(/sogoumobilebrowser/ig);
+      var isLiebao = uAgent.match(/liebaofast/i);
+      var isGnbr = uAgent.match(/GNBR/i);
+      var isWeixin = uAgent.match(/MicroMessenger/i);
+      var wFsize;
+      var wWidth = screen.width > 0 ? window.innerWidth >= screen.width || window.innerWidth == 0 ? screen.width :
+      window.innerWidth : window.innerWidth;
+      var wHeight = screen.height > 0 ? window.innerHeight >= screen.height || window.innerHeight == 0 ?
+      screen.height : window.innerHeight : window.innerHeight;
+      if (isIOS) {
+        wWidth = screen.width;
+        wHeight = screen.height;
+      }
+      if (wWidth > wHeight) {
+        wHeight = wWidth;
+      }
+      wFsize = wHeight / 13.34;
+      if (isYIXIN || is2345 || ishaosou || isSogou || isLiebao || isGnbr || isWeixin) {//YIXIN 和 2345 这里有个刚调用系统浏览器时候的bug，需要一点延迟来获取
+        setTimeout(function () {
+          wHeight = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+          wWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+          if (wWidth > wHeight) {
+            wHeight = wWidth;
+          }
+          wFsize = wHeight / 13.34;
+          // wFsize = wFsize > 32 ? wFsize : 32;
+          document.getElementsByTagName('html')[0].style.fontSize = wFsize + 'px';
+        }, 500);
+      } else {
+        document.getElementsByTagName('html')[0].style.fontSize = wFsize + 'px';
+      }
+
+      return that;
+
+    },
+    eventInit: function () {
+      var that = this;
+      document.addEventListener('touchstart', function (e) {}, false);
+      document.addEventListener('touchmove', function (e) {
+        e.preventDefault();
+      }, {passive:false});
+      return that;
+    },
+    cssInit: function () {
+      var that = this;
+      /*
+      that.rootResize1();
+      window.addEventListener("onorientationchange" in window ? "orientationchange" : "resize", function() {
+          if (window.orientation == 90 || window.orientation == -90) {
+              //横屏
+              //_.renderShuping();
+              that.rootResize();
+          } else {
+              //竖屏
+              //_.closeShuping();
+          }
+      }, false);
+      */
+      var noChangeCountToEnd = 100,
+      noEndTimeout = 1000;
+      that.rootResize2();
+      window.addEventListener("onorientationchange" in window ? "orientationchange" : "resize", function () {
+        var interval,
+        timeout,
+        end,
+        lastInnerWidth,
+        lastInnerHeight,
+        noChangeCount;
+        end = function () {
+          // "orientationchangeend"
+          clearInterval(interval);
+          clearTimeout(timeout);
+          interval = null;
+          timeout = null;
+          that.rootResize1();
+        };
+        interval = setInterval(function () {
+          if (window.innerWidth === lastInnerWidth && window.innerHeight === lastInnerHeight) {
+            noChangeCount++;
+            if (noChangeCount === noChangeCountToEnd) {
+              // The interval resolved the issue first.
+              end();
+            }
+          } else {
+            lastInnerWidth = window.innerWidth;
+            lastInnerHeight = window.innerHeight;
+            noChangeCount = 0;
+          }
+        });
+        timeout = setTimeout(function () {
+          // The timeout happened first.
+          end();
+        }, noEndTimeout);
+      });
+
+      return that;
+    } };
+
+  window.h5.initThree360();
+  // window.h5.initValiant360();
+  // window.h5.cssInit().eventInit();
+
+
+  /* Unused developer FPS overlay omitted; source panorama render loop retained. */
+
+  /***/},
+/* 1 */
+/***/function (module, exports) {
+
+  // removed by extract-text-webpack-plugin
+
+  /***/}
+/******/]);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

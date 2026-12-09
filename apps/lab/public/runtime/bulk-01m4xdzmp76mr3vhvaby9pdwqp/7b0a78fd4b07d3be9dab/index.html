@@ -1,0 +1,486 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m4xdzmp76mr3vhvaby9pdwqp/7b0a78fd4b07d3be9dab/"><!-- Source and license: /runtime/bulk-01m4xdzmp76mr3vhvaby9pdwqp/7b0a78fd4b07d3be9dab/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Hand ThreeJS</title>
+
+    <link rel="canonical" href="https://codepen.io/tr13ze/pen/QvNGRP">
+  
+  
+  
+  
+<style>
+html {
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  -webkit-transform: translate3d(0, 0, 0);
+  *background: #151515;
+  
+  background: #000;
+  background-image: linear-gradient(to top, #dbdcd7 0%, #dddcd7 24%, #e2c9cc 30%, #e7627d 46%, #b8235a 59%, #801357 71%, #3d1635 84%, #1c1a27 100%);
+  background: hsla(0, 0%, 13%, 1);
+  background: -moz-radial-gradient(center, ellipse cover, hsla(0, 0%, 13%, 1) 0%, hsla(0, 0%, 0%, 1) 100%);
+  background: -webkit-gradient(radial, center center, 0px, center center, 100%, color-stop(0%, hsla(0, 0%, 13%, 1)), color-stop(100%, hsla(0, 0%, 0%, 1)));
+  background: -webkit-radial-gradient(center, ellipse cover, hsla(0, 0%, 13%, 1) 0%, hsla(0, 0%, 0%, 1) 100%);
+  background: -o-radial-gradient(center, ellipse cover, hsla(0, 0%, 13%, 1) 0%, hsla(0, 0%, 0%, 1) 100%);
+  background: -ms-radial-gradient(center, ellipse cover, hsla(0, 0%, 13%, 1) 0%, hsla(0, 0%, 0%, 1) 100%);
+  background: radial-gradient(ellipse at center, hsla(0, 0%, 13%, 1) 0%, hsla(0, 0%, 0%, 1) 100%);
+  filter: progid: DXImageTransform.Microsoft.gradient( startColorstr='#202020', endColorstr='#000000', GradientType=1);
+  
+}
+
+body {
+  overflow-y: hidden;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: white;
+}
+
+main{
+  display: block;
+
+  left: 0;
+    right: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 300px 50px 0;
+}
+
+canvas,
+header {
+  position: absolute;
+}
+
+canvas {
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+}
+svg {
+  width: 40px;
+  fill: #fff;
+}
+p, li {
+  font-size: x-small;
+  font-family: "Montserrat", arial, sans-serif;
+  font-weight: 100;
+  letter-spacing: 1px;
+}
+ul,
+li {
+  display: inline-block;
+}
+
+#left-top {
+    left: 50px;
+    top: 50px;
+  position: fixed;
+  display: block;
+}
+
+#right-top {
+right: 50px;
+    top: 50px;
+    position: fixed;
+  display: block;
+}
+
+#left-bottom {
+left: 50px;
+    bottom: 50px;
+  position: fixed;
+  display: block;
+}
+
+#right-bottom {
+    right: 50px;
+    bottom: 50px;
+  position: fixed;
+  display: block;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="hand-fit-v74">html,body{margin:0;width:100%;height:100%;overflow:hidden}#canvas{position:fixed;inset:0;z-index:0}#canvas canvas{display:block;width:100vw;height:100vh;z-index:0}main{position:relative;z-index:1;padding:0;pointer-events:none}@media(max-width:640px){#left-top,#left-bottom{left:20px}#right-top,#right-bottom{right:20px}#left-top,#right-top{top:20px}}</style><style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <div id="canvas"></div>
+<main>
+<div id="left-top"><svg width="60" height="51" viewBox="0 0 197 170" xmlns="http://www.w3.org/2000/svg"><title>tr13ze</title><path d="M151.034043 37.8407213c0-11.1302951-8.581561-17.3686229-18.336171-17.3686229-13.320567 0-20.209929 10.9049508-20.025532 23.7410164H87.3489362C88.2042553 19.9672131 102.920567 1.7984754 126.123404 0H75.8184397v132.657885l21.8808511 37.186082 20.8510642-35.373344c-21.4836883-4.881984-34.8553195-20.372262-34.3900713-46.0443935H109.48227c.539007 12.8360655 7.110638 24.4983445 21.161702 25.4339505l18.797163-33.7873767c-5.914894-6.873-18.303546-6.9657049-26.814185-6.9657049V54.2466393c12.765958.9413115 28.407093-1.3235409 28.407093-16.405918zm25.678014-3.4101147L196.470922 0h-57.229787c18.466666 1.7984754 36.478014 14.323623 37.470922 34.4306066zM50.2865248 84.3315246V47.0655738H27.4808511l22.8056737 37.2659508zM15.412766 26.8573279C34.3617021 27.0926557 51.6468085 18.8804262 54.7390071 0H0l15.412766 26.8573279z" fill-rule="evenodd"></path></svg></div>
+<div id="right-top"><ul>
+    <li>ABOUT</li> - <li>WORKS</li> - <li>CONTACT</li>
+  </ul></div>
+<div id="left-bottom">
+  <p>TR13ZE<br>FRONT-END DEVELOPPER</p>
+</div>
+<div id="right-bottom"></div>
+</main>
+
+  <script src="/runtime/bulk-01m4xdzmp76mr3vhvaby9pdwqp/7b0a78fd4b07d3be9dab/__local_visual_dependencies__/three-0.147.0-2d020241d6.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+    <script id="rendered-js">
+/*
+MIT License
+
+Copyright (c) 2026 Kwak Motion Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+// Own procedural five-finger hand and limited postprocessing, no original OBJ copied.
+function NativeHandModel(material) {
+  const group = new THREE.Group()
+  group.name = 'independent-five-finger-hand'
+  const mesh = (geo, parent, x, y, z) => {
+    const m = new THREE.Mesh(geo, material)
+    m.position.set(x, y, z)
+    m.castShadow = true
+    m.receiveShadow = true
+    parent.add(m)
+    return m
+  }
+  mesh(new THREE.BoxGeometry(72, 78, 16), group, 0, -6, 0)
+  mesh(new THREE.CylinderGeometry(19, 16, 42, 8), group, 0, -65, 0)
+  const digits = []
+  for (const [name, x, lengths] of [
+    ['index', -25, [24, 18, 13]],
+    ['middle', -8, [28, 21, 14]],
+    ['ring', 9, [26, 20, 13]],
+    ['little', 25, [20, 16, 11]],
+    ['thumb', -37, [21, 18, 13]],
+  ]) {
+    const finger = new THREE.Group()
+    finger.name = name
+    finger.position.set(x, name === 'thumb' ? -12 : 32, 0)
+    if (name === 'thumb') finger.rotation.z = 0.8
+    group.add(finger)
+    let y = 0
+    for (const [i, length] of lengths.entries()) {
+      const radius = name === 'thumb' ? 8 - i : 7 - i
+      mesh(new THREE.SphereGeometry(radius, 8, 4), finger, 0, y, 0)
+      mesh(
+        new THREE.CylinderGeometry(Math.max(3, radius - 0.6), radius, length, 8),
+        finger,
+        0,
+        y + length / 2,
+        0,
+      )
+      y += length
+    }
+    mesh(new THREE.SphereGeometry(4.5, 8, 4), finger, 0, y, 0)
+    digits.push({ name, length: y, segments: lengths.length })
+  }
+  group.userData.independentDigits = digits
+  return group
+}
+function NativeMultiMaterial(geometry, materials) {
+  const group = new THREE.Group()
+  for (const material of materials) group.add(new THREE.Mesh(geometry, material))
+  return group
+}
+class NativeRenderPass {
+  constructor(scene, camera) {
+    this.scene = scene
+    this.camera = camera
+  }
+}
+class NativeFilmPass {
+  constructor(noise, scan, count, gray) {
+    Object.assign(this, { noise, scan, count, gray })
+  }
+}
+const NativeRGBShiftShader = { independent: true }
+class NativeShaderPass {
+  constructor() {
+    this.uniforms = { amount: { value: 0.003 } }
+  }
+}
+class NativeComposer {
+  constructor(renderer) {
+    this.renderer = renderer
+    this.passes = []
+    this.frame = 0
+    this.time = 0
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2())
+    this.target = new THREE.WebGLRenderTarget(size.x, size.y)
+    this.quadScene = new THREE.Scene()
+    this.quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: this.target.texture },
+        time: { value: 0 },
+        amount: { value: 0.003 },
+        noise: { value: 0.35 },
+        scan: { value: 0.025 },
+        count: { value: 648 },
+        gray: { value: 1 },
+      },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:
+        'precision highp float;varying vec2 vUv;uniform sampler2D map;uniform float time,amount,noise,scan,count,gray;float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 d=vec2(amount,0.);vec4 base=texture2D(map,vUv);vec3 rgb=vec3(texture2D(map,vUv+d).r,base.g,texture2D(map,vUv-d).b);float g=dot(rgb,vec3(.299,.587,.114));rgb=mix(rgb,vec3(g),gray);rgb+=(hash(vUv*1024.+floor(time*60.))-.5)*noise*.2;rgb+=sin(vUv.y*count*3.14159265)*scan;gl_FragColor=vec4(clamp(rgb,0.,1.),1.);}',
+    })
+    this.quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material))
+  }
+  addPass(pass) {
+    this.passes.push(pass)
+  }
+  setSize() {
+    const s = this.renderer.getDrawingBufferSize(new THREE.Vector2())
+    this.target.setSize(s.x, s.y)
+  }
+  render(delta) {
+    this.frame++
+    this.time += delta
+    const render = this.passes.find((p) => p instanceof NativeRenderPass),
+      film = this.passes.find((p) => p instanceof NativeFilmPass),
+      rgb = this.passes.find((p) => p instanceof NativeShaderPass)
+    const u = this.material.uniforms
+    u.time.value = this.time
+    u.amount.value = rgb.uniforms.amount.value
+    u.noise.value = film.noise
+    u.scan.value = film.scan
+    u.count.value = film.count
+    u.gray.value = film.gray ? 1 : 0
+    this.renderer.setRenderTarget(this.target)
+    this.renderer.clear()
+    this.renderer.render(render.scene, render.camera)
+    this.sceneRenderStats = { ...this.renderer.info.render }
+    this.renderer.setRenderTarget(null)
+    this.renderer.clear()
+    this.renderer.render(this.quadScene, this.quadCamera)
+    this.postRenderStats = { ...this.renderer.info.render }
+  }
+}
+
+var renderer, scene, camera, composer, mesh, object;
+var mouseX = 0,mouseY = 0;
+var windowHalfX = window.innerWidth / 2;
+var windowHalfY = window.innerHeight / 2;
+
+window.onload = function () {
+  init();
+  animate();
+};
+
+function init() {
+
+  //renderer
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio ? window.devicePixelRatio : 1);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.autoClear = false;
+  renderer.setClearColor(0x000000, 0.0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.getElementById("canvas").appendChild(renderer.domElement);
+
+  //camera  
+  camera = new THREE.PerspectiveCamera(
+  15,
+  window.innerWidth / window.innerHeight,
+  1,
+  10000);
+
+
+
+  camera.position.z=2000*Math.max(1,.8/(innerWidth/innerHeight));
+  camera.lookAt(new THREE.Vector3(0, 0, 0));
+
+  //scene
+  scene = new THREE.Scene();
+  scene.add(camera);
+
+  //mesh
+  var geometry = new THREE.CylinderGeometry(0,80,95,4,1,false);
+  var material = new THREE.MeshPhongMaterial({
+    color: 0xffffff,
+    flatShading: true });
+
+  mesh = new THREE.Object3D();
+  mesh = new THREE.Mesh(geometry, material);
+  mesh.position.y += 80;
+  mesh.rotation.x = 15 * Math.PI / 180;
+  scene.add(mesh);
+
+  // object
+  var geo1 = new THREE.PlaneGeometry(10000, 10000, 128, 128);
+  var mat1 = [
+  new THREE.MeshLambertMaterial({
+    color: 0x333333,
+    side: THREE.DoubleSide,
+    flatShading: true }),
+
+  new THREE.MeshBasicMaterial({
+    color: 0x555555,
+    wireframe: true,
+    side: THREE.DoubleSide })];
+
+
+  var plane = NativeMultiMaterial(geo1, mat1);
+  plane.position.z -= 300;
+  scene.add(plane);
+
+
+  var material2 = new THREE.MeshPhongMaterial({
+    color: 0x666666,
+    flatShading: true,
+    side: THREE.DoubleSide });
+
+
+  var manager = new THREE.LoadingManager();
+  manager.onProgress = function (item, loaded, total) {
+    console.log(item, loaded, total);
+  };
+  var texture = new THREE.Texture();
+
+  const hand=NativeHandModel(material2);hand.position.set(30,0,0);hand.rotation.set(20*Math.PI,Math.PI,20*Math.PI/180);hand.scale.setScalar(2);obj=hand;scene.add(obj);
+
+  //lights
+  var pointLight = new THREE.PointLight(0xffffff, 1);
+  pointLight.position.set(25, 50, 25);
+  pointLight.castShadow = true;
+  pointLight.shadow.mapSize.width = 1024;
+  pointLight.shadow.mapSize.height = 1024;
+  scene.add(pointLight);
+
+  var spotlight = new THREE.SpotLight(0x111111, 5);
+  spotlight.opacity = 0.1;
+  spotlight.position.z = 25;
+  spotlight.position.y = 425;
+  spotlight.position.x = 20;
+  scene.add(spotlight);
+
+  var spotlight2 = new THREE.SpotLight(0xffffff, 1);
+  spotlight2.position.z = 25;
+  spotlight2.position.y = 425;
+  spotlight2.position.x = 20;
+  mesh.add(spotlight2);
+
+  var ambientLight = new THREE.AmbientLight(0x111111);
+  scene.add(ambientLight);
+
+
+  //effects
+  var renderModel = new NativeRenderPass(scene, camera);
+  composer = new NativeComposer(renderer);
+  composer.addPass(renderModel);
+
+  var effectFilm = new NativeFilmPass(.35, .025, 648, true);
+  //var effectFilm = new NativeFilmPass( 1, 0.025, 2048, true );
+  //effectFilm.renderToScreen = true;
+  composer.addPass(effectFilm);
+
+  var rgbSplit = new NativeShaderPass(NativeRGBShiftShader);
+  rgbSplit.uniforms["amount"].value = 0.003;
+  rgbSplit.renderToScreen = true;
+  composer.addPass(rgbSplit);
+
+
+
+  //Tween
+  setInterval(animeIn, 7000);
+  function animeIn() {
+    setTimeout(animeOne, 700);
+  };
+  function animeOne() {
+    rgbSplit.uniforms["amount"].value = 0.01;
+    setTimeout(animeTwo, 100);
+  }
+  function animeTwo() {
+    rgbSplit.uniforms["amount"].value = 0.003;
+    setTimeout(animeThree, 100);
+  }
+  function animeThree() {
+    rgbSplit.uniforms["amount"].value = 0.05;
+    setTimeout(animeOut, 100);
+  }
+
+  function animeOut() {
+    rgbSplit.uniforms["amount"].value = 0.003;
+  };
+
+
+
+
+
+  //resize & mouseEvent
+  document.addEventListener("mousemove", onDocumentMouseMove, false);
+  window.addEventListener("resize", onWindowResize, false);
+}
+
+function onWindowResize() {
+  windowHalfX=innerWidth/2;windowHalfY=innerHeight/2;camera.position.z=2000*Math.max(1,.8/(innerWidth/innerHeight));
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);composer.setSize();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  render();
+}
+function onDocumentMouseMove(event) {
+  mouseX = event.clientX - windowHalfX;
+  mouseY = event.clientY - windowHalfY;globalThis.__handLastPointer={x:event.clientX,y:event.clientY,frame:composer.frame,camera:{x:camera.position.x,y:camera.position.y},rotationY:mesh.rotation.y};
+}
+
+function render() {
+  camera.position.x -= (mouseX + camera.position.x) * 0.05;
+  camera.position.y -= (-mouseY + camera.position.y) * 0.05;
+
+
+
+
+  //animation object
+  mesh.rotation.y += 0.0030;
+  //end animation
+
+  renderer.clear();
+  camera.lookAt(scene.position);
+  //renderer.render( scene, camera )
+  composer.render(0.02);
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36eapf5j3f888td5daha3e9/344368296e2c3a6ea779/"><!-- Source and license: /runtime/bulk-01m36eapf5j3f888td5daha3e9/344368296e2c3a6ea779/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Carousel w/ GSAP Draggable</title>
+
+    <link rel="canonical" href="https://codepen.io/creativeocean/pen/PoWGpWj">
+  
+  
+
+  
+  
+<style>
+html, body, #dragger, #ring, .img, .vignette {
+  width:100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  user-select:none;
+}
+
+html, body {
+  overflow:hidden;
+  background:#000;
+}
+
+div {
+  position: absolute;
+}
+
+.container {
+  perspective: 2000px;
+  width: 300px;
+  height: 300px;  
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
+
+.vignette {
+  width:1400px;
+  left:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(to left, rgba(0,0,0,1) 12%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 60%, rgba(0,0,0,1) 88%);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;font-family:system-ui,sans-serif}.ring-scene{position:fixed;inset:0;overflow:clip;contain:paint}.ring-instruction{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;color:#d4ddd8;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}.container:focus-visible{outline:2px solid #e8d8a6;outline-offset:8px}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no"><div class="ring-scene">
+  <div class="container" tabindex="0" role="group" aria-label="3D 사진 링, 드래그 또는 좌우 방향키로 회전">
+  <div id="ring">
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+    <div class="img"></div>
+  </div>
+</div>
+<div class="vignette"></div>
+
+<div id="dragger"></div><p class="ring-instruction">드래그해 사진을 돌려보세요 · 키보드 ← → / Home</p>
+  <script src="/runtime/bulk-01m36eapf5j3f888td5daha3e9/344368296e2c3a6ea779/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m36eapf5j3f888td5daha3e9/344368296e2c3a6ea779/__gsap_vendor__/Draggable.min.js"></script>
+
+
+    <script id="rendered-js">
+const ring=document.getElementById("ring"),dragger=document.getElementById("dragger");const ownRingPhotos=["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMzNjVjNzYiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNlNGMzOTIiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMjAgMzAwVjE3NUw1MCAxNDBMODAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDE8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM4MDVkODUiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNlZGI1YTAiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNNjAgMzAwVjE3NUw5MCAxNDBMMTIwIDE3NVYzMDAiIGZpbGw9IiMyNjM4NDciLz48dGV4dCB4PSI2NDAiIHk9IjI4MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNmZmYiPjAyPC90ZXh0Pjwvc3ZnPg==","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1ODdiNjQiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNjYmQ1YWIiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMTAwIDMwMFYxNzVMMTMwIDE0MEwxNjAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDM8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM4ZDZjNGMiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNmNGQzOTYiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMTQwIDMwMFYxNzVMMTcwIDE0MEwyMDAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDQ8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM0MzdkODMiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNkMWRjYmYiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMTgwIDMwMFYxNzVMMjEwIDE0MEwyNDAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDU8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMzNjVjNzYiLz48Y2lyY2xlIGN4PSIzNTAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNlNGMzOTIiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMjIwIDMwMFYxNzVMMjUwIDE0MEwyODAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDY8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM4MDVkODUiLz48Y2lyY2xlIGN4PSI0MDAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNlZGI1YTAiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMjYwIDMwMFYxNzVMMjkwIDE0MEwzMjAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDc8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1ODdiNjQiLz48Y2lyY2xlIGN4PSI0NTAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNjYmQ1YWIiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMzAwIDMwMFYxNzVMMzMwIDE0MEwzNjAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDg8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM4ZDZjNGMiLz48Y2lyY2xlIGN4PSI1MDAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNmNGQzOTYiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMzQwIDMwMFYxNzVMMzcwIDE0MEw0MDAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MDk8L3RleHQ+PC9zdmc+","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM0MzdkODMiLz48Y2lyY2xlIGN4PSI1NTAiIGN5PSI5MCIgcj0iNTUiIGZpbGw9IiNkMWRjYmYiLz48cGF0aCBkPSJNMCAyMzBMMTYwIDc1TDM2MCAyNjVMNTEwIDExNUw3MDAgMjU1VjMwMEgwWiIgZmlsbD0iI2RiZTVkYyIgb3BhY2l0eT0iLjY1Ii8+PHBhdGggZD0iTTAgMjc1TDI5MCAxNDVMNDgwIDI3NUw3MDAgMTg1VjMwMEgwWiIgZmlsbD0iIzFjMzU0OCIgb3BhY2l0eT0iLjciLz48cGF0aCBkPSJNMzgwIDMwMFYxNzVMNDEwIDE0MEw0NDAgMTc1VjMwMCIgZmlsbD0iIzI2Mzg0NyIvPjx0ZXh0IHg9IjY0MCIgeT0iMjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiI+MTA8L3RleHQ+PC9zdmc+"];function sourcePointerX(e){return e.touches?.[0]?.clientX??e.clientX}gsap.registerPlugin(Draggable);document.querySelector(".container").addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Home"){e.preventDefault();gsap.to(ring,{rotationY:e.key==="Home"?180:e.key==="ArrowRight"?"-=36":"+=36",onUpdate:()=>gsap.set(".img",{backgroundPosition:i=>getBgPos(i)})})}});
+let xPos = 0;
+
+gsap.timeline().
+set(dragger, { opacity: 0 }) //make the drag layer invisible
+.set(ring, { rotationY: 180 }) //set initial rotationY so the parallax jump happens off screen
+.set('.img', { // apply transform rotations to each image
+  rotateY: i => i * -36,
+  transformOrigin: '50% 50% 500px',
+  z: -500,
+  backgroundImage: i => 'url('+ownRingPhotos[i]+')',
+  backgroundPosition: i => getBgPos(i),
+  backfaceVisibility: 'hidden' }).
+
+from('.img', {
+  duration: 1.5,
+  y: 200,
+  opacity: 0,
+  stagger: 0.1,
+  ease: 'expo' });
+
+
+Draggable.create(dragger, {
+
+  onDragStart: e => {
+    xPos = Math.round(sourcePointerX(e));
+  },
+
+  onDrag: e => {
+
+    gsap.to(ring, {
+      rotationY: '-=' + (Math.round(sourcePointerX(e)) - xPos) % 360,
+      onUpdate: () => {gsap.set('.img', { backgroundPosition: i => getBgPos(i) });} });
+
+
+    xPos = Math.round(sourcePointerX(e));
+  },
+
+  onDragEnd: () => {
+    // gsap.to(ring, { rotationY: Math.round(gsap.getProperty(ring,'rotationY')/36)*36 }) // move to nearest photo...at the expense of the inertia effect
+    gsap.set(dragger, { x: 0, y: 0 }); // reset drag layer
+  } });
+
+
+
+
+function getBgPos(i) {//returns the background-position string to create parallax movement in each image
+  return -gsap.utils.wrap(0, 360, gsap.getProperty(ring, 'rotationY') - 180 - i * 36) / 360 * 400 + 'px 0px';
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</div><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

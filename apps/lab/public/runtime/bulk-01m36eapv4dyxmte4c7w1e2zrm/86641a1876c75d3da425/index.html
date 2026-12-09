@@ -1,0 +1,1284 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36eapv4dyxmte4c7w1e2zrm/86641a1876c75d3da425/"><!-- Source and license: /runtime/bulk-01m36eapv4dyxmte4c7w1e2zrm/86641a1876c75d3da425/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Velo Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/StephenScaff/pen/VbxLmE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+
+  
+<style>
+@charset "UTF-8";
+.velo-slider__hint > span, .btn-draw {
+  font-family: "Montserrat", Helvetica, sans-serif;
+  font-size: 0.8em;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+/** 
+ * Default to Border Box
+ */
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  font-family: "Montserrat", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.6;
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: "Montserrat", Georgia, serif;
+  line-height: 1.6;
+}
+
+body {
+  font-size: 100%;
+}
+@media (min-width: 32em) {
+  body {
+    font-size: 102%;
+  }
+}
+@media (min-width: 54em) {
+  body {
+    font-size: 103%;
+  }
+}
+@media (min-width: 65em) {
+  body {
+    font-size: 107%;
+  }
+}
+@media (min-width: 75em) {
+  body {
+    font-size: 110%;
+  }
+}
+@media (min-width: 91em) {
+  body {
+    font-size: 120%;
+  }
+}
+@media (min-width: 115em) {
+  body {
+    font-size: 130%;
+  }
+}
+@media (min-width: 130em) {
+  body {
+    font-size: 140%;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Montserrat", Helvetica, sans-serif;
+  font-weight: 700;
+}
+
+/**
+ * Links
+ */
+a {
+  text-decoration: none;
+  background-color: transparent;
+  outline: 0;
+}
+
+.btn-draw {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  transition: all 0.4s ease-in-out;
+}
+
+.btn-draw {
+  color: #00ffc8;
+  margin-left: 2.3em;
+}
+.btn-draw:after {
+  content: "";
+  top: 0;
+  right: 0;
+  height: 1px;
+  width: 100%;
+  background-color: #00ffc8;
+}
+.btn-draw:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -2.4em;
+  height: 1px;
+  width: 3em;
+  background-color: #00ffc8;
+  transition: all 0.25s ease;
+}
+.btn-draw .btn-draw__text {
+  position: relative;
+  display: block;
+  padding: 0.7555em 2.29em;
+  line-height: 1.5;
+  transition: transform 0.5s ease;
+}
+.btn-draw .btn-draw__text:before, .btn-draw .btn-draw__text:after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: 0;
+  background-color: #00ffc8;
+}
+.btn-draw .btn-draw__text:before {
+  top: 0;
+  left: 0;
+  transition: width 0.15s 0.45s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.btn-draw .btn-draw__text:after {
+  bottom: 0;
+  right: 0;
+  transition: width 0.15s 0.15s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.btn-draw .btn-draw__text > span:before, .btn-draw .btn-draw__text > span:after {
+  content: "";
+  position: absolute;
+  height: 0;
+  width: 1px;
+  background-color: #00ffc8;
+  transition: all 0.2s cubic-bezier(0.2, 0.3, 0.25, 0.9);
+}
+.btn-draw .btn-draw__text > span:before {
+  left: 0;
+  bottom: 0;
+  transition: height 0.15s 0 cubic-bezier(0.77, 0, 0.175, 1);
+}
+.btn-draw .btn-draw__text > span:after {
+  right: 0;
+  top: 0;
+  transition: height 0.15s 0.3s cubic-bezier(0.77, 0, 0.175, 1);
+}
+@media (hover) {
+  .btn-draw:hover, a:hover .btn-draw {
+    cursor: pointer;
+    color: #00ffc8;
+  }
+  .btn-draw:hover:before, a:hover .btn-draw:before {
+    width: 0;
+    transition: all 0.4s ease;
+  }
+  .btn-draw:hover .btn-draw__text, a:hover .btn-draw .btn-draw__text {
+    transform: translateX(-2.2em);
+    transition: transform 0.5s ease, width 1s ease;
+  }
+  .btn-draw:hover .btn-draw__text:before, a:hover .btn-draw .btn-draw__text:before {
+    width: 100%;
+    max-width: 100%;
+    transition: width 0.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .btn-draw:hover .btn-draw__text:after, a:hover .btn-draw .btn-draw__text:after {
+    width: 100%;
+    transition: width 0.15s 0.3s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .btn-draw:hover .btn-draw__text > span:before, a:hover .btn-draw .btn-draw__text > span:before {
+    left: 0;
+    height: 100%;
+    transition: height 0.15s 0.45s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .btn-draw:hover .btn-draw__text > span:after, a:hover .btn-draw .btn-draw__text > span:after {
+    right: 0;
+    height: 100%;
+    transition: height 0.15s 0.15s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+}
+
+.btn-draw.btn--white {
+  color: #fff;
+}
+.btn-draw.btn--white:before, .btn-draw.btn--white:after,
+.btn-draw.btn--white .btn-draw__text:before,
+.btn-draw.btn--white .btn-draw__text:after,
+.btn-draw.btn--white .btn-draw__text > span:before,
+.btn-draw.btn--white .btn-draw__text > span:after {
+  background-color: #fff;
+}
+.btn-draw.btn--white:hover, a:hover .btn-draw.btn--white {
+  color: #fff;
+}
+
+.velo-slides {
+  z-index: 8;
+  position: relative;
+  height: 100vh;
+  background-color: #111;
+}
+.velo-slides[data-velo-slider=on] {
+  overflow: hidden;
+}
+
+.velo-slide {
+  height: 100vh;
+  z-index: 4;
+}
+@media (min-width: 54em) and (max-width: 65em) {
+  .velo-slide {
+    font-size: 80%;
+  }
+}
+@media (min-width: 54em) and (min-height: 0) and (max-height: 45em) {
+  .velo-slide {
+    font-size: 70%;
+  }
+}
+[data-velo-slider=on] .velo-slide {
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.velo-slide.is-active {
+  z-index: 8;
+}
+.velo-slide__bg {
+  z-index: 7;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  color: #111;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  background-color: #111;
+  overflow: hidden;
+}
+.velo-slide__bg:after {
+  z-index: 0;
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0.4;
+  background: #111;
+}
+.velo-slide__figure {
+  z-index: 0;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform: scale(1);
+  transition: transform 0.5s ease;
+}
+.is-hovering .velo-slide__figure {
+  transform: scale(1.1);
+  transition: transform 0.5s ease;
+}
+.velo-slide__vid-wrap {
+  z-index: 5;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: scale(1);
+  transition: transform 0.5s ease;
+}
+.velo-slide__vid-wrap:after {
+  z-index: 0;
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0.4;
+  background: #111;
+}
+.is-hovering .velo-slide__vid-wrap {
+  transform: scale(1.1);
+  transition: transform 0.5s ease;
+}
+.velo-slide__vid {
+  z-index: -1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+.velo-slide__header {
+  z-index: 9;
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  overflow-y: hidden;
+  padding: 6%;
+}
+.velo-slide__pretitle {
+  color: #fff;
+  max-width: 22em;
+}
+@media (min-width: 54em) {
+  .velo-slide__pretitle {
+    margin-left: 7%;
+  }
+}
+.velo-slide__title {
+  margin-bottom: 0.1em;
+  line-height: 1.1;
+  color: #fff;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  font-size: 2em;
+}
+@media (min-width: 54em) {
+  .velo-slide__title {
+    font-size: 3.5em;
+  }
+}
+@media (min-width: 65em) {
+  .velo-slide__title {
+    font-size: 4.5em;
+  }
+}
+@media (min-width: 91em) {
+  .velo-slide__title {
+    font-size: 5em;
+  }
+}
+.velo-slide__text {
+  color: #fff;
+  max-width: 35em;
+  display: block;
+  margin: 1em 0 1.5em 1%;
+  line-height: 1.8;
+  font-weight: 300;
+  font-size: 0.9em;
+}
+@media (min-width: 54em) {
+  .velo-slide__text {
+    font-size: 1.1em;
+  }
+}
+.velo-slide__btn {
+  opacity: 0;
+}
+@media (min-width: 54em) {
+  .velo-slide__btn {
+    margin-left: 1vw;
+  }
+}
+.is-active .velo-slide__btn {
+  opacity: 1;
+}
+.velo-slide__btn > a > span {
+  opacity: 0;
+  overflow-y: hidden;
+  transform: translate3d(0, 100%, 0);
+}
+.is-active .velo-slide__btn > a > span {
+  opacity: 1;
+  z-index: 9999;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.4s ease, opacity 0.8s ease;
+}
+
+.velo-slides[data-velo-theme=light] {
+  background: #212121;
+  border: 1em solid #c5cac5;
+}
+.velo-slides[data-velo-theme=light] .velo-slide {
+  margin-top: -1em;
+}
+.velo-slides[data-velo-theme=light] .velo-slide__bg {
+  color: #c5cac5;
+}
+
+[data-velo-theme=dark] {
+  background: #111;
+}
+[data-velo-theme=dark] .velo-slides__bg {
+  background-color: #111;
+  filter: grayscale(100%);
+}
+
+.oh {
+  display: block;
+  overflow-y: hidden;
+  padding: 0.02em 0;
+}
+
+.oh span {
+  display: inline-block;
+  transform: translate3d(0, 140%, 0);
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.8s ease;
+}
+
+.is-active .oh span {
+  transform: translate3d(0, 0%, 0);
+  opacity: 1;
+  transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.1s ease;
+}
+
+.is-active .oh:nth-of-type(2n) span {
+  transition-delay: 0.2s;
+}
+
+.velo-slider__hint {
+  z-index: 99;
+  position: fixed;
+  top: 0;
+  left: 0.5em;
+  display: none;
+  height: 100vh;
+  width: 4em;
+  font-size: 0.9em;
+  color: #fff;
+}
+@media (min-width: 54em) {
+  .velo-slider__hint {
+    display: block;
+  }
+}
+.velo-slider__hint > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  overflow: hidden;
+}
+.velo-slider__hint > span > span {
+  display: inline-block;
+  transform: translateY(-110%);
+}
+.is-active .velo-slider__hint > span > span {
+  opacity: 1;
+  top: 50%;
+  transition: 1s cubic-bezier(0.19, 1, 0.22, 1);
+  transform: translateY(0%);
+  transition: 0.4 ease;
+}
+
+.velo-slides-nav {
+  /* lateral navigation */
+  position: fixed;
+  z-index: 91;
+  right: 2em;
+  bottom: 3em;
+}
+@media (min-width: 54em) {
+  .velo-slides-nav {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+}
+.velo-slides-nav__list {
+  list-style: none;
+}
+.velo-slides-nav li:first-child {
+  margin-bottom: 0.25em;
+}
+.velo-slides-nav a {
+  display: block;
+  color: rgba(255, 255, 255, 0.9);
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+.velo-slides-nav a:hover {
+  color: white;
+  text-shadow: 0px 0px 6px rgba(255, 255, 255, 0.6);
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+.velo-slides-nav a.inactive {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s 0s, visibility 0s 0.2s;
+}
+.velo-slides-nav i {
+  font-size: 2.2em;
+}
+@media (min-width: 54em) {
+  .velo-slides-nav i {
+    font-size: 1.5em;
+  }
+}
+
+
+[class^=icon-], [class*=" icon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: "ssicons" !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-down-chev:before {
+  content: "";
+}
+
+.icon-right-chev:before {
+  content: "";
+}
+
+.icon-up-chev:before {
+  content: "";
+}
+
+.icon-left-chev:before {
+  content: "";
+}
+
+.icon-up-arrow:before {
+  content: "";
+}
+
+.icon-down-arrow:before {
+  content: "";
+}
+
+.icon-left-arrow:before {
+  content: "";
+}
+
+.icon-right-arrow:before {
+  content: "";
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}*{font-family:system-ui,sans-serif}figure{margin:0}.velo-slide__header{font-family:system-ui,sans-serif;padding-right:max(6%,90px)}.velo-slide__title{overflow-wrap:normal}.velo-slides-nav a{width:44px;height:44px;display:flex;align-items:center;justify-content:center}.velo-slides-nav i{font-family:system-ui,sans-serif!important;font-style:normal}.icon-up-arrow:before{content:"↑";font-family:system-ui,sans-serif!important}.icon-down-arrow:before{content:"↓";font-family:system-ui,sans-serif!important}.velo-slides-nav a:focus-visible,.velo-slide__btn a:focus-visible{outline:3px solid #e9d2a5;outline-offset:3px}.velo-slide__vid-wrap .own-velo-canvas{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;transform:none;z-index:0}.velo-sample-note{position:absolute;bottom:16px;left:24px;max-width:calc(100% - 100px);font:12px/1.5 system-ui,sans-serif;color:#e3ede8;z-index:10;pointer-events:none}@media(max-width:700px){.velo-slide__header{padding:24px 24px 100px}.velo-slide__title{font-size:clamp(26px,7vw,36px)}.velo-slide__text{font-size:14px}.velo-slides-nav{right:20px;bottom:20px}.velo-slide__btn a{margin-left:0}.velo-sample-note{left:24px;bottom:22px}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <main role="main">
+
+  <!-- Slider -->
+  <section class="velo-slides" data-velo-slider="on" data-velo-theme="light">
+
+    <!-- Slide -->
+    <section class="velo-slide">
+      
+      <!-- Pretitle Hint -->
+      <span class="velo-slider__hint"><span><span>Check Them Bldgs</span></span></span> 
+      <!-- Slide BG -->
+      <div class="velo-slide__bg">      
+        <!-- Img -->
+        <figure class="velo-slide__figure" style="background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgzNTUgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCg0NSA1NSUgNDglKSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiBmaWxsPSJ1cmwoI3NreSkiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSI5MCIgcj0iNTgiIGZpbGw9IiNmZmYwYmQiLz48cGF0aCBkPSJtMCAzMDAgMTcwLTIxMCAxNzAgMTkwIDEzMC0xMzAgMTMwIDE3MHY4MEgweiIgZmlsbD0iaHNsKDM1NSAzMiUgMzglKSIvPjxwYXRoIGQ9Im0wIDM1MCAyMjAtMTEwIDIyMCA5NSAxNjAtMTAwdjE2NUgweiIgZmlsbD0iaHNsKDM1NSA0MCUgMjIlKSIvPjwvc3ZnPg==)"></figure>
+      </div>
+    
+      <!-- Header -->
+      <header class="velo-slide__header">
+        <h3 class="velo-slide__title"><span class="oh"><span>The Name Is</span></span><span class="oh"><span>Stephen Scaff</span></span></h3>
+        <p class="velo-slide__text"><span class="oh"><span>I'm a Creative Developer currently building fine internet goods at the Seattle Branding + Interactive firm, Urban Influence.</span></span></p>
+        <span class="velo-slide__btn"><a class="btn-draw btn--white" href="#"><span class="btn-draw__text"><span>View Work</span></span></a></span>
+      </header>
+    </section>
+
+    <!-- Slide -->
+    <section class="velo-slide">
+      <!-- Pretitle Hint -->
+      <span class="velo-slider__hint"><span><span>What's up Playas</span></span></span> 
+      <!-- Slide BG -->
+      <div class="velo-slide__bg">
+        <!-- Img -->
+        <figure class="velo-slide__figure" style="background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLsp4HsoJEg7KCc7J6R7ZWcIOyDmO2UjCDsnbTrr7jsp4AiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9ImhzbCgzMTkgNjUlIDgwJSkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9ImhzbCg5IDU1JSA0OCUpIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjc2t5KSIvPjxjaXJjbGUgY3g9IjQ0MCIgY3k9IjkwIiByPSI1OCIgZmlsbD0iI2ZmZjBiZCIvPjxwYXRoIGQ9Im0wIDMwMCAxNzAtMjEwIDE3MCAxOTAgMTMwLTEzMCAxMzAgMTcwdjgwSDB6IiBmaWxsPSJoc2woMzE5IDMyJSAzOCUpIi8+PHBhdGggZD0ibTAgMzUwIDIyMC0xMTAgMjIwIDk1IDE2MC0xMDB2MTY1SDB6IiBmaWxsPSJoc2woMzE5IDQwJSAyMiUpIi8+PC9zdmc+)"></figure>
+      </div>
+    
+      <!-- Header -->
+      <header class="velo-slide__header">
+        <h3 class="velo-slide__title"><span class="oh"><span>Another Day</span></span><span class="oh"><span>Another Slide</span></span></h3>
+        <p class="velo-slide__text"><span class="oh"><span>This slider component thing uses Velocity for enhance animation performance. Nav slides via scroll, click or arrow keys.</span></span></p>
+        <span class="velo-slide__btn"><a class="btn-draw btn--white" href="#/"><span class="btn-draw__text"><span>View Project</span></span></a></span>
+      </header>
+    </section>
+    
+    <!-- Slide - with Video -->
+    <section class="velo-slide">
+      <!-- Pretitle Hint -->
+      <span class="velo-slider__hint"><span><span>Urban Influence</span></span></span> 
+      <!-- Slide BG -->
+      <div class="velo-slide__bg">
+        <!-- Img -->
+        <figure class="velo-slide__figure" style="background-image: url()"></figure>
+        <div class="velo-slide__vid-wrap">
+          <canvas class="velo-slide__vid own-velo-canvas" data-own-velo-scene></canvas><span class="velo-sample-note">자체 Canvas 샘플 · 원본 영상 아님 · 음원 없음</span>
+        </div>
+      </div>
+      <!-- Header -->
+      <header class="velo-slide__header">
+        <h3 class="velo-slide__title"><span class="oh"><span>Pigeon Wisdom</span></span><span class="oh"><span>Agency Site</span></span></h3>
+        <p class="velo-slide__text"><span class="oh"><span>Live from the Coop, SOTD rocking, folio and storytelling joint for the Pigeon Wizzy squad. Coo Coo.</span></span></p>
+        <span class="velo-slide__btn"><a class="btn-draw btn--white" href="#" title="실제 프로젝트 연결 없는 UI 샘플"><span class="btn-draw__text"><span>View Project</span></span></a></span>
+      </header>
+    </section>
+    
+    <!-- Slides Nav -->
+    <nav class="velo-slides-nav">
+      <ul class="velo-slides-nav__list">
+        <li>
+          <a class="js-velo-slides-prev velo-slides-nav__prev inactive" href="#0"><i class="icon-up-arrow"></i></a>
+        </li>
+        <li>
+          <a class="js-velo-slides-next velo-slides-nav__next" href="#"><i class="icon-down-arrow"></i></a>
+        </li>
+      </ul>
+    </nav>
+  </section>
+</main>
+  <script src="/runtime/bulk-01m36eapv4dyxmte4c7w1e2zrm/86641a1876c75d3da425/__offline_controls_v4__/jquery-3.1.1/jquery.min.js"></script>
+<script src="/runtime/bulk-01m36eapv4dyxmte4c7w1e2zrm/86641a1876c75d3da425/__offline_controls_v4__/controls-velocity-1.3.0/velocity.js"></script>
+<script src="/runtime/bulk-01m36eapv4dyxmte4c7w1e2zrm/86641a1876c75d3da425/__offline_controls_v4__/controls-velocity-1.3.0/velocity.ui.js"></script>
+    <script id="rendered-js">
+/**
+ * Velocity Effects
+ */
+
+var scaleDownAmnt = 0.7;
+var boxShadowAmnt = '40px';
+
+
+//scale down
+$.Velocity.RegisterEffect("scaleDown", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    opacity: '0',
+    scale: '0.7' },
+
+  1]] });
+
+
+
+//gallery
+$.Velocity.RegisterEffect("scaleDown.moveUp", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    translateY: '0%',
+    scale: scaleDownAmnt },
+
+  0.20],
+  [{
+    translateY: '-100%' },
+  0.60],
+  [{
+    translateY: '-100%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.20]] });
+
+
+$.Velocity.RegisterEffect("scaleDown.moveUp.scroll", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    translateY: '-100%',
+    scale: scaleDownAmnt },
+
+  0.60],
+  [{
+    translateY: '-100%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.40]] });
+
+
+$.Velocity.RegisterEffect("scaleUp.moveUp", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    translateY: '90%',
+    scale: scaleDownAmnt
+    // boxShadowBlur: boxShadowAmnt     
+  }, 0.20],
+  [{
+    translateY: '0%' },
+  0.60],
+  [{
+    translateY: '0%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.20]] });
+
+
+$.Velocity.RegisterEffect("scaleUp.moveUp.scroll", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    translateY: '0%',
+    scale: scaleDownAmnt
+    // boxShadowBlur: boxShadowAmnt
+  }, 0.60],
+  [{
+    translateY: '0%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.40]] });
+
+
+$.Velocity.RegisterEffect("scaleDown.moveDown", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    translateY: '0%',
+    scale: scaleDownAmnt
+    // boxShadowBlur: boxShadowAmnt
+  }, 0.20],
+  [{
+    translateY: '100%' },
+  0.60],
+  [{
+    translateY: '100%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.20]] });
+
+
+$.Velocity.RegisterEffect("scaleDown.moveDown.scroll", {
+  defaultDuration: 1,
+  calls: [
+  [{},
+
+  0.60],
+  [{
+    translateY: '100%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.40]] });
+
+
+$.Velocity.RegisterEffect("scaleUp.moveDown", {
+  defaultDuration: 1,
+  calls: [
+  [{
+    translateY: '-90%',
+    scale: scaleDownAmnt
+    // boxShadowBlur: boxShadowAmnt
+  }, 0.20],
+  [{
+    translateY: '0%' },
+  0.60],
+  [{
+    translateY: '0%',
+    scale: '1'
+    // boxShadowBlur: '0'
+  }, 0.20]] });
+
+
+
+
+/**
+ * Velo Slider
+ * A Custom Slider using Velocity and Velocity UI effects
+ */
+
+var VeloSlider = function () {
+
+  /**
+   * Global Settings 
+   */
+  var settings = {
+    veloInit: $('.velo-slides').data('velo-slider'),
+    veloSlide: $('.velo-slide'),
+    veloSlideBg: '.velo-slide__bg',
+    navPrev: $('.velo-slides-nav').find('a.js-velo-slides-prev'),
+    navNext: $('.velo-slides-nav').find('a.js-velo-slides-next'),
+    veloBtn: $('.velo-slide__btn'),
+    delta: 0,
+    scrollThreshold: 7,
+    currentSlide: 1,
+    animating: false,
+    animationDuration: 2000 };
+
+
+
+  // Flags
+  var delta = 0,
+  animating = false;
+
+  return {
+
+    /**
+     * Init 
+     */
+    init: function () {
+      this.bind();
+    },
+
+    /**
+     * Bind our click, scroll, key events
+     */
+    bind: function () {
+
+      //  Add active to first slide to set it off
+      settings.veloSlide.first().addClass('is-active');
+
+      //  Init with a data attribute, 
+      //  Binding the animation to scroll, arrows, keys
+      if (settings.veloInit == 'on') {
+        VeloSlider.initScrollJack();
+        window.addEventListener('wheel',function(event){event.preventDefault();VeloSlider.scrollJacking({originalEvent:event})},{passive:false});
+      }
+
+      // Arrow / Click Nav
+      settings.navPrev.on('click', VeloSlider.prevSlide);
+      settings.navNext.on('click', VeloSlider.nextSlide);
+
+      // Key Nav
+      $(document).on('keydown', function (e) {
+        var keyNext = e.which == 39 || e.which == 40,
+        keyPrev = e.which == 37 || e.which == 38;
+
+        if (keyNext && !settings.navNext.hasClass('inactive')) {
+          e.preventDefault();
+          VeloSlider.nextSlide();
+
+        } else if (keyPrev && !settings.navPrev.hasClass('inactive')) {
+          e.preventDefault();
+          VeloSlider.prevSlide();
+        }
+      });
+
+      //set navigation arrows visibility
+      VeloSlider.checkNavigation();
+
+      // Call Button Hover animation
+      VeloSlider.hoverAnimation();
+
+    },
+
+    /**
+     * Hover Animation
+     * Adds 'is-hovering' class to the current slide
+     * when hovering over the button.
+     */
+    hoverAnimation: function () {
+      settings.veloBtn.hover(function () {
+        $(this).closest(settings.veloSlide).toggleClass('is-hovering');
+      });
+    },
+
+    /** 
+     * Set Animation
+     * Defines the animation sequence, calling our registered velocity effects
+     * @see js/components/_velocity-effects.js
+     */
+    setAnimation: function (midStep, direction) {
+
+      // Vars for our velocity effects
+      var animationVisible = 'translateNone',
+      animationTop = 'translateUp',
+      animationBottom = 'translateDown',
+      easing = 'ease',
+      animDuration = settings.animationDuration;
+
+      // Middle Step
+      if (midStep) {
+        animationVisible = 'scaleUp.moveUp.scroll';
+        animationTop = 'scaleDown.moveUp.scroll';
+        animationBottom = 'scaleDown.moveDown.scroll';
+
+      } else {
+        animationVisible = direction == 'next' ? 'scaleUp.moveUp' : 'scaleUp.moveDown';
+        animationTop = 'scaleDown.moveUp';
+        animationBottom = 'scaleDown.moveDown';
+      }
+
+      return [animationVisible, animationTop, animationBottom, animDuration, easing];
+    },
+
+    /** 
+     * Init Scroll Jaclk
+     */
+    initScrollJack: function () {
+
+      var visibleSlide = settings.veloSlide.filter('.is-active'),
+      topSection = visibleSlide.prevAll(settings.veloSlide),
+      bottomSection = visibleSlide.nextAll(settings.veloSlide),
+      animationParams = VeloSlider.setAnimation(false),
+      animationVisible = animationParams[0],
+      animationTop = animationParams[1],
+      animationBottom = animationParams[2];
+      console.log(animationParams);
+      console.log(animationParams[4]);
+
+      visibleSlide.children('div').velocity(animationVisible, 1, function () {
+        visibleSlide.css('opacity', 1);
+        topSection.css('opacity', 1);
+        bottomSection.css('opacity', 1);
+      });
+
+      topSection.children('div').velocity(animationTop, 0);
+      bottomSection.children('div').velocity(animationBottom, 0);
+    },
+
+    /**
+     * Scroll Jack
+     * On Mouse Scroll
+     */
+    scrollJacking: function (e) {
+      if (e.originalEvent.deltaY < 0 || e.originalEvent.detail < 0 || e.originalEvent.wheelDelta > 0) {
+        delta--;
+        Math.abs(delta) >= settings.scrollThreshold && VeloSlider.prevSlide();
+      } else {
+        delta++;
+        delta >= settings.scrollThreshold && VeloSlider.nextSlide();
+      }
+      return false;
+    },
+
+    /**
+     * Previous Slide
+     */
+    prevSlide: function (e) {
+      //go to previous section
+      typeof e !== 'undefined' && e.preventDefault();
+
+      var visibleSlide = settings.veloSlide.filter('.is-active'),
+      animationParams = VeloSlider.setAnimation(midStep, 'prev'),
+      midStep = false;
+
+      visibleSlide = midStep ? visibleSlide.next(settings.veloSlide) : visibleSlide;
+
+      console.log(midStep);
+
+      if (!animating && !visibleSlide.is(":first-child")) {
+        animating = true;
+
+        visibleSlide.
+        removeClass('is-active').
+        children(settings.veloSlideBg).
+        velocity(animationParams[2], animationParams[3], animationParams[4]).
+        end().
+        prev(settings.veloSlide).
+        addClass('is-active').
+        children(settings.veloSlideBg).
+        velocity(animationParams[0], animationParams[3], animationParams[4], function () {
+          animating = false;
+        });
+        currentSlide = settings.currentSlide - 1;
+      }
+      VeloSlider.resetScroll();
+    },
+
+
+    /** 
+     * Next Slide
+     */
+    nextSlide: function (e) {
+
+      //go to next section
+      typeof e !== 'undefined' && e.preventDefault();
+
+      var visibleSlide = settings.veloSlide.filter('.is-active'),
+      animationParams = VeloSlider.setAnimation(midStep, 'next'),
+      midStep = false;
+
+      if (!animating && !visibleSlide.is(":last-of-type")) {
+        animating = true;
+
+        visibleSlide.removeClass('is-active').
+        children(settings.veloSlideBg).
+        velocity(animationParams[1], animationParams[3]).
+        end().
+        next(settings.veloSlide).
+        addClass('is-active').
+        children(settings.veloSlideBg).
+        velocity(animationParams[0], animationParams[3], function () {
+          animating = false;
+        });
+        currentSlide = settings.currentSlide + 1;
+      }
+      VeloSlider.resetScroll();
+    },
+
+    /**
+     * Reset SCroll
+     */
+    resetScroll: function () {
+      delta = 0;
+      VeloSlider.checkNavigation();
+    },
+
+    /**
+     * Check Nav
+     * Adds / hides nav based on first/last slide
+     * @todo - loop slides, without cloning if possible
+     */
+    checkNavigation: function () {
+      //update navigation arrows visibility
+      settings.veloSlide.filter('.is-active').is(':first-of-type') ? settings.navPrev.addClass('inactive') : settings.navPrev.removeClass('inactive');
+      settings.veloSlide.filter('.is-active').is(':last-of-type') ? settings.navNext.addClass('inactive') : settings.navNext.removeClass('inactive');[settings.navPrev,settings.navNext].forEach(a=>a.attr({'aria-disabled':String(a.hasClass('inactive')),tabindex:a.hasClass('inactive')?-1:0}));
+
+    } };
+
+}();
+
+// INIT
+VeloSlider.init();
+const ownVeloCanvas=document.querySelector("[data-own-velo-scene]"),ownVeloScene=(function mountCodeSampleSceneV97(canvas, options = {}) {
+  if (!(canvas instanceof document.defaultView.HTMLCanvasElement))
+    throw new Error('CODE_SAMPLE_CANVAS_REQUIRED')
+  const ctx = canvas.getContext('2d')
+  let playing = false,
+    destroyed = false,
+    elapsed = 0,
+    lastStamp = 0,
+    animation = 0,
+    frames = 0
+  const controls = options.controls === false ? null : document.createElement('div')
+  const toggle = controls ? document.createElement('button') : null
+  const caption = controls ? document.createElement('span') : null
+  canvas.setAttribute('role', 'img')
+  canvas.setAttribute('aria-label', options.label || '코드로 그린 샘플 장면')
+  canvas.classList.add('code-sample-canvas-v97')
+  if (!document.getElementById('code-sample-v97-style')) {
+    const style = document.createElement('style')
+    style.id = 'code-sample-v97-style'
+    style.textContent =
+      '.code-sample-canvas-v97{display:block;width:100%;aspect-ratio:16/9;height:auto}.code-sample-controls-v97{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#102036;color:#eaf1f7;font:12px/1.4 system-ui,sans-serif;box-sizing:border-box}.code-sample-controls-v97 button{border:1px solid #7493ac;border-radius:6px;padding:5px 10px;background:#ecf4fa;color:#11243a;font:13px system-ui,sans-serif;cursor:pointer}.code-sample-controls-v97 button:focus-visible{outline:3px solid #69bff4;outline-offset:2px}'
+    document.head.appendChild(style)
+  }
+  if (controls) {
+    controls.className = 'code-sample-controls-v97'
+    toggle.type = 'button'
+    caption.textContent = '코드로 그린 샘플 · 음원 없음'
+    controls.append(toggle, caption)
+    canvas.insertAdjacentElement('afterend', controls)
+    controls.addEventListener('click', (e) => e.stopPropagation())
+    toggle.addEventListener('click', () => (playing ? pause() : play()))
+  }
+  function updateControl() {
+    if (!toggle) return
+    toggle.textContent = playing ? '일시정지' : '재생'
+    toggle.setAttribute('aria-label', playing ? '코드 샘플 일시정지' : '코드 샘플 재생')
+    toggle.setAttribute('aria-pressed', String(playing))
+  }
+  function size() {
+    const rect = canvas.getBoundingClientRect(),
+      ratio = Math.min(2, Math.max(1, devicePixelRatio || 1))
+    const width = Math.max(1, Math.round((rect.width || 480) * ratio)),
+      height = Math.max(1, Math.round((rect.height || ((rect.width || 480) * 9) / 16) * ratio))
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
+    return { width, height }
+  }
+  function draw() {
+    const { width: w, height: h } = size(),
+      t = elapsed
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    const bg = ctx.createLinearGradient(0, 0, w, h)
+    bg.addColorStop(0, '#10253d')
+    bg.addColorStop(1, '#254c65')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 26; i++) {
+      const x = (((i * 71) % 503) / 503) * w,
+        y = (((i * 47) % 211) / 211) * h * 0.65
+      ctx.fillStyle = 'rgba(225,245,255,.65)'
+      ctx.beginPath()
+      ctx.arc(x, y, Math.max(1, w / 550), 0, Math.PI * 2)
+      ctx.fill()
+    }
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.beginPath()
+      ctx.moveTo(0, h)
+      for (let x = 0; x <= w + 8; x += 8) {
+        const y =
+          h * (0.6 + layer * 0.12) +
+          Math.sin((x / w) * 7 + t * (0.3 + layer * 0.15) + layer * 1.4) * h * 0.07
+        ctx.lineTo(x, y)
+      }
+      ctx.lineTo(w, h)
+      ctx.closePath()
+      ctx.fillStyle = ['#397c8c', '#2d6375', '#1b435b'][layer]
+      ctx.fill()
+    }
+    const orbitX = w * (0.5 + Math.cos(t * 0.8) * 0.22),
+      orbitY = h * (0.42 + Math.sin(t * 0.65) * 0.16)
+    const sun = ctx.createRadialGradient(orbitX, orbitY, 0, orbitX, orbitY, w * 0.085)
+    sun.addColorStop(0, '#fff6ba')
+    sun.addColorStop(0.65, '#e9b870')
+    sun.addColorStop(1, 'rgba(255,222,150,0)')
+    ctx.fillStyle = sun
+    ctx.beginPath()
+    ctx.arc(orbitX, orbitY, w * 0.085, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(170,232,246,.55)'
+    ctx.lineWidth = Math.max(1, w / 450)
+    ctx.beginPath()
+    ctx.ellipse(w * 0.5, h * 0.42, w * 0.22, h * 0.16, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.fillStyle = '#e6f1f8'
+    ctx.font = Math.max(10, w / 40) + 'px system-ui'
+    ctx.fillText('CODE SAMPLE', w * 0.035, h * 0.09)
+    ctx.font = Math.max(10, w / 55) + 'px system-ui'
+    ctx.fillText(playing ? '재생 중' : '일시정지', w * 0.035, h * 0.94)
+  }
+  function tick(stamp) {
+    if (!playing || destroyed) return
+    if (!canvas.isConnected) {
+      destroy()
+      return
+    }
+    if (lastStamp) elapsed += Math.max(0, Math.min(0.1, (stamp - lastStamp) / 1000))
+    lastStamp = stamp
+    draw()
+    frames++
+    animation = requestAnimationFrame(tick)
+  }
+  function play() {
+    if (destroyed) return Promise.resolve()
+    if (!playing) {
+      playing = true
+      lastStamp = 0
+      updateControl()
+      draw()
+      animation = requestAnimationFrame(tick)
+    }
+    return Promise.resolve()
+  }
+  function pause() {
+    if (destroyed) return
+    playing = false
+    cancelAnimationFrame(animation)
+    animation = 0
+    lastStamp = 0
+    updateControl()
+    draw()
+  }
+  function stop() {
+    if (!destroyed) {
+      pause()
+      elapsed = 0
+      draw()
+    }
+  }
+  function destroy() {
+    if (destroyed) return
+    playing = false
+    destroyed = true
+    cancelAnimationFrame(animation)
+    observer.disconnect()
+    controls?.remove()
+  }
+  const api = Object.freeze({
+    play,
+    pause,
+    stop,
+    destroy,
+    get paused() {
+      return !playing
+    },
+    get time() {
+      return elapsed
+    },
+    get frames() {
+      return frames
+    },
+    get destroyed() {
+      return destroyed
+    },
+  })
+  Object.defineProperties(canvas, {
+    codeSampleScene: { value: api },
+    paused: { get: () => !playing },
+    currentTime: { get: () => elapsed },
+    play: { value: play },
+    pause: { value: pause },
+  })
+  const observer = new ResizeObserver(() => {
+    if (!destroyed) draw()
+  })
+  observer.observe(canvas)
+  updateControl()
+  draw()
+  if (options.autoPlay) play()
+  return api
+})(ownVeloCanvas,{controls:false,label:"자체 코드로 그린 장면, 원본 영상이나 음원 아님"});function syncOwnVeloScene(){ownVeloCanvas.closest(".velo-slide").classList.contains("is-active")?ownVeloScene.play():ownVeloScene.pause()}new MutationObserver(syncOwnVeloScene).observe(document.querySelector(".velo-slides"),{subtree:true,attributes:true,attributeFilter:["class"]});syncOwnVeloScene();
+$(".velo-slides-nav a").attr("role","button").on("keydown",function(e){if(e.key===" "){e.preventDefault();$(this).trigger("click")}});$(".js-velo-slides-prev").attr("aria-label","이전 슬라이드");$(".js-velo-slides-next").attr("aria-label","다음 슬라이드");$(".velo-slide__btn a").on("click",e=>e.preventDefault());
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

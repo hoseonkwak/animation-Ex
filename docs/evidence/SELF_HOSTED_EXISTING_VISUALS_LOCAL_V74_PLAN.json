@@ -1,0 +1,179 @@
+{
+  "checkedAt": "2026-12-09T00:00:41.073Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m4xdzmp76mr3vhvaby9pdwqp",
+      "title": "3D Hand를 이용한 Three.js",
+      "kind": "adapted-original",
+      "sourceSignature": "97564ed67acf7eda0cd44ff06d2e487b449c182890ea43124a6dd68fe338a751",
+      "baseVersion": "b29b5e8c846683b1b2f2",
+      "baseArtifactSha256": "a4bdeea0912fbdb3c8d4e9de4244ec69ae13b0c743b5d069902dd8eaba191d09",
+      "sourceCanonicalUrl": "https://codepen.io/tr13ze/pen/QvNGRP",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래손장면의mouse camera .05easing/lookAt·회전흰4면pyramid·조명/큰wireframeplane·7초간격RGB amount .003→.01→.003→.05→.003 시간순서를유지한재구성예제이며원본화면동일성미검증입니다. 미복구rawgit hand.OBJ/옛postprocessing/SceneUtils/loader는전체제외하고공식Three147MIT·전문라이선스와독립MIT 손바닥/손목/엄지포함5개분절손가락gray lowpoly mesh 및독립grayscale/grain/648scanline/RGBshift render-target compositor로대체합니다. 원본손의포즈/형태/공식FilmPass/RGBShift효과동일성은주장하지않으며관계없는사물이나배경으로대체하지않습니다. legacyflatShading/plane/cylinder구문을현재생성자에맞추고모바일camera거리·resizepointer중심/targetbuffer만보정했습니다. 원문제작자및MIT를유지하고별도새제작을명시합니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [
+          "https://threejs.org/examples/js/loaders/OBJLoader.js",
+          "https://threejs.org/examples/js/shaders/CopyShader.js",
+          "https://threejs.org/examples/js/shaders/RGBShiftShader.js",
+          "https://threejs.org/examples/js/shaders/FilmShader.js",
+          "https://threejs.org/examples/js/postprocessing/EffectComposer.js",
+          "https://threejs.org/examples/js/postprocessing/MaskPass.js",
+          "https://threejs.org/examples/js/postprocessing/ShaderPass.js",
+          "https://threejs.org/examples/js/postprocessing/RenderPass.js",
+          "https://threejs.org/examples/js/postprocessing/FilmPass.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js",
+          "https://threejs.org/examples/js/utils/SceneUtils.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "https://cdnjs.cloudflare.com/ajax/libs/three.js/110/three.min.js",
+            "after": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var renderer, scene, camera, composer, mesh, object;",
+            "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Own procedural five-finger hand and limited postprocessing, no original OBJ copied.\nfunction NativeHandModel(material) {\n  const group = new THREE.Group()\n  group.name = 'independent-five-finger-hand'\n  const mesh = (geo, parent, x, y, z) => {\n    const m = new THREE.Mesh(geo, material)\n    m.position.set(x, y, z)\n    m.castShadow = true\n    m.receiveShadow = true\n    parent.add(m)\n    return m\n  }\n  mesh(new THREE.BoxGeometry(72, 78, 16), group, 0, -6, 0)\n  mesh(new THREE.CylinderGeometry(19, 16, 42, 8), group, 0, -65, 0)\n  const digits = []\n  for (const [name, x, lengths] of [\n    ['index', -25, [24, 18, 13]],\n    ['middle', -8, [28, 21, 14]],\n    ['ring', 9, [26, 20, 13]],\n    ['little', 25, [20, 16, 11]],\n    ['thumb', -37, [21, 18, 13]],\n  ]) {\n    const finger = new THREE.Group()\n    finger.name = name\n    finger.position.set(x, name === 'thumb' ? -12 : 32, 0)\n    if (name === 'thumb') finger.rotation.z = 0.8\n    group.add(finger)\n    let y = 0\n    for (const [i, length] of lengths.entries()) {\n      const radius = name === 'thumb' ? 8 - i : 7 - i\n      mesh(new THREE.SphereGeometry(radius, 8, 4), finger, 0, y, 0)\n      mesh(\n        new THREE.CylinderGeometry(Math.max(3, radius - 0.6), radius, length, 8),\n        finger,\n        0,\n        y + length / 2,\n        0,\n      )\n      y += length\n    }\n    mesh(new THREE.SphereGeometry(4.5, 8, 4), finger, 0, y, 0)\n    digits.push({ name, length: y, segments: lengths.length })\n  }\n  group.userData.independentDigits = digits\n  return group\n}\nfunction NativeMultiMaterial(geometry, materials) {\n  const group = new THREE.Group()\n  for (const material of materials) group.add(new THREE.Mesh(geometry, material))\n  return group\n}\nclass NativeRenderPass {\n  constructor(scene, camera) {\n    this.scene = scene\n    this.camera = camera\n  }\n}\nclass NativeFilmPass {\n  constructor(noise, scan, count, gray) {\n    Object.assign(this, { noise, scan, count, gray })\n  }\n}\nconst NativeRGBShiftShader = { independent: true }\nclass NativeShaderPass {\n  constructor() {\n    this.uniforms = { amount: { value: 0.003 } }\n  }\n}\nclass NativeComposer {\n  constructor(renderer) {\n    this.renderer = renderer\n    this.passes = []\n    this.frame = 0\n    this.time = 0\n    const size = renderer.getDrawingBufferSize(new THREE.Vector2())\n    this.target = new THREE.WebGLRenderTarget(size.x, size.y)\n    this.quadScene = new THREE.Scene()\n    this.quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)\n    this.material = new THREE.ShaderMaterial({\n      uniforms: {\n        map: { value: this.target.texture },\n        time: { value: 0 },\n        amount: { value: 0.003 },\n        noise: { value: 0.35 },\n        scan: { value: 0.025 },\n        count: { value: 648 },\n        gray: { value: 1 },\n      },\n      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',\n      fragmentShader:\n        'precision highp float;varying vec2 vUv;uniform sampler2D map;uniform float time,amount,noise,scan,count,gray;float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 d=vec2(amount,0.);vec4 base=texture2D(map,vUv);vec3 rgb=vec3(texture2D(map,vUv+d).r,base.g,texture2D(map,vUv-d).b);float g=dot(rgb,vec3(.299,.587,.114));rgb=mix(rgb,vec3(g),gray);rgb+=(hash(vUv*1024.+floor(time*60.))-.5)*noise*.2;rgb+=sin(vUv.y*count*3.14159265)*scan;gl_FragColor=vec4(clamp(rgb,0.,1.),1.);}',\n    })\n    this.quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material))\n  }\n  addPass(pass) {\n    this.passes.push(pass)\n  }\n  setSize() {\n    const s = this.renderer.getDrawingBufferSize(new THREE.Vector2())\n    this.target.setSize(s.x, s.y)\n  }\n  render(delta) {\n    this.frame++\n    this.time += delta\n    const render = this.passes.find((p) => p instanceof NativeRenderPass),\n      film = this.passes.find((p) => p instanceof NativeFilmPass),\n      rgb = this.passes.find((p) => p instanceof NativeShaderPass)\n    const u = this.material.uniforms\n    u.time.value = this.time\n    u.amount.value = rgb.uniforms.amount.value\n    u.noise.value = film.noise\n    u.scan.value = film.scan\n    u.count.value = film.count\n    u.gray.value = film.gray ? 1 : 0\n    this.renderer.setRenderTarget(this.target)\n    this.renderer.clear()\n    this.renderer.render(render.scene, render.camera)\n    this.sceneRenderStats = { ...this.renderer.info.render }\n    this.renderer.setRenderTarget(null)\n    this.renderer.clear()\n    this.renderer.render(this.quadScene, this.quadCamera)\n    this.postRenderStats = { ...this.renderer.info.render }\n  }\n}\n\nvar renderer, scene, camera, composer, mesh, object;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  var loader = new THREE.OBJLoader(manager);\n  loader.load(\"https://rawgit.com/tr13ze/folio/gh-pages/obj/hand.obj\", function (\n  object)\n  {\n    object.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material.map = texture;\n        child.material = material2;\n        material2.side = THREE.DoubleSide;\n      }\n    });\n\n    object.position.set(30, 0, 0);\n    object.rotation.x = 20 * Math.PI;\n    object.rotation.y = Math.PI;\n    object.rotation.z = 20 * Math.PI / 180;\n    object.scale.x = 2;\n    object.scale.y = 2;\n    object.scale.z = 2;\n    obj = object;\n    scene.add(obj);\n  });\n\n",
+            "after": "  const hand=NativeHandModel(material2);hand.position.set(30,0,0);hand.rotation.set(20*Math.PI,Math.PI,20*Math.PI/180);hand.scale.setScalar(2);obj=hand;scene.add(obj);\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.CylinderGeometry(0, 80, 95, 4, false)",
+            "after": "new THREE.CylinderGeometry(0,80,95,4,1,false)",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.PlaneBufferGeometry",
+            "after": "new THREE.PlaneGeometry",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "THREE.SceneUtils.createMultiMaterialObject",
+            "after": "NativeMultiMaterial",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.RenderPass",
+            "after": "new NativeRenderPass",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.EffectComposer",
+            "after": "new NativeComposer",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.FilmPass",
+            "after": "new NativeFilmPass",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "new THREE.ShaderPass(THREE.RGBShiftShader)",
+            "after": "new NativeShaderPass(NativeRGBShiftShader)",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "shading: THREE.FlatShading",
+            "after": "flatShading: true",
+            "expectedCount": 3
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.position.z = 2000;",
+            "after": "  camera.position.z=2000*Math.max(1,.8/(innerWidth/innerHeight));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.aspect = window.innerWidth / window.innerHeight;",
+            "after": "  windowHalfX=innerWidth/2;windowHalfY=innerHeight/2;camera.position.z=2000*Math.max(1,.8/(innerWidth/innerHeight));\n  camera.aspect = window.innerWidth / window.innerHeight;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  renderer.setSize(window.innerWidth, window.innerHeight);\n}",
+            "after": "  renderer.setSize(window.innerWidth, window.innerHeight);composer.setSize();\n}",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"hand-fit-v74\">html,body{margin:0;width:100%;height:100%;overflow:hidden}#canvas{position:fixed;inset:0;z-index:0}#canvas canvas{display:block;width:100vw;height:100vh;z-index:0}main{position:relative;z-index:1;padding:0;pointer-events:none}@media(max-width:640px){#left-top,#left-bottom{left:20px}#right-top,#right-bottom{right:20px}#left-top,#right-top{top:20px}}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  mouseY = event.clientY - windowHalfY;",
+            "after": "  mouseY = event.clientY - windowHalfY;globalThis.__handLastPointer={x:event.clientX,y:event.clientY,frame:composer.frame,camera:{x:camera.position.x,y:camera.position.y},rotationY:mesh.rotation.y};",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://fonts.googleapis.com/css?family=Montserrat"
+          ],
+          "vendors": [
+            {
+              "packageName": "three",
+              "version": "0.147.0",
+              "file": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/three.min.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/LICENSE.txt",
+              "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95",
+              "licenseSha256": "fbf3943930dacbf56aabb8dc5d816440bd16aa6f4cc78ddbdf12106ee1807832",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.147.0.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "readOnlyInputProbe": {
+        "author": "Kwak Motion Lab",
+        "kind": "native-event-bound-camera/frame-readonly-no-physical-mutation",
+        "sha256": "7f4c5fcb24b9d168ad4de5f0c39fa5617fd8a4b3c19a17673ccef416e0fde45b"
+      },
+      "authoredSupport": {
+        "kind": "independent-fivefinger-hand-and-limited-postfx-not-original-OBJ-or-ThreePasses",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-hand-postfx-v74/support.js",
+        "sha256": "7c02163a01559b2f3fa52b970407bbe2ac0155e688fa564adfd061b56708c95b",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-hand-postfx-v74/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-09T00:06:36.866Z"
+}

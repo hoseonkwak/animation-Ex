@@ -1,3 +1,4 @@
+import { prepareOfflineControlsV134 } from './offline-controls-v134.mjs'
 import { prepareAdditionalGsapVisuals } from './additional-gsap-visuals-v1.mjs'
 import { prepareTvGlitchV60 } from './repair-tv-glitch-v60.mjs'
 import { prepareRetroVisualsV59 } from './repair-retro-visuals-v59.mjs'
@@ -203,6 +204,7 @@ for (const item of manifest.items.filter(
     reconstruction?.offlineControlsRepairV60 ||
     reconstruction?.offlineControlsRepairV65 ||
     reconstruction?.offlineControlsRepairV94 ||
+    reconstruction?.offlineControlsRepairV134 ||
     reconstruction?.responsiveRepairV3
   )
     continue
@@ -895,6 +897,14 @@ if (reconstructionMode) {
       plans: reconstructions.filter((p) => p.offlineControlsRepairV94),
     }),
   )
+  Object.assign(
+    candidates,
+    await prepareOfflineControlsV134({
+      root,
+      stage,
+      plans: reconstructions.filter((p) => p.offlineControlsRepairV134),
+    }),
+  )
   const responsiveSecond = JSON.parse(
     await readFile(
       path.join(root, '../../docs/evidence/SELF_HOSTED_RESPONSIVE_V3_SECOND_REPAIRS.json'),
@@ -1104,6 +1114,8 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_PANORAMA_MEDIA1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_CROW_LOTTIE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_PIXI_STARS1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_SCROLL_MEDIA1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_ANGLED_MEDIA1_REPAIRS.json',
