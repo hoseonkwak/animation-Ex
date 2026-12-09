@@ -148,7 +148,10 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
     <div class="ingestion-report-heading">
       <div>
         <h2>수집 결과</h2>
-        <p>매일 Spark·공개 RSS를 확인하고 WSSS는 매주 일요일 점검합니다.</p>
+        <p>
+          매일 Spark·공개 RSS를 확인하고 WSSS는 매주 일요일 점검합니다. 신규 수집 수는 공개 수가
+          아닙니다. 코드 확보·실행 검증·배포 후 공개됩니다.
+        </p>
       </div>
       <div class="ingestion-report-actions">
         <button type="button" :disabled="loading" @click="emit('refresh')">새로고침</button>

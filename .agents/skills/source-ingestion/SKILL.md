@@ -90,3 +90,11 @@ npm run ingest:wsss:fixture --workspace @kwak-motion/lab
 - Editorial 수집은 `CodePen Blog /feed/`와 `CSS-Tricks /feed/` 및 그 피드에 실제 실린 동일 출처 기사만 읽는다. 고정 경로 allowlist·robots 검사, 요청 간격, 기사별 checkpoint·부분 실패를 지킨다. 코드·에셋·CodePen 페이지는 발견 수집에서 요청하지 않는다.
 - 새 출처의 fixture/API 계약 검사 후 `npm run ingest:editorial:preflight --workspace @kwak-motion/lab -- --source codepenblog` 또는 CLI `--source csstricks --preflight-live`로 쓰기 없이 확인한다. 실제 등록은 배포 확인 후 `Editorial RSS ingestion` workflow에서 수행한다.
 - Codrops는 2026-12-09 첫 기사 접근에서 `SOURCE_RATE_LIMITED`로 중지됐다. config의 `automationDisabledReason`을 유지하고 공식 접근 허용 근거가 생기기 전에는 live/preflight·다른 위치 요청을 하지 않는다. 차단된 출처가 없는 것처럼 신규 0건 성공으로 기록하지 않는다.
+
+## 신규 자동 자체 실행 공개 · D-085
+
+- 신규 발견은 analyzing Candidate/draft Entry로 저장한다. accepted를 공개 수로 보고하지 않는다. 기존 공개 102개 bootstrap은 원본 연결을 유지한다.
+- `AUTOMATIC_SELF_HOSTING.md`의 claim → acquire → package → 4회 원본 비교 → Git/CI → 배포 바이트 확인 → publish 순서를 따른다. 코드 확보·검증·배포·공개는 별도 상태다.
+- 공식 raw 문서가 유료 안내로 redirect되거나 403/429이면 held로 끝내고 다른 endpoint/인증/실행 위치로 대체하지 않는다. 원문·source SHA·MIT·변환 구간을 보존한다. 미지원 외부 의존성과 정적/입력 전용 의미 검증 필요는 실패 코드로 남긴다.
+- 자동 패키지는 opaque allow-scripts와 외부 실행 요청 0을 유지한다. 신규 공개는 한 번에 한 항목·전체 40파일 상한으로 배포된 ASSETS 바이트를 확인한다. ready만으로 공개하거나 bot push를 CI 성공으로 취급하지 않는다.
+- 원문 작업 폴더·leaseToken·HMAC·GitHub 토큰은 Git/Actions artifact에 넣지 않는다. 안전한 report.json과 출처 결합된 공개 증거만 남긴다.

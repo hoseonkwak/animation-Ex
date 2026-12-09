@@ -35,9 +35,75 @@ vi.mock('../../server/reconstructedPreviewCatalog.json', () => ({
     },
   },
 }))
+vi.mock('../../server/automatedPreviewCatalog.json', () => ({
+  default: {
+    'automatic-only': {
+      version: 'automatic-version',
+      canonicalUrl: 'https://codepen.io/hoseonkwak/pen/qEdyyJG',
+      origins: [],
+      files: ['/index.html'],
+    },
+  },
+}))
 const context = { waitUntil() {}, passThroughOnException() {} } as ExecutionContext
 
 describe('검증된 자체 실행 스냅샷', () => {
+  it('자동 카탈로그 파일만 배포해도 DB 공개 증거와 버전이 일치하기 전에는 선택하지 않는다', async () => {
+    const { sqlite, d1 } = createMigratedDatabase()
+    try {
+      // Existing original/reconstruction catalogs keep precedence; create a separate identity.
+      sqlite
+        .prepare(
+          "UPDATE animation_entries SET slug='automatic-only' WHERE slug='interactive-card-hover'",
+        )
+        .run()
+      const row = sqlite
+        .prepare("SELECT candidate_id FROM animation_entries WHERE slug='automatic-only'")
+        .get()!
+      const fetch = vi.fn(async () => new Response('<body>Own</body>'))
+      const get = (pathname: string) =>
+        worker.fetch(
+          new Request('http://localhost' + pathname),
+          { DB: d1, ASSETS: { fetch } } as never,
+          context,
+        )
+      expect((await get('/runtime/automatic-only/automatic-version/index.html')).status).toBe(404)
+      const metadata = (state: string, version: string) =>
+        sqlite
+          .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+          .run(
+            JSON.stringify({ selfHosting: { required: true, state, version, attempts: 1 } }),
+            row.candidate_id as string,
+          )
+      for (const [state, version] of [
+        ['ready', 'automatic-version'],
+        ['published', 'stale-version'],
+      ]) {
+        metadata(state!, version!)
+        expect(
+          (
+            (await (await get('/api/v1/examples/automatic-only')).json()) as {
+              data: { preview: { kind: string } }
+            }
+          ).data.preview.kind,
+        ).toBe('codepen')
+        expect((await get('/runtime/automatic-only/automatic-version/index.html')).status).toBe(404)
+      }
+      metadata('published', 'automatic-version')
+      expect(
+        (
+          (await (await get('/api/v1/examples/automatic-only')).json()) as {
+            data: { preview: { kind: string } }
+          }
+        ).data.preview.kind,
+      ).toBe('internal')
+      expect((await get('/runtime/automatic-only/automatic-version/index.html')).status).toBe(200)
+      expect(fetch).toHaveBeenCalledTimes(1)
+    } finally {
+      sqlite.close()
+    }
+  })
+
   it('재구성 API는 원본 미검증 표시와 원본 링크를 보존한다', async () => {
     const { sqlite, d1 } = createMigratedDatabase()
     try {

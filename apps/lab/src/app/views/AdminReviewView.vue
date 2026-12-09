@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import IngestionRunsPanel from './IngestionRunsPanel.vue'
+import SelfHostingPanel from './SelfHostingPanel.vue'
 import ExampleReportsPanel from './ExampleReportsPanel.vue'
 import SubmissionsPanel from './SubmissionsPanel.vue'
 import type {
@@ -662,6 +663,7 @@ async function decide(decision: 'needs-edit' | 'merge' | 'reject'): Promise<void
       v-if="authState === 'authenticated'"
       @unpublished="refreshAfterReportUnpublish"
     />
+    <SelfHostingPanel v-if="authState === 'authenticated'" />
     <IngestionRunsPanel
       v-if="authState === 'authenticated'"
       :runs="ingestionRuns"

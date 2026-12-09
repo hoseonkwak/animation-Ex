@@ -30,7 +30,9 @@ describe('AdminReviewView', () => {
     const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       let data: unknown
-      if (url.endsWith('/auth/session')) data = { authenticated: true }
+      if (url.endsWith('/admin/self-hosting'))
+        return Promise.resolve(Response.json({ data: { counts: {}, items: [] } }))
+      else if (url.endsWith('/auth/session')) data = { authenticated: true }
       else if (url.endsWith('/admin/operations'))
         data = {
           environment: 'local',
@@ -89,7 +91,9 @@ describe('AdminReviewView', () => {
       const url = String(input)
       let data: unknown
 
-      if (url.endsWith('/auth/session')) {
+      if (url.endsWith('/admin/self-hosting'))
+        return Promise.resolve(Response.json({ data: { counts: {}, items: [] } }))
+      else if (url.endsWith('/auth/session')) {
         data = { authenticated: true }
       } else if (url.endsWith('/admin/candidates/triage')) {
         data = {
@@ -230,7 +234,9 @@ describe('AdminReviewView', () => {
       const url = String(input)
       const method = init?.method ?? 'GET'
       let data: unknown
-      if (url.endsWith('/auth/session')) data = { authenticated: true }
+      if (url.endsWith('/admin/self-hosting'))
+        return Promise.resolve(Response.json({ data: { counts: {}, items: [] } }))
+      else if (url.endsWith('/auth/session')) data = { authenticated: true }
       else if (url.endsWith('/admin/operations'))
         data = {
           environment: 'local',

@@ -406,3 +406,9 @@ candidate version/status 확인
 ## Editorial 출처 추가 · D-084
 
 `discovery_sources`에 `editorial`(표시 이름 Editorial RSS)을 최초 서명 batch에서 등록한다. 기존 테이블을 사용하며 스키마 migration은 필요 없다. 실제 제공자는 `source_discoveries.discovered_url`과 `candidates.source_category=Editorial/{provider}` 및 각 실행의 checkpoint category로 구분한다. 신규 source·candidate·Entry 저장, 원본 중복·공개 중지 보존 계약은 기존과 같다. `ingestion_runs.failure_detail`의 editorial 기사 실패는 `{sourceFailures:[{url,code}]}` 형태로 기록한다.
+
+## 신규 자체 실행 큐 · D-085
+
+DDL 변경 없이 `candidates.metadata_json.selfHosting`을 사용한다. required, state(queued/leased/ready/published/retryable/blocked), attempts, runId, candidateVersion, leaseToken/leaseExpiresAt, sourceCandidateVersion, readyCandidateVersion, version/artifactSha256/proofSha256/준비 기준 commit을 보관한다. 비밀 lease는 공개 API/관리자 요약/Actions artifact에서 제외한다. candidate.version CAS와 canonical/Entry 상태를 함께 검증한다.
+
+신규 Entry는 draft/runtime_verified=0/published_at=NULL이며 공개 게이트 통과 후 published/runtime_verified=1로 바뀐다. 기존 공개 Entry의 published_at은 보존한다. 기존 102개 bootstrap은 후보/공개 상태를 바꾸지 않는다. 관리자 편집은 leased/ready 증거를 무효화하고 required 조건을 유지한다. [전체 상태 계약](AUTOMATIC_SELF_HOSTING.md).

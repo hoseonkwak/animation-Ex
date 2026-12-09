@@ -421,3 +421,9 @@ npx playwright install chromium
 카드에 `자체 실행`이 표시된 예제는 미리보기 모달과 상세보기에서 내부 스냅샷을 실행합니다. 원본 CodePen은 외부 편집·공유 링크로 유지합니다. 아직 비교 검증을 통과하지 않은 예제는 CodePen으로 실행합니다. 파일럿 결과·재현 명령·확대 조건은 [자체 실행 파일럿](docs/SELF_HOSTED_PILOT.md)을 참고하세요.
 
 2026-12-03부터 [전체 공개 예제 전환](docs/SELF_HOSTED_EXPANSION.md)을 진행합니다. `node apps/lab/scripts/self-hosted-catalog.mjs inventory`로 전체 목록을 조사하고, Raw URL은 `acquire`, 공개 구형 컴파일 문서는 `acquire-legacy`로 확보합니다. `audit`, `dependencies`, `stage` 이후 별도 터미널의 `serve`를 유지한 채 `verify`, `summarize`, `publish` 순서로 검증된 버전만 추가합니다. 최신 확보·검증·보류 수는 [전체 대응 보고서](docs/evidence/SELF_HOSTED_CATALOG_STATUS.json)를 기준으로 확인합니다. 원본 확보·실행 통과·화면 비교 통과·운영 반영 수를 구분하며 기존 파일럿 증거와 마지막 정상 실행 버전을 유지합니다.
+
+### 수집한 예제의 자체 실행 자동 공개
+
+신규 CodePen은 수집 즉시 공개하지 않고 코드 확보·PC/모바일 반복 비교·배포 검증을 마친 뒤 공개합니다. GitHub Actions `Automatic self-hosted conversion`과 `Publish self-hosted examples`가 연결되며, 관리자 **자체 실행 자동 변환**에서 대기·보류 사유·공개 상태를 확인할 수 있습니다. 접근 제한이나 미지원 의존성은 보류로 남깁니다. 기존 공개 예제는 검증된 버전으로 교체할 때까지 유지합니다.
+
+운영 명령, 상태 계약과 실패 복구는 [자동 자체 실행 공개](docs/AUTOMATIC_SELF_HOSTING.md)를 참고하세요.

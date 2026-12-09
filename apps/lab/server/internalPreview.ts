@@ -4,6 +4,7 @@ import {
 } from '../src/shared/internalPreviewDocument'
 import catalogData from './internalPreviewCatalog.json'
 import reconstructionData from './reconstructedPreviewCatalog.json'
+import automatedData from './automatedPreviewCatalog.json'
 import type { ReconstructionInfo } from '../src/shared/examples'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
 
@@ -16,13 +17,27 @@ interface Snapshot {
   files: string[]
 }
 const catalog: Record<string, Snapshot> = {
+  ...(automatedData as Record<string, Snapshot>),
   ...(reconstructionData as Record<string, Snapshot>),
   ...(catalogData as Record<string, Snapshot>),
 }
 
-export function internalPreview(slug: string, canonicalUrl: string) {
+function isAutomated(slug: string) {
+  return (
+    Object.hasOwn(automatedData, slug) &&
+    !Object.hasOwn(catalogData, slug) &&
+    !Object.hasOwn(reconstructionData, slug)
+  )
+}
+
+export function internalPreview(
+  slug: string,
+  canonicalUrl: string,
+  publishedAutomaticVersion?: string | null,
+) {
   const snapshot = catalog[slug]
-  return snapshot?.canonicalUrl === canonicalUrl
+  return snapshot?.canonicalUrl === canonicalUrl &&
+    (!isAutomated(slug) || snapshot.version === publishedAutomaticVersion)
     ? {
         runtimeUrl: runtimeDocumentPath(slug, snapshot.version, snapshot.entryDocument),
         version: snapshot.version,
@@ -48,10 +63,17 @@ export async function serveInternalPreview(
     return new Response('Not found', { status: 404 })
   const entry = await db
     .prepare(
-      "SELECT e.id FROM animation_entries e JOIN sources s ON s.id = e.source_id WHERE e.slug = ? AND e.status = 'published' AND s.canonical_url = ? LIMIT 1",
+      "SELECT e.id, json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.state') AS self_hosting_state, json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.version') AS self_hosting_version FROM animation_entries e JOIN sources s ON s.id = e.source_id LEFT JOIN candidates c ON c.id=e.candidate_id WHERE e.slug = ? AND e.status = 'published' AND s.canonical_url = ? LIMIT 1",
     )
     .bind(slug, snapshot.canonicalUrl)
-    .first()
+    .first<{ id: string; self_hosting_state: string | null; self_hosting_version: string | null }>()
+  if (
+    entry &&
+    slug &&
+    isAutomated(slug) &&
+    (entry.self_hosting_state !== 'published' || entry.self_hosting_version !== version)
+  )
+    return new Response('Not published', { status: 404 })
   if (!entry) return new Response('Unavailable', { status: 404 })
   const assetUrl = new URL(url)
   if (directoryAlias) assetUrl.pathname += 'index.html'

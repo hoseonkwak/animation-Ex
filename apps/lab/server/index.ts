@@ -1,3 +1,10 @@
+import {
+  claimSelfHosting,
+  reportSelfHosting,
+  publishSelfHosting,
+  bootstrapSelfHosting,
+} from './selfHosting'
+import { listReadySelfHosting, readSelfHostingSummary } from './selfHostingStatus'
 import { actorIdentityHash, AdminApiError, AdminRepository } from './admin'
 import {
   authenticateAdminRequest,
@@ -319,6 +326,33 @@ export default {
       const rawBody = await request.text()
       try {
         const ingestionRequestId = await authenticateIngestion(request, rawBody, env)
+        if (url.pathname.startsWith('/api/v1/ingestion/self-hosting/')) {
+          const action = url.pathname.slice('/api/v1/ingestion/self-hosting/'.length)
+          if (['claim', 'bootstrap', 'publish'].includes(action)) {
+            const usage = await readUsageStatus(env.DB)
+            if (env.INGESTION_PAUSED === 'true' || usage.level === 'paused')
+              throw new IngestionApiError(
+                429,
+                'INGESTION_PAUSED_LIMIT',
+                '무료 사용량 보호를 위해 자체 실행 처리를 중지했습니다.',
+              )
+          }
+          if (action === 'claim')
+            return json({ data: await claimSelfHosting(rawBody, env), meta: { requestId } })
+          if (action === 'report')
+            return json({ data: await reportSelfHosting(rawBody, env), meta: { requestId } })
+          if (action === 'publish')
+            return json({ data: await publishSelfHosting(rawBody, env), meta: { requestId } })
+          if (action === 'bootstrap')
+            return json({ data: await bootstrapSelfHosting(rawBody, env), meta: { requestId } })
+          if (action === 'ready')
+            return json({ data: await listReadySelfHosting(env.DB), meta: { requestId } })
+          throw new IngestionApiError(
+            404,
+            'SELF_HOSTING_ROUTE_NOT_FOUND',
+            '자체 실행 처리 경로를 확인해주세요.',
+          )
+        }
         if (url.pathname === '/api/v1/ingestion/usage') {
           try {
             return json({
@@ -399,6 +433,8 @@ export default {
         if (request.method === 'GET' && url.pathname === '/api/v1/admin/submissions') {
           return json({ data: await listSubmissions(env.DB, url), meta: { requestId } })
         }
+        if (request.method === 'GET' && url.pathname === '/api/v1/admin/self-hosting')
+          return json({ data: await readSelfHostingSummary(env.DB), meta: { requestId } })
         if (request.method === 'GET' && url.pathname === '/api/v1/admin/ingestion-runs') {
           return json({ data: await repository.ingestionRuns(), meta: { requestId } })
         }

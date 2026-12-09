@@ -274,7 +274,7 @@ async function addMissingSuggestedTags(
     .prepare('SELECT status FROM candidates WHERE id = ?')
     .bind(candidateId)
     .first<{ status: string }>()
-  if (candidate?.status !== 'review') return
+  if (!candidate || !['review', 'analyzing'].includes(candidate.status)) return
   const found = await knownTags(
     db,
     tags.filter((tag) => !tag.confirmed),
@@ -399,6 +399,7 @@ async function processItem(
     difficulty: 'intermediate',
     featured: false,
     interactionNote: '',
+    selfHosting: { required: true, state: 'queued', attempts: 0, updatedAt: now },
   })
   const statements = [
     db
@@ -430,7 +431,7 @@ async function processItem(
         `INSERT INTO candidates (
         id, source_id, status, source_title, source_category, metadata_json,
         deduplication_key, confidence, priority_score, created_at, updated_at
-      ) VALUES (?, ?, 'approved', ?, ?, ?, ?, ?, 50, ?, ?)`,
+      ) VALUES (?, ?, 'analyzing', ?, ?, ?, ?, ?, 50, ?, ?)`,
       )
       .bind(
         candidateId,
@@ -457,8 +458,8 @@ async function processItem(
           id, candidate_id, source_id, slug, title, original_title, summary, search_text,
           content_origin, preview_kind, status, difficulty, featured, runtime_verified,
           published_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'original-pen', 'codepen', 'published',
-          'intermediate', 0, 0, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'original-pen', 'codepen', 'draft',
+          'intermediate', 0, 0, NULL, ?, ?)`,
       )
       .bind(
         entryId,
@@ -469,7 +470,6 @@ async function processItem(
         item.source.title,
         copy.summary,
         `${copy.publicTitle} ${item.source.title} ${copy.summary} ${item.discoveredVia.category}`.toLowerCase(),
-        now,
         now,
         now,
       ),

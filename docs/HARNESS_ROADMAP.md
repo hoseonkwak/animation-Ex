@@ -180,3 +180,5 @@ Skill은 이름만 먼저 만들지 않는다. 다음 중 하나가 충족되면
 구현 중 발견한 내용은 작업 종료 전에 가장 가까운 문서에 반영한다. 문서와 구현이 다르면 구현을 그대로 정답으로 간주하지 않고 차이를 검토한다.
 
 - 자체 실행 병렬 기능 검증의 공통 행·경계·metadata·동결 규칙: [SELF_HOSTED_FEATURE_PROOF_SPEC.md](SELF_HOSTED_FEATURE_PROOF_SPEC.md)
+
+- 신규 발견 → 자체 코드 확보 → 실행 검증 → 배포 → 공개 상태·운영 복구: [AUTOMATIC_SELF_HOSTING.md](AUTOMATIC_SELF_HOSTING.md), D-085.

@@ -1,0 +1,95 @@
+name: Automatic self-hosted conversion
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum queued examples to inspect (1-50)
+        required: true
+        default: "20"
+      bootstrap_existing:
+        description: Queue the 102 existing CodePen examples without unpublishing
+        type: boolean
+        default: false
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_run:
+    workflows:
+      [
+        WSSS ingestion,
+        CodePen Spark ingestion,
+        Editorial RSS ingestion,
+        CodeMyUI ingestion,
+        The Animated Web ingestion,
+      ]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: automatic-self-hosted-conversion
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install isolated runtime verifier
+        run: npx playwright install --with-deps chromium
+      - name: Check conversion contracts
+        run: npm run test:ingestion
+      - name: Check isolated acquisition and publication coordinator
+        working-directory: apps/lab
+        run: npx vitest run tests/operations/automaticSnapshotAcquisition.spec.ts tests/operations/automaticSelfHosting.spec.ts tests/operations/automatedCatalogAudit.spec.ts tests/contracts/selfHosting.spec.ts
+      - name: Check real browser verifier fixtures
+        working-directory: apps/lab
+        timeout-minutes: 8
+        run: node --experimental-transform-types --test scripts/automatic-snapshot-validation.test.mjs
+      - name: Queue existing published CodePen examples
+        if: github.event_name == 'workflow_dispatch' && inputs.bootstrap_existing
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+        run: node --experimental-transform-types scripts/automatic-self-hosting.mjs bootstrap --file docs/evidence/DISCOVERY_PUBLICATION_2026-12-09.json
+      - name: Acquire, package, verify and prepare deployment
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TARGET_LIMIT: ${{ inputs.limit || '20' }}
+        run: node --experimental-transform-types scripts/automatic-self-hosting.mjs run --limit "$TARGET_LIMIT" --push
+      - name: Report conversion result
+        if: always()
+        working-directory: apps/lab
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file='.wrangler/automatic-self-hosting/report.json';
+          const text=fs.existsSync(file) ? fs.readFileSync(file,'utf8') : '{"status":"stopped-before-report"}';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## 자체 실행 변환\n\n```json\n'+text+'\n```\n');
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: automatic-self-hosting-${{ github.run_id }}
+          path: apps/lab/.wrangler/automatic-self-hosting/report.json
+          if-no-files-found: ignore
+          retention-days: 14

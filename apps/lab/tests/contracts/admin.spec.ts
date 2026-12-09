@@ -55,6 +55,76 @@ afterEach(() => {
 })
 
 describe('P1-ADMIN 관리자 검수 계약', () => {
+  it('자체 실행 상태는 소유자만 조회하고 lease·비밀 필드는 노출하지 않는다', async () => {
+    sqlite.prepare('UPDATE candidates SET metadata_json=? WHERE id=?').run(
+      JSON.stringify({
+        selfHosting: {
+          required: true,
+          state: 'blocked',
+          attempts: 1,
+          failureCode: 'PUBLIC_RAW_ACCESS_REQUIRED',
+          leaseToken: 'private-no-leak',
+          secret: 'private-source',
+        },
+      }),
+      'candidate-admin-tutorial',
+    )
+    expect((await request('/api/v1/admin/self-hosting', {}, '')).status).toBe(401)
+    expect((await request('/api/v1/admin/self-hosting', {}, 'other-user')).status).toBe(403)
+    const r = await request('/api/v1/admin/self-hosting')
+    expect(r.status).toBe(200)
+    const text = await r.text()
+    expect(text).not.toContain('private-')
+    expect(JSON.parse(text).data.counts.blocked).toBe(1)
+  })
+  it('소유자 편집이 pending 증거를 무효화해도 자체 변환 필수 조건은 유지한다', async () => {
+    sqlite.prepare('UPDATE candidates SET metadata_json=? WHERE id=?').run(
+      JSON.stringify({
+        selfHosting: {
+          required: true,
+          state: 'ready',
+          attempts: 1,
+          version: 'a'.repeat(20),
+          leaseToken: 'private-no-leak',
+          artifactSha256: 'b'.repeat(64),
+        },
+      }),
+      'candidate-admin-tutorial',
+    )
+    const payload = {
+      version: 1,
+      sourceTitle: '수정 제목',
+      publicTitle: '공개 제목',
+      summary: '충분한 요약',
+      slug: 'updated-admin-candidate',
+      difficulty: 'intermediate',
+      featured: false,
+      interactionNote: '스크롤',
+      creatorName: 'GreenSock',
+      licenseCode: 'MIT',
+      licenseEvidenceUrl: 'https://codepen.io/GreenSock/pen/LYpgKPe',
+      tagIds: ['tag-technology-gsap'],
+    }
+    const r = await request('/api/v1/admin/candidates/candidate-admin-tutorial', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    })
+    expect(r.status).toBe(200)
+    const row = sqlite
+      .prepare('SELECT metadata_json FROM candidates WHERE id=?')
+      .get('candidate-admin-tutorial')!
+    const h = JSON.parse(row.metadata_json as string).selfHosting
+    expect(h).toMatchObject({ required: true, state: 'queued', failureCode: 'INPUT_CHANGED' })
+    expect(h).not.toHaveProperty('leaseToken')
+    expect(h).not.toHaveProperty('version')
+    const approve = await request('/api/v1/admin/candidates/candidate-admin-tutorial/approve', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': 'selfhost-required' },
+      body: JSON.stringify({ version: 2 }),
+    })
+    expect(approve.status).toBe(409)
+    expect(await approve.json()).toMatchObject({ error: { code: 'SELF_HOSTING_REQUIRED' } })
+  })
   it('인증 없음은 401, 허용되지 않은 GitHub 사용자는 403이다', async () => {
     expect((await request('/api/v1/admin/candidates', {}, '')).status).toBe(401)
     expect((await request('/api/v1/admin/candidates', {}, '99999999')).status).toBe(403)

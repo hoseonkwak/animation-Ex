@@ -56,6 +56,7 @@ interface ReviewRow {
 }
 
 interface CandidateMetadata {
+  selfHosting?: Record<string, unknown>
   publicTitle?: string
   summary?: string
   slug?: string
@@ -410,7 +411,29 @@ export class AdminRepository {
     if (!Array.isArray(tagIds) || tagIds.some((tag) => typeof tag !== 'string')) {
       throw new AdminApiError(400, 'INVALID_BODY', '태그 목록을 확인해주세요.')
     }
+    const previousMetadata = parseMetadata(current.metadata_json)
+    const priorHosting = previousMetadata.selfHosting
+    const preservedHosting =
+      priorHosting && typeof priorHosting === 'object' ? { ...priorHosting } : undefined
+    if (preservedHosting && ['leased', 'ready'].includes(String(preservedHosting.state))) {
+      preservedHosting.state = 'queued'
+      preservedHosting.failureCode = 'INPUT_CHANGED'
+      for (const key of [
+        'leaseToken',
+        'leaseExpiresAt',
+        'candidateVersion',
+        'sourceCandidateVersion',
+        'readyCandidateVersion',
+        'version',
+        'artifactSha256',
+        'proofSha256',
+        'commit',
+      ])
+        delete preservedHosting[key]
+    }
     const metadata: CandidateMetadata = {
+      ...previousMetadata,
+      ...(preservedHosting ? { selfHosting: preservedHosting } : {}),
       publicTitle: stringField(body, 'publicTitle'),
       summary: stringField(body, 'summary'),
       slug: stringField(body, 'slug'),
@@ -529,6 +552,12 @@ export class AdminRepository {
       throw new AdminApiError(409, 'INVALID_STATUS', '검수 대기 후보만 승인할 수 있습니다.')
     }
     const metadata = parseMetadata(current.metadata_json)
+    if (metadata.selfHosting?.required === true)
+      throw new AdminApiError(
+        409,
+        'SELF_HOSTING_REQUIRED',
+        '자체 실행 변환과 검증을 마친 뒤 자동 공개합니다.',
+      )
     const pen = penParts(current.canonical_url)
     if (!pen || !current.canonical_url || !current.creator_name) {
       throw new AdminApiError(409, 'SOURCE_INCOMPLETE', 'CodePen 출처 정보가 부족합니다.')

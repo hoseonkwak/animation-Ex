@@ -1,0 +1,534 @@
+import automatedData from './automatedPreviewCatalog.json'
+import originalData from './internalPreviewCatalog.json'
+import reconstructedData from './reconstructedPreviewCatalog.json'
+import { IngestionApiError } from './ingestion'
+import { parseCodePenUrl } from '../src/shared/codepenUrl'
+import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
+
+interface Env {
+  DB: D1Database
+  ASSETS: Fetcher
+}
+interface Row {
+  candidate_id: string
+  entry_id: string
+  slug: string
+  title: string
+  entry_status: string
+  candidate_status: string
+  canonical_url: string
+  creator_name: string | null
+  license_code: string | null
+  metadata_json: string
+  version: number
+  runtime_verified: number
+}
+interface Proof {
+  version: string
+  artifactSha256: string
+  proofSha256: string
+  commit: string
+}
+interface Hosting extends Partial<Proof> {
+  state: string
+  attempts: number
+  candidateVersion?: number
+  runId?: string
+  leaseToken?: string | null
+  leaseExpiresAt?: string | null
+  entryId?: string
+  slug?: string
+  canonicalUrl?: string
+  sourceCandidateVersion?: number
+  readyCandidateVersion?: number
+  publicationToken?: string
+  [key: string]: unknown
+}
+interface Asset {
+  path: string
+  sha256: string
+  bytes: number
+}
+interface Snapshot {
+  version: string
+  canonicalUrl: string
+  origins: string[]
+  files: string[]
+  entryDocument?: 'index' | 'directory'
+  publicationProof: {
+    artifactSha256: string
+    proofSha256: string
+    commit: string
+    sourceCandidateVersion: number
+    files: Asset[]
+  }
+}
+const automated = automatedData as Record<string, unknown>,
+  existing = { ...originalData, ...reconstructedData } as Record<string, { canonicalUrl: string }>
+const join = `SELECT c.id candidate_id,e.id entry_id,e.slug,e.title,e.status entry_status,c.status candidate_status,s.canonical_url,s.creator_name,s.license_code,c.metadata_json,c.version,e.runtime_verified FROM candidates c JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE s.type='codepen'`
+const active = "c.status IN ('analyzing','review','approved') AND e.status IN ('draft','published')"
+function fail(status: number, code: string, message = code): never {
+  throw new IngestionApiError(status, code, message)
+}
+function object(v: unknown): Record<string, unknown> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) fail(400, 'SELF_HOSTING_INVALID_OBJECT')
+  return v as Record<string, unknown>
+}
+function body(raw: string): Record<string, unknown> {
+  try {
+    return object(JSON.parse(raw))
+  } catch (error) {
+    if (error instanceof IngestionApiError) throw error
+    return fail(400, 'SELF_HOSTING_INVALID_JSON')
+  }
+}
+function str(v: unknown, pattern: RegExp, name: string): string {
+  if (typeof v !== 'string' || !pattern.test(v)) fail(400, 'SELF_HOSTING_INVALID_' + name)
+  return v
+}
+function metadata(row: Row): { root: Record<string, unknown>; hosting: Hosting | undefined } {
+  let root: Record<string, unknown>
+  try {
+    root = object(JSON.parse(row.metadata_json))
+  } catch {
+    return fail(409, 'SELF_HOSTING_CORRUPT_METADATA')
+  }
+  let hosting: Hosting | undefined
+  if (root.selfHosting !== undefined) {
+    const value = object(root.selfHosting)
+    if (
+      typeof value.state !== 'string' ||
+      !Number.isSafeInteger(value.attempts) ||
+      (value.attempts as number) < 0
+    )
+      fail(409, 'SELF_HOSTING_CORRUPT_STATE')
+    hosting = value as Hosting
+  }
+  return { root, hosting }
+}
+function eligible(row: Row): void {
+  if (
+    !['analyzing', 'review', 'approved'].includes(row.candidate_status) ||
+    !['draft', 'published'].includes(row.entry_status)
+  )
+    fail(409, 'SELF_HOSTING_ENTRY_NOT_ELIGIBLE')
+  if (parseCodePenUrl(row.canonical_url)?.canonicalUrl !== row.canonical_url)
+    fail(409, 'SELF_HOSTING_CANONICAL_MISMATCH')
+}
+async function find(env: Env, candidateId: string): Promise<Row> {
+  const row = await env.DB.prepare(join + ' AND c.id=?')
+    .bind(candidateId)
+    .first<Row>()
+  if (!row) fail(404, 'SELF_HOSTING_CANDIDATE_NOT_FOUND')
+  return row
+}
+function sameTarget(row: Row, h: Hosting): void {
+  if (
+    h.entryId !== row.entry_id ||
+    h.slug !== row.slug ||
+    h.canonicalUrl !== row.canonical_url ||
+    h.candidateVersion !== row.version
+  )
+    fail(409, 'SELF_HOSTING_TARGET_CHANGED')
+}
+async function cas(
+  env: Env,
+  row: Row,
+  next: Record<string, unknown>,
+  now: string,
+): Promise<boolean> {
+  const result = await env.DB.prepare(
+    `UPDATE candidates SET metadata_json=?,version=version+1,updated_at=? WHERE id=? AND version=? AND metadata_json=? AND status IN ('analyzing','review','approved') AND EXISTS(SELECT 1 FROM animation_entries e JOIN sources s ON s.id=e.source_id JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE e.id=? AND e.candidate_id=candidates.id AND e.source_id=candidates.source_id AND e.slug=? AND s.canonical_url=? AND e.status IN ('draft','published'))`,
+  )
+    .bind(
+      JSON.stringify(next),
+      now,
+      row.candidate_id,
+      row.version,
+      row.metadata_json,
+      row.entry_id,
+      row.slug,
+      row.canonical_url,
+    )
+    .run()
+  return result.meta.changes === 1
+}
+export async function claimSelfHosting(raw: string, env: Env) {
+  const b = body(raw),
+    runId = str(b.runId, /^[A-Za-z0-9._:-]{1,128}$/, 'RUN_ID'),
+    limit = b.limit ?? 5
+  if (!Number.isSafeInteger(limit) || (limit as number) < 1 || (limit as number) > 5)
+    fail(400, 'SELF_HOSTING_INVALID_LIMIT')
+  const now = new Date().toISOString(),
+    rows = await env.DB.prepare(
+      join +
+        ` AND ${active} AND json_valid(c.metadata_json) AND (json_extract(c.metadata_json,'$.selfHosting.state') IN ('queued','retryable') OR (json_extract(c.metadata_json,'$.selfHosting.state')='leased' AND json_extract(c.metadata_json,'$.selfHosting.leaseExpiresAt')<=?)) ORDER BY c.updated_at,c.id LIMIT 50`,
+    )
+      .bind(now)
+      .all<Row>(),
+    targets = []
+  for (const row of rows.results) {
+    if (targets.length >= (limit as number)) break
+    eligible(row)
+    const { root, hosting: h } = metadata(row)
+    if (
+      !h ||
+      !['queued', 'retryable', 'leased'].includes(h.state) ||
+      (h.state === 'retryable' && h.runId === runId)
+    )
+      continue
+    if (
+      h.state === 'leased' &&
+      (!h.leaseExpiresAt ||
+        !Number.isFinite(Date.parse(h.leaseExpiresAt)) ||
+        Date.parse(h.leaseExpiresAt) > Date.now())
+    )
+      continue
+    const leaseToken = crypto.randomUUID(),
+      leaseExpiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+      candidateVersion = row.version + 1,
+      next: Hosting = {
+        ...h,
+        state: 'leased',
+        attempts: h.attempts + 1,
+        runId,
+        leaseToken,
+        leaseExpiresAt,
+        candidateVersion,
+        entryId: row.entry_id,
+        slug: row.slug,
+        canonicalUrl: row.canonical_url,
+        failureCode: null,
+        failureDetail: null,
+      }
+    if (!(await cas(env, row, { ...root, selfHosting: next }, now))) continue
+    targets.push({
+      candidateId: row.candidate_id,
+      entryId: row.entry_id,
+      slug: row.slug,
+      title: row.title,
+      canonicalUrl: row.canonical_url,
+      creatorName: row.creator_name ?? '',
+      licenseCode: row.license_code ?? 'unknown',
+      candidateVersion,
+      leaseToken,
+      leaseExpiresAt,
+      alreadyPublished: row.entry_status === 'published',
+    })
+  }
+  return { runId, targets }
+}
+export async function reportSelfHosting(raw: string, env: Env) {
+  const b = body(raw),
+    id = str(b.candidateId, /^[A-Za-z0-9_-]{1,100}$/, 'CANDIDATE_ID'),
+    token = str(b.leaseToken, /^[a-f0-9-]{36}$/, 'LEASE_TOKEN')
+  if (
+    !Number.isSafeInteger(b.candidateVersion) ||
+    (b.candidateVersion as number) < 1 ||
+    !['blocked', 'failed', 'ready'].includes(String(b.state))
+  )
+    fail(400, 'SELF_HOSTING_INVALID_REPORT')
+  const row = await find(env, id)
+  eligible(row)
+  const { root, hosting: h } = metadata(row)
+  if (
+    !h ||
+    h.state !== 'leased' ||
+    h.leaseToken !== token ||
+    row.version !== b.candidateVersion ||
+    !h.leaseExpiresAt ||
+    !Number.isFinite(Date.parse(h.leaseExpiresAt)) ||
+    Date.parse(h.leaseExpiresAt) <= Date.now()
+  )
+    fail(409, 'SELF_HOSTING_STALE_LEASE')
+  sameTarget(row, h)
+  const now = new Date().toISOString()
+  let next: Hosting = {
+    ...h,
+    state: b.state === 'failed' ? 'retryable' : String(b.state),
+    candidateVersion: row.version + 1,
+    reportedAt: now,
+    sourceCandidateVersion: row.version,
+    ...(b.state === 'ready' ? { readyCandidateVersion: row.version + 1 } : {}),
+    leaseToken: null,
+    leaseExpiresAt: null,
+  }
+  if (b.state === 'ready') {
+    if (
+      (b.failureCode !== undefined && b.failureCode !== null) ||
+      (b.failureDetail !== undefined && b.failureDetail !== null)
+    )
+      fail(400, 'SELF_HOSTING_READY_HAS_FAILURE')
+    next = {
+      ...next,
+      version: str(b.version, /^[a-f0-9]{20}$/, 'VERSION'),
+      artifactSha256: str(b.artifactSha256, /^[a-f0-9]{64}$/, 'ARTIFACT_SHA'),
+      proofSha256: str(b.proofSha256, /^[a-f0-9]{64}$/, 'PROOF_SHA'),
+      commit: str(b.commit, /^[a-f0-9]{40}$/, 'COMMIT'),
+      failureCode: null,
+      failureDetail: null,
+    }
+  } else {
+    next.failureCode = str(b.failureCode, /^[A-Z][A-Z0-9_]{1,79}$/, 'FAILURE_CODE')
+    if (
+      typeof b.failureDetail !== 'string' ||
+      !b.failureDetail.trim() ||
+      b.failureDetail.length > 2000
+    )
+      fail(400, 'SELF_HOSTING_INVALID_FAILURE_DETAIL')
+    // Never persist client failure text: it may contain a lease, source code or credentials.
+    next.failureDetail =
+      '자체 실행 처리 실패 (' +
+      next.failureCode +
+      '). 상세 내용은 인증된 CI 실행 로그에서 확인하세요.'
+    delete next.version
+    delete next.artifactSha256
+    delete next.proofSha256
+    delete next.commit
+  }
+  if (!(await cas(env, row, { ...root, selfHosting: next }, now)))
+    fail(409, 'SELF_HOSTING_REPORT_CAS_CONFLICT')
+  return { candidateId: id, state: next.state, candidateVersion: row.version + 1, published: false }
+}
+function assetPath(v: unknown): string {
+  const p = str(v, /^\/[A-Za-z0-9_@./-]{1,500}$/, 'ASSET_PATH')
+  if (p.includes('//') || p.split('/').some((s) => s === '.' || s === '..'))
+    fail(409, 'SELF_HOSTING_INVALID_ASSET_PATH')
+  return p
+}
+function deployed(row: Row, h: Hosting): Snapshot {
+  const input = automated[row.slug]
+  if (!input) fail(409, 'SELF_HOSTING_ARTIFACT_NOT_DEPLOYED')
+  const s = object(input),
+    p = object(s.publicationProof)
+  if (
+    s.canonicalUrl !== row.canonical_url ||
+    s.version !== h.version ||
+    p.artifactSha256 !== h.artifactSha256 ||
+    p.proofSha256 !== h.proofSha256 ||
+    p.commit !== h.commit ||
+    p.sourceCandidateVersion !== h.sourceCandidateVersion
+  )
+    fail(409, 'SELF_HOSTING_DEPLOYED_PROOF_MISMATCH')
+  if (
+    !Array.isArray(s.origins) ||
+    s.origins.length ||
+    !Array.isArray(s.files) ||
+    !s.files.length ||
+    !Array.isArray(p.files) ||
+    p.files.length !== s.files.length ||
+    p.files.length > 40 ||
+    (s.entryDocument !== undefined && !['index', 'directory'].includes(String(s.entryDocument)))
+  )
+    fail(409, 'SELF_HOSTING_INVALID_DEPLOYED_MANIFEST')
+  const paths = new Set<string>()
+  for (const f of p.files) {
+    const a = object(f),
+      path = assetPath(a.path)
+    if (
+      paths.has(path) ||
+      !s.files.includes(path) ||
+      typeof a.sha256 !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(a.sha256) ||
+      !Number.isSafeInteger(a.bytes) ||
+      (a.bytes as number) < 0
+    )
+      fail(409, 'SELF_HOSTING_INVALID_DEPLOYED_FILES')
+    paths.add(path)
+  }
+  if (paths.size !== s.files.length || !paths.has('/index.html'))
+    fail(409, 'SELF_HOSTING_ENTRY_FILE_MISSING')
+  return input as Snapshot
+}
+async function digest(bytes: ArrayBuffer): Promise<string> {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+// publicationProof.commit is the preparation BASE commit, not the generated deployment head.
+// Router HMAC and CI's base-is-ancestor check are separate trust boundaries. This endpoint
+// proves only that the ready proof matches the deployed CI catalog and every ASSETS byte.
+async function verifyAssets(snapshot: Snapshot, slug: string, env: Env): Promise<void> {
+  const proof = snapshot.publicationProof
+  if (
+    (await digest(new TextEncoder().encode(JSON.stringify(proof.files)).buffer)) !==
+    proof.artifactSha256
+  )
+    fail(409, 'SELF_HOSTING_ARTIFACT_MANIFEST_HASH_MISMATCH')
+  const prefix = `https://self-hosting-assets.invalid/runtime/${slug}/${snapshot.version}/`,
+    policy = internalPreviewPolicy(prefix, [])
+  if (
+    !policy
+      .split(';')
+      .map((s) => s.trim())
+      .includes('sandbox allow-scripts') ||
+    policy.includes('allow-same-origin')
+  )
+    fail(500, 'SELF_HOSTING_SANDBOX_POLICY_INVALID')
+  for (const file of proof.files) {
+    const response = await env.ASSETS.fetch(
+      new Request(prefix + file.path.slice(1), { method: 'GET', redirect: 'manual' }),
+    )
+    if (response.status !== 200) fail(409, 'SELF_HOSTING_DEPLOYED_ASSET_MISSING')
+    const bytes = await response.arrayBuffer()
+    if (bytes.byteLength !== file.bytes || (await digest(bytes)) !== file.sha256)
+      fail(409, 'SELF_HOSTING_DEPLOYED_ASSET_HASH_MISMATCH')
+  }
+}
+export async function publishSelfHosting(raw: string, env: Env) {
+  const b = body(raw)
+  if (
+    !Array.isArray(b.candidateIds) ||
+    !b.candidateIds.length ||
+    b.candidateIds.length > 1 ||
+    new Set(b.candidateIds).size !== b.candidateIds.length
+  )
+    fail(400, 'SELF_HOSTING_INVALID_CANDIDATE_IDS')
+  const validated = []
+  for (const rawId of b.candidateIds) {
+    const id = str(rawId, /^[A-Za-z0-9_-]{1,100}$/, 'CANDIDATE_ID'),
+      row = await find(env, id)
+    eligible(row)
+    const { root, hosting: h } = metadata(row)
+    if (
+      !h ||
+      !['ready', 'published'].includes(h.state) ||
+      (h.state === 'ready' && h.readyCandidateVersion !== row.version) ||
+      (h.state === 'published' && (row.entry_status !== 'published' || row.runtime_verified !== 1))
+    )
+      fail(409, 'SELF_HOSTING_READY_REQUIRED')
+    sameTarget(row, h)
+    const snapshot = deployed(row, h)
+    await verifyAssets(snapshot, row.slug, env)
+    validated.push({ row, root, h, alreadyDone: h.state === 'published' })
+  }
+  const items = []
+  for (const { row, root, h, alreadyDone } of validated) {
+    if (alreadyDone) {
+      items.push({
+        candidateId: row.candidate_id,
+        entryId: row.entry_id,
+        slug: row.slug,
+        alreadyPublished: true,
+        published: false,
+        runtimeVerified: true,
+        idempotent: true,
+        version: h.version,
+        artifactSha256: h.artifactSha256,
+        proofSha256: h.proofSha256,
+        verificationBasis: 'deployed-ci-catalog-and-all-assets-sha256',
+        browserVerificationPerformedByThisEndpoint: false,
+      })
+      continue
+    }
+    const now = new Date().toISOString(),
+      publicationToken = crypto.randomUUID(),
+      next = {
+        ...h,
+        state: 'published',
+        candidateVersion: row.version + 1,
+        publicationToken,
+        publishedAt: now,
+      },
+      serialized = JSON.stringify({ ...root, selfHosting: next })
+    await env.DB.batch([
+      env.DB.prepare(
+        `UPDATE animation_entries SET status='published',runtime_verified=1,published_at=CASE WHEN status='draft' THEN ? ELSE published_at END,updated_at=? WHERE id=? AND candidate_id=? AND source_id=(SELECT source_id FROM candidates WHERE id=?) AND slug=? AND status IN ('draft','published') AND EXISTS(SELECT 1 FROM candidates c JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=animation_entries.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE c.id=? AND c.status IN ('analyzing','review','approved') AND c.version=? AND c.metadata_json=? AND s.canonical_url=?)`,
+      ).bind(
+        now,
+        now,
+        row.entry_id,
+        row.candidate_id,
+        row.candidate_id,
+        row.slug,
+        row.candidate_id,
+        row.version,
+        row.metadata_json,
+        row.canonical_url,
+      ),
+      env.DB.prepare(
+        `UPDATE candidates SET status='approved',metadata_json=?,version=version+1,updated_at=? WHERE id=? AND version=? AND metadata_json=? AND status IN ('analyzing','review','approved') AND EXISTS(SELECT 1 FROM animation_entries e WHERE e.id=? AND e.candidate_id=candidates.id AND e.source_id=candidates.source_id AND e.slug=? AND e.status='published' AND e.runtime_verified=1 AND e.updated_at=? AND EXISTS(SELECT 1 FROM sources s JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE s.id=candidates.source_id AND s.canonical_url=?))`,
+      ).bind(
+        serialized,
+        now,
+        row.candidate_id,
+        row.version,
+        row.metadata_json,
+        row.entry_id,
+        row.slug,
+        now,
+        row.canonical_url,
+      ),
+    ])
+    const after = await find(env, row.candidate_id),
+      state = metadata(after).hosting
+    if (
+      after.entry_status !== 'published' ||
+      after.runtime_verified !== 1 ||
+      state?.publicationToken !== publicationToken
+    )
+      fail(409, 'SELF_HOSTING_PUBLICATION_CAS_CONFLICT')
+    items.push({
+      candidateId: row.candidate_id,
+      entryId: row.entry_id,
+      slug: row.slug,
+      alreadyPublished: row.entry_status === 'published',
+      published: row.entry_status === 'draft',
+      runtimeVerified: true,
+      version: h.version,
+      artifactSha256: h.artifactSha256,
+      proofSha256: h.proofSha256,
+      verificationBasis: 'deployed-ci-catalog-and-all-assets-sha256',
+      browserVerificationPerformedByThisEndpoint: false,
+    })
+  }
+  return { items }
+}
+export async function bootstrapSelfHosting(raw: string, env: Env) {
+  const b = body(raw)
+  if (!Array.isArray(b.items) || !b.items.length || b.items.length > 50)
+    fail(400, 'SELF_HOSTING_INVALID_BOOTSTRAP_ITEMS')
+  const seen = new Set<string>(),
+    items = []
+  for (const input of b.items) {
+    const item = object(input),
+      slug = str(item.slug, /^[a-z0-9-]{1,120}$/, 'SLUG'),
+      canonical = str(item.canonicalUrl, /^https:\/\/codepen\.io\/.+$/, 'CANONICAL')
+    if (seen.has(slug) || parseCodePenUrl(canonical)?.canonicalUrl !== canonical)
+      fail(400, 'SELF_HOSTING_INVALID_BOOTSTRAP_IDENTITY')
+    seen.add(slug)
+    const row = await env.DB.prepare(
+      join +
+        " AND e.slug=? AND s.canonical_url=? AND e.status='published' AND e.preview_kind='codepen' AND c.status IN ('analyzing','review','approved')",
+    )
+      .bind(slug, canonical)
+      .first<Row>()
+    if (!row) {
+      items.push({ slug, queued: false, reason: 'NOT_CURRENTLY_PUBLISHED_CODEPEN' })
+      continue
+    }
+    if (existing[slug] || automated[slug]) {
+      items.push({ slug, queued: false, reason: 'INTERNAL_SNAPSHOT_ALREADY_EXISTS' })
+      continue
+    }
+    const { root, hosting: h } = metadata(row)
+    if (h) {
+      items.push({ slug, queued: false, reason: 'SELF_HOSTING_STATE_ALREADY_EXISTS' })
+      continue
+    }
+    const queued = {
+        required: true,
+        state: 'queued',
+        attempts: 0,
+        bootstrapAt: new Date().toISOString(),
+      },
+      success = await cas(env, row, { ...root, selfHosting: queued }, new Date().toISOString())
+    items.push({
+      slug,
+      candidateId: row.candidate_id,
+      queued: success,
+      reason: success ? 'QUEUED' : 'CAS_CONFLICT',
+    })
+  }
+  return { items }
+}

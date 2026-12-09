@@ -72,6 +72,63 @@ beforeEach(() => {
 afterEach(() => sqlite.close())
 
 describe('P1-CONTENT WSSS signed batch API', () => {
+  it('자체 변환의 모든 라우트는 HMAC가 필요하고 확보·ready 조회가 공개를 대신하지 않는다', async () => {
+    for (const action of ['claim', 'report', 'bootstrap', 'ready', 'publish']) {
+      const r = await worker.fetch(
+        new Request('https://example.test/api/v1/ingestion/self-hosting/' + action, {
+          method: 'POST',
+          body: '{}',
+        }),
+        env(),
+        context,
+      )
+      expect(r.status).toBe(401)
+    }
+    expect(
+      await (
+        await signedRequest('/api/v1/ingestion/batches', {
+          runId: 'self-hosting-router',
+          trigger: 'manual',
+          checkpointBefore: null,
+          items: fixtureItems().slice(1, 2),
+        })
+      ).json(),
+    ).toMatchObject({ data: { accepted: 1, failed: 0 } })
+    const r = await signedRequest('/api/v1/ingestion/self-hosting/claim', {
+      runId: 'claim-router',
+      limit: 1,
+    })
+    expect(r.status).toBe(200)
+    const claim = (
+      (await r.json()) as {
+        data: {
+          targets: Array<{ candidateId: string; candidateVersion: number; leaseToken: string }>
+        }
+      }
+    ).data.targets[0]!
+    expect(claim.leaseToken).toBeTruthy()
+    const held = await signedRequest('/api/v1/ingestion/self-hosting/report', {
+      ...claim,
+      state: 'blocked',
+      failureCode: 'PUBLIC_RAW_ACCESS_REQUIRED',
+      failureDetail: 'safe reason',
+    })
+    expect(held.status).toBe(200)
+    const ready = await signedRequest('/api/v1/ingestion/self-hosting/ready', {})
+    expect(((await ready.json()) as { data: { items: unknown[] } }).data.items).toEqual([])
+    expect(
+      sqlite
+        .prepare('SELECT status FROM animation_entries WHERE candidate_id=?')
+        .get(claim.candidateId)?.status,
+    ).toBe('draft')
+    expect(
+      (
+        await signedRequest('/api/v1/ingestion/self-hosting/publish', {
+          candidateIds: [claim.candidateId],
+        })
+      ).status,
+    ).toBe(409)
+  })
   it('예약 실행 checkpoint를 카테고리별로 이어받고 서명 없는 조회를 거부한다', async () => {
     const pathname = '/api/v1/ingestion/checkpoint'
     const category = 'Animation/GSAP'
@@ -251,7 +308,7 @@ describe('P1-CONTENT WSSS signed batch API', () => {
     expect(response.headers.get('x-ingestion-usage-level')).toBe('warning')
   })
 
-  it('한 번만 공개하고 실행 미확인 상태를 반환하며 재수집이 공개 중지를 되돌리지 않는다', async () => {
+  it('한 번만 초안을 만들고 검증 전에는 비공개이며 재수집이 공개 중지를 되돌리지 않는다', async () => {
     const items = fixtureItems()
     const results = []
     for (let run = 1; run <= 3; run += 1) {
@@ -273,8 +330,8 @@ describe('P1-CONTENT WSSS signed batch API', () => {
       .prepare(
         `SELECT e.slug FROM animation_entries e JOIN candidates c ON c.id=e.candidate_id
          JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.active=1
-         WHERE c.source_category='Animation/GSAP' AND c.status='approved'
-           AND e.status='published' AND e.runtime_verified=0`,
+         WHERE c.source_category='Animation/GSAP' AND c.status='analyzing'
+           AND e.status='draft' AND e.runtime_verified=0`,
       )
       .all() as Array<{ slug: string }>
     expect(entries).toHaveLength(3)
@@ -286,8 +343,15 @@ describe('P1-CONTENT WSSS signed batch API', () => {
         context,
       )
     const preview = await detail()
-    expect(preview.status).toBe(200)
-    expect(await preview.json()).toMatchObject({ data: { runtimeVerified: false } })
+    expect(preview.status).toBe(404)
+    const pending = sqlite
+      .prepare(
+        "SELECT metadata_json FROM candidates WHERE source_category='Animation/GSAP' LIMIT 1",
+      )
+      .get() as { metadata_json: string }
+    expect(JSON.parse(pending.metadata_json)).toMatchObject({
+      selfHosting: { required: true, state: 'queued' },
+    })
     sqlite
       .prepare("UPDATE animation_entries SET status='unpublished', published_at=NULL WHERE slug=?")
       .run(sampleSlug)

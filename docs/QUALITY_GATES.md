@@ -145,7 +145,6 @@ Production에서는 2026-10-21에 D-043의 반복 승인 없는 GSAP 자동 게�
 
 로컬에서만 허용된 trial 등 명시적인 배포 제한 파일은 실행 전에 실패로 남기고 발행·CI에서 차단한다. 정식 허용 배포본과 라이선스 고지가 준비되지 않으면 원본 CodePen 연결을 유지한다.
 
-
 ### 재구성 메타데이터와 확인된 정적 스타일
 
 RECONSTRUCTION.json은 최상위 decision=D-080, referenceStatus=not-verified, sourceCanonicalUrl=해당 원본 canonical을 명시한다. kind와 sourceSignature도 새 생성기에 기록한다. 라이선스와 실행 파일의 실제 바이트를 저장소 줄바꿈 변환으로 바꾸지 않는다. 확인 가능한 원문이 정적 CSS라면 원래 스타일을 보존한 문구 편집·원래 3D 표지 회전 등 관련 연습 입력을 새로 추가할 수 있다. 원문에 움직임이 없었던 진단과 새 입력이라는 설명을 따로 남기며, 무관한 카운터/재생 버튼의 변화로 애니메이션 성공을 대신하지 않는다.
@@ -155,3 +154,11 @@ RECONSTRUCTION.json은 최상위 decision=D-080, referenceStatus=not-verified, s
 재구성 런타임의 각 CSP는 8 KiB 미만으로 검사한다. 실제 실행 의존성이 아닌 수집 메타데이터의 외부 도메인을 허용 목록으로 상속하지 않는다. 기존 오프라인 검증 패키지의 정책을 좁히면 동일 파일·버전의 실제 기능을 다시 검사하고 원래 증거는 보존한다.
 
 D-081의 명시적 배포 제한 탐지는 X is a Club GreenSock membership benefit 및 only for trial use on codepen.io도 포함한다. 일반 무료 core의 or for Club GreenSock members 헤더와 구분한다. 추가 격리 버전은 원래 비교 증거를 보존하되 현재 제공·완료 수에서 제외한다.
+
+## 신규 자동 자체 실행 공개 · D-085
+
+자동 확보는 실행 통과가 아니다. 공개에는 실제 원본 코드/변환 구간 SHA, opaque sandbox allow-scripts, 외부 실행 요청 0, 오류·의도하지 않은 overflow 0, PC/모바일 각 2회·3시점 원본 화면 차이 5% 이하, 실제 자동 움직임 증거를 요구한다. 단순 입력 변화로 정적 예제를 통과시키지 않는다. 입력 전용 항목은 예제에 결합한 의미 검증이 추가되기 전까지 보류한다. 공식 문서의 접근 제한/유료 안내/403·429는 대체 경로로 우회하지 않는다.
+
+준비 단계는 실제 24개 비교 PNG의 SHA·크기·CRC를 검사하고 Git 무시 stage에만 보관한다. CI는 자동 카탈로그 전체의 원본/변환 결합·runtime/증거/제품 썸네일 실제 바이트와 비교 PNG 24개의 해시·크기·결과 메타데이터를 검사한다. CI에서 원본 비교 PNG 바이트를 재검사한 것으로 기록하지 않는다. 준비 기준 commit 계보와 실제 배포 카탈로그/ASSETS의 모든 SHA 확인 후에만 D1 공개 상태를 변경한다. 배포되었으나 ready인 파일은 runtime/API에서 선택하지 않는다. 검증 오류는 실패 상태와 코드로 남긴다. [운영 명세](AUTOMATIC_SELF_HOSTING.md).
+
+원본 비교는 동일 UUID의 공식 codepen.dev 실행 문서를 사용한다. 공식 iframe의 head SDK 1노드 정책과 독립 문서의 SDK·OG 2개·Twitter·favicon 5노드 정책을 분리한다. 그 외 원문 전체 HTML SHA가 같아야 하며 임의 부분 집합은 허용하지 않는다. 실제 응답과 저작 HTML 정규화 SHA·삽입 노드/SDK SHA를 분리한다. CSS/JS의 실제 SHA는 완전히 같아야 하며 원본 응답·헤더나 실행 화면을 로컬 사본으로 대체하지 않는다.

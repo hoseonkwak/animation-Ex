@@ -47,6 +47,8 @@ interface EntryRow {
   embed_url: string
   creator_name: string
   canonical_url: string
+  self_hosting_state: string | null
+  self_hosting_version: string | null
   license_code: string
   license_evidence_url: string
 }
@@ -231,7 +233,11 @@ function orderBy(sort: Sort): string {
 }
 
 function toCard(row: EntryRow, tags: ExampleCard['tags']): ExampleCard {
-  const internal = internalPreview(row.slug, row.canonical_url)
+  const internal = internalPreview(
+    row.slug,
+    row.canonical_url,
+    row.self_hosting_state === 'published' ? row.self_hosting_version : undefined,
+  )
   return {
     id: row.id,
     slug: row.slug,
@@ -345,7 +351,9 @@ export class ExamplesRepository {
       SELECT e.id, e.slug, e.title, e.original_title, e.summary,
         e.content_origin, e.difficulty, e.featured, e.runtime_verified, e.published_at,
         p.pen_id, p.embed_url, s.creator_name, s.canonical_url,
-        s.license_code, s.license_evidence_url
+        s.license_code, s.license_evidence_url,
+        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.state') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_state,
+        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.version') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_version
       FROM animation_entries e
       JOIN codepen_refs p ON p.animation_entry_id = e.id
       JOIN sources s ON s.id = e.source_id
@@ -374,7 +382,9 @@ export class ExamplesRepository {
         `SELECT e.id, e.slug, e.title, e.original_title, e.summary,
           e.content_origin, e.difficulty, e.featured, e.runtime_verified, e.published_at,
           p.pen_id, p.embed_url, s.creator_name, s.canonical_url,
-          s.license_code, s.license_evidence_url
+          s.license_code, s.license_evidence_url,
+        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.state') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_state,
+        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.version') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_version
         FROM animation_entries e
         JOIN codepen_refs p ON p.animation_entry_id = e.id AND p.active = 1
         JOIN sources s ON s.id = e.source_id

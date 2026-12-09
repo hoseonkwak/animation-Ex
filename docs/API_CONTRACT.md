@@ -388,3 +388,11 @@ preview.runtimeUrl은 승인 HTML의 첫 base와 같은 문서를 가리키도�
 `sourceKey: editorial`의 category는 `Editorial/codepenblog`, `Editorial/csstricks`, `Editorial/codrops`로 분리한다. 마지막 항목은 현재 자동 접근 차단으로 CLI/예약이 비활성이다. 외부 ID는 `editorial:{sourceId}:{articleURL의 SHA-256 앞 16자리}:{creatorSlug의 /를 ~로 치환}:{penId}`다. 기사 URL은 지정 호스트·기사 경로여야 하며 외부 ID의 제공자·제작자·Pen과 category/canonical이 일치해야 한다.
 
 완료 본문의 선택 필드 `sourceFailures: [{url, code}]`는 editorial에만 허용하며 최대 8개의 같은 출처 기사 실패를 기록한다. 일부 저장 성공과 기사 실패가 함께 있으면 `partial`, 성공 없이 실패하면 `failed`이며 `SOURCE_ARTICLE_FAILED`와 URL/코드를 보존한다. 기존 CodeMyUI의 `sourceInvalidPostIds` 계약은 유지한다. 빈 batch도 실행을 만든 뒤 완료 checkpoint에 category와 0건 사유를 저장한다. 기사별 성공 상태와 processedExternalIds, 회전 cursor, 탐색 metrics를 checkpointAfter에 보관한다.
+
+## 신규 수집 자체 실행 게이트 · D-085
+
+신규 수집 accepted는 analyzing Candidate/draft Entry 생성이며 공개 성공이 아니다. `POST /api/v1/ingestion/self-hosting/{claim,report,bootstrap,ready,publish}`는 기존 HMAC·timestamp·request ID replay 검사를 적용한다. claim `{runId,limit:1..5}`은 candidateVersion과 비공개 leaseToken을 반환한다. report는 해당 토큰·버전에 `{state:ready|blocked|failed}`를 결합하며 ready에 version/artifactSha256/proofSha256/준비 기준 commit을 요구한다. 실패 본문은 그대로 저장하지 않고 안전한 failureCode만 기록한다.
+
+bootstrap `{items:[{slug,canonicalUrl}]}`는 최대 50개의 기존 공개 CodePen을 숨기지 않고 큐에 넣는다. ready는 공개 대상이 아닌 배포 대기 `{candidateId,slug,version,commit}` 목록이다. publish `{candidateIds:[...]}`는 한 번에 한 개이며 배포 증거·모든 파일 바이트 SHA를 확인한다. 패키지 전체 40파일 상한으로 Worker 검증 요청을 제한한다. 불일치는 409이며 이미 게시된 동일 증거는 idempotent다.
+
+`GET /api/v1/admin/self-hosting`은 소유자 인증을 요구하며 상태별 counts와 최근 15개 title/state/attempts/failureCode만 반환한다. lease·원문·비밀 값은 노출하지 않는다. 자동 카탈로그의 API/runtime 선택은 D1 `selfHosting.state=published` 및 version 일치가 필수다. 기존 원본·재구성 카탈로그 선택은 유지한다. [상세 절차](AUTOMATIC_SELF_HOSTING.md).
