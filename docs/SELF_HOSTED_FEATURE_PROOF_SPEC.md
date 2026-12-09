@@ -51,3 +51,5 @@ V134는 동결 V65 SHA를 대조한 별도 포장기이며 임베드 폰트 제�
 원본 코드를 확보했지만 사용하지 않고 새로 만든 예제는 `prepare-independent-authored-v2.mjs`의 별도 계약을 적용한다. `sourceCodeAvailability: available-not-used`, `sourceCodeCopied: false`, 작성자·참고 출처·독립 제작 근거와 `referenceStatus: not-verified`를 기록한다. 기존 v1의 ‘원본 미확보’ 고지와 섞지 않는다.
 
 v2는 정확한 모듈 SHA, 확보 목록의 slug·canonical, 독립 저작 3파일의 바이트·SHA와 sourceSignature를 검증한다. 두 경로에 동시에 넣지 않으며 잘못된 marker나 availability는 실패한다. 이후의 실제 입력 4회, 공통 실행 검사와 운영 파일 대조는 동일하게 수행한다. 기존 v1 생성기와 과거 증거는 변경하지 않는다.
+
+공개 카탈로그의 재구성 정보는 `kind`, `referenceStatus`, `label`과 비어 있지 않은 `notice`를 모두 갖춰야 한다. 최종 publish가 끝난 카탈로그를 대상으로 Worker 타입 검사를 다시 수행한다. 준비 단계 이전의 타입 통과를 최종 생성 데이터의 검증으로 대체하지 않는다. 운영 전체 연결 검사도 notice를 로컬 카탈로그와 정확히 대조한다.
