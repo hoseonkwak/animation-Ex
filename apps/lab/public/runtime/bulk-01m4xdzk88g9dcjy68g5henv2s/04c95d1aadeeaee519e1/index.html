@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m4xdzk88g9dcjy68g5henv2s/04c95d1aadeeaee519e1/"><!-- Source and license: /runtime/bulk-01m4xdzk88g9dcjy68g5henv2s/04c95d1aadeeaee519e1/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Text Refraction </title>
+
+    <link rel="canonical" href="https://codepen.io/JuanFuentes/pen/xxZVYRJ">
+  
+  
+  
+  
+<style>
+/* Originalexternalfont omitted: system monospace. */
+body {
+	padding: 0;
+	margin: 0;
+	overflow: hidden;
+}
+#bg {
+	background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px);
+	-webkit-background-size: cover;
+	background-size: cover;
+	background-attachment: fixed;
+	background-position: center;
+	z-index: 1;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	mix-blend-mode: overlay;
+}
+input {
+	position: absolute;
+	left: 50%;
+	bottom: 10px;
+	width: 300px;
+	transform: translate(-50%, 0%);
+	border: 2px solid white;
+	background-color: transparent;
+	padding: 15px;
+	font-size: 30px;
+	color: white;
+	z-index: 3;
+	text-align: center;
+	font-family: "Rubik Mono One";
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="glass-fit-v78">html,body{width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#bg{pointer-events:none}input{font-family:monospace;max-width:calc(100vw - 36px);box-sizing:border-box;font-size:26px;outline:none}input:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:4px}</style><style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<div id="bg"></div>
+<input type="text" id="text-input" placeholder="Type_" maxlength="160" aria-label="굴절에 사용할 글자">
+  <script src="/runtime/bulk-01m4xdzk88g9dcjy68g5henv2s/04c95d1aadeeaee519e1/__local_visual_dependencies__/three-0.147.0-2d020241d6.js"></script>
+    <script id="rendered-js">
+/*
+MIT License
+
+Copyright (c) 2026 Kwak Motion Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+// Own bounded input/debounce/texture lifecycle, original text-to-cubemap drawing retained.
+const glassState = {
+  generation: 0,
+  applied: 0,
+  pending: 1,
+  queued: false,
+  lastText: 'Hola',
+  disposed: 0,
+  disposeEvents: 0,
+  createdSets: 1,
+}
+let glassTimer
+function normalizedGlassText() {
+  const input = document.getElementById('text-input')
+  return [
+    ...(input.value.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim() ||
+      'Hola Mundo'),
+  ]
+    .slice(0, 80)
+    .join('')
+}
+function queueGlassTexture() {
+  clearTimeout(glassTimer)
+  glassState.queued = true
+  glassTimer = setTimeout(() => {
+    glassState.queued = false
+    const text = normalizedGlassText(),
+      token = ++glassState.generation
+    glassState.pending++
+    glassState.createdSets++
+    const imgs = textToTexture(text),
+      texture = new THREE.CubeTextureLoader().load(
+        imgs,
+        (loaded) => {
+          glassState.pending--
+          if (token !== glassState.generation) {
+            loaded.dispose()
+            glassState.disposed++
+            return
+          }
+          const old = mesh.material.envMap
+          mesh.material.envMap = loaded
+          mesh.material.needsUpdate = true
+          glassState.applied++
+          glassState.lastText = text
+          if (old) {
+            old.dispose()
+            glassState.disposed++
+          }
+        },
+        undefined,
+        () => {
+          glassState.pending--
+          document.getElementById('text-input').setAttribute('aria-invalid', 'true')
+        },
+      )
+    texture.mapping = THREE.CubeRefractionMapping
+    texture.addEventListener('dispose', () => glassState.disposeEvents++)
+  }, 120)
+}
+
+var camera, scene, renderer, mesh;
+var mouseX = 0,mouseY = 0;
+
+var windowHalfX = window.innerWidth / 2;
+var windowHalfY = window.innerHeight / 2;
+
+var colors = ["#D98E04", "#F2E205", "#7F25D9", "#5C12A6", "#2F0459"];
+
+function init() {
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 10000);
+  camera.position.z=-100*Math.max(1,.8/(innerWidth/innerHeight));
+  camera.position.y = -100;
+  // 
+  var imgs = textToTexture("Hola");
+  var texture = new THREE.CubeTextureLoader().load(imgs,()=>{glassState.pending--;glassState.applied++;});texture.addEventListener('dispose',()=>glassState.disposeEvents++);
+  texture.mapping = THREE.CubeRefractionMapping;
+
+  scene = new THREE.Scene();
+  //scene.background = texture;
+
+  var ambient = new THREE.AmbientLight(0xffffff);
+  scene.add(ambient);
+
+  var geometry = new THREE.IcosahedronGeometry(50, 1);
+  var material = new THREE.MeshPhongMaterial({
+    envMap: texture,
+    refractionRatio: 0.85 });
+
+
+  mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true });
+
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  document.addEventListener('mousemove', onDocumentMouseMove, false);
+  document.addEventListener('touchmove', onDocumentMouseMove, false);
+  document.getElementById("text-input").addEventListener("input",onTextChange,false);
+  window.addEventListener('resize', onWindowResize, false);
+}
+
+function onTextChange(){queueGlassTexture();}
+
+function onWindowResize() {
+  windowHalfX = window.innerWidth / 2;
+  windowHalfY = window.innerHeight / 2;
+  camera.position.z=-100*Math.max(1,.8/(innerWidth/innerHeight));
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function onDocumentMouseMove(event) {
+  if (event.touches) event = event.touches[0];
+  mouseX = (event.clientX - windowHalfX) / 4;
+  mouseY = (event.clientY - windowHalfY) / 4;globalThis.__glassLastPointer={x:event.clientX,y:event.clientY,frame:renderer.info.render.frame,cameraX:camera.position.x,cameraY:camera.position.y};
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  render();
+}
+
+function render() {
+  camera.position.x += (mouseX - camera.position.x) * 0.05;
+  camera.position.y += (-mouseY - camera.position.y) * 0.05;
+  camera.lookAt(mesh.position);
+  renderer.render(scene, camera);
+}
+
+function textToTexture(text) {
+  if (text === undefined) text = "Hello World";
+  var canvas = document.createElement('canvas');
+  var tile_size = 1024;
+  var fontSize = 50;
+  // 
+  canvas.width = tile_size * 4;
+  canvas.height = tile_size;
+  // 
+  var ctx = canvas.getContext('2d');
+  ctx.font = fontSize + "px monospace";
+  var fillColor = colors[Math.floor(Math.random() * colors.length)];
+  document.body.style.backgroundColor = fillColor;
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  var text_width = Math.max(fontSize*.5,ctx.measureText(text).width);
+  var text_height = fontSize * 0.8;
+  var repetitions_x = Math.ceil(canvas.width / text_width);
+  var repetitions_y = Math.ceil(canvas.height / text_height);
+  var index = 0;
+  for (var y = 0; y < canvas.height; y += text_height) {
+    for (var x = 0; x < canvas.width; x += text_width) {
+      ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+      var _x = index % 2 == 0 ? x : x - text_width / 2;
+      ctx.fillText(text, _x, y);
+    }
+    index += 1;
+  }
+  var tileFromCanvas = function (index) {
+    var img_canvas = document.createElement('canvas');
+    img_canvas.width = tile_size;
+    img_canvas.height = tile_size;
+    var context = img_canvas.getContext("2d");
+    context.drawImage(canvas, -tile_size * index, 0);
+    return img_canvas.toDataURL();
+  };
+  var imgs = [];
+  imgs.push(tileFromCanvas(0));
+  imgs.push(tileFromCanvas(1));
+  imgs.push(tileFromCanvas(4)); // blank_space
+  imgs.push(tileFromCanvas(4)); // blank_space
+  imgs.push(tileFromCanvas(2));
+  imgs.push(tileFromCanvas(3));
+  return imgs;
+}
+
+init();
+animate();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

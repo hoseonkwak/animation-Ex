@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36egqzvsk4m90kskz47y5a4/890061c8362f09ef3367/"><!-- Source and license: /runtime/bulk-01m36egqzvsk4m90kskz47y5a4/890061c8362f09ef3367/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Image burn effect with mix-blend-mode and background-position</title>
+
+    <link rel="canonical" href="https://codepen.io/jcoulterdesign/pen/YbBoNb">
+  
+  
+  
+  
+<style>
+
+body {
+  font-family: "Oswald", sans-serif;
+  background: black;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  background-size: cover !important;
+  overflow: hidden;
+}
+body .page_overlay {
+  background: none;
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  width: 100%;
+  opacity: 0.7;
+  height: 100%;
+}
+body .page iframe {
+  opacity: 0.2;
+}
+body .page_slider {
+  position: absolute;
+  width: 1100px;
+  height: 300px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  top: 50%;
+  transform: translateY(calc(-50% - 40px)) translateX(-40px);
+}
+body .page_slider__slide {
+  position: absolute;
+  width: 100%;
+}
+body .page_slider__slide.active .slide {
+  transform: scale(1);
+  transition: transform 1s;
+}
+body .page_slider__slide .slide {
+  position: absolute;
+  width: 100%;
+  transition: transform 0s;
+  transform: scale(0);
+}
+body .page_slider__slide .slide.alt .slide_left {
+  float: right;
+}
+body .page_slider__slide .slide.alt .slide_right {
+  left: 0;
+}
+body .page_slider__slide .slide.alt .slide_right button {
+  float: right;
+  margin-right: 65px;
+}
+body .page_slider__slide .slide.alt .slide_right h2 {
+  text-align: right;
+  margin-right: 80px;
+}
+body .page_slider__slide .slide.alt .slide_right h2:before {
+  left: auto;
+  right: -32px;
+}
+body .page_slider__slide .slide_left {
+  width: 70%;
+  float: left;
+  height: 300px;
+}
+body .page_slider__slide .slide_right {
+  float: right;
+  width: calc(50% - 56px);
+  position: absolute;
+  right: 0;
+  height: 100%;
+  text-transform: uppercase;
+}
+body .page_slider__slide .slide_right h2 {
+  margin: 0;
+  color: #f7912f;
+  font-weight: 700;
+  margin-left: 78px;
+  font-size: 14px;
+  position: relative;
+  left: 0;
+  opacity: 1;
+  transition: all 0.6s 0.2s;
+}
+body .page_slider__slide .slide_right h2::before {
+  width: 20px;
+  height: 1px;
+  background: #f7912f;
+  content: "";
+  display: block;
+  position: absolute;
+  left: -26px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+body .page_slider__slide .slide_right p {
+  color: white;
+  font-weight: 800;
+  font-size: 17px;
+  position: relative;
+  left: 0;
+  opacity: 1;
+  transition: all 0.6s 0.1s;
+}
+body .page_slider__slide .slide_right button {
+  position: relative;
+  margin-left: 78px;
+  left: 0;
+  font-family: "Oswald", sans-serif;
+  text-transform: uppercase;
+  border-radius: 100px;
+  padding: 10px 40px;
+  font-weight: 700;
+  margin-top: 6px;
+  cursor: pointer;
+  background: transparent;
+  color: #f7912f;
+  border: 2px solid #f7912f;
+  opacity: 1;
+  transition: left 0.6s 0s, background 0.2s;
+  outline: none;
+}
+body .page_slider__slide .slide_right button:hover {
+  background: #5d1a1a;
+}
+body .page_slider__slide .slide_right__text {
+  position: absolute;
+  top: 50%;
+  transform: translateY(calc(-50% + 50px));
+}
+body .page_slider__slide .slide_right__text.out h2 {
+  left: 50px;
+  opacity: 0;
+}
+body .page_slider__slide .slide_right__text.out p {
+  left: 50px;
+  opacity: 0;
+}
+body .page_slider__slide .slide_right__text.out button {
+  left: 50px;
+  opacity: 0;
+}
+body .page_header {
+  padding: 50px;
+}
+body .page_header__logo {
+  float: left;
+}
+body .page_header__menu {
+  float: right;
+}
+body .page_sliderprogress {
+  position: absolute;
+  right: 70px;
+  height: 205px;
+  width: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+body .page_sliderprogress__point {
+  color: white;
+  height: 40px;
+}
+body .page_sliderprogress__point.active .point {
+  opacity: 1;
+  border-color: #f7912f;
+}
+body .page_sliderprogress__point.active .point:after {
+  display: block;
+  width: 4px;
+  height: 4px;
+  content: "";
+  background: #f7912f;
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: auto;
+  top: 50%;
+  border-radius: 10px;
+  transform: translateY(-50%);
+}
+body .page_sliderprogress__point.active .point:before {
+  display: block;
+  width: 20px;
+  height: 1px;
+  content: "";
+  background: white;
+  position: absolute;
+  left: -30px;
+  margin: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+body .page_sliderprogress__point.active .text {
+  opacity: 1;
+}
+body .page_sliderprogress__point .point {
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  opacity: 0.13;
+  border-radius: 100%;
+  position: absolute;
+}
+body .page_sliderprogress__point .text {
+  position: absolute;
+  width: 140px;
+  text-transform: uppercase;
+  transform: translateY(-4px) translateX(calc(-100% - 20px));
+  opacity: 0;
+}
+body .page_sliderprogress__point .text h3 {
+  font-size: 14px;
+  margin: 0;
+}
+body .page_sliderprogress__point .text h4 {
+  font-size: 12px;
+  margin: 0;
+  color: #f7912f;
+}
+
+.image {
+  height: 430px;
+  overflow: hidden;
+  position: relative;
+  transform: scale(1);
+  transition: all 4s;
+}
+.image.burn {
+  transform: scale(1) translateX(-170px);
+}
+.image.burn .image_burn {
+  animation: burn 1.3s forwards steps(50, end);
+}
+.image.burn .image_burnline {
+  animation: burn 1.3s forwards steps(50, end);
+}
+.image.burn .image_ash, .image.burn .image_ashOuter {
+  animation: ash 2s infinite steps(66, end);
+}
+.image div {
+  position: absolute;
+  width: 770px;
+  height: 430px;
+  background-size: auto 100%;
+  background-position: 0 0;
+}
+.image div img {
+  width: 700px;
+  transform: scale(0.9);
+}
+.image_burn {
+  background: none;
+}
+.image_original {
+  mix-blend-mode: darken;
+}
+.image_burnline {
+  mix-blend-mode: lighten;
+  background: none;
+}
+.image_ash {
+  background: none;
+  mix-blend-mode: screen;
+}
+.image_ashOuter {
+  background: none;
+  mix-blend-mode: difference;
+}
+
+@keyframes burn {
+  0% {
+    backgound-position: 0 0;
+  }
+  100% {
+    background-position: -38145px 0;
+  }
+}
+@keyframes ash {
+  0% {
+    backgound-position: 0 0;
+  }
+  100% {
+    background-position: -50190px 0;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}body{font-family:system-ui,sans-serif!important;color:#eee}.page{height:100vh;overflow:clip;position:relative}.page_overlay{background:none!important;mix-blend-mode:normal!important;z-index:0!important}.own-css-atmosphere{width:100%;height:100%;background:radial-gradient(ellipse at 25% 25%,#5d61434f,transparent 65%),linear-gradient(135deg,#101d24,#34271e);animation:own-atmosphere137 12s ease-in-out infinite alternate}@keyframes own-atmosphere137{to{filter:hue-rotate(25deg);transform:scale(1.08)}}body .page_header{position:relative;z-index:1;padding:28px}body .page_slider{width:min(1080px,calc(100vw - 100px));height:430px;transform:translateY(-50%);z-index:2}body .page_slider__slide .slide_left{height:430px;width:65%}body .page_slider__slide .slide_right{width:43%;height:430px}.image,.image div{width:100%;height:430px}.image div img{width:100%;height:100%;object-fit:cover;transform:none}.image_original{mix-blend-mode:normal}.image_burn,.image_burnline,.image_ash,.image_ashOuter{background:none!important;pointer-events:none}.image_burnline{z-index:2}.image.burn .image_original{animation:own-burn137 1.3s steps(50,end) forwards}.image.burn .image_burnline{animation:own-glow137 1.3s steps(50,end) forwards;background:linear-gradient(90deg,transparent,#e78b36,transparent)!important;width:12px}.image.burn .image_ash{animation:own-ash137 2s steps(66,end) infinite;background:radial-gradient(circle at 20% 30%,#f3bc84 1px,transparent 3px),radial-gradient(circle at 60% 65%,#e99d63 2px,transparent 4px)!important;opacity:.8}@keyframes own-burn137{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}}@keyframes own-glow137{from{left:0;clip-path:polygon(0 0,100% 10%,20% 20%,100% 35%,0 50%,100% 65%,0 80%,100% 100%,0 100%)}to{left:100%;opacity:0}}@keyframes own-ash137{to{transform:translate(60px,-100px);opacity:0}}body .page_slider__slide .slide_right p{font-size:16px;line-height:1.6;font-weight:400}body .page_slider__slide .slide_right button{font-family:inherit;margin:10px 0 0;padding:12px 28px}body .page_slider__slide .slide_right h2{font-size:20px;margin:0}body .page_slider__slide .slide_right__text{padding:20px;background:#10171bd9;transform:translateY(-50%)}body .page_slider__slide .slide.alt .slide_right h2{margin-right:0;text-align:left}body .page_slider__slide .slide.alt .slide_right button{float:none;margin-right:0}body .page_sliderprogress{right:28px;z-index:3}button:focus-visible{outline:2px solid #ffd6a0!important;outline-offset:5px}.own-sample-notice{position:fixed;bottom:14px;left:28px;max-width:calc(100vw - 56px);font:12px/1.5 system-ui;color:#b5bebc;z-index:3}body .page_slider__slide:not(.active){pointer-events:none}body .page_slider__slide.active{pointer-events:auto}@media(max-width:700px){body .page_header{padding:20px}body .page_slider{width:calc(100vw - 48px);height:calc(100vh - 200px);top:90px;transform:none;left:0;right:0}body .page_slider__slide .slide{display:flex;flex-direction:column;height:100%}body .page_slider__slide .slide_left,body .page_slider__slide .slide.alt .slide_left{width:100%;height:42%;float:none}.image,.image div{height:100%}body .page_slider__slide .slide_right,body .page_slider__slide .slide.alt .slide_right{position:relative;width:100%;height:auto;float:none;left:0;right:0}body .page_slider__slide .slide_right__text{position:relative;top:0;transform:none;padding:14px}body .page_slider__slide .slide_right p{font-size:14px;line-height:1.5;margin:12px 0}body .page_sliderprogress{display:flex;width:calc(100vw - 100px);left:50px;right:auto;top:auto;bottom:50px;height:12px;transform:none}.page_sliderprogress__point{width:16.66%;height:12px!important}.page_sliderprogress__point .text{display:none}.dynamicCursor{display:none!important}.image.burn{transform:translateX(-55px)}}body .page_slider__slide{height:100%}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="page">
+  <div class="page_overlay">
+    <div class="own-css-atmosphere" aria-hidden="true"></div>
+  </div>
+  <div class="page_header">
+    <div class="page_header__logo">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMzYiPjx0ZXh0IHg9IjAiIHk9IjI3IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMSIgZmlsbD0iI2U2Yzk5OCI+RU1CRVIgLyBMQUI8L3RleHQ+PC9zdmc+">
+    </div>
+    <div class="page_header__menu" aria-hidden="true">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCI+PHBhdGggZD0iTTMgOEgyN00zIDE1SDI3TTMgMjJIMjciIHN0cm9rZT0iI2VkYmQ4NyIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+">
+    </div>
+  </div>
+  <div class="page_slider">
+    <div class="page_slider__slide">
+      <div class="slide">
+        <div class="slide_left">
+          <div class="image">
+            <div class="image_burn"></div>
+            <div class="image_original">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgNzAwIDQzMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSI0MzAiIGZpbGw9ImhzbCgyNDYgMjUlIDIyJSkiLz48Y2lyY2xlIGN4PSIzMzAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjY2FiYjhiIi8+PHBhdGggZD0iTTAgMzYwTDIyMCA5MEw0NzAgMzkwTDYwMCAyMDBMNzAwIDM4MFY0MzBIMCIgZmlsbD0iIzcxOGI4NiIvPjxwYXRoIGQ9Ik0wIDM5MEwzNjAgMjYwTDcwMCAzOTBWNDMwSDAiIGZpbGw9IiMyNjNmNDIiLz48cGF0aCBkPSJNNjAgNDMwVjI0MEgxNzBWNDMwTTkwIDI0MFYxNzBIMTQwVjI0ME01MDAgNDMwVjI3MEg2MDBWNDMwIiBmaWxsPSIjMTUyYzM0Ii8+PC9zdmc+">
+            </div>
+            <div class="image_burnline"></div>
+            <div class="image_ash"></div>
+            <div class="image_ashOuter"></div>
+          </div>
+        </div>
+        <div class="slide_right">
+          <div class="slide_right__text">
+            <h2>Slide title</h2>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure.</p>
+            <button class="trigger">next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page_slider__slide">
+      <div class="slide alt">
+        <div class="slide_left">
+          <div class="image">
+            <div class="image_burn"></div>
+            <div class="image_original">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgNzAwIDQzMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSI0MzAiIGZpbGw9ImhzbCgyNzQgMjUlIDIyJSkiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjY2FiYjhiIi8+PHBhdGggZD0iTTAgMzYwTDIyMCA5MEw0NzAgMzkwTDYwMCAyMDBMNzAwIDM4MFY0MzBIMCIgZmlsbD0iIzcxOGI4NiIvPjxwYXRoIGQ9Ik0wIDM5MEwzNjAgMjYwTDcwMCAzOTBWNDMwSDAiIGZpbGw9IiMyNjNmNDIiLz48cGF0aCBkPSJNNjAgNDMwVjI0MEgxNzBWNDMwTTkwIDI0MFYxNzBIMTQwVjI0ME01MDAgNDMwVjI3MEg2MDBWNDMwIiBmaWxsPSIjMTUyYzM0Ii8+PC9zdmc+">
+            </div>
+            <div class="image_burnline"></div>
+            <div class="image_ash"></div>
+            <div class="image_ashOuter"></div>
+          </div>
+        </div>
+        <div class="slide_right">
+          <div class="slide_right__text">
+            <h2>Slide title</h2>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure.</p>
+            <button class="trigger">next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page_slider__slide">
+      <div class="slide">
+        <div class="slide_left">
+          <div class="image">
+            <div class="image_burn"></div>
+            <div class="image_original">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgNzAwIDQzMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSI0MzAiIGZpbGw9ImhzbCgzMDIgMjUlIDIyJSkiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjY2FiYjhiIi8+PHBhdGggZD0iTTAgMzYwTDIyMCA5MEw0NzAgMzkwTDYwMCAyMDBMNzAwIDM4MFY0MzBIMCIgZmlsbD0iIzcxOGI4NiIvPjxwYXRoIGQ9Ik0wIDM5MEwzNjAgMjYwTDcwMCAzOTBWNDMwSDAiIGZpbGw9IiMyNjNmNDIiLz48cGF0aCBkPSJNNjAgNDMwVjI0MEgxNzBWNDMwTTkwIDI0MFYxNzBIMTQwVjI0ME01MDAgNDMwVjI3MEg2MDBWNDMwIiBmaWxsPSIjMTUyYzM0Ii8+PC9zdmc+">
+            </div>
+            <div class="image_burnline"></div>
+            <div class="image_ash"></div>
+            <div class="image_ashOuter"></div>
+          </div>
+        </div>
+        <div class="slide_right">
+          <div class="slide_right__text">
+            <h2>Slide title</h2>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure.</p>
+            <button class="trigger">next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page_slider__slide">
+      <div class="slide alt">
+        <div class="slide_left">
+          <div class="image">
+            <div class="image_burn"></div>
+            <div class="image_original">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgNzAwIDQzMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSI0MzAiIGZpbGw9ImhzbCgyNDYgMjUlIDIyJSkiLz48Y2lyY2xlIGN4PSIzMzAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjY2FiYjhiIi8+PHBhdGggZD0iTTAgMzYwTDIyMCA5MEw0NzAgMzkwTDYwMCAyMDBMNzAwIDM4MFY0MzBIMCIgZmlsbD0iIzcxOGI4NiIvPjxwYXRoIGQ9Ik0wIDM5MEwzNjAgMjYwTDcwMCAzOTBWNDMwSDAiIGZpbGw9IiMyNjNmNDIiLz48cGF0aCBkPSJNNjAgNDMwVjI0MEgxNzBWNDMwTTkwIDI0MFYxNzBIMTQwVjI0ME01MDAgNDMwVjI3MEg2MDBWNDMwIiBmaWxsPSIjMTUyYzM0Ii8+PC9zdmc+">
+            </div>
+            <div class="image_burnline"></div>
+            <div class="image_ash"></div>
+            <div class="image_ashOuter"></div>
+          </div>
+        </div>
+        <div class="slide_right">
+          <div class="slide_right__text">
+            <h2>Slide title</h2>
+            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure.</p>
+            <button class="trigger">next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page_slider__slide">
+      <div class="slide">
+        <div class="slide_left">
+          <div class="image">
+            <div class="image_burn"></div>
+            <div class="image_original">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgNzAwIDQzMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSI0MzAiIGZpbGw9ImhzbCgyNzQgMjUlIDIyJSkiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjY2FiYjhiIi8+PHBhdGggZD0iTTAgMzYwTDIyMCA5MEw0NzAgMzkwTDYwMCAyMDBMNzAwIDM4MFY0MzBIMCIgZmlsbD0iIzcxOGI4NiIvPjxwYXRoIGQ9Ik0wIDM5MEwzNjAgMjYwTDcwMCAzOTBWNDMwSDAiIGZpbGw9IiMyNjNmNDIiLz48cGF0aCBkPSJNNjAgNDMwVjI0MEgxNzBWNDMwTTkwIDI0MFYxNzBIMTQwVjI0ME01MDAgNDMwVjI3MEg2MDBWNDMwIiBmaWxsPSIjMTUyYzM0Ii8+PC9zdmc+">
+            </div>
+            <div class="image_burnline"></div>
+            <div class="image_ash"></div>
+            <div class="image_ashOuter"></div>
+          </div>
+        </div>
+        <div class="slide_right">
+          <div class="slide_right__text">
+            <h2>Next</h2>
+            <p>In 1986 Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure.</p>
+            <button class="trigger">next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page_slider__slide">
+      <div class="slide alt">
+        <div class="slide_left">
+          <div class="image">
+            <div class="image_burn"></div>
+            <div class="image_original">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgNzAwIDQzMCI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSI0MzAiIGZpbGw9ImhzbCgzMDIgMjUlIDIyJSkiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxMjAiIHI9IjcwIiBmaWxsPSIjY2FiYjhiIi8+PHBhdGggZD0iTTAgMzYwTDIyMCA5MEw0NzAgMzkwTDYwMCAyMDBMNzAwIDM4MFY0MzBIMCIgZmlsbD0iIzcxOGI4NiIvPjxwYXRoIGQ9Ik0wIDM5MEwzNjAgMjYwTDcwMCAzOTBWNDMwSDAiIGZpbGw9IiMyNjNmNDIiLz48cGF0aCBkPSJNNjAgNDMwVjI0MEgxNzBWNDMwTTkwIDI0MFYxNzBIMTQwVjI0ME01MDAgNDMwVjI3MEg2MDBWNDMwIiBmaWxsPSIjMTUyYzM0Ii8+PC9zdmc+">
+            </div>
+            <div class="image_burnline"></div>
+            <div class="image_ash"></div>
+          </div>
+        </div>
+        <div class="slide_right">
+          <div class="slide_right__text">
+            <h2>The reactor explodes</h2>
+            <p>In 1986 Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure.</p>
+            <button class="trigger">next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page_sliderprogress">
+    <div class="page_sliderprogress__point active">
+      <div class="point"></div>
+      <div class="text">
+        <h3>September 3rd 1986</h3>
+        <h4>1:30am</h4>
+      </div>
+    </div>
+    <div class="page_sliderprogress__point">
+      <div class="point"></div>
+      <div class="text">
+        <h3>September 3rd 1986</h3>
+        <h4>1:30am</h4>
+      </div>
+    </div>
+    <div class="page_sliderprogress__point">
+      <div class="point"></div>
+      <div class="text">
+        <h3>September 3rd 1986</h3>
+        <h4>1:30am</h4>
+      </div>
+    </div>
+    <div class="page_sliderprogress__point">
+      <div class="point"></div>
+      <div class="text">
+        <h3>September 3rd 1986</h3>
+        <h4>1:30am</h4>
+      </div>
+    </div>
+    <div class="page_sliderprogress__point">
+      <div class="point"></div>
+      <div class="text">
+        <h3>September 3rd 1986</h3>
+        <h4>1:30am</h4>
+      </div>
+    </div>
+    <div class="page_sliderprogress__point">
+      <div class="point"></div>
+      <div class="text">
+        <h3>September 3rd 1986</h3>
+        <h4>1:30am</h4>
+      </div>
+    </div>
+  </div>
+</div><p class="own-sample-notice">자체 이미지·CSS 소실 샘플 · 원본 영상·음원 없음</p>
+  <script src="/runtime/bulk-01m36egqzvsk4m90kskz47y5a4/890061c8362f09ef3367/__offline_controls_v4__/jquery-3.1.1/jquery.min.js"></script>
+    <script id="rendered-js">
+/* -------------------------------------------------
+
+Dynamic cursor
+
+--------------------------------------------------- */
+
+const cursorSettings = {
+  'class': 'dynamicCursor',
+  'size': '18',
+  'expandedSize': '40',
+  'expandSpeed': 0.4,
+  'background': 'rgba(161, 142, 218, 0.25)',
+  'opacity': '1',
+  'transitionTime': '1.4s',
+  'transitionEase': 'cubic-bezier(0.075, 0.820, 0.165, 1.000)',
+  'borderWidth': '0',
+  'borderColor': 'black',
+  'iconSize': '11px',
+  'iconColor': 'white',
+  'triggerElements': {
+    'trigger': {
+      'className': 'trigger',
+      'icon': '+' },
+
+    'trigger2': {
+      'className': 'slider_inner',
+      'icon': '↔' } } };
+
+
+
+
+
+function dynamicCursor(options) {
+
+  // System glyphs replace external icon font.
+
+  var hold;
+  cursor = document.createElement('div');
+  let cursorIcon = document.createElement('div');
+
+  cursorIcon.classList.add('cursorIcon');
+  cursorIcon.style.position = 'absolute';
+  cursorIcon.style.fontFamily = 'Raleway';
+  cursorIcon.style.textTransform = 'uppercase';
+  cursorIcon.style.fontWeight = '800';
+  cursorIcon.style.textAlign = 'center';
+  cursorIcon.style.top = '50%';
+  cursorIcon.style.width = '100%';
+  cursorIcon.style.transform = 'translateY(-50%)';
+  cursorIcon.style.color = options.iconColor;
+  cursorIcon.style.fontSize = options.iconSize;
+  cursorIcon.style.opacity = 0;
+  cursorIcon.style.transition = `opacity ${options.expandSpeed}s`;
+
+  cursor.classList.add(options.class);
+  cursor.style.boxSizing = 'border-box';
+  cursor.style.width = `${options.size}px`;
+  cursor.style.height = `${options.size}px`;
+  cursor.style.borderRadius = `${options.expandedSize}px`;
+  cursor.style.opacity = 0;
+
+  cursor.style.pointerEvents = 'none';
+  cursor.style.zIndex = 999;
+  cursor.style.transition = `transform ${options.transitionTime} ${options.transitionEase}, width ${options.expandSpeed}s .2s, height ${options.expandSpeed}s .2s, opacity 1s .2s`;
+  cursor.style.border = `${options.borderWidth}px solid ${options.borderColor}`;
+  cursor.style.position = 'fixed';
+  cursor.style.background = options.background;
+
+  cursor.appendChild(cursorIcon);
+  document.body.appendChild(cursor);
+
+  setTimeout(function () {
+    cursor.style.opacity = options.opacity;
+  }, 500);
+
+  var idle;
+
+  document.onpointermove = e => {
+    console.log('test');
+    x = e.pageX;
+    y = e.pageY;
+
+    $('.slide_left').css('transform', `translateX(-${x / 40}px) translateY(-${y / 40}px)`);
+    $('.slide_right').css('transform', `translateX(-${x / 20}px) translateY(-${y / 20}px)`);
+
+    cursor.style.opacity = options.opacity;
+    clearInterval(idle);
+
+    idle = setTimeout(function () {
+      cursor.style.opacity = 0;
+    }, 4000);
+
+    cursor.style.top = '0';
+    cursor.style.left = '0';
+    cursor.style.transform = `translateX(calc(${x}px - 50%)) translateY(calc(${y}px - 50%))`;
+  };
+
+  for (i in options.triggerElements) {
+
+    let trigger = $(`.${options.triggerElements[i].className}`);
+
+    console.log(trigger);
+
+
+    let icon = options.triggerElements[i].icon;
+
+    if (!trigger) {
+      console.warn('You dont have any triggers');
+    } else {
+      trigger.each(function (el) {
+
+        console.log();
+        trigger[el].style.cursor = 'default';
+        trigger[el].addEventListener('mouseover', () => {
+          console.log('over');
+          cursor.style.width = `${options.expandedSize}px`;
+          cursor.style.height = `${options.expandedSize}px`;
+          cursorIcon.innerHTML = icon;
+          cursorIcon.style.opacity = 1;
+
+
+          console.log($(this));
+
+
+        });
+
+        trigger[el].addEventListener('mouseout', () => {
+          cursor.style.width = `${options.size}px`;
+          cursor.style.height = `${options.size}px`;
+          cursorIcon.style.opacity = 0;
+        });
+      });
+
+    }
+  }
+}
+
+dynamicCursor(cursorSettings);
+
+
+$(window).on('load', function () {
+  setTimeout(function () {
+    $('.page_slider__slide:nth-of-type(1)').addClass('active');
+  }, 2000);
+});
+
+let sourceTransitionBusy=false;$('.page_slider__slide').each(function(i){this.inert=i!==0});$('.page_slider__slide:last button').text('처음부터');$('button').click(function () {if(sourceTransitionBusy)return;const current=this.closest('.page_slider__slide');if(!current.nextElementSibling){$('.page_slider__slide').removeClass('active').prop('inert',true).find('.image').removeClass('burn').find('img').show();$('.slide_right__text').removeClass('out');$('.page_sliderprogress__point').removeClass('active').first().addClass('active');$('.page_slider__slide').first().addClass('active').prop('inert',false).find('button').trigger('focus');return}sourceTransitionBusy=true;setTimeout(()=>{sourceTransitionBusy=false;current.inert=true;current.nextElementSibling.inert=false;current.nextElementSibling.querySelector('button').focus()},2400);
+  let parent = $(this).parent();
+  let slide = $(this).parent().parent().parent().parent(); //Should use closest();
+  let image = $(this).parent().parent().prev().find('.image');
+
+  $('.page_sliderprogress__point.active').removeClass('active').next().addClass('active');
+  //image.remove();
+  //image.addClass('burn')
+
+  setTimeout(function () {
+    image.addClass('burn');
+  }, 100);
+
+  setTimeout(function () {
+    $('.active img').hide();
+
+  }, 1380);
+  setTimeout(function () {
+    slide.removeClass('active');
+
+  }, 2100);
+
+  setTimeout(function () {
+    slide.next().addClass('active');
+
+  }, 2400);
+
+
+  parent.addClass('out');
+
+
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

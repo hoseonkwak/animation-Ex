@@ -1,0 +1,153 @@
+{
+  "checkedAt": "2026-12-09T00:46:59.654Z",
+  "decision": "D-080",
+  "transformer": {
+    "path": "apps/lab/scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+    "hashNormalization": "UTF-8 LF"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m4xdzk88g9dcjy68g5henv2s",
+      "title": "글씨를 쓸때마다 변경되는 유리 효과",
+      "kind": "adapted-original",
+      "sourceSignature": "6ea309f056cf121d8b6c8a0c22121e6e15b690438fb27a80dbd7ec422f50177d",
+      "baseVersion": "78b29bf33e401c4ad4f5",
+      "baseArtifactSha256": "f018030bb94f6e6bf44d102f3d2d602d55e3c5d81a6852eeb6f94b6d557aadc4",
+      "sourceCanonicalUrl": "https://codepen.io/JuanFuentes/pen/xxZVYRJ",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된원래문자Canvas타일/6면CubeTexture(위아래2blank)·5색팔레트·굴절Icosahedron·refractionRatio.85·pointer/touch camera .05ease를보존한재구성예제이며원본화면동일성미검증입니다. 미복구Cloudinary Three/GIF는통째로제외하고공식Three147MIT/전문라이선스·시스템monofont·자체CSSgrain으로대체합니다. 원래Three버전/폰트/배경동일성은주장하지않습니다. text입력은120msdebounce/최신요청적용·이전CubeTexture실제dispose로메모리를회수하고공백/제로폭fallback·80codepoint제한/최소text_width를두어무한loop를막습니다. 모바일카메라거리만3D전체내용에맞게보정하며sandbox의자동focus차단경고를일으키던autofocus만제외하고사용자클릭/입력으로focus합니다. 외부이미지/음원/폰트요청은없습니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "https://res.cloudinary.com/losrodriguez/raw/upload/v1591943363/three.min_ofoalz.js",
+            "after": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var camera, scene, renderer, mesh;",
+            "after": "/*\nMIT License\n\nCopyright (c) 2026 Kwak Motion Lab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n*/\n// Own bounded input/debounce/texture lifecycle, original text-to-cubemap drawing retained.\nconst glassState = {\n  generation: 0,\n  applied: 0,\n  pending: 1,\n  queued: false,\n  lastText: 'Hola',\n  disposed: 0,\n  disposeEvents: 0,\n  createdSets: 1,\n}\nlet glassTimer\nfunction normalizedGlassText() {\n  const input = document.getElementById('text-input')\n  return [\n    ...(input.value.replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g, '').trim() ||\n      'Hola Mundo'),\n  ]\n    .slice(0, 80)\n    .join('')\n}\nfunction queueGlassTexture() {\n  clearTimeout(glassTimer)\n  glassState.queued = true\n  glassTimer = setTimeout(() => {\n    glassState.queued = false\n    const text = normalizedGlassText(),\n      token = ++glassState.generation\n    glassState.pending++\n    glassState.createdSets++\n    const imgs = textToTexture(text),\n      texture = new THREE.CubeTextureLoader().load(\n        imgs,\n        (loaded) => {\n          glassState.pending--\n          if (token !== glassState.generation) {\n            loaded.dispose()\n            glassState.disposed++\n            return\n          }\n          const old = mesh.material.envMap\n          mesh.material.envMap = loaded\n          mesh.material.needsUpdate = true\n          glassState.applied++\n          glassState.lastText = text\n          if (old) {\n            old.dispose()\n            glassState.disposed++\n          }\n        },\n        undefined,\n        () => {\n          glassState.pending--\n          document.getElementById('text-input').setAttribute('aria-invalid', 'true')\n        },\n      )\n    texture.mapping = THREE.CubeRefractionMapping\n    texture.addEventListener('dispose', () => glassState.disposeEvents++)\n  }, 120)\n}\n\nvar camera, scene, renderer, mesh;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function onTextChange() {\n  var str = window[\"text-input\"].value || \"Hola Mundo\";\n  var imgs = textToTexture(str);\n  var texture = new THREE.CubeTextureLoader().load(imgs);\n  texture.mapping = THREE.CubeRefractionMapping;\n  mesh.material.envMap = texture;\n}\n\n",
+            "after": "function onTextChange(){queueGlassTexture();}\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var texture = new THREE.CubeTextureLoader().load(imgs);",
+            "after": "var texture = new THREE.CubeTextureLoader().load(imgs,()=>{glassState.pending--;glassState.applied++;});texture.addEventListener('dispose',()=>glassState.disposeEvents++);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "window[\"text-input\"].addEventListener('keyup', onTextChange, false);",
+            "after": "document.getElementById(\"text-input\").addEventListener(\"input\",onTextChange,false);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.position.z = -100;",
+            "after": "  camera.position.z=-100*Math.max(1,.8/(innerWidth/innerHeight));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.aspect = window.innerWidth / window.innerHeight;",
+            "after": "  camera.position.z=-100*Math.max(1,.8/(innerWidth/innerHeight));\n  camera.aspect = window.innerWidth / window.innerHeight;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var text_width = ctx.measureText(text).width;",
+            "after": "var text_width = Math.max(fontSize*.5,ctx.measureText(text).width);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "ctx.font = fontSize + \"px Rubik Mono One, Helvetica\";",
+            "after": "ctx.font = fontSize + \"px monospace\";",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "@import url('https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap');",
+            "after": "/* Originalexternalfont omitted: system monospace. */",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "background-image: url(\"https://res.cloudinary.com/losrodriguez/image/upload/v1591942826/bg_nr9p2v.gif\");",
+            "after": "background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<input type=\"text\" id=\"text-input\" autofocus=\"\" placeholder=\"Type_\">",
+            "after": "<input type=\"text\" id=\"text-input\" placeholder=\"Type_\" maxlength=\"160\" aria-label=\"굴절에 사용할 글자\">",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style data-motion-repair=\"glass-fit-v78\">html,body{width:100%;height:100%;margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#bg{pointer-events:none}input{font-family:monospace;max-width:calc(100vw - 36px);box-sizing:border-box;font-size:26px;outline:none}input:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:4px}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  mouseY = (event.clientY - windowHalfY) / 4;",
+            "after": "  mouseY = (event.clientY - windowHalfY) / 4;globalThis.__glassLastPointer={x:event.clientX,y:event.clientY,frame:renderer.info.render.frame,cameraX:camera.position.x,cameraY:camera.position.y};",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "three",
+              "version": "0.147.0",
+              "file": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/three.min.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.147.0-visuals-v65/LICENSE.txt",
+              "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95",
+              "licenseSha256": "fbf3943930dacbf56aabb8dc5d816440bd16aa6f4cc78ddbdf12106ee1807832",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.147.0.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "readOnlyInputProbe": {
+        "author": "Kwak Motion Lab",
+        "kind": "post-native-pointer-state-readonly",
+        "sha256": "bb6a4770dc0ac7d8544c68ea7f5a1d43ba4788ab8189389238d561981cfdd21a"
+      },
+      "authoredSupport": {
+        "kind": "bounded-input-and-cubetexture-lifecycle-not-original-runtime",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-glass-texture-lifecycle-v78/support.js",
+        "sha256": "83745faa67eaec8049dd97f3d5002806f755df5e67eb5b8ce43662146f805cfc",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-glass-texture-lifecycle-v78/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4"
+      }
+    }
+  ],
+  "frozen": true,
+  "frozenAt": "2026-12-09T00:50:11.585Z"
+}
