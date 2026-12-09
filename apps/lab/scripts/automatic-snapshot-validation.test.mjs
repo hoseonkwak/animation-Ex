@@ -22,6 +22,7 @@ async function fixture(
     sourceDirectory = path.join(directory, 'source')
   await mkdir(runtime, { recursive: true })
   await mkdir(path.join(sourceDirectory, 'files'), { recursive: true })
+  let upgrades = 0
   let calls = 0,
     currentStatus = status
   const server = createServer((q, r) => {
@@ -46,6 +47,10 @@ async function fixture(
     }
     r.writeHead(currentStatus, { 'Content-Type': 'text/html; charset=utf-8', ...referenceHeaders })
     r.end(changeHtml ? changeHtml(content) : content)
+  })
+  server.on('upgrade', (_request, socket) => {
+    upgrades++
+    socket.destroy()
   })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const origin = 'http://127.0.0.1:' + server.address().port,
@@ -170,6 +175,7 @@ async function fixture(
     cleanup,
     origin,
     calls: () => calls,
+    upgrades: () => upgrades,
     setStatus: (s) => {
       currentStatus = s
     },
@@ -798,5 +804,83 @@ test('frozen acquisition artifact satisfies independent static contract without 
   } finally {
     assert.ok(directory.startsWith(testRoot + path.sep))
     await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('XFO DENY reference is viewed normally without stripping original response headers', async () => {
+  const f = await fixture(moving, { referenceHeaders: { 'X-Frame-Options': 'DENY' } })
+  try {
+    const r = await validateAutomaticSnapshot(f.artifact, f.options)
+    assert.equal(r.status, 'passed', JSON.stringify(r.proof))
+    assert.ok(
+      r.proof.rows.every(
+        (row) =>
+          row.local.opaqueSandbox &&
+          row.reference.topLevel &&
+          row.reference.sandbox === 'top-level-isolated-empty-context',
+      ),
+    )
+  } finally {
+    await f.cleanup()
+  }
+})
+test('reference-only WebSocket traffic is intercepted before any server handshake', async () => {
+  const f = await fixture(
+    moving +
+      '<script>if(location.pathname.includes("reference"))new (globalThis["Web"+"Socket"])(location.origin.replace("http","ws")+"/blocked-socket");</script>',
+  )
+  try {
+    const r = await validateAutomaticSnapshot(f.artifact, f.options)
+    assert.equal(r.status, 'held')
+    assert.ok(
+      ['SNAPSHOT_REFERENCE_RESOURCE_BLOCKED', 'SNAPSHOT_RUNTIME_ERRORS'].includes(r.code),
+      r.code,
+    )
+    assert.equal(r.proof.lastCapture.kind, 'reference')
+    assert.ok(r.proof.lastCapture.blockedRequests.some((u) => u.endsWith('/blocked-socket')))
+    assert.equal(f.upgrades(), 0)
+  } finally {
+    await f.cleanup()
+  }
+})
+test('mixed-case source identity requires ASCII order rather than locale-dependent reordering', async () => {
+  const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="red"/></svg>',
+    f = await fixture(moving, { assets: { '/A.svg': svg, '/_base.svg': svg, '/z.svg': svg } })
+  try {
+    const positive = await validateAutomaticSnapshot(f.artifact, {
+      ...f.options,
+      blockedReferenceOrigins: new Set([f.origin]),
+    })
+    assert.equal(positive.code, 'SNAPSHOT_REFERENCE_ORIGIN_BLOCKED', JSON.stringify(positive.proof))
+    assert.deepEqual(
+      f.artifact.provenance.sourceFiles.map((x) => x.path),
+      ['/A.svg', '/_base.svg', '/index.html', '/z.svg'],
+    )
+    const p = f.artifact.provenance
+    p.sourceFiles = [p.sourceFiles[1], p.sourceFiles[0], ...p.sourceFiles.slice(2)]
+    f.artifact.sourceSignature = sha(
+      JSON.stringify(p.sourceFiles.map(({ path, sha256 }) => ({ path, sha256 }))),
+    )
+    const m = JSON.parse(
+      await readFile(path.join(f.artifact.directory, 'SOURCE_MANIFEST.json'), 'utf8'),
+    )
+    m.sourceFiles = p.sourceFiles
+    m.sourceSignature = f.artifact.sourceSignature
+    await writeFile(path.join(f.artifact.directory, 'SOURCE_MANIFEST.json'), JSON.stringify(m))
+    for (const file of f.artifact.files) {
+      const b = await readFile(path.join(f.artifact.directory, file.path))
+      file.sha256 = sha(b)
+      file.bytes = b.length
+    }
+    f.artifact.artifactSha256 = sha(JSON.stringify(f.artifact.files))
+    const negative = await validateAutomaticSnapshot(f.artifact, {
+      ...f.options,
+      blockedReferenceOrigins: new Set([f.origin]),
+    })
+    assert.equal(negative.code, 'SNAPSHOT_SOURCE_FILE_ORDER')
+    assert.equal(f.calls(), 0)
+  } finally {
+    await f.cleanup()
   }
 })

@@ -294,3 +294,7 @@ fixture HTML은 테스트에 필요한 최소 구조만 보관한다. 원문 전
 ## 예약 주기 보정 · 2026-12-09
 
 D-084 이후 WSSS는 일요일 10:37 KST 주간 보관 점검이다. 초기 backfill·수동 실행·checkpoint 계약은 그대로이며 현재 일간 신규 발견은 Spark와 Editorial RSS가 맡는다. 배포나 실행 횟수만 늘려 오래된 GSAP 목록에서 신규가 생긴다고 가정하지 않는다.
+
+## 신규 공개 경로 변경 · D-085
+
+신규 WSSS 및 기타 출처의 accepted는 analyzing Candidate/draft Entry 생성이다. 발견기에서 CodePen 코드를 요청하지 않고, 별도 자체 실행 workflow가 코드 확보·검증·배포 후 공개한다. source별 checkpoint는 API 저장 확인 기준을 유지한다. 상세는 [AUTOMATIC_SELF_HOSTING.md](AUTOMATIC_SELF_HOSTING.md)를 따른다.

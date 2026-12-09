@@ -207,3 +207,7 @@ Preview 배포는 검색엔진 색인을 막고 별도 GitHub OAuth App으로 �
 - [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
 - [GitHub Actions 사용량과 과금](https://docs.github.com/en/actions/concepts/billing-and-usage)
 - [GitHub Actions 예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+## 수집 이후 자체 실행 자동화 · D-085
+
+기존 D1 metadata와 Candidate version을 재사용해 queued/leased/ready/published/retryable/blocked를 관리한다. GitHub Actions에서 코드를 확보·격리 비교하고 검증 파일을 Git/CI로 배포한다. HMAC publish API가 배포 카탈로그 및 모든 ASSETS SHA를 확인한 후 D1을 공개로 바꾼다. 별도 유료 큐·AI API·DDL은 추가하지 않는다. [운영 명세](AUTOMATIC_SELF_HOSTING.md).

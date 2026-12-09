@@ -992,6 +992,12 @@ async function referencePreflight(artifact, verified, configuration, proof) {
         .filter((n) => n.resourceUrl)
         .map((n) => ({ kind: n.kind, url: n.resourceUrl })) ?? []
     proof.referencePreflight.normalization = normalization
+    assert(
+      !configuration.platformResources.some((p) =>
+        configuration.blockedReferenceOrigins.has(new URL(p.url).origin),
+      ),
+      'SNAPSHOT_REFERENCE_ORIGIN_BLOCKED',
+    )
   } finally {
     clearTimeout(timer)
   }
@@ -1259,7 +1265,8 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         u = new URL(url)
       if (
         original &&
-        referenceOrigins(artifact).has(u.origin) &&
+        (referenceOrigins(artifact).has(u.origin) ||
+          options.platformResources.some((p) => p.url === url)) &&
         [403, 429].includes(response.status())
       ) {
         options.blockedReferenceOrigins.add(u.origin)
@@ -1327,6 +1334,10 @@ async function capture(browser, artifact, stage, viewport, run, original, option
             })
           }),
         )
+    })
+    await context.routeWebSocket('**/*', (socket) => {
+      blockedRequests.push(safeUrl(socket.url()))
+      socket.close({ code: 1008, reason: 'Snapshot network allowlist' })
     })
     await context.route('**/*', (route) => {
       const q = route.request(),

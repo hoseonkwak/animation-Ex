@@ -29,7 +29,7 @@
 
 ## 운영 명령
 
-GitHub Actions `Automatic self-hosted conversion` 수동 실행에서 `limit`를 지정한다. 기존 102개는 `bootstrap_existing=true`로 한 번 큐에 등록하며 재실행은 중복 등록하지 않는다. 로컬 `run`은 `--push` 없이 private stage에서만 검사하며 공개 파일/카탈로그를 변경하지 않는다. `--push`는 해당 저장소의 master Actions에서만 허용한다.
+GitHub Actions `Automatic self-hosted conversion` 수동 실행에서 `limit`를 지정한다. 기존 102개는 `bootstrap_existing=true`로 한 번 큐에 등록하며 재실행은 중복 등록하지 않는다. 로컬 `run`은 `--push` 없이 공개 파일/카탈로그를 변경하지 않지만, 서명된 운영 API에서 lease를 받고 결과 메타데이터를 갱신한다. 읽기 전용 명령은 아니며 운영 공개는 하지 않는다. `--push`는 해당 저장소의 master Actions에서만 허용한다.
 
 ```bash
 # 저장소 루트에서
