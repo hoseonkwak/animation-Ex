@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">body{margin:0}</style><base href="/runtime/bulk-01m4xdjq7pb6ffn3q8k06dk3ah/1b3652f08630c7d2ad38/"><!-- Source and license: /runtime/bulk-01m4xdjq7pb6ffn3q8k06dk3ah/1b3652f08630c7d2ad38/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>ZDog Totoro w/ Tensorflow + GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/cobra_winfrey/pen/OYrLqN">
+  
+  
+
+  
+  
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#112525;color:#eaf1e9;font:15px system-ui,sans-serif}body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:14px;box-sizing:border-box}.frame{display:grid;place-items:center;min-height:0;overflow:visible;background:radial-gradient(ellipse at 50% 70%,#345b48,transparent 70%);border-radius:18px}.zdog-canvas{display:block;aspect-ratio:1;max-width:100%;max-height:100%;width:min(100%,calc(100vh - 255px));height:auto;touch-action:none}.pose-controls{position:relative;width:min(100%,720px);justify-self:center;box-sizing:border-box;padding:14px;background:#1d3835;border:1px solid #4e7164;border-radius:14px}.pose-controls h1{font-size:17px;margin:0 0 6px}.pose-controls p{margin:4px 0;color:#b9cec4;font-size:12px}.ranges{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:12px 0}.ranges label{display:grid;gap:3px;font-size:12px}.ranges input{width:100%;margin:0;accent-color:#c8de95}.pose-controls button{font:inherit;font-size:12px;padding:6px 14px;background:#c8de95;color:#153026;border:0;border-radius:8px;cursor:pointer}.pose-controls :focus-visible{outline:2px solid white;outline-offset:3px}#pose-readout{display:inline-block;margin-left:12px;font-size:11px}@media(max-width:500px){body{padding:10px;gap:6px}.pose-controls{padding:12px}.ranges{gap:10px 15px}.zdog-canvas{width:min(100%,calc(100vh - 290px))}.pose-controls h1{font-size:15px}#pose-readout{display:block;margin:5px 0 0}}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">html,body{font-family:Arial,system-ui,sans-serif}</style></head>
+
+<body translate="no">
+  <div class="frame"><canvas class="zdog-canvas" width="1000" height="1000" aria-label="포즈에 따라 움직이는 자체 숲 오소리"></canvas></div><section class="pose-controls"><h1>수동 포즈 · 숲 오소리 재구성</h1><p>카메라·TensorFlow 인식 모델은 사용하지 않습니다. 아래 좌표를 바꾸거나 인물을 드래그해 보세요.</p><div class="ranges"><label>코 좌우<input id="pose-x" type="range" min="260" max="380" value="320"></label><label>코 높이<input id="pose-y" type="range" min="180" max="260" value="220"></label><label>얼굴 기울기<input id="pose-tilt" type="range" min="-12" max="12" value="0"></label><label>귀 높이<input id="pose-lift" type="range" min="-10" max="40" value="10"></label></div><button id="pose-reset">처음 자세</button><output id="pose-readout"></output></section><script src="/runtime/bulk-01m4xdjq7pb6ffn3q8k06dk3ah/1b3652f08630c7d2ad38/__local_visual_dependencies__/zdog-1.0.1-efe995fef7.js"></script>
+<script src="/runtime/bulk-01m4xdjq7pb6ffn3q8k06dk3ah/1b3652f08630c7d2ad38/__gsap_vendor__/gsap.min.js"></script>
+
+
+
+
+
+    <script id="rendered-js">
+// Own manual pose controller; no webcam, TensorFlow, p5 or PoseNet runtime.
+const manualPoseState={events:0,frames:0,last:null};
+let manualHumanoid;
+function applyManualPoseFrame(){
+ totoro.rotate.y=headObject.rotationY;totoro.rotate.x=headObject.rotationX;
+ totoro.translate.x=headObject.x;totoro.translate.y=headObject.y;
+ fullbody.translate.x=bodyObject.x;fullbody.translate.y=bodyObject.y;fullbody.rotate.z=bodyObject.rotationZ;
+ bellymarks.rotate.x=headObject.rotationX;bellymarks.rotate.z=bodyObject.rotationZ*-.75;
+ arm.rotate.z=armObject.rotationZ;arm2.rotate.z=-armObject.rotationZ;arm.translate.y=bodyObject.y*-.5;arm2.translate.y=bodyObject.y*-.5;
+ manualPoseState.frames++;
+}
+function updateManualPose(){
+ const x=+document.getElementById('pose-x').value,y=+document.getElementById('pose-y').value,tilt=+document.getElementById('pose-tilt').value,lift=+document.getElementById('pose-lift').value;
+ const points={nose:{x,y},leftEar:{x:400,y:200+lift},rightEar:{x:240,y:200+lift},leftEye:{x:350,y:190+tilt},rightEye:{x:290,y:190-tilt}};
+ manualHumanoid.setPose({pose:{keypoints:Object.entries(points).map(([part,position])=>({part,position}))}});
+ manualHumanoid.drawPoseTrail();manualPoseState.events++;manualPoseState.last={points,values:{x,y,tilt,lift}};
+ document.getElementById('pose-readout').textContent=`코 (${x}, ${y}) · 기울기 ${tilt} · 귀 높이 ${lift}`;
+}
+function startManualPose(){manualHumanoid=new Humanoid();for(const range of document.querySelectorAll('.pose-controls input'))range.addEventListener('input',updateManualPose);document.getElementById('pose-reset').addEventListener('click',()=>{for(const e of document.querySelectorAll('.pose-controls input'))e.value=e.defaultValue;totoroCanvas.rotate.x=0;totoroCanvas.rotate.y=0;updateManualPose();});updateManualPose();globalThis.__readManualPose=()=>({totoroCanvas,totoro,fullbody,bellymarks,arm,arm2,headObject,bodyObject,armObject,humanoid:manualHumanoid,state:manualPoseState});}
+
+const PIXEL_SIZE = 80;
+const DEFAULT_COLOR = 'rgba(0,0,0, 0.0)';
+
+const SPACE_WIDTH = 640;
+
+const SPACE_HEIGHT = 480;
+
+// const PIXEL_FADE_TIME = '8n';
+
+
+let video;
+let poseNet;
+let poses = [];
+let headObject = {zoom:1,rotationY:0,rotationX:0,rotationZ:0,x:0,y:0};
+let bodyObject = {zoom:1,rotationY:0,rotationZ:0,x:0,y:0};
+let armObject = { zoom: 1, rotationY: 0, rotationZ: 0 };
+
+// Independently authored unbranded woodland badger, not original Totoro geometry.
+let isRotating=false;
+let totoroCanvas=new Zdog.Illustration({element:'.zdog-canvas',dragRotate:true});
+let fullbody=new Zdog.Anchor({addTo:totoroCanvas});
+const fur='#766044',dark='#483f35',cream='#e7d5ad';
+new Zdog.Shape({addTo:fullbody,path:[{y:80},{y:220}],stroke:210,color:fur,scale:{x:1.06,z:.8}});
+new Zdog.Ellipse({addTo:fullbody,diameter:145,width:150,height:190,stroke:20,fill:true,color:cream,translate:{y:165,z:90}});
+let totoro=new Zdog.Anchor({addTo:totoroCanvas});
+new Zdog.Shape({addTo:totoro,path:[{x:-35,y:-75},{x:35,y:-75}],stroke:150,color:dark,scale:{y:1.12,z:.9}});
+for(const side of [-1,1]){
+ new Zdog.Shape({addTo:totoro,path:[{x:side*67,y:-133},{x:side*72,y:-170}],stroke:38,color:fur});
+ new Zdog.Shape({addTo:totoro,path:[{x:side*67,y:-137,z:20},{x:side*71,y:-160,z:20}],stroke:18,color:cream});
+ new Zdog.Shape({addTo:totoro,path:[{x:side*53,y:-125,z:51},{x:side*20,y:-55,z:78}],stroke:28,color:cream});
+ new Zdog.Shape({addTo:totoro,translate:{x:side*42,y:-92,z:82},stroke:17,color:'#172927'});
+ new Zdog.Shape({addTo:totoro,translate:{x:side*42-2,y:-96,z:89},stroke:5,color:'#ffffff'});
+ new Zdog.Shape({addTo:fullbody,path:[{x:side*66,y:301,z:0},{x:side*66,y:322,z:49}],stroke:70,color:dark});
+ for(let toe=-1;toe<=1;toe++)new Zdog.Shape({addTo:fullbody,path:[{x:side*66+toe*14,y:327,z:68},{x:side*66+toe*14,y:327,z:82}],stroke:8,color:cream});
+}
+new Zdog.Shape({addTo:totoro,path:[{y:-45,z:85},{y:-31,z:120}],stroke:65,color:cream,scale:{x:1.1,y:.65}});
+new Zdog.Shape({addTo:totoro,path:[{x:-13,y:-43,z:148},{x:13,y:-43,z:148},{y:-32,z:151}],closed:true,fill:true,stroke:7,color:'#172927'});
+new Zdog.Shape({addTo:totoro,path:[{x:-22,y:-18,z:128},{y:-10,z:133},{x:22,y:-18,z:128}],stroke:4,color:dark});
+let bellymarks=new Zdog.Anchor({addTo:fullbody,translate:{y:140,z:113}});
+// Acorn pendant and little leaf are new woodland-specific details.
+new Zdog.Shape({addTo:bellymarks,path:[{x:-40,y:-20},{y:5},{x:40,y:-20}],stroke:4,color:dark});
+new Zdog.Ellipse({addTo:bellymarks,width:30,height:40,stroke:12,fill:true,color:'#bc854c',translate:{y:21}});
+new Zdog.Shape({addTo:bellymarks,path:[{x:-18,y:8},{x:18,y:8}],stroke:12,color:dark});
+new Zdog.Shape({addTo:bellymarks,path:[{y:-1},{x:8,y:-10}],stroke:5,color:dark});
+let arm=new Zdog.Anchor({addTo:fullbody,translate:{x:-100},rotate:{z:.3}}),arm2=new Zdog.Anchor({addTo:fullbody,translate:{x:100},rotate:{z:-.3}});
+for(const a of [arm,arm2]){
+ new Zdog.Shape({addTo:a,path:[{y:35},{y:145}],stroke:62,color:fur});
+ new Zdog.Shape({addTo:a,path:[{x:-15,y:150,z:12},{x:15,y:150,z:12}],stroke:38,color:dark});
+ for(let t=-1;t<=1;t++)new Zdog.Shape({addTo:a,path:[{x:t*13,y:165,z:20},{x:t*13,y:177,z:20}],stroke:7,color:cream});
+}
+new Zdog.Shape({addTo:fullbody,path:[{x:100,y:235,z:-40},{x:155,y:260,z:-70},{x:175,y:240,z:-100}],stroke:46,color:fur});
+
+totoroCanvas.updateRenderGraph();
+
+function animate() {
+  applyManualPoseFrame();
+  if (isRotating) {
+    totoro.rotate.y += 0.0025;
+  }
+  totoroCanvas.updateRenderGraph();
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+
+
+// Original p5/webcam/PoseNet loop excluded; own explicit manual input.
+
+function Humanoid() {
+  this.nose = {};
+  this.eyes = { "left": {}, "right": {} };
+  this.ears = { "left": {}, "right": {} };
+  this.shoulders = { "left": {}, "right": {} };
+  this.elbows = { "left": {}, "right": {} };
+  this.wrists = { "left": {}, "right": {} };
+  this.hips = { "left": {}, "right": {} };
+  this.knees = { "left": {}, "right": {} };
+  this.ankles = { "left": {}, "right": {} };
+  this.face_width = 0;
+  this.eye_width = 0;
+  this.nose_width = 0;
+
+
+  this.setPose = function (pose_object) {
+
+
+    var pose = pose_object.pose;
+
+    for (let j = 0; j < pose.keypoints.length; j++) {
+      let keypoint = pose.keypoints[j];
+      if (keypoint.part == "nose") {
+        this.nose = keypoint.position;
+      } else if (keypoint.part == "leftEye") {
+        this.eyes.left = keypoint.position;
+      } else if (keypoint.part == "rightEye") {
+        this.eyes.right = keypoint.position;
+      } else if (keypoint.part == "leftEar") {
+        this.ears.left = keypoint.position;
+      } else if (keypoint.part == "rightEar") {
+        this.ears.right = keypoint.position;
+      } else if (keypoint.part == "leftShoulder") {
+        this.shoulders.left = keypoint.position;
+      } else if (keypoint.part == "rightShoulder") {
+        this.shoulders.right = keypoint.position;
+      } else if (keypoint.part == "leftElbow") {
+        this.elbows.left = keypoint.position;
+      } else if (keypoint.part == "rightElbow") {
+        this.elbows.right = keypoint.position;
+      } else if (keypoint.part == "leftWrist") {
+        this.wrists.left = keypoint.position;
+      } else if (keypoint.part == "rightWrist") {
+        this.wrists.right = keypoint.position;
+      } else if (keypoint.part == "leftHip") {
+        this.hips.left = keypoint.position;
+      } else if (keypoint.part == "rightHip") {
+        this.hips.right = keypoint.position;
+      } else if (keypoint.part == "leftKnee") {
+        this.knees.left = keypoint.position;
+      } else if (keypoint.part == "rightKnee") {
+        this.knees.right = keypoint.position;
+      } else if (keypoint.part == "leftAnkle") {
+        this.ankles.left = keypoint.position;
+      } else if (keypoint.part == "rightAnkle") {
+        this.ankles.right = keypoint.position;
+      }
+    }
+
+    this.face_width = this.ears.left.x - this.ears.right.x;
+    this.eye_width = this.face_width / 5;
+    this.nose_width = this.face_width / 1.5;
+
+  };
+
+
+  this.drawPoseTrail = function () {
+    drawPose(this);
+  };
+
+}
+
+
+
+
+function drawPose(hum) {
+
+  totoro.rotate.y = headObject.rotationY;
+  totoro.rotate.x = headObject.rotationX;
+  totoro.translate.x = headObject.x;
+  totoro.translate.y = headObject.y;
+  fullbody.translate.x = bodyObject.x;
+  fullbody.translate.y = bodyObject.y;
+  fullbody.rotate.z = bodyObject.rotationZ;
+  bellymarks.rotate.x = headObject.rotationX;
+  bellymarks.rotate.z = bodyObject.rotationZ * -0.75;
+  arm.rotate.z = armObject.rotationZ;
+  arm2.rotate.z = armObject.rotationZ * -1;
+  arm.translate.y = bodyObject.y * -0.5;
+  arm2.translate.y = bodyObject.y * -0.5;
+  // totoro.scale.x = (hum.face_width - ((hum.face_width / 1.005)) - 0.15);
+  TweenMax.to(headObject, 1.5, {
+    rotationY: ((hum.nose.x - hum.ears.left.x) / 40 + 2) / 2,
+    rotationX: (hum.ears.left.y - hum.eyes.left.y) / 80 - 0.5,
+    x: hum.nose.x / -1.5 + 225,
+    y: hum.nose.y / 1.5 - 150,
+    ease: Power3.easeOut,
+    overwrite: 'all' });
+
+
+
+  TweenMax.to(bodyObject, 1.5, {
+    rotationZ: (hum.eyes.left.y - hum.eyes.right.y + 2.5) * 0.015,
+    x: hum.nose.x / -2.5 + 135,
+    y: hum.nose.y / 1.5 - 150,
+    ease: Expo.easeOut,
+    overwrite: 'all' });
+
+
+
+  TweenMax.to(armObject, 1.5, {
+    rotationZ: (hum.ears.left.y - hum.eyes.left.y) / -100 + 1,
+    ease: Expo.easeOut,
+    overwrite: 'all' });
+
+
+
+  // Original whole-canvas shift omitted for contained full figure.
+
+}
+
+
+startManualPose();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

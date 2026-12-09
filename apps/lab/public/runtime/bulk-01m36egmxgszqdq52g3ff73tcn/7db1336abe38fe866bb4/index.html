@@ -1,0 +1,788 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36egmxgszqdq52g3ff73tcn/7db1336abe38fe866bb4/"><!-- Source and license: /runtime/bulk-01m36egmxgszqdq52g3ff73tcn/7db1336abe38fe866bb4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP Simpsons Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/peteyio/pen/YzqRyvj">
+  
+  
+  
+  
+<style>
+@charset "UTF-8";
+.wrapper {
+  width: 70%;
+  margin: 0 auto;
+}
+
+h1 {
+  font-family: "Simpsonfont";
+  font-size: 60px;
+  text-align: center;
+  margin-top: 10vh;
+  transition: 1.5s all;
+}
+
+body {
+  margin: 0;
+  transition: background-color 0.4s linear;
+}
+
+img {
+  height: 200px;
+  z-index: 20;
+}
+
+.card00 {
+  background: #b3cc7c;
+}
+
+.card01 {
+  background: #aa935f;
+  color: white;
+}
+
+.card02 {
+  background: #c00503;
+}
+
+.card03 {
+  background: #1460c4;
+  color: white;
+}
+
+.card04 {
+  background: #fb0a02;
+}
+
+.card05 {
+  background: #33b2ce;
+  color: white;
+}
+
+.card06 {
+  background: #fcc302;
+}
+
+.card07 {
+  background: #464e46;
+  color: white;
+}
+
+.card08 {
+  background: #fb8704;
+}
+
+.cards {
+  visibility: hidden;
+  opacity: 0;
+  height: 100vh;
+  position: relative;
+}
+
+.circle {
+  height: 150px;
+  width: 150px;
+  border-radius: 50%;
+  background: red;
+  z-index: -1;
+  position: absolute;
+  top: 1vh;
+  left: 43.5vw;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22150%22%20height%3D%22150%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20width%3D%22150%22%20height%3D%22150%22%20fill%3D%22%23efcb76%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2275%22%20r%3D%2242%22%20fill%3D%22%237b9b8c%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2275%22%20r%3D%2218%22%20fill%3D%22%23efcb76%22%2F%3E%3Cpath%20d%3D%22m0%200%20150%20150M150%200%200%20150%22%20stroke%3D%22%23ffffff%22%20opacity%3D%22.3%22%20stroke-width%3D%229%22%2F%3E%3C%2Fsvg%3E");
+  background-size: cover;
+  border: 2px solid;
+  animation: move1 5s linear 0s infinite alternate;
+}
+
+@keyframes move1 {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-5px);
+  }
+  100% {
+    transform: translate(5px, 0);
+  }
+}
+.card {
+  text-align: center;
+  position: fixed;
+  top: 25vh;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+}
+
+p {
+  font-family: "Open Sans";
+  font-size: 20px;
+  text-transform: lowercase;
+  font-style: italic;
+}
+
+button.btn {
+  display: block;
+  width: 70px;
+  height: 70px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 100%;
+  transition: all 0.3s linear;
+  overflow: hidden;
+  position: absolute;
+  top: 20vh;
+  z-index: 1;
+}
+
+button.btn.next {
+  left: auto;
+  right: 0;
+}
+
+button.btn span {
+  display: none;
+}
+
+button.btn:hover,
+button.btn:focus,
+button.btn:active {
+  outline: none;
+  background-color: rgba(0, 0, 0, 0.4);
+  color: white;
+  border-radius: 100%;
+  cursor: pointer;
+}
+
+button.btn:before {
+  content: "‹";
+  display: block;
+  position: absolute;
+  top: -13px;
+  font-size: 70px;
+  font-weight: 300;
+}
+
+button.btn.prev:before {
+  content: "‹";
+  left: 23px;
+}
+
+button.btn.next:before {
+  content: "›";
+  left: 28px;
+}
+
+
+.card-title {
+  font-family: "Simpsonfont";
+  font-size: 30px;
+}
+
+.dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  background-color: rgba(255, 255, 255, 0.2);
+  width: 20px;
+  height: 20px;
+  text-indent: -9999em;
+  overflow: hidden;
+  border: none;
+  border-radius: 100%;
+  transition: all 0.3s linear;
+  margin: 0 8px;
+  cursor: pointer;
+}
+
+.dot:focus,
+.dot:active,
+.dot:hover {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.dot.active {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.spot {
+  background-color: white;
+  width: 10px;
+  height: 10px;
+  border-radius: 10px;
+  top: 5px;
+  z-index: -1;
+  position: absolute;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">h1,.card-title,p{font-family:system-ui,sans-serif}h1{font-size:clamp(32px,6vw,60px)}.wrapper{width:min(900px,92vw)}.card-subtitle{padding:0 65px;font-size:clamp(14px,3vw,20px)}.dots{gap:8px}.dot{flex-shrink:0;margin:0;width:18px;height:18px}.circle{left:calc(50% - 75px)}#motion-studio-notice{position:fixed;bottom:8px;left:10px;right:10px;pointer-events:none;font:12px/1.4 system-ui;color:inherit}.wrapper{position:relative;height:90vh;margin:0 auto}h1{margin:3vh 0 2vh}.cards{height:72vh;width:100%;overflow:hidden}.card{position:absolute;top:0;bottom:0;left:0;right:0}.dots{top:auto;bottom:20px}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div class="wrapper">
+  <h1>Motion Studio</h1>
+  <div class="cards">
+    <button class="btn prev"><span>Prev</span></button>
+    <button class="btn next"><span>Next</span></button>
+    <div class="card card00">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%23315f77%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23b5795b%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23b5795b%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%23302b35%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23b5795b%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%2235%22%20width%3D%2224%22%20height%3D%2217%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%2235%22%20width%3D%2224%22%20height%3D%2217%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M79%2041h4%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Orbit</h2>
+        <p class="card-subtitle">Sample 1 · Explore the next motion.</p>
+      </div>
+    </div>
+    <div class="card card01">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%23805970%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23e2b992%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23e2b992%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%2353362a%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23e2b992%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">River</h2>
+        <p class="card-subtitle">Sample 2 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card02">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%23477e6c%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23c89570%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23c89570%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%23252c37%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23c89570%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Sunny</h2>
+        <p class="card-subtitle">Sample 3 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card03">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%23ce885d%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%238f5d4b%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%238f5d4b%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%2334272a%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%238f5d4b%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%2235%22%20width%3D%2224%22%20height%3D%2217%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%2235%22%20width%3D%2224%22%20height%3D%2217%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M79%2041h4%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Cedar</h2>
+        <p class="card-subtitle">Sample 4 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card04">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%236776a9%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23d4a180%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23d4a180%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%2355483c%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23d4a180%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Ocean</h2>
+        <p class="card-subtitle">Sample 5 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card05">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%237f704e%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23a76e52%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23a76e52%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%23302e29%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23a76e52%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Lumi</h2>
+        <p class="card-subtitle">Sample 6 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card06">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%234e8b99%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23e0bca0%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23e0bca0%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%234f3431%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23e0bca0%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%2235%22%20width%3D%2224%22%20height%3D%2217%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%2235%22%20width%3D%2224%22%20height%3D%2217%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M79%2041h4%22%20stroke%3D%22%23303744%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Atlas</h2>
+        <p class="card-subtitle">Sample 7 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card07">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%2394655d%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23b88767%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23b88767%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%23242d34%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23b88767%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Mori</h2>
+        <p class="card-subtitle">Sample 8 · Explore the next motion.</p>
+
+      </div>
+    </div>
+    <div class="card card08">
+      <div class="content">
+        <div class="circle"></div>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22260%22%20viewBox%3D%220%200%20160%20260%22%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%22253%22%20rx%3D%2257%22%20ry%3D%227%22%20fill%3D%22%23243441%22%20opacity%3D%22.15%22%2F%3E%3Cpath%20d%3D%22M43%20155v85q0%2015%2015%2015h7l10-84%2012%2084h17q14%200%2013-15l-7-85Z%22%20fill%3D%22%23304252%22%2F%3E%3Cpath%20d%3D%22M23%20109Q29%2080%2057%2080h43q29%200%2035%2029l11%2052-19%208-18-40v47H46v-47l-18%2039-19-8Z%22%20fill%3D%22%23576f59%22%2F%3E%3Crect%20x%3D%2267%22%20y%3D%2261%22%20width%3D%2226%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23c18d69%22%2F%3E%3Cellipse%20cx%3D%2280%22%20cy%3D%2243%22%20rx%3D%2230%22%20ry%3D%2236%22%20fill%3D%22%23c18d69%22%2F%3E%3Cpath%20d%3D%22M49%2043Q37%200%2079%202q43-1%2033%2043L99%2025l-22%205-21-4Z%22%20fill%3D%22%23584631%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2243%22%20r%3D%222.8%22%20fill%3D%22%232c3038%22%2F%3E%3Cpath%20d%3D%22M70%2059q11%208%2022-1%22%20fill%3D%22none%22%20stroke%3D%22%237a5045%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m20%20157-10%2010%2013%209%209-12m95-5%208%2014%2014-8-12-12%22%20fill%3D%22%23c18d69%22%2F%3E%3C%2Fsvg%3E">
+        <h2 class="card-title">Nova</h2>
+        <p class="card-subtitle">Sample 9 · Explore the next motion.</p>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+  <script src="/runtime/bulk-01m36egmxgszqdq52g3ff73tcn/7db1336abe38fe866bb4/__responsive_vendors__/gsap-standard-3.15.0/gsap.min.js"></script>
+
+<script src="/runtime/bulk-01m36egmxgszqdq52g3ff73tcn/7db1336abe38fe866bb4/__responsive_vendors__/gsap-standard-3.15.0/SplitText.min.js"></script><script>gsap.registerPlugin(SplitText);</script>
+    <script id="rendered-js">
+function init() {
+  //GSDevTools.create();
+
+  gsap.set(".cards", { autoAlpha: 1 });
+  gsap.set(".card", { x: "-100%" });
+
+  let currentStep = 0;
+  const totalSlides = document.querySelectorAll(".card").length;
+
+  const wrapper = gsap.utils.wrap(0, totalSlides);
+
+  createTimelineIn("next", currentStep);
+
+  function createTimelineIn(direction, index) {
+    const goPrev = direction === "prev";
+
+    const element = document.querySelector("div.card0" + index);
+    const cardClasses = element.className.split(" ");
+    const cardClass = cardClasses[1];
+    const title = element.querySelector(".card-title");
+    const subtitle = element.querySelector(".card-subtitle");
+    const button = element.querySelector(".button-container");
+    const splitHeadline = new SplitText(title, { type: "words, chars" });
+    const chars = splitHeadline.chars;
+
+    const letters = goPrev ? chars.reverse() : chars;
+
+    const tlIn = gsap.timeline({
+      defaults: {
+        modifiers: {
+          x: gsap.utils.unitize(function (x) {
+            return goPrev ? Math.abs(x) : x;
+          }),
+
+          rotation: gsap.utils.unitize(function (rotation) {
+            return goPrev ? -rotation : rotation;
+          }) } } });
+
+
+
+    tlIn.
+    fromTo(
+    element,
+    {
+      autoAlpha: 0,
+      x: "-100%" },
+
+    {
+      duration: 0.7,
+      x: 0,
+      autoAlpha: 1,
+      onStart: updateClass,
+      onStartParams: [cardClass] }).
+
+
+    from(letters, {
+      x: -20,
+      y: 30,
+      autoAlpha: 0,
+      scale: 0.1,
+      rotation: "60deg",
+      transformOrigin: "0 100% 0",
+      stagger: 0.02,
+      duration: 0.25,
+      ease: Power1.out }).
+
+    from(
+    [subtitle, button],
+    {
+      duration: 0.2,
+      x: -20,
+      autoAlpha: 0,
+      stagger: 0.1 },
+
+    "-=0.1");
+
+
+    return tlIn;
+  }
+
+  function createTimelineOut(direction, index) {
+    const goPrev = direction === "prev";
+    const element = document.querySelector("div.card0" + index);
+    const tlOut = gsap.timeline();
+    tlOut.to(element, {
+      duration: 0.7,
+      x: 250,
+      autoAlpha: 0,
+      modifiers: {
+        x: gsap.utils.unitize(function (x) {
+          return goPrev ? -x : x;
+        }) },
+
+      ease: "back.in(2)" });
+
+    return tlOut;
+  }
+
+  function updateCurrentStep(goToIndex) {
+    currentStep = goToIndex;
+
+    document.querySelectorAll(".dot").forEach(function (element, index) {
+      element.setAttribute("class", "dot");
+      if (index === currentStep) {
+        element.classList.add("active");
+      }
+    });
+    positionDot();
+  }
+
+  function transition(direction, toIndex) {
+    const tlTransition = gsap.timeline({
+      onStart: function () {
+        updateCurrentStep(toIndex);
+      } });
+
+
+    const tlOut = createTimelineOut(direction, currentStep);
+    const tlIn = createTimelineIn(direction, toIndex);
+
+    tlTransition.add(tlOut).add(tlIn);
+
+    return tlTransition;
+  }
+
+  function isTweening() {
+    return gsap.isTweening(".card");
+  }
+
+  document.querySelector("button.next").addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const nextStep = wrapper(currentStep + 1);
+
+    !isTweening() && transition("next", nextStep);
+  });
+
+  document.querySelector("button.prev").addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const prevStep = wrapper(currentStep - 1);
+
+    !isTweening() && transition("prev", prevStep);
+  });
+
+  function updateClass(cardClass) {
+    document.querySelector("body").className = cardClass;
+  }
+
+  function createNavigation() {
+    const newDiv = document.createElement("div");
+    newDiv.setAttribute("class", "dots");
+
+    const spot = document.createElement("div");
+    spot.setAttribute("class", "spot");
+
+    for (let index = 0; index < totalSlides; index++) {if (window.CP.shouldStopExecution(0)) break;
+      const element = document.createElement("button");
+      const text = document.createTextNode(index);
+      element.appendChild(text);
+      element.setAttribute("class", "dot");
+      if (currentStep === index) {
+        element.classList.add("active");
+      }
+
+      element.addEventListener("click", function () {
+        if (!isTweening() && currentStep !== index) {
+          const direction = index > currentStep ? "next" : "prev";
+          transition(direction, index);
+        }
+      });
+      newDiv.appendChild(element);
+    }
+
+    //append to container
+    window.CP.exitedLoop(0);newDiv.appendChild(spot);
+    document.querySelector(".cards").appendChild(newDiv);
+    positionDot();
+  }
+
+  function positionDot() {
+    const activeDotX = document.querySelector(".dot.active").offsetLeft;
+    console.log(activeDotX);
+    const spot = document.querySelector(".spot");
+    const spotX = spot.offsetLeft;
+    const destinationX = Math.round(activeDotX - spotX + 5);
+
+    const dotTl = gsap.timeline();
+    dotTl.
+    to(spot, {
+      duration: 0.4,
+      x: destinationX,
+      scale: 2.5,
+      ease: "power1.Out" }).
+
+    to(spot, {
+      duration: 0.2,
+      scale: 1,
+      ease: "power1.in" });
+
+  }
+
+  createNavigation();
+}
+
+window.addEventListener("load", function () {
+  init();
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p id="motion-studio-notice">재구성 · 원본 캐릭터/글꼴/대사 대신 자체 익명 인물·샘플 문구</p></body></html>

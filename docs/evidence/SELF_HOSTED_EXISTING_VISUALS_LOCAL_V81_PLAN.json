@@ -1,0 +1,157 @@
+{
+  "checkedAt": "2026-12-09T01:25:01.888Z",
+  "decision": "D-080",
+  "frozen": true,
+  "transformer": {
+    "path": "scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m4xdjq7pb6ffn3q8k06dk3ah",
+      "title": "Tensorflow를 이용한 움직임 효과",
+      "kind": "adapted-original",
+      "sourceSignature": "17048958fc1b13731f65b0d784b0673627ef093e90c6f34fe912be520cea3335",
+      "baseVersion": "40d1aade605344cb38be",
+      "baseArtifactSha256": "5ec92735fa2fcc8d21cbbdf168dd7c53d18c1d8aec0b3cf1e909e2a8cbb32bdb",
+      "sourceCanonicalUrl": "https://codepen.io/cobra_winfrey/pen/OYrLqN",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래 코/눈/귀 keypoint를 head/body/arms로 연결하는 GSAP1.5초 수식·Humanoid 매핑을 보존한 재구성이며 원본 화면/캐릭터/ML 동일성 미검증입니다. 원래 토토로 도형은 전체 제외하고 브랜드 없는 새 숲 오소리의 짧은 귀·얼굴줄무늬·주둥이·두 팔·발가락·꼬리·도토리 목걸이를 자체 Zdog 코드로 제작했습니다. 옛 p5/webcam/ml5/PoseNet/모델·jQuery·옛 GSAP·배경 사진은 전체 제외합니다. TensorFlow 카메라 인식은 구현·검증하지 않았고 화면에 수동 입력임을 명시하며 자체4좌표 슬라이더/초기화로 가상 keypoint를 원래 매핑에 전달합니다. 공식Zdog1.0.1 MIT·공식GSAP3.15 core/전문라이선스를 사용합니다. 원래whole-canvas CSS 이동은 전체 인물 표시를 위해 제외하며 자체 반응형 stage와 native3D drag를 제공합니다. 원래 인물 복구나 모델 인식 성공으로 집계하지 않습니다.",
+      "existingVisualRepair": {
+        "method": "current-gsap-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "const PIXEL_SIZE = 80;",
+            "after": "// Own manual pose controller; no webcam, TensorFlow, p5 or PoseNet runtime.\nconst manualPoseState={events:0,frames:0,last:null};\nlet manualHumanoid;\nfunction applyManualPoseFrame(){\n totoro.rotate.y=headObject.rotationY;totoro.rotate.x=headObject.rotationX;\n totoro.translate.x=headObject.x;totoro.translate.y=headObject.y;\n fullbody.translate.x=bodyObject.x;fullbody.translate.y=bodyObject.y;fullbody.rotate.z=bodyObject.rotationZ;\n bellymarks.rotate.x=headObject.rotationX;bellymarks.rotate.z=bodyObject.rotationZ*-.75;\n arm.rotate.z=armObject.rotationZ;arm2.rotate.z=-armObject.rotationZ;arm.translate.y=bodyObject.y*-.5;arm2.translate.y=bodyObject.y*-.5;\n manualPoseState.frames++;\n}\nfunction updateManualPose(){\n const x=+document.getElementById('pose-x').value,y=+document.getElementById('pose-y').value,tilt=+document.getElementById('pose-tilt').value,lift=+document.getElementById('pose-lift').value;\n const points={nose:{x,y},leftEar:{x:400,y:200+lift},rightEar:{x:240,y:200+lift},leftEye:{x:350,y:190+tilt},rightEye:{x:290,y:190-tilt}};\n manualHumanoid.setPose({pose:{keypoints:Object.entries(points).map(([part,position])=>({part,position}))}});\n manualHumanoid.drawPoseTrail();manualPoseState.events++;manualPoseState.last={points,values:{x,y,tilt,lift}};\n document.getElementById('pose-readout').textContent=`코 (${x}, ${y}) · 기울기 ${tilt} · 귀 높이 ${lift}`;\n}\nfunction startManualPose(){manualHumanoid=new Humanoid();for(const range of document.querySelectorAll('.pose-controls input'))range.addEventListener('input',updateManualPose);document.getElementById('pose-reset').addEventListener('click',()=>{for(const e of document.querySelectorAll('.pose-controls input'))e.value=e.defaultValue;totoroCanvas.rotate.x=0;totoroCanvas.rotate.y=0;updateManualPose();});updateManualPose();globalThis.__readManualPose=()=>({totoroCanvas,totoro,fullbody,bellymarks,arm,arm2,headObject,bodyObject,armObject,humanoid:manualHumanoid,state:manualPoseState});}\n\nconst PIXEL_SIZE = 80;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "let headObject = { zoom: 1, rotationY: 0, rotationZ: 0 };",
+            "after": "let headObject = {zoom:1,rotationY:0,rotationX:0,rotationZ:0,x:0,y:0};",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "let bodyObject = { zoom: 1, rotationY: 0, rotationZ: 0 };",
+            "after": "let bodyObject = {zoom:1,rotationY:0,rotationZ:0,x:0,y:0};",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "// colors\nvar white = '#fff';\nvar gray = '#aaa';\nvar darkgray = '#999';\nvar yellow = '#f4f5cf';\nvar isRotating = false;\n$fullCanvas = $('.zdog-canvas');\n\nlet totoroCanvas = new Zdog.Illustration({\n  element: '.zdog-canvas',\n  dragRotate: true,\n  onDragStart: function () {\n    isRotating = false;\n  },\n  onDragEnd: function () {\n    isRotating = true;\n  } });\n\n\n\nlet totoro = new Zdog.Ellipse({\n  addTo: totoroCanvas,\n  translate: { z: 40, y: 20 } });\n\n\n\nlet fullbody = new Zdog.Ellipse({\n  addTo: totoroCanvas,\n  diameter: 0,\n  stroke: 0,\n  color: gray });\n\n\nlet totorobody = fullbody.copy({\n  addTo: fullbody,\n  diameter: 200,\n  stroke: 200,\n  color: gray,\n  scale: { y: 2 },\n  translate: { y: 130 } });\n\n\nlet dome = new Zdog.Hemisphere({\n  addTo: totoro,\n  stroke: false,\n  diameter: 230,\n  color: gray,\n  backface: gray,\n  translate: { y: -90 },\n  rotate: { x: 1.65 } });\n\n\n\n\nlet bellymarks = new Zdog.Group({\n  addTo: fullbody,\n  translate: { z: 90 },\n  rotate: { x: -0.05 } });\n\n\nlet belly = new Zdog.Cylinder({\n  addTo: bellymarks,\n  diameter: 300,\n  length: 10,\n  color: yellow,\n  translate: { y: 120 },\n  scale: { y: 1.15 } });\n\n\nlet bellymark = new Zdog.Ellipse({\n  addTo: bellymarks,\n  diameter: 30,\n  quarters: 2,\n  stroke: 10,\n  color: gray,\n  translate: { y: -20 },\n  rotate: { z: -1.56 },\n  scale: { x: 0.75 } });\n\n\nlet bellymark2 = bellymark.copy({\n  translate: { y: 0, x: 50 } });\n\n\nlet bellymark3 = bellymark.copy({\n  translate: { y: 0, x: -50 } });\n\n\nlet eyes = new Zdog.Group({\n  addTo: totoro,\n  translate: { z: 60 } });\n\n\nlet eye = new Zdog.Cylinder({\n  addTo: eyes,\n  diameter: 25,\n  length: 1,\n  color: gray,\n  backface: white,\n  translate: { y: -160, x: -50 } });\n\n\nlet eye2 = eye.copy({\n  translate: { y: -160, x: 50 } });\n\n\nlet pupil = eye.copy({\n  addTo: eyes,\n  diameter: 10,\n  color: gray,\n  backface: '#000',\n  translate: { y: -160, x: -50, z: 1 } });\n\n\nlet pupil2 = pupil.copy({\n  translate: { y: -160, x: 50, z: 1 } });\n\n\nlet mouth = new Zdog.Polygon({\n  addTo: eyes,\n  radius: 30,\n  sides: 3,\n  stroke: 20,\n  fill: white,\n  color: white,\n  translate: { y: -120, x: 0, z: -5 },\n  scale: { y: 0.25, x: 1.5 },\n  rotate: { x: 3.15 } });\n\n\nlet nose = mouth.copy({\n  color: '#000',\n  radius: 5,\n  stroke: 10,\n  translate: { y: -160, x: 0, z: 1 } });\n\n\nlet ear = new Zdog.Cylinder({\n  addTo: totoro,\n  diameter: 12,\n  length: 50,\n  stroke: false,\n  color: gray,\n  backface: gray,\n  translate: { y: -200, x: -50, z: 0 },\n  rotate: { x: 1.57 } });\n\n\nlet ear2 = ear.copy({\n  addTo: totoro,\n  translate: { y: -200, x: 50, z: 0 } });\n\n\nlet earTop = new Zdog.Ellipse({\n  addTo: totoro,\n  width: 5,\n  height: 10,\n  stroke: 20,\n  color: gray,\n  translate: { y: -240, x: -50, z: 0 },\n  scale: { y: 3 } });\n\n\nlet earTop2 = earTop.copy({\n  addTo: totoro,\n  translate: { y: -240, x: 50, z: 0 } });\n\n\nlet arm = new Zdog.Ellipse({\n  addTo: fullbody,\n  width: 10,\n  height: 60,\n  stroke: 80,\n  color: gray,\n  translate: { y: 0, x: -170, z: 0 },\n  scale: { y: 2.25, x: 1.5, z: 2 },\n  rotate: { z: 0.95 } });\n\n\nlet arm2 = arm.copy({\n  translate: { y: 0, x: 170, z: 0 },\n  rotate: { z: -0.95 } });\n\n\nlet claw = new Zdog.Ellipse({\n  addTo: arm,\n  width: 10,\n  height: 20,\n  stroke: 10,\n  fill: true,\n  color: darkgray,\n  translate: { y: 45, x: 0, z: -25 },\n  scale: { x: 0.05, z: 5 } });\n\n\nlet claw2 = claw.copy({\n  translate: { y: 45, x: -5, z: -15 } });\n\n\nlet claw3 = claw.copy({\n  translate: { y: 45, x: 5, z: -20 } });\n\n\nlet claw4 = claw.copy({\n  addTo: arm2,\n  translate: { y: 45, x: -5, z: -20 } });\n\n\nlet claw5 = claw4.copy({\n  translate: { y: 45, x: -5, z: -15 } });\n\n\nlet claw6 = claw5.copy({\n  translate: { y: 45, x: 0, z: -25 } });\n\n\n\n",
+            "after": "// Independently authored unbranded woodland badger, not original Totoro geometry.\nlet isRotating=false;\nlet totoroCanvas=new Zdog.Illustration({element:'.zdog-canvas',dragRotate:true});\nlet fullbody=new Zdog.Anchor({addTo:totoroCanvas});\nconst fur='#766044',dark='#483f35',cream='#e7d5ad';\nnew Zdog.Shape({addTo:fullbody,path:[{y:80},{y:220}],stroke:210,color:fur,scale:{x:1.06,z:.8}});\nnew Zdog.Ellipse({addTo:fullbody,diameter:145,width:150,height:190,stroke:20,fill:true,color:cream,translate:{y:165,z:90}});\nlet totoro=new Zdog.Anchor({addTo:totoroCanvas});\nnew Zdog.Shape({addTo:totoro,path:[{x:-35,y:-75},{x:35,y:-75}],stroke:150,color:dark,scale:{y:1.12,z:.9}});\nfor(const side of [-1,1]){\n new Zdog.Shape({addTo:totoro,path:[{x:side*67,y:-133},{x:side*72,y:-170}],stroke:38,color:fur});\n new Zdog.Shape({addTo:totoro,path:[{x:side*67,y:-137,z:20},{x:side*71,y:-160,z:20}],stroke:18,color:cream});\n new Zdog.Shape({addTo:totoro,path:[{x:side*53,y:-125,z:51},{x:side*20,y:-55,z:78}],stroke:28,color:cream});\n new Zdog.Shape({addTo:totoro,translate:{x:side*42,y:-92,z:82},stroke:17,color:'#172927'});\n new Zdog.Shape({addTo:totoro,translate:{x:side*42-2,y:-96,z:89},stroke:5,color:'#ffffff'});\n new Zdog.Shape({addTo:fullbody,path:[{x:side*66,y:301,z:0},{x:side*66,y:322,z:49}],stroke:70,color:dark});\n for(let toe=-1;toe<=1;toe++)new Zdog.Shape({addTo:fullbody,path:[{x:side*66+toe*14,y:327,z:68},{x:side*66+toe*14,y:327,z:82}],stroke:8,color:cream});\n}\nnew Zdog.Shape({addTo:totoro,path:[{y:-45,z:85},{y:-31,z:120}],stroke:65,color:cream,scale:{x:1.1,y:.65}});\nnew Zdog.Shape({addTo:totoro,path:[{x:-13,y:-43,z:148},{x:13,y:-43,z:148},{y:-32,z:151}],closed:true,fill:true,stroke:7,color:'#172927'});\nnew Zdog.Shape({addTo:totoro,path:[{x:-22,y:-18,z:128},{y:-10,z:133},{x:22,y:-18,z:128}],stroke:4,color:dark});\nlet bellymarks=new Zdog.Anchor({addTo:fullbody,translate:{y:140,z:113}});\n// Acorn pendant and little leaf are new woodland-specific details.\nnew Zdog.Shape({addTo:bellymarks,path:[{x:-40,y:-20},{y:5},{x:40,y:-20}],stroke:4,color:dark});\nnew Zdog.Ellipse({addTo:bellymarks,width:30,height:40,stroke:12,fill:true,color:'#bc854c',translate:{y:21}});\nnew Zdog.Shape({addTo:bellymarks,path:[{x:-18,y:8},{x:18,y:8}],stroke:12,color:dark});\nnew Zdog.Shape({addTo:bellymarks,path:[{y:-1},{x:8,y:-10}],stroke:5,color:dark});\nlet arm=new Zdog.Anchor({addTo:fullbody,translate:{x:-100},rotate:{z:.3}}),arm2=new Zdog.Anchor({addTo:fullbody,translate:{x:100},rotate:{z:-.3}});\nfor(const a of [arm,arm2]){\n new Zdog.Shape({addTo:a,path:[{y:35},{y:145}],stroke:62,color:fur});\n new Zdog.Shape({addTo:a,path:[{x:-15,y:150,z:12},{x:15,y:150,z:12}],stroke:38,color:dark});\n for(let t=-1;t<=1;t++)new Zdog.Shape({addTo:a,path:[{x:t*13,y:165,z:20},{x:t*13,y:177,z:20}],stroke:7,color:cream});\n}\nnew Zdog.Shape({addTo:fullbody,path:[{x:100,y:235,z:-40},{x:155,y:260,z:-70},{x:175,y:240,z:-100}],stroke:46,color:fur});\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function animate() {",
+            "after": "function animate() {\n  applyManualPoseFrame();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function setup() {\n  var canvas = createCanvas(640, 480);\n  canvas.parent('canvas_holder');\n  pg = createGraphics(width, height);\n  space = new PixelSpace();\n  space.setup_space(640, 480);\n\n\n\n  video = createCapture(VIDEO);\n  video.size(width, height);\n\n  humanoid = new Humanoid();\n  poseNet = ml5.poseNet(video, { detectionType: 'single', flipHorizontal: false }, modelReady);\n  poseNet.on('pose', function (results) {\n    poses = results;\n    for (let i = 0; i < poses.length; i++) {\n      if (poses[i].pose.score > 0.2) {\n        humanoid.setPose(poses[i]);\n      }\n    }\n  });\n}\n\nfunction draw() {\n  image(pg, 0, 0, width, height);\n  humanoid.drawPoseTrail();\n\n}\n\nfunction modelReady() {\n  // select('#status').html('Model Loaded');\n}\n\n\n\nfunction PixelSpace() {\n  this.width = 0;\n  this.height = 0;\n\n  this.setup_space = function (width, height) {\n    this.width = width;\n    this.height = height;\n\n  };\n}\n\n",
+            "after": "// Original p5/webcam/PoseNet loop excluded; own explicit manual input.\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  TweenMax.to($fullCanvas, 1.5, {\n    transform: 'translateY(150px) rotate(' + (hum.eyes.left.y - hum.eyes.right.y + 2.5) * -0.75 + 'deg) scale(' + (hum.face_width - hum.face_width / 1.005 + 0.65) + ')',\n    ease: Expo.easeOut,\n    overwrite: 'all' });\n\n\n",
+            "after": "  // Original whole-canvas shift omitted for contained full figure.\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "$(window).bind(\"load\", function () {\n  $(\"body\").addClass(\"loaded\");\n});",
+            "after": "startManualPose();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<style>\nbody {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  height: 100vh;\n  overflow: hidden;\n  background: #112525;\n}\nbody .frame {\n  position: absolute;\n  width: 900px;\n  height: 900px;\n  overflow: hidden;\n}\nbody .frame:before, body .frame:after {\n  content: \"\";\n  position: absolute;\n  width: 900px;\n  height: 900px;\n  left: 0;\n  top: 100px;\n  background: url(\"https://puu.sh/DB3sK/d101e3c01d.png\");\n  background-size: cover;\n  z-index: 999;\n  filter: saturate(0.75) brightness(0.75) blur(1px);\n}\nbody .frame:after {\n  top: 0;\n  background: url(\"https://puu.sh/DB3wg/31cc4db3e1.jpg\");\n  z-index: -1;\n  background-size: cover;\n  filter: none;\n}\nbody:before {\n  content: \"loading\";\n  position: absolute;\n  animation: load 1s linear infinite;\n  left: calc(50% - 20px);\n  font-size: 12px;\n}\n@keyframes load {\n  0% {\n    content: \"loading\";\n  }\n  25% {\n    content: \"loading.\";\n  }\n  50% {\n    content: \"loading..\";\n  }\n  75% {\n    content: \"loading...\";\n  }\n  100% {\n    content: \"loading....\";\n  }\n}\nbody .wrapper, body video, body .canvas_holder, body canvas {\n  opacity: 0;\n}\nbody.loaded .wrapper, body.loaded video, body.loaded .canvas_holder, body.loaded canvas {\n  animation: fadeIn 0.5s ease-in-out 1 forwards;\n  animation-delay: 2.5s;\n}\n@keyframes fadeIn {\n  to {\n    opacity: 1;\n  }\n}\nbody.loaded video {\n  position: absolute;\n  transform: scaleX(-1);\n  animation: none;\n  opacity: 1;\n  max-width: 200px;\n  z-index: 999;\n  left: 50px;\n  top: -150px;\n}\nbody canvas, body .canvas_holder {\n  position: absolute;\n  width: 640px;\n  height: 480px;\n  left: calc(50% - 320px);\n  top: calc(50% - 240px);\n}\nbody canvas.zdog-canvas, body .canvas_holder.zdog-canvas {\n  width: 1000px;\n  height: 1000px;\n  left: calc(50% - 500px);\n  top: calc(50% - 500px);\n}\nbody .canvas_holder:before {\n  content: \"\";\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  left: 0;\n  top: 0;\n  z-index: 2;\n}\nbody video {\n  z-index: -1;\n}\n\n.wrapper {\n  width: 620px;\n  height: 480px;\n  position: absolute;\n  left: calc(50% - 310px);\n  top: calc(50% - 240px);\n  z-index: 3;\n  overflow: hidden;\n  box-shadow: 0 20px 20px -10px rgba(0, 0, 0, 0.25);\n}\n</style>",
+            "after": "<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#112525;color:#eaf1e9;font:15px system-ui,sans-serif}body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:14px;box-sizing:border-box}.frame{display:grid;place-items:center;min-height:0;overflow:visible;background:radial-gradient(ellipse at 50% 70%,#345b48,transparent 70%);border-radius:18px}.zdog-canvas{display:block;aspect-ratio:1;max-width:100%;max-height:100%;width:min(100%,calc(100vh - 255px));height:auto;touch-action:none}.pose-controls{position:relative;width:min(100%,720px);justify-self:center;box-sizing:border-box;padding:14px;background:#1d3835;border:1px solid #4e7164;border-radius:14px}.pose-controls h1{font-size:17px;margin:0 0 6px}.pose-controls p{margin:4px 0;color:#b9cec4;font-size:12px}.ranges{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:12px 0}.ranges label{display:grid;gap:3px;font-size:12px}.ranges input{width:100%;margin:0;accent-color:#c8de95}.pose-controls button{font:inherit;font-size:12px;padding:6px 14px;background:#c8de95;color:#153026;border:0;border-radius:8px;cursor:pointer}.pose-controls :focus-visible{outline:2px solid white;outline-offset:3px}#pose-readout{display:inline-block;margin-left:12px;font-size:11px}@media(max-width:500px){body{padding:10px;gap:6px}.pose-controls{padding:12px}.ranges{gap:10px 15px}.zdog-canvas{width:min(100%,calc(100vh - 290px))}.pose-controls h1{font-size:15px}#pose-readout{display:block;margin:5px 0 0}}\n</style>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div class=\"frame\">\n<div class=\"canvas_holder\" id=\"canvas_holder\"></div>\n<canvas class=\"zdog-canvas\" width=\"1000\" height=\"1000\"></canvas>\n</div>\n  ",
+            "after": "<div class=\"frame\"><canvas class=\"zdog-canvas\" width=\"1000\" height=\"1000\" aria-label=\"포즈에 따라 움직이는 자체 숲 오소리\"></canvas></div><section class=\"pose-controls\"><h1>수동 포즈 · 숲 오소리 재구성</h1><p>카메라·TensorFlow 인식 모델은 사용하지 않습니다. 아래 좌표를 바꾸거나 인물을 드래그해 보세요.</p><div class=\"ranges\"><label>코 좌우<input id=\"pose-x\" type=\"range\" min=\"260\" max=\"380\" value=\"320\"></label><label>코 높이<input id=\"pose-y\" type=\"range\" min=\"180\" max=\"260\" value=\"220\"></label><label>얼굴 기울기<input id=\"pose-tilt\" type=\"range\" min=\"-12\" max=\"12\" value=\"0\"></label><label>귀 높이<input id=\"pose-lift\" type=\"range\" min=\"-10\" max=\"40\" value=\"10\"></label></div><button id=\"pose-reset\">처음 자세</button><output id=\"pose-readout\"></output></section><script src=\"https://cdn.jsdelivr.net/npm/zdog@1.0.1/dist/zdog.dist.js\"></script>\n",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.7.3/p5.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.7.3/addons/p5.dom.min.js",
+            "https://unpkg.com/ml5@0.2.2/dist/ml5.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.3/TweenMax.min.js",
+            "https://unpkg.com/zdog@1/dist/zdog.dist.js"
+          ],
+          "managedAssetPaths": []
+        },
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/normalize-5.0.0.min.css"
+          ],
+          "vendors": [
+            {
+              "packageName": "zdog",
+              "version": "1.0.1",
+              "file": "content/reconstruction-dependencies/controls-zdog-1.0.1/zdog.dist.js",
+              "licenseFile": "content/reconstruction-dependencies/controls-zdog-1.0.1/LICENSE.txt",
+              "sha256": "0c6e6f901269a4711b85afd4ecefb03747711cf749a7a27d24797fca06b927b1",
+              "licenseSha256": "7d64363bb99931b9218386a325aa725f553f199692459e3359790a8ae899e199",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/zdog@1.0.1/dist/zdog.dist.js",
+              "evidenceUrl": "https://registry.npmjs.org/zdog/-/zdog-1.0.1.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "manual-pose-input-and-frame-binding-not-ML-inference",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-manual-pose-v81/support.js",
+        "sha256": "213fe1d0f0fa84bd25921e389e00707e587ef2a0037b21c222ac5fb7cf1ff155",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-manual-pose-v81/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": [],
+        "layout": {
+          "file": "content/reconstruction-dependencies/authored-manual-pose-v81/layout.css",
+          "sha256": "cd8dde7b15b624f1ed6da1d02725e750eaa54f447b10c56b69de8f860b2dfc45"
+        },
+        "character": {
+          "file": "content/reconstruction-dependencies/authored-manual-pose-v81/character.js",
+          "sha256": "db5318c348bd48aa83f0d4b6ba155dbf617c2ff1d0e0f9ff19f052f720d1d164",
+          "author": "Kwak Motion Lab",
+          "sourceCodeCopied": false,
+          "licenseCode": "MIT"
+        }
+      }
+    }
+  ],
+  "frozenAt": "2026-12-09T01:27:09.134Z"
+}

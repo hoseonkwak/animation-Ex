@@ -2505,7 +2505,7 @@
       "sourceCanonicalUrl": "https://codepen.io/chasebank/pen/vYNEJJz",
       "referenceStatus": "not-verified",
       "label": "재구성 예제",
-      "notice": "확보된원래200DOM warpstar/3Dperspective·20초moltenmask회전·4초feTurbulence주파수·1초/20초CSS양쪽beam flicker/bright레이어·마스크/blend구조를보존한재구성예제이며원본화면동일성미검증입니다. 기존영화사진/원본캐릭터/로고/GIF/WebP/PNG전부제외하고독립제작CC0 STARFALL의서로다른2공상우주전사·blue/redenergyblades·헬멧균열·alpha/mask/glow/embers SVG로전체대체했습니다. 원본영화인물/포스터/텍스처/GIF 움직임동일성은주장하지않고정적자체vector와보존한JS/CSS모션으로재해석합니다. 구GSAP는통째로제외/공식3.15core와전문라이선스를로컬사용하고모바일에서인물/무기/새제목전체가잘리지않게poster를contain합니다. 원문제작자/코드MIT는유지하고원본그래픽은복사하지않습니다.",
+      "notice": "확보된원래200DOM warpstar/3Dperspective·20초moltenmask회전·4초feTurbulence주파수·1초/20초CSS양쪽beam flicker/bright레이어·마스크/blend구조를보존한재구성예제이며원본화면동일성미검증입니다. 기존영화사진/원본캐릭터/로고/GIF/WebP/PNG전부제외하고독립제작CC0 STARFALL의서로다른2공상우주전사·blue/redenergyblades·헬멧균열·alpha/mask/glow/embers SVG로전체대체했습니다. 원본영화인물/포스터/텍스처/GIF 움직임동일성은주장하지않고정적자체vector와보존한JS/CSS모션으로재해석합니다. 구GSAP는통째로제외/공식3.15core와전문라이선스를로컬사용하고모바일에서인물/무기/새제목전체가잘리지않게poster를contain합니다. 원문제작자/코드MIT는유지하고원본그래픽은복사하지않습니다. 별200개의 동기 GSAP/layout 누적으로250ms LOOP_TIME_LIMIT_EXCEEDED가 발생할 수 있어 원래makeStar/최종200개/각별랜덤분포·tween은 유지하고 실제RAF별 최대8개·6ms작업예산으로 나누어 점진생성합니다. CP시간/반복 guard는 각chunk 앞뒤에서 그대로 검사하며 끄거나 기준을 늘리지 않습니다. 초기모든별 동시생성 타이밍 동일성은 주장하지 않습니다.",
       "existingVisualRepair": {
         "method": "current-gsap-v1",
         "removeScriptUrls": [],
@@ -2514,13 +2514,19 @@
           {
             "path": "/index.html",
             "before": "</head>",
-            "after": "<style data-motion-repair=\"space-poster-contain-v79\">html,body{width:100%;height:100vh;margin:0;overflow:hidden}.wrapper{place-items:center}#skywalker{width:min(100vw,calc(var(--innerVH)*.861));height:min(var(--innerVH),calc(100vw/.861));max-width:100vw;max-height:100vh}#skywalker>svg{width:100%;height:100%}</style></head>",
+            "after": "<style data-motion-repair=\"space-poster-contain-v84\">html,body{width:100%;height:100vh;margin:0;overflow:hidden}.wrapper{place-items:center}#skywalker{width:min(100vw,calc(var(--innerVH)*.861));height:min(var(--innerVH),calc(100vw/.861));max-width:100vw;max-height:100vh}#skywalker>svg{width:100%;height:100%}</style></head>",
             "expectedCount": 1
           },
           {
             "path": "/index.html",
             "before": "//# sourceURL=pen.js",
             "after": "addEventListener('resize',()=>document.body.style.setProperty('--innerVH',innerHeight+'px'));\n//# sourceURL=pen.js",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "for (let i = 0; i < 200; i++) {if (window.CP.shouldStopExecution(0)) break;\n  makeStar();\n}window.CP.exitedLoop(0);",
+            "after": "const starStartup=globalThis.__starStartup={created:0,chunks:[],done:false};\nfunction addStarChunk(){const start=performance.now();let count=0;\n while(starStartup.created<200&&count<8){if(window.CP.shouldStopExecution(0))break;makeStar();starStartup.created++;count++;if(window.CP.shouldStopExecution(0))break;if(performance.now()-start>=6)break;}\n window.CP.exitedLoop(0);starStartup.chunks.push({count,elapsed:performance.now()-start});\n if(starStartup.created<200)requestAnimationFrame(addStarChunk);else starStartup.done=true;\n}\naddStarChunk();",
             "expectedCount": 1
           }
         ],
@@ -2879,6 +2885,14 @@
             "sampleRole": "independent-vector-embers"
           }
         ]
+      },
+      "chunkedStartup": {
+        "author": "Kwak Motion Lab",
+        "kind": "bounded-native-RAF-star-creation-with-original-CP-guard-preserved",
+        "sha256": "7368ee78ab3ca0e4cfd1bfe1e94edbeec34afa8981e4e525b14816fa6ff12b35",
+        "maxStarsPerChunk": 8,
+        "timeBudgetMilliseconds": 6,
+        "totalStars": 200
       }
     },
     {
@@ -10867,12 +10881,209 @@
       "slug": "bulk-01m36kmatzbjyg3bcxf01ttb1s",
       "title": "마우스를 따라 다니는 이미지 이펙트",
       "kind": "adapted-original",
+      "bundle": "controls-offline-144",
       "sourceSignature": "a1156c1d8891297b050f45a4d077cf13fcc9c2dfa6dce34af8ff519dcc901fe1",
-      "reason": ["ORIGINAL_FRAME_COMPARISON_UNRESOLVED"],
-      "basis": "확보 코드와 기존 원본/자체 캡처를 쌍으로 검토했다. 주요 구성은 실행되지만 시점·색상·이미지·배치의 동일성 검증이 완료되지 않아 독립 실행 조정본으로 분리한다.",
+      "sourceCanonicalUrl": "https://codepen.io/sfi0zy/pen/VwLBXGg",
+      "baseVersion": "d982f81a59d97d2a35ba",
+      "baseArtifactSha256": "f593ff76b80ec50d8a1d2839f03d3da5b96facfa79aab8814073562fdf829f7d",
       "referenceStatus": "not-verified",
       "label": "재구성 예제",
-      "notice": "확보 코드를 자체 실행 환경에 맞춘 조정본입니다. 원본 화면과의 일치는 확인하지 못했습니다."
+      "notice": "원래 Three0.99와 후처리 모듈을 같은 공식 MIT 버전으로 로컬 연결하고 화면 전체 격자/두 GLSL 셰이더는 그대로 유지했습니다. 포인터 Y 반전·화면비 UV·두 이미지 사분면 선택·다이아몬드 바깥 RGB합/5 회색 수식을 보존하고 사진은 자체 1920×1080 SVG 두 장으로 교체했습니다. 원래 프레임당 TIME 증가도 유지하며 원문 셰이더는 시간을 사용하지 않습니다. 실제 모바일 pointer와 0 좌표·같은 포인터 uniform을 옮기는 방향키를 보강했습니다. 원본 사진 복구·시각 동일성을 주장하지 않습니다.",
+      "basis": "OriginalThree099 core/EffectComposer/RenderPass/ShaderPass/CopyShader sameofficialMIT local; originalfullclipquad100x100segments andbothGLSL shaderstrings unchanged. Originalpointeruniform(clientX,windowHeight-clientY), aspectcoverUV, quadranttextureselection, diamondoutside rgbSum/5desaturation formula preserved. OriginalTIME10+point005RAF unchanged (uTimeunusedbyoriginalshader); photos replacedwithown1920x1080SVGtextures. Nativepointermove handlesrealmobiletouch/zero; relatedArrowsmove sameuniform40pixels. ActualGPUcanvasPNG sampledagainstindependentCPU GLSLmath forknowntextureROI, plusresize/keyboard. Nooriginalphotoequivalence orvideo claim.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "let SCENE;",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [
+          {
+            "package": "three",
+            "version": "0.99.0",
+            "directory": "controls-three-0.99.0",
+            "filename": "three.min.js",
+            "runtimePath": "/__offline_controls_v4__/controls-three-0.99.0/three.min.js",
+            "sourceUrls": ["https://unpkg.com/three@0.99.0/build/three.min.js"],
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "5741325de717990a92935416ee27a3da0fa9cea5f4da8cfbf1c9dc7844b6642b",
+            "licenseSha256": "551f06ddc3dc36b56610aa23db680826ba9d9a02e8f89f7bec05d7fa27401a2b",
+            "licenseCode": "MIT",
+            "officialSourceUrl": "https://registry.npmjs.org/three/-/three-0.99.0.tgz",
+            "provenancePath": "content/reconstruction-dependencies/controls-three-0.99.0/SOURCE.json",
+            "provenanceSha256": "c58298fb3729e98f99cf9ca01111a7d8d5047190ab63e9fc29a4c68084fc1616"
+          },
+          {
+            "package": "three",
+            "version": "0.99.0",
+            "directory": "controls-three-0.99.0",
+            "filename": "EffectComposer.js",
+            "runtimePath": "/__offline_controls_v4__/controls-three-0.99.0/EffectComposer.js",
+            "sourceUrls": [
+              "https://unpkg.com/three@0.99.0/examples/js/postprocessing/EffectComposer.js"
+            ],
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "6c0f6299bd55d02d3b93a240254fc15ae529c1d6e7af40d86370089ad9869270",
+            "licenseSha256": "551f06ddc3dc36b56610aa23db680826ba9d9a02e8f89f7bec05d7fa27401a2b",
+            "licenseCode": "MIT",
+            "officialSourceUrl": "https://registry.npmjs.org/three/-/three-0.99.0.tgz",
+            "provenancePath": "content/reconstruction-dependencies/controls-three-0.99.0/SOURCE.json",
+            "provenanceSha256": "c58298fb3729e98f99cf9ca01111a7d8d5047190ab63e9fc29a4c68084fc1616"
+          },
+          {
+            "package": "three",
+            "version": "0.99.0",
+            "directory": "controls-three-0.99.0",
+            "filename": "RenderPass.js",
+            "runtimePath": "/__offline_controls_v4__/controls-three-0.99.0/RenderPass.js",
+            "sourceUrls": [
+              "https://unpkg.com/three@0.99.0/examples/js/postprocessing/RenderPass.js"
+            ],
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "c3439c51e4c032d3b5cdb8d4592be71f11b5eda1b3c2913491f639ea22f83ecb",
+            "licenseSha256": "551f06ddc3dc36b56610aa23db680826ba9d9a02e8f89f7bec05d7fa27401a2b",
+            "licenseCode": "MIT",
+            "officialSourceUrl": "https://registry.npmjs.org/three/-/three-0.99.0.tgz",
+            "provenancePath": "content/reconstruction-dependencies/controls-three-0.99.0/SOURCE.json",
+            "provenanceSha256": "c58298fb3729e98f99cf9ca01111a7d8d5047190ab63e9fc29a4c68084fc1616"
+          },
+          {
+            "package": "three",
+            "version": "0.99.0",
+            "directory": "controls-three-0.99.0",
+            "filename": "ShaderPass.js",
+            "runtimePath": "/__offline_controls_v4__/controls-three-0.99.0/ShaderPass.js",
+            "sourceUrls": [
+              "https://unpkg.com/three@0.99.0/examples/js/postprocessing/ShaderPass.js"
+            ],
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "5237c74e3bac1bfacbf6da74087311f638ffc52ca179ad917bdff81f80687063",
+            "licenseSha256": "551f06ddc3dc36b56610aa23db680826ba9d9a02e8f89f7bec05d7fa27401a2b",
+            "licenseCode": "MIT",
+            "officialSourceUrl": "https://registry.npmjs.org/three/-/three-0.99.0.tgz",
+            "provenancePath": "content/reconstruction-dependencies/controls-three-0.99.0/SOURCE.json",
+            "provenanceSha256": "c58298fb3729e98f99cf9ca01111a7d8d5047190ab63e9fc29a4c68084fc1616"
+          },
+          {
+            "package": "three",
+            "version": "0.99.0",
+            "directory": "controls-three-0.99.0",
+            "filename": "CopyShader.js",
+            "runtimePath": "/__offline_controls_v4__/controls-three-0.99.0/CopyShader.js",
+            "sourceUrls": [
+              "https://unpkg.com/three@0.99.0/examples/js/shaders/CopyShader.js"
+            ],
+            "mode": "script",
+            "expectedMatches": 1,
+            "sha256": "4a54e95acbab019471208fa62bb69128bdf6577b9bf4e7b1a77f35dc341c28af",
+            "licenseSha256": "551f06ddc3dc36b56610aa23db680826ba9d9a02e8f89f7bec05d7fa27401a2b",
+            "licenseCode": "MIT",
+            "officialSourceUrl": "https://registry.npmjs.org/three/-/three-0.99.0.tgz",
+            "provenancePath": "content/reconstruction-dependencies/controls-three-0.99.0/SOURCE.json",
+            "provenanceSha256": "c58298fb3729e98f99cf9ca01111a7d8d5047190ab63e9fc29a4c68084fc1616"
+          }
+        ],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": [".canvas-container", ".shader-instruction"],
+        "layoutCss": "html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,sans-serif}.canvas-container{width:100%;height:100%;touch-action:none}.canvas-container canvas{display:block;width:100%;height:100%}.canvas-container:focus-visible{outline:3px solid #fff;outline-offset:-5px}.shader-instruction{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#fff;text-shadow:0 1px 3px #000;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "eae3c5c02e06f83558838349319d3aebd0f0981ab4244b8f28d2c8e3a4c6cffc",
+        "exactControllerRepairs": [
+          {
+            "before": "document.addEventListener('mousemove', onMouseMove);",
+            "after": "document.addEventListener('pointermove', onMouseMove);document.querySelector('.canvas-container').addEventListener('keydown',e=>{const d=40;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();MOUSE_POSITION.x=Math.max(0,Math.min(WINDOW_SIZE.x,MOUSE_POSITION.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0)));MOUSE_POSITION.y=Math.max(0,Math.min(WINDOW_SIZE.y,MOUSE_POSITION.y+(e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0)))}});",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://picsum.photos/id/690/1920/1080.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InJnYig0MCwxMDAsMTkwKSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE1MCIgcj0iOTAiIGZpbGw9IiNlNmMzOTIiLz48cGF0aCBkPSJNMCAxMDgwTDQwMCA4NjBMOTAwIDEwMzBMMTMwMCA4NTBMMTkyMCAxMDgwWiIgZmlsbD0iIzI5NDg1ZCIvPjx0ZXh0IHg9IjQwIiB5PSI2NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiPkZJRUxEIC8gMTwvdGV4dD48L3N2Zz4=",
+            "expectedMatches": 1
+          },
+          {
+            "before": "https://picsum.photos/id/692/1920/1080.jpg",
+            "after": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InJnYigyMDAsMTQwLDUwKSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE1MCIgcj0iOTAiIGZpbGw9IiNmNWRmYjIiLz48cGF0aCBkPSJNMCAxMDgwTDQwMCA4NjBMOTAwIDEwMzBMMTMwMCA4NTBMMTkyMCAxMDgwWiIgZmlsbD0iIzc5NTQzOCIvPjx0ZXh0IHg9IjQwIiB5PSI2NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiPkZJRUxEIC8gMjwvdGV4dD48L3N2Zz4=",
+            "expectedMatches": 1
+          }
+        ],
+        "exactMarkupRepairs": [
+          {
+            "before": "<div class=\"canvas-container\">",
+            "after": "<div class=\"canvas-container\" tabindex=\"0\" role=\"group\" aria-label=\"포인터 또는 방향키로 이미지 영역 변경\">",
+            "expectedMatches": 1
+          },
+          {
+            "before": "</body>",
+            "after": "<p class=\"shader-instruction\">포인터 / 방향키로 색상과 회색 영역을 바꿔보세요 · 자체 SVG 이미지</p></body>",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<link rel=\"stylesheet\" href=\"https://public.codepenassets.com/css/normalize-5.0.0.min.css\">",
+            "after": "",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [],
+        "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430",
+        "originalShaderContracts": [
+          {
+            "id": "plane-vertex-shader",
+            "type": "x-shader/x-vertex",
+            "sha256": "a92a9e2817d245c6e7de3310d76052d0b3b9c19d54f2f35c77a3251755b1bf03",
+            "bytes": 427,
+            "unchanged": true
+          },
+          {
+            "id": "plane-fragment-shader",
+            "type": "x-shader/x-fragment",
+            "sha256": "49344ab7f07005356e15d22b44506b310a35725f62ddc32663cb80881db46cf1",
+            "bytes": 1216,
+            "unchanged": true
+          }
+        ]
+      },
+      "ownSampleImages": [
+        {
+          "reference": "https://picsum.photos/id/690/1920/1080.jpg",
+          "sha256": "b657f6057573e8a50348c4002b7fd414956872a6cfb26028fbe3c39e03ce6284",
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0",
+          "sourceCodeCopied": false,
+          "dimensions": {
+            "width": 1920,
+            "height": 1080
+          },
+          "pixelProof": {
+            "constantRGB": [40, 100, 190],
+            "knownSafeUVVerticalBand": [0.3, 0.7]
+          }
+        },
+        {
+          "reference": "https://picsum.photos/id/692/1920/1080.jpg",
+          "sha256": "089622415846dabf843fdffed9adebed3aaea9234a4dde4f8f86319c7e0122ed",
+          "assetCreator": "Kwak Motion Lab",
+          "assetLicenseCode": "CC0-1.0",
+          "sourceCodeCopied": false,
+          "dimensions": {
+            "width": 1920,
+            "height": 1080
+          },
+          "pixelProof": {
+            "constantRGB": [200, 140, 50],
+            "knownSafeUVVerticalBand": [0.3, 0.7]
+          }
+        }
+      ]
     },
     {
       "slug": "bulk-01m37aks1qhv0sebvf0bc5tqmj",
@@ -47454,6 +47665,498 @@
           "baselineCss": ".line{font-family:Arial,sans-serif;font-stretch:100%}.motion-scroll-note{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;padding:5px;background:#222b;color:white;text-align:center;font:11px/1.5 Arial,sans-serif;pointer-events:none}"
         }
       }
+    },
+    {
+      "slug": "bulk-01m3n4zycavdyc8zzczxz1bcxx",
+      "title": "[Button] 버튼을 클릭하면 홈 다이얼이 나오는 애니메이션 소스",
+      "kind": "adapted-original",
+      "bundle": "controls-offline-143",
+      "sourceSignature": "c6c2c458d56fe50044feaa0918903df05faa1230b2c59a197077ff85b594f874",
+      "sourceCanonicalUrl": "https://codepen.io/chrisgannon/pen/dXdvgL",
+      "baseVersion": "e609b72e991f0ef2be2d",
+      "baseArtifactSha256": "28cb2fb278f1352072dc8dbb8420b21bb6e1cea079f6f2b126bfe874f4f132f4",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "원래 SVG 홈 다이얼의 224도/±112도 범위, 4모드별 최소·최대·눈금·반올림 수식·저장 각도, 전원 등장/진입 타임라인(timeScale 2 포함)과 아이콘 스트립 스냅·다이얼 저항/관성을 유지했습니다. 기존 멤버십 제한 ThrowProps/DrawSVG 파일은 전체 제외하고 공식 GSAP3.15 Core/Inertia/Draggable/DrawSVG로 연결했습니다. 공개 각도 API·함수 기반 색상, 중복 ID·전원 켜기 전 입력·연속 선택·관성 완료 값 저장을 보강하고 외부 Typekit은 시스템 폰트로 대체했습니다. 실제 가전 제어나 예전 관성 엔진과 완전한 동일성을 주장하지 않습니다.",
+      "basis": "OriginalSVGhomeDial224deg rotationlimits±112/4modes ranges0..100,20..140,10..30,0..200/markerintervals/roundvalueformula/storedrotations/sourceSVGpowerstarttimeline timeScale2/iconstripsnap-65or0/dialdragresistancepoint5/inertiaThrowResistance2000 preserved. WholeoldClubThrowProps0110/DrawSVG020 physicallyexcluded, officialGSAP315coreInertiaDraggableDrawSVG loaded; _gsTransform→publicgetProperty/cycle→functionvalues/inertia names. SourcecloneIDs fixed; prestartkey/drag guarded; priorreset tween killed; finalinertiavalue stored. Systemfonts replaceTypekit. NoRNG/clockororiginaltimeScalechange/nohardwareclaim.",
+      "offlineControlsRepairV65": {
+        "strategy": "offline-controls-v65",
+        "sourceGuard": "iconDataArray",
+        "moduleSha256": "45f3598a6605f5c66ecb77d6ee3f71b1696525fa3369c66d2973713c4b48ba4e",
+        "moduleHashNormalization": "LF",
+        "frozenBaseRepairSha256": "8cd0212df35efc5eb5246c82e34cb8be7f1bb1007b429c66c95d8c62845bb7f8",
+        "frozenV3RepairSha256": "2eb69098b584ec61e924afb2bc187eb5b35c7aae676f59560e1779bccda35a6f",
+        "frozenV4RepairSha256": "78997b639133a8acfc19f5efe8529db718768f1a90389fa92a42aae95653bd19",
+        "frozenV6RepairSha256": "f67ee286d5fe8459d02505939a63d2f86c837eb10b966613ac7b477a7a115270",
+        "frozenV7RepairSha256": "a3d439344c2e706c8844c345055bfaac618ad88095ba0cd2bd0732f8059d8e75",
+        "frozenV8RepairSha256": "08d5c3534b8e12c798f1e38d37f18731427d3f8b374da6748560c26a5ee850c0",
+        "frozenGsapHelperSha256": "fd5a238d1b3c2c315413557113117622a282bd95756344776836932613e51bdc",
+        "dependencyBindings": [],
+        "preserveResourcePaths": [],
+        "sampleVisualImages": [],
+        "geometrySelectors": ["body>svg", ".dial-instruction"],
+        "layoutCss": "html,body{margin:0;width:100%;height:100%;overflow:hidden}text,tspan,.selectionLabel{font-family:system-ui,sans-serif}#powerBtn:focus-visible{outline:3px solid #45526a;outline-offset:8px}.dial-instruction{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#5e6b7a;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}#dialContainer{touch-action:none}",
+        "externalExecutionDependencies": false,
+        "frozenV15RepairSha256": "92fe78c7f291f942a526932f7540c9587f56aee1ccd7986e693b04ba238fcd03",
+        "originalControllerSha256": "b075cd42fa623597340353a3ae9886e8a19cd2186d4a1ed5834537f9e4987d64",
+        "exactControllerRepairs": [
+          {
+            "before": "var xmlns =",
+            "after": "gsap.registerPlugin(Draggable,InertiaPlugin,DrawSVGPlugin);\nvar xmlns =",
+            "expectedMatches": 1
+          },
+          {
+            "before": "dialContainer._gsTransform.rotation",
+            "after": "Number(gsap.getProperty(dialContainer,\"rotation\"))",
+            "expectedMatches": 10
+          },
+          {
+            "before": "throwProps: true",
+            "after": "inertia: true",
+            "expectedMatches": 2
+          },
+          {
+            "before": "throwResistance: 2000",
+            "after": "resistance: 2000",
+            "expectedMatches": 1
+          },
+          {
+            "before": "    //console.log(Number(gsap.getProperty(dialContainer,\"rotation\")))",
+            "after": "    if(page>=0)iconDataArray[page].storedRotation=Number(gsap.getProperty(dialContainer,\"rotation\"));",
+            "expectedMatches": 1
+          },
+          {
+            "before": "function onRelease() {",
+            "after": "dialDragger[0].disable();\nfunction onRelease() {if(page<0)return;",
+            "expectedMatches": 1
+          },
+          {
+            "before": "function onDrag() {",
+            "after": "function onDrag() {if(page<0)return;",
+            "expectedMatches": 1
+          },
+          {
+            "before": "function clearScale() {",
+            "after": "function clearScale() {TweenMax.killTweensOf(dialContainer);dialDragger[0].tween?.kill();",
+            "expectedMatches": 1
+          },
+          {
+            "before": "      dialLabelClone = dialLabel.cloneNode(true);",
+            "after": "      dialLabelClone = dialLabel.cloneNode(true);dialLabelClone.removeAttribute(\"id\");",
+            "expectedMatches": 1
+          },
+          {
+            "before": "function keyCheck(e) {",
+            "after": "function keyCheck(e) {if(page<0)return;if([37,38,39,40,49,50,51,52,97,98,99,100].includes(e.keyCode))e.preventDefault();",
+            "expectedMatches": 1
+          },
+          {
+            "before": "powerBtn.onclick = function (e) {",
+            "after": "powerBtn.setAttribute(\"role\",\"button\");powerBtn.setAttribute(\"tabindex\",\"0\");powerBtn.setAttribute(\"aria-label\",\"홈 다이얼 전원 켜기\");powerBtn.addEventListener(\"keydown\",e=>{if(e.key===\"Enter\"||e.key===\" \"){e.preventDefault();startTl.play()}});\npowerBtn.onclick = function (e) {",
+            "expectedMatches": 1
+          },
+          {
+            "before": "cycle: {\n      fill: function (i) {\n        return i == page ? '#D6DADD' : '#FFF';\n      } }",
+            "after": "fill: function (i) {\n        return i == page ? '#D6DADD' : '#FFF';\n      }",
+            "expectedMatches": 1
+          },
+          {
+            "before": "cycle: {\n      fill: function (i) {\n\n        return i == page ? currentColor : '#D6DADD';\n      } }",
+            "after": "fill: function (i) {\n\n        return i == page ? currentColor : '#D6DADD';\n      }",
+            "expectedMatches": 2
+          }
+        ],
+        "exactMarkupRepairs": [
+          {
+            "before": "<base href=\"{RUNTIME_PREFIX}/\">",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<script src=\"https://use.typekit.net/rid3oni.js\"></script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "<script>try{Typekit.load({ async: true });}catch(e){}</script>",
+            "after": "",
+            "expectedMatches": 1
+          },
+          {
+            "before": "</body>",
+            "after": "<p class=\"dial-instruction\">전원 버튼 → 모드 선택 → 다이얼 드래그 · 키보드 1~4 / 방향키</p></body>",
+            "expectedMatches": 1
+          }
+        ],
+        "removedOriginalAssets": [],
+        "sourceControllerBeforeMarkupSha256": "c9a154832d175d302cc9375253cb0c1f9056f81d935374d24c7b4d167d3bf430",
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            },
+            {
+              "filename": "InertiaPlugin.min.js",
+              "sha256": "5ddbc518fe02e79d66713b8af6fab0b91ee5eb58ef3beaf589b70fdfb824733f"
+            },
+            {
+              "filename": "Draggable.min.js",
+              "sha256": "eb28ff7ac2d320ba24a5c065563fcd8f61f2df9d7574b175b9b30942e5867e8c"
+            },
+            {
+              "filename": "DrawSVGPlugin.min.js",
+              "sha256": "beb19529f54c1212f1f5117d027be01afda2f363a4926d32aa979bc11140edc1"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.0/TweenMax.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.1/utils/Draggable.min.js",
+            "/runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/e609b72e991f0ef2be2d/__codepen_assets__/4767cc567d92c8f6a25f04ea.js",
+            "/runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/e609b72e991f0ef2be2d/__codepen_assets__/278c3a20beecc3b4ee7de88a.js"
+          ],
+          "managedAssetPaths": [
+            "/__codepen_assets__/4767cc567d92c8f6a25f04ea.js",
+            "/__codepen_assets__/278c3a20beecc3b4ee7de88a.js"
+          ]
+        },
+        "removedLegacyMembershipFiles": [
+          {
+            "path": "/__codepen_assets__/4767cc567d92c8f6a25f04ea.js",
+            "sha256": "e1b57b5e290db053e219257413a5d824d3913525f6268298f9ab617378ab2f71",
+            "wholeFileExcluded": true,
+            "legacyHeader": "/*!\n * VERSION: 0.11.0\n * DATE: 2017-01-09\n * UPDATES AND DOCS AT: http://greensock.com\n *\n * @license Copyright (c) 2008-2017, GreenSock. All rights reserved.\n * ThrowPropsPlugin is a Club GreenSock membership benefit; You must have a valid membership to use\n * this code without violating the terms of use. Visit http://greensock.com/club/ to sign up or get more details.\n * This work is subject to the software agreement that was issued with your membership.\n *\n * @author: Jack Doyle, jack@greens"
+          },
+          {
+            "path": "/__codepen_assets__/278c3a20beecc3b4ee7de88a.js",
+            "sha256": "b22966d1ad5110d2b0bcf8be9eb72aa5c38c3d3068245fba4f26addd03ccb7af",
+            "wholeFileExcluded": true,
+            "legacyHeader": "/*!\n * VERSION: 0.2.0\n * DATE: 2017-07-27\n * UPDATES AND DOCS AT: http://greensock.com\n *\n * @license Copyright (c) 2008-2018, GreenSock. All rights reserved.\n * DrawSVGPlugin is a Club GreenSock membership benefit; You must have a valid membership to use\n * this code without violating the terms of use. Visit https://greensock.com/club/ to sign up or get more details.\n * This work is subject to the software agreement that was issued with your membership.\n *\n * @author: Jack Doyle, jack@greensock"
+          }
+        ]
+      },
+      "ownSampleImages": []
+    },
+    {
+      "slug": "bulk-01m4xdjq7pb6ffn3q8k06dk3ah",
+      "title": "Tensorflow를 이용한 움직임 효과",
+      "kind": "adapted-original",
+      "sourceSignature": "17048958fc1b13731f65b0d784b0673627ef093e90c6f34fe912be520cea3335",
+      "baseVersion": "40d1aade605344cb38be",
+      "baseArtifactSha256": "5ec92735fa2fcc8d21cbbdf168dd7c53d18c1d8aec0b3cf1e909e2a8cbb32bdb",
+      "sourceCanonicalUrl": "https://codepen.io/cobra_winfrey/pen/OYrLqN",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래 코/눈/귀 keypoint를 head/body/arms로 연결하는 GSAP1.5초 수식·Humanoid 매핑을 보존한 재구성이며 원본 화면/캐릭터/ML 동일성 미검증입니다. 원래 토토로 도형은 전체 제외하고 브랜드 없는 새 숲 오소리의 짧은 귀·얼굴줄무늬·주둥이·두 팔·발가락·꼬리·도토리 목걸이를 자체 Zdog 코드로 제작했습니다. 옛 p5/webcam/ml5/PoseNet/모델·jQuery·옛 GSAP·배경 사진은 전체 제외합니다. TensorFlow 카메라 인식은 구현·검증하지 않았고 화면에 수동 입력임을 명시하며 자체4좌표 슬라이더/초기화로 가상 keypoint를 원래 매핑에 전달합니다. 공식Zdog1.0.1 MIT·공식GSAP3.15 core/전문라이선스를 사용합니다. 원래whole-canvas CSS 이동은 전체 인물 표시를 위해 제외하며 자체 반응형 stage와 native3D drag를 제공합니다. 원래 인물 복구나 모델 인식 성공으로 집계하지 않습니다.",
+      "existingVisualRepair": {
+        "method": "current-gsap-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "const PIXEL_SIZE = 80;",
+            "after": "// Own manual pose controller; no webcam, TensorFlow, p5 or PoseNet runtime.\nconst manualPoseState={events:0,frames:0,last:null};\nlet manualHumanoid;\nfunction applyManualPoseFrame(){\n totoro.rotate.y=headObject.rotationY;totoro.rotate.x=headObject.rotationX;\n totoro.translate.x=headObject.x;totoro.translate.y=headObject.y;\n fullbody.translate.x=bodyObject.x;fullbody.translate.y=bodyObject.y;fullbody.rotate.z=bodyObject.rotationZ;\n bellymarks.rotate.x=headObject.rotationX;bellymarks.rotate.z=bodyObject.rotationZ*-.75;\n arm.rotate.z=armObject.rotationZ;arm2.rotate.z=-armObject.rotationZ;arm.translate.y=bodyObject.y*-.5;arm2.translate.y=bodyObject.y*-.5;\n manualPoseState.frames++;\n}\nfunction updateManualPose(){\n const x=+document.getElementById('pose-x').value,y=+document.getElementById('pose-y').value,tilt=+document.getElementById('pose-tilt').value,lift=+document.getElementById('pose-lift').value;\n const points={nose:{x,y},leftEar:{x:400,y:200+lift},rightEar:{x:240,y:200+lift},leftEye:{x:350,y:190+tilt},rightEye:{x:290,y:190-tilt}};\n manualHumanoid.setPose({pose:{keypoints:Object.entries(points).map(([part,position])=>({part,position}))}});\n manualHumanoid.drawPoseTrail();manualPoseState.events++;manualPoseState.last={points,values:{x,y,tilt,lift}};\n document.getElementById('pose-readout').textContent=`코 (${x}, ${y}) · 기울기 ${tilt} · 귀 높이 ${lift}`;\n}\nfunction startManualPose(){manualHumanoid=new Humanoid();for(const range of document.querySelectorAll('.pose-controls input'))range.addEventListener('input',updateManualPose);document.getElementById('pose-reset').addEventListener('click',()=>{for(const e of document.querySelectorAll('.pose-controls input'))e.value=e.defaultValue;totoroCanvas.rotate.x=0;totoroCanvas.rotate.y=0;updateManualPose();});updateManualPose();globalThis.__readManualPose=()=>({totoroCanvas,totoro,fullbody,bellymarks,arm,arm2,headObject,bodyObject,armObject,humanoid:manualHumanoid,state:manualPoseState});}\n\nconst PIXEL_SIZE = 80;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "let headObject = { zoom: 1, rotationY: 0, rotationZ: 0 };",
+            "after": "let headObject = {zoom:1,rotationY:0,rotationX:0,rotationZ:0,x:0,y:0};",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "let bodyObject = { zoom: 1, rotationY: 0, rotationZ: 0 };",
+            "after": "let bodyObject = {zoom:1,rotationY:0,rotationZ:0,x:0,y:0};",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "// colors\nvar white = '#fff';\nvar gray = '#aaa';\nvar darkgray = '#999';\nvar yellow = '#f4f5cf';\nvar isRotating = false;\n$fullCanvas = $('.zdog-canvas');\n\nlet totoroCanvas = new Zdog.Illustration({\n  element: '.zdog-canvas',\n  dragRotate: true,\n  onDragStart: function () {\n    isRotating = false;\n  },\n  onDragEnd: function () {\n    isRotating = true;\n  } });\n\n\n\nlet totoro = new Zdog.Ellipse({\n  addTo: totoroCanvas,\n  translate: { z: 40, y: 20 } });\n\n\n\nlet fullbody = new Zdog.Ellipse({\n  addTo: totoroCanvas,\n  diameter: 0,\n  stroke: 0,\n  color: gray });\n\n\nlet totorobody = fullbody.copy({\n  addTo: fullbody,\n  diameter: 200,\n  stroke: 200,\n  color: gray,\n  scale: { y: 2 },\n  translate: { y: 130 } });\n\n\nlet dome = new Zdog.Hemisphere({\n  addTo: totoro,\n  stroke: false,\n  diameter: 230,\n  color: gray,\n  backface: gray,\n  translate: { y: -90 },\n  rotate: { x: 1.65 } });\n\n\n\n\nlet bellymarks = new Zdog.Group({\n  addTo: fullbody,\n  translate: { z: 90 },\n  rotate: { x: -0.05 } });\n\n\nlet belly = new Zdog.Cylinder({\n  addTo: bellymarks,\n  diameter: 300,\n  length: 10,\n  color: yellow,\n  translate: { y: 120 },\n  scale: { y: 1.15 } });\n\n\nlet bellymark = new Zdog.Ellipse({\n  addTo: bellymarks,\n  diameter: 30,\n  quarters: 2,\n  stroke: 10,\n  color: gray,\n  translate: { y: -20 },\n  rotate: { z: -1.56 },\n  scale: { x: 0.75 } });\n\n\nlet bellymark2 = bellymark.copy({\n  translate: { y: 0, x: 50 } });\n\n\nlet bellymark3 = bellymark.copy({\n  translate: { y: 0, x: -50 } });\n\n\nlet eyes = new Zdog.Group({\n  addTo: totoro,\n  translate: { z: 60 } });\n\n\nlet eye = new Zdog.Cylinder({\n  addTo: eyes,\n  diameter: 25,\n  length: 1,\n  color: gray,\n  backface: white,\n  translate: { y: -160, x: -50 } });\n\n\nlet eye2 = eye.copy({\n  translate: { y: -160, x: 50 } });\n\n\nlet pupil = eye.copy({\n  addTo: eyes,\n  diameter: 10,\n  color: gray,\n  backface: '#000',\n  translate: { y: -160, x: -50, z: 1 } });\n\n\nlet pupil2 = pupil.copy({\n  translate: { y: -160, x: 50, z: 1 } });\n\n\nlet mouth = new Zdog.Polygon({\n  addTo: eyes,\n  radius: 30,\n  sides: 3,\n  stroke: 20,\n  fill: white,\n  color: white,\n  translate: { y: -120, x: 0, z: -5 },\n  scale: { y: 0.25, x: 1.5 },\n  rotate: { x: 3.15 } });\n\n\nlet nose = mouth.copy({\n  color: '#000',\n  radius: 5,\n  stroke: 10,\n  translate: { y: -160, x: 0, z: 1 } });\n\n\nlet ear = new Zdog.Cylinder({\n  addTo: totoro,\n  diameter: 12,\n  length: 50,\n  stroke: false,\n  color: gray,\n  backface: gray,\n  translate: { y: -200, x: -50, z: 0 },\n  rotate: { x: 1.57 } });\n\n\nlet ear2 = ear.copy({\n  addTo: totoro,\n  translate: { y: -200, x: 50, z: 0 } });\n\n\nlet earTop = new Zdog.Ellipse({\n  addTo: totoro,\n  width: 5,\n  height: 10,\n  stroke: 20,\n  color: gray,\n  translate: { y: -240, x: -50, z: 0 },\n  scale: { y: 3 } });\n\n\nlet earTop2 = earTop.copy({\n  addTo: totoro,\n  translate: { y: -240, x: 50, z: 0 } });\n\n\nlet arm = new Zdog.Ellipse({\n  addTo: fullbody,\n  width: 10,\n  height: 60,\n  stroke: 80,\n  color: gray,\n  translate: { y: 0, x: -170, z: 0 },\n  scale: { y: 2.25, x: 1.5, z: 2 },\n  rotate: { z: 0.95 } });\n\n\nlet arm2 = arm.copy({\n  translate: { y: 0, x: 170, z: 0 },\n  rotate: { z: -0.95 } });\n\n\nlet claw = new Zdog.Ellipse({\n  addTo: arm,\n  width: 10,\n  height: 20,\n  stroke: 10,\n  fill: true,\n  color: darkgray,\n  translate: { y: 45, x: 0, z: -25 },\n  scale: { x: 0.05, z: 5 } });\n\n\nlet claw2 = claw.copy({\n  translate: { y: 45, x: -5, z: -15 } });\n\n\nlet claw3 = claw.copy({\n  translate: { y: 45, x: 5, z: -20 } });\n\n\nlet claw4 = claw.copy({\n  addTo: arm2,\n  translate: { y: 45, x: -5, z: -20 } });\n\n\nlet claw5 = claw4.copy({\n  translate: { y: 45, x: -5, z: -15 } });\n\n\nlet claw6 = claw5.copy({\n  translate: { y: 45, x: 0, z: -25 } });\n\n\n\n",
+            "after": "// Independently authored unbranded woodland badger, not original Totoro geometry.\nlet isRotating=false;\nlet totoroCanvas=new Zdog.Illustration({element:'.zdog-canvas',dragRotate:true});\nlet fullbody=new Zdog.Anchor({addTo:totoroCanvas});\nconst fur='#766044',dark='#483f35',cream='#e7d5ad';\nnew Zdog.Shape({addTo:fullbody,path:[{y:80},{y:220}],stroke:210,color:fur,scale:{x:1.06,z:.8}});\nnew Zdog.Ellipse({addTo:fullbody,diameter:145,width:150,height:190,stroke:20,fill:true,color:cream,translate:{y:165,z:90}});\nlet totoro=new Zdog.Anchor({addTo:totoroCanvas});\nnew Zdog.Shape({addTo:totoro,path:[{x:-35,y:-75},{x:35,y:-75}],stroke:150,color:dark,scale:{y:1.12,z:.9}});\nfor(const side of [-1,1]){\n new Zdog.Shape({addTo:totoro,path:[{x:side*67,y:-133},{x:side*72,y:-170}],stroke:38,color:fur});\n new Zdog.Shape({addTo:totoro,path:[{x:side*67,y:-137,z:20},{x:side*71,y:-160,z:20}],stroke:18,color:cream});\n new Zdog.Shape({addTo:totoro,path:[{x:side*53,y:-125,z:51},{x:side*20,y:-55,z:78}],stroke:28,color:cream});\n new Zdog.Shape({addTo:totoro,translate:{x:side*42,y:-92,z:82},stroke:17,color:'#172927'});\n new Zdog.Shape({addTo:totoro,translate:{x:side*42-2,y:-96,z:89},stroke:5,color:'#ffffff'});\n new Zdog.Shape({addTo:fullbody,path:[{x:side*66,y:301,z:0},{x:side*66,y:322,z:49}],stroke:70,color:dark});\n for(let toe=-1;toe<=1;toe++)new Zdog.Shape({addTo:fullbody,path:[{x:side*66+toe*14,y:327,z:68},{x:side*66+toe*14,y:327,z:82}],stroke:8,color:cream});\n}\nnew Zdog.Shape({addTo:totoro,path:[{y:-45,z:85},{y:-31,z:120}],stroke:65,color:cream,scale:{x:1.1,y:.65}});\nnew Zdog.Shape({addTo:totoro,path:[{x:-13,y:-43,z:148},{x:13,y:-43,z:148},{y:-32,z:151}],closed:true,fill:true,stroke:7,color:'#172927'});\nnew Zdog.Shape({addTo:totoro,path:[{x:-22,y:-18,z:128},{y:-10,z:133},{x:22,y:-18,z:128}],stroke:4,color:dark});\nlet bellymarks=new Zdog.Anchor({addTo:fullbody,translate:{y:140,z:113}});\n// Acorn pendant and little leaf are new woodland-specific details.\nnew Zdog.Shape({addTo:bellymarks,path:[{x:-40,y:-20},{y:5},{x:40,y:-20}],stroke:4,color:dark});\nnew Zdog.Ellipse({addTo:bellymarks,width:30,height:40,stroke:12,fill:true,color:'#bc854c',translate:{y:21}});\nnew Zdog.Shape({addTo:bellymarks,path:[{x:-18,y:8},{x:18,y:8}],stroke:12,color:dark});\nnew Zdog.Shape({addTo:bellymarks,path:[{y:-1},{x:8,y:-10}],stroke:5,color:dark});\nlet arm=new Zdog.Anchor({addTo:fullbody,translate:{x:-100},rotate:{z:.3}}),arm2=new Zdog.Anchor({addTo:fullbody,translate:{x:100},rotate:{z:-.3}});\nfor(const a of [arm,arm2]){\n new Zdog.Shape({addTo:a,path:[{y:35},{y:145}],stroke:62,color:fur});\n new Zdog.Shape({addTo:a,path:[{x:-15,y:150,z:12},{x:15,y:150,z:12}],stroke:38,color:dark});\n for(let t=-1;t<=1;t++)new Zdog.Shape({addTo:a,path:[{x:t*13,y:165,z:20},{x:t*13,y:177,z:20}],stroke:7,color:cream});\n}\nnew Zdog.Shape({addTo:fullbody,path:[{x:100,y:235,z:-40},{x:155,y:260,z:-70},{x:175,y:240,z:-100}],stroke:46,color:fur});\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function animate() {",
+            "after": "function animate() {\n  applyManualPoseFrame();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "function setup() {\n  var canvas = createCanvas(640, 480);\n  canvas.parent('canvas_holder');\n  pg = createGraphics(width, height);\n  space = new PixelSpace();\n  space.setup_space(640, 480);\n\n\n\n  video = createCapture(VIDEO);\n  video.size(width, height);\n\n  humanoid = new Humanoid();\n  poseNet = ml5.poseNet(video, { detectionType: 'single', flipHorizontal: false }, modelReady);\n  poseNet.on('pose', function (results) {\n    poses = results;\n    for (let i = 0; i < poses.length; i++) {\n      if (poses[i].pose.score > 0.2) {\n        humanoid.setPose(poses[i]);\n      }\n    }\n  });\n}\n\nfunction draw() {\n  image(pg, 0, 0, width, height);\n  humanoid.drawPoseTrail();\n\n}\n\nfunction modelReady() {\n  // select('#status').html('Model Loaded');\n}\n\n\n\nfunction PixelSpace() {\n  this.width = 0;\n  this.height = 0;\n\n  this.setup_space = function (width, height) {\n    this.width = width;\n    this.height = height;\n\n  };\n}\n\n",
+            "after": "// Original p5/webcam/PoseNet loop excluded; own explicit manual input.\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  TweenMax.to($fullCanvas, 1.5, {\n    transform: 'translateY(150px) rotate(' + (hum.eyes.left.y - hum.eyes.right.y + 2.5) * -0.75 + 'deg) scale(' + (hum.face_width - hum.face_width / 1.005 + 0.65) + ')',\n    ease: Expo.easeOut,\n    overwrite: 'all' });\n\n\n",
+            "after": "  // Original whole-canvas shift omitted for contained full figure.\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "$(window).bind(\"load\", function () {\n  $(\"body\").addClass(\"loaded\");\n});",
+            "after": "startManualPose();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<style>\nbody {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  height: 100vh;\n  overflow: hidden;\n  background: #112525;\n}\nbody .frame {\n  position: absolute;\n  width: 900px;\n  height: 900px;\n  overflow: hidden;\n}\nbody .frame:before, body .frame:after {\n  content: \"\";\n  position: absolute;\n  width: 900px;\n  height: 900px;\n  left: 0;\n  top: 100px;\n  background: url(\"https://puu.sh/DB3sK/d101e3c01d.png\");\n  background-size: cover;\n  z-index: 999;\n  filter: saturate(0.75) brightness(0.75) blur(1px);\n}\nbody .frame:after {\n  top: 0;\n  background: url(\"https://puu.sh/DB3wg/31cc4db3e1.jpg\");\n  z-index: -1;\n  background-size: cover;\n  filter: none;\n}\nbody:before {\n  content: \"loading\";\n  position: absolute;\n  animation: load 1s linear infinite;\n  left: calc(50% - 20px);\n  font-size: 12px;\n}\n@keyframes load {\n  0% {\n    content: \"loading\";\n  }\n  25% {\n    content: \"loading.\";\n  }\n  50% {\n    content: \"loading..\";\n  }\n  75% {\n    content: \"loading...\";\n  }\n  100% {\n    content: \"loading....\";\n  }\n}\nbody .wrapper, body video, body .canvas_holder, body canvas {\n  opacity: 0;\n}\nbody.loaded .wrapper, body.loaded video, body.loaded .canvas_holder, body.loaded canvas {\n  animation: fadeIn 0.5s ease-in-out 1 forwards;\n  animation-delay: 2.5s;\n}\n@keyframes fadeIn {\n  to {\n    opacity: 1;\n  }\n}\nbody.loaded video {\n  position: absolute;\n  transform: scaleX(-1);\n  animation: none;\n  opacity: 1;\n  max-width: 200px;\n  z-index: 999;\n  left: 50px;\n  top: -150px;\n}\nbody canvas, body .canvas_holder {\n  position: absolute;\n  width: 640px;\n  height: 480px;\n  left: calc(50% - 320px);\n  top: calc(50% - 240px);\n}\nbody canvas.zdog-canvas, body .canvas_holder.zdog-canvas {\n  width: 1000px;\n  height: 1000px;\n  left: calc(50% - 500px);\n  top: calc(50% - 500px);\n}\nbody .canvas_holder:before {\n  content: \"\";\n  position: absolute;\n  width: 100%;\n  height: 100%;\n  left: 0;\n  top: 0;\n  z-index: 2;\n}\nbody video {\n  z-index: -1;\n}\n\n.wrapper {\n  width: 620px;\n  height: 480px;\n  position: absolute;\n  left: calc(50% - 310px);\n  top: calc(50% - 240px);\n  z-index: 3;\n  overflow: hidden;\n  box-shadow: 0 20px 20px -10px rgba(0, 0, 0, 0.25);\n}\n</style>",
+            "after": "<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#112525;color:#eaf1e9;font:15px system-ui,sans-serif}body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:14px;box-sizing:border-box}.frame{display:grid;place-items:center;min-height:0;overflow:visible;background:radial-gradient(ellipse at 50% 70%,#345b48,transparent 70%);border-radius:18px}.zdog-canvas{display:block;aspect-ratio:1;max-width:100%;max-height:100%;width:min(100%,calc(100vh - 255px));height:auto;touch-action:none}.pose-controls{position:relative;width:min(100%,720px);justify-self:center;box-sizing:border-box;padding:14px;background:#1d3835;border:1px solid #4e7164;border-radius:14px}.pose-controls h1{font-size:17px;margin:0 0 6px}.pose-controls p{margin:4px 0;color:#b9cec4;font-size:12px}.ranges{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:12px 0}.ranges label{display:grid;gap:3px;font-size:12px}.ranges input{width:100%;margin:0;accent-color:#c8de95}.pose-controls button{font:inherit;font-size:12px;padding:6px 14px;background:#c8de95;color:#153026;border:0;border-radius:8px;cursor:pointer}.pose-controls :focus-visible{outline:2px solid white;outline-offset:3px}#pose-readout{display:inline-block;margin-left:12px;font-size:11px}@media(max-width:500px){body{padding:10px;gap:6px}.pose-controls{padding:12px}.ranges{gap:10px 15px}.zdog-canvas{width:min(100%,calc(100vh - 290px))}.pose-controls h1{font-size:15px}#pose-readout{display:block;margin:5px 0 0}}\n</style>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<div class=\"frame\">\n<div class=\"canvas_holder\" id=\"canvas_holder\"></div>\n<canvas class=\"zdog-canvas\" width=\"1000\" height=\"1000\"></canvas>\n</div>\n  ",
+            "after": "<div class=\"frame\"><canvas class=\"zdog-canvas\" width=\"1000\" height=\"1000\" aria-label=\"포즈에 따라 움직이는 자체 숲 오소리\"></canvas></div><section class=\"pose-controls\"><h1>수동 포즈 · 숲 오소리 재구성</h1><p>카메라·TensorFlow 인식 모델은 사용하지 않습니다. 아래 좌표를 바꾸거나 인물을 드래그해 보세요.</p><div class=\"ranges\"><label>코 좌우<input id=\"pose-x\" type=\"range\" min=\"260\" max=\"380\" value=\"320\"></label><label>코 높이<input id=\"pose-y\" type=\"range\" min=\"180\" max=\"260\" value=\"220\"></label><label>얼굴 기울기<input id=\"pose-tilt\" type=\"range\" min=\"-12\" max=\"12\" value=\"0\"></label><label>귀 높이<input id=\"pose-lift\" type=\"range\" min=\"-10\" max=\"40\" value=\"10\"></label></div><button id=\"pose-reset\">처음 자세</button><output id=\"pose-readout\"></output></section><script src=\"https://cdn.jsdelivr.net/npm/zdog@1.0.1/dist/zdog.dist.js\"></script>\n",
+            "expectedCount": 1
+          }
+        ],
+        "gsapVendor": {
+          "name": "gsap",
+          "version": "3.15.0",
+          "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+          "evidenceUrl": "https://gsap.com/standard-license/",
+          "files": [
+            {
+              "filename": "gsap.min.js",
+              "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+            }
+          ],
+          "managedScriptUrls": [
+            "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.7.3/p5.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.7.3/addons/p5.dom.min.js",
+            "https://unpkg.com/ml5@0.2.2/dist/ml5.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.3/TweenMax.min.js",
+            "https://unpkg.com/zdog@1/dist/zdog.dist.js"
+          ],
+          "managedAssetPaths": []
+        },
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/normalize-5.0.0.min.css"
+          ],
+          "vendors": [
+            {
+              "packageName": "zdog",
+              "version": "1.0.1",
+              "file": "content/reconstruction-dependencies/controls-zdog-1.0.1/zdog.dist.js",
+              "licenseFile": "content/reconstruction-dependencies/controls-zdog-1.0.1/LICENSE.txt",
+              "sha256": "0c6e6f901269a4711b85afd4ecefb03747711cf749a7a27d24797fca06b927b1",
+              "licenseSha256": "7d64363bb99931b9218386a325aa725f553f199692459e3359790a8ae899e199",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/zdog@1.0.1/dist/zdog.dist.js",
+              "evidenceUrl": "https://registry.npmjs.org/zdog/-/zdog-1.0.1.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "manual-pose-input-and-frame-binding-not-ML-inference",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-manual-pose-v81/support.js",
+        "sha256": "213fe1d0f0fa84bd25921e389e00707e587ef2a0037b21c222ac5fb7cf1ff155",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-manual-pose-v81/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": [],
+        "layout": {
+          "file": "content/reconstruction-dependencies/authored-manual-pose-v81/layout.css",
+          "sha256": "cd8dde7b15b624f1ed6da1d02725e750eaa54f447b10c56b69de8f860b2dfc45"
+        },
+        "character": {
+          "file": "content/reconstruction-dependencies/authored-manual-pose-v81/character.js",
+          "sha256": "db5318c348bd48aa83f0d4b6ba155dbf617c2ff1d0e0f9ff19f052f720d1d164",
+          "author": "Kwak Motion Lab",
+          "sourceCodeCopied": false,
+          "licenseCode": "MIT"
+        }
+      }
+    },
+    {
+      "slug": "bulk-01m4xdzt6hxbd1eza31d5brcv0",
+      "title": "얼핏 보면 용의 형상이 보이는 다이아몬드 드래곤",
+      "kind": "adapted-original",
+      "sourceSignature": "49ec184abf9b68c6724195cb2b097075ef87d4e911e53fb5e5937cfe41044ee1",
+      "baseVersion": "d88cc0ebcf9c72c67a4c",
+      "baseArtifactSha256": "c812a302c3c4199440d3d40885a6e67eea77ffe26df3e6ab546fc7ac4ff3c29e",
+      "sourceCanonicalUrl": "https://codepen.io/gvrban/pen/qPEyJO",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래40색 point light의 네 구간 sin 궤도/15밝기·7거리·작은구체·scene회전 .007/frame 및 native OrbitControls를 보존한 재구성이며 원본 모델/화면 동일성 미검증입니다. 미복구 Head/Eyes/Jaw/Teeth OBJ 네 파일과 옛OBJLoader/Orbit/Three86 전체를 제외했습니다. 대신 브랜드 없는 자체 다면체 용의 긴 주둥이·두 뿔·뺨·두 눈·콧구멍·붉은 턱·여덟 이빨·등줄기를 새 geometry 코드로 제작했고, 원래검은표면 대신 독립제작 용의 slate색/ivory장식 및 형태를 알아볼 수 있는 자체 emissive 재질을 사용합니다. 공식Three151 ESM/동일버전 OrbitControls MIT·전문라이선스를 사용하므로 원래Three86 렌더러/광학 동일성은 주장하지 않습니다. 중복 WebGLRenderer 생성은 하나로 줄이고 모바일 camera 거리와 native resize를 전체모델에 맞춥니다. OBJ 모델을 복구하거나 원본과 일치한 것으로 집계하지 않습니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [
+          "https://cdnjs.cloudflare.com/ajax/libs/three.js/86/three.min.js",
+          "https://assets.codepen.io/1037366/orbitcontrols.js",
+          "https://assets.codepen.io/1037366/OBJLoader.js"
+        ],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "<script id=\"rendered-js\">",
+            "after": "<script type=\"module\" id=\"rendered-js\">\nimport * as THREE from \"https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js\";import {OrbitControls} from \"https://cdn.jsdelivr.net/npm/three@0.151.0/examples/jsm/controls/OrbitControls.js\";\n// Independently authored faceted dragon head; no OBJ source/model reused.\nfunction createFacetedDragon(){\n const head=new THREE.Group(),eyes=new THREE.Group(),jaw=new THREE.Group(),teeth=new THREE.Group();\n const shell=new THREE.MeshPhongMaterial({color:0x334752,shininess:100,emissive:0x314b5b,emissiveIntensity:.6,flatShading:true,specular:0x8899aa}),red=new THREE.MeshToonMaterial({color:0xe82f29,emissive:0x60100b,emissiveIntensity:.5}),ivory=new THREE.MeshPhongMaterial({color:0xffd8a0,emissive:0x3d2f19,emissiveIntensity:.7,flatShading:true});\n const piece=(group,name,geometry,material,position,scale=[1,1,1])=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(...position);mesh.scale.set(...scale);group.add(mesh);return mesh;};\n piece(head,'faceted-skull',new THREE.IcosahedronGeometry(1.12,0),shell,[0,.12,-.15],[.92,.86,1.25]);\n piece(head,'long-muzzle',new THREE.CylinderGeometry(.48,.73,1.4,5),shell,[0,-.12,1.17],[1,1,.8]).rotation.x=Math.PI/2;\n for(const side of [-1,1]){\n  const horn=piece(head,side<0?'horn-left':'horn-right',new THREE.ConeGeometry(.22,1.4,4),ivory,[side*.69,1.12,-.48]);horn.rotation.z=side*-.35;horn.rotation.x=-.25;\n  const cheek=piece(head,'cheek-'+side,new THREE.TetrahedronGeometry(.5),shell,[side*.87,-.04,.35],[.8,.8,1.25]);cheek.rotation.y=side*.7;\n  piece(eyes,'eye-'+side,new THREE.OctahedronGeometry(.2,0),red,[side*.69,.24,.72],[.8,.62,1]);\n  piece(head,'nostril-'+side,new THREE.OctahedronGeometry(.12,0),red,[side*.28,.1,1.87],[1,.45,.5]);\n }\n const lower=piece(jaw,'red-lower-jaw',new THREE.BoxGeometry(.82,.22,1.5),red,[0,-.67,1.05]);lower.rotation.x=-.15;\n for(let j=0;j<4;j++)for(const side of [-1,1]){const t=piece(teeth,'tooth-'+j+'-'+side,new THREE.ConeGeometry(.085,.35,4),ivory,[side*.35,-.41,.5+j*.35]);t.rotation.z=Math.PI;}\n for(let i=0;i<4;i++)piece(head,'brow-ridge-'+i,new THREE.ConeGeometry(.2,.42,4),ivory,[0,.95-i*.06,-.75+i*.36]);\n for(const [name,group] of Object.entries({head,eyes,jaw,teeth})){group.name='independent-dragon-'+name;group.position.y=10;group.scale.setScalar(6);}\n return {head,eyes,jaw,teeth};\n}\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js\"}}</script><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b111b}canvas{display:block;width:100vw;height:100vh;touch-action:none}.dragon-notice{position:fixed;left:14px;right:14px;bottom:12px;color:#dfedfb;font:12px/1.5 system-ui;pointer-events:none;text-align:center}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</body>",
+            "after": "<p class=\"dragon-notice\">재구성 · 자체 제작한 용 머리 / 원래 OBJ 모델 미복구<br>드래그로 회전 · 휠로 확대</p></body>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var camera, scene, renderer;",
+            "after": "var camera, scene, renderer, dragonControls,dragonParts;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  var manager = new THREE.LoadingManager();\n  var material = new THREE.MeshPhongMaterial({ color: 0x000000, shininess: 100 });\n  var materialred = new THREE.MeshToonMaterial({ color: 0xff0000 });\n\n  //HEAD\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Head.OBJ', function (head) {\n    head.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = material;\n      }\n    });\n    head.position.y = position;\n    head.scale.set(scale, scale, scale);\n    scene.add(head);\n  });\n\n  //EYES\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Eyes.OBJ', function (eyes) {\n    eyes.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = materialred;\n      }\n    });\n    eyes.position.y = position;\n    eyes.scale.set(scale, scale, scale);\n    scene.add(eyes);\n\n  });\n\n  //jaw\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Jaw.OBJ', function (jaw) {\n    jaw.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = materialred;\n      }\n\n    });\n    jaw.position.y = position;\n    jaw.scale.set(scale, scale, scale);\n    scene.add(jaw);\n  });\n\n  //teeth\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Teeth.OBJ', function (teeth) {\n    teeth.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = materialred;\n      }\n    });\n    teeth.position.y = position;\n    teeth.scale.set(scale, scale, scale);\n    scene.add(teeth);\n  });\n\n  //\n",
+            "after": "  dragonParts=createFacetedDragon();for(const part of Object.values(dragonParts))scene.add(part);\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  renderer = new THREE.WebGLRenderer({ antialias: true });\n  renderer = new THREE.WebGLRenderer({ alpha: true });",
+            "after": "  renderer = new THREE.WebGLRenderer({ antialias:true,alpha:true });",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "var controls = new THREE.OrbitControls(camera, renderer.domElement);",
+            "after": "dragonControls = new OrbitControls(camera, renderer.domElement);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "controls.target.set(0, 10, 0);",
+            "after": "dragonControls.target.set(0, 10, 0);dragonControls.minDistance=50*Math.max(1,.8/camera.aspect);dragonControls.maxDistance=250;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "controls.update();",
+            "after": "dragonControls.update();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "camera.position.set(0, 10, 40);",
+            "after": "camera.position.set(0,10,50*Math.max(1,.8/camera.aspect));",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  camera.aspect = window.innerWidth / window.innerHeight;",
+            "after": "  var oldDistance=camera.position.distanceTo(dragonControls.target),oldFit=Math.max(1,.8/camera.aspect);\n  camera.aspect = window.innerWidth / window.innerHeight;\n  camera.position.sub(dragonControls.target).multiplyScalar(oldDistance?Math.max(1,.8/camera.aspect)/oldFit:1).add(dragonControls.target);dragonControls.minDistance=50*Math.max(1,.8/camera.aspect);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  var time = performance.now() * 0.0005;",
+            "after": "  var time = performance.now() * 0.0005;globalThis.__dragonRenderTime=time;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  renderer.render(scene, camera);",
+            "after": "  renderer.render(scene,camera);globalThis.__readDragon=()=>({camera,scene,renderer,controls:dragonControls,parts:dragonParts,three:THREE,renderTime:globalThis.__dragonRenderTime});",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [],
+          "vendors": [
+            {
+              "packageName": "three-three.module.js",
+              "version": "0.151.0",
+              "file": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/three.module.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/LICENSE.txt",
+              "sha256": "7a98efe8dca64edb19eb70cf1019320950a1ed994689cb234cf90152f490f46e",
+              "licenseSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.151.0.tgz"
+            },
+            {
+              "packageName": "three-OrbitControls.js",
+              "version": "0.151.0",
+              "file": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/OrbitControls.js",
+              "licenseFile": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/LICENSE.txt",
+              "sha256": "366f9ec2e4c742e52eb85ab6d54c282524f4cdaf54da07f56afad469ee30b212",
+              "licenseSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.151.0/examples/jsm/controls/OrbitControls.js",
+              "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.151.0.tgz"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+        }
+      },
+      "authoredSupport": {
+        "kind": "independently-authored-faceted-dragon-not-original-OBJ",
+        "author": "Kwak Motion Lab",
+        "sourceCodeCopied": false,
+        "path": "content/reconstruction-dependencies/authored-faceted-dragon-v82/support.js",
+        "sha256": "a67fb8fe9b1836ba9ca24f6ca134b107248ba08f62e0977800aceee7e4a75257",
+        "licenseCode": "MIT",
+        "licenseFile": "content/reconstruction-dependencies/authored-faceted-dragon-v82/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "externalResources": []
+      }
+    },
+    {
+      "slug": "bulk-01m48w7ch3f1h9vbx1efpv83hk",
+      "title": "방향 모션 블러 · 원문 효과 재구성",
+      "kind": "adapted-original",
+      "sourceSignature": "24f13e13db91e0ddaac630992ce3bebc5ac706a9d9da5c1fcf8e6db21efce4b5",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
+    },
+    {
+      "slug": "bulk-01m36egmxgszqdq52g3ff73tcn",
+      "title": "GSAP 카드 슬라이드 · 익명 인물 재구성",
+      "kind": "adapted-original",
+      "sourceSignature": "13998a6ba6d13c76af92d80329597e19dfba31a95f046c08568c9b755cc30e25",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "responsiveRepairV3": {
+        "strategy": "responsive-repair-v3",
+        "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+        "packagerSha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7"
+      },
+      "runtimeOrigins": []
     }
   ]
 }

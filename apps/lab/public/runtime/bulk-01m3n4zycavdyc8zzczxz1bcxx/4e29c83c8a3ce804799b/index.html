@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="en"><head><!-- Source and license: /runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/4e29c83c8a3ce804799b/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Home Dial</title>
+
+    <link rel="canonical" href="https://codepen.io/chrisgannon/pen/dXdvgL">
+  
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+body {
+  background-color: #fffcf9;
+  overflow: hidden;
+  text-align: center;
+}
+
+body,
+html {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+
+text,
+tspan {
+  font-family: "din-condensed-web", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  text-anchor: middle;
+}
+
+#dialMarkerContainer,
+#centerGroup {
+  pointer-events: none;
+}
+
+#dropLabel {
+  letter-spacing: -2px;
+  font-size: 56px;
+}
+
+#centerLabel,
+#centerValue {
+  letter-spacing: -6px;
+  font-size: 132px
+}
+
+#centerLabel tspan {
+  letter-spacing: -2px;
+  font-size: 52px;
+}
+
+text {
+  text-anchor: middle;
+}
+
+.icon {
+  cursor: pointer;
+  stroke: rgba(0, 0, 0, 0);
+  stroke-width: 20;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+#iconLabel0 tspan,
+#iconLabel1 tspan {
+  font-size: 23px;
+}
+
+#iconLabel2 tspan {
+  font-size: 23px;
+}
+
+.selectionLabel {
+  font-family: "filson-soft", sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+}
+
+#powerBtnHit{
+  cursor:pointer;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+#powerBtn{
+-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}text,tspan,.selectionLabel{font-family:system-ui,sans-serif}#powerBtn:focus-visible{outline:3px solid #45526a;outline-offset:8px}.dial-instruction{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#5e6b7a;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}#dialContainer{touch-action:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+      <filter id="drop" x="-100%" y="-100%" width="250%" height="250%">
+        <feGaussianBlur stdDeviation="8" result="coloredBlur"></feGaussianBlur>
+        <feOffset dx="0" dy="6" result="offsetblur"></feOffset>
+        <feFlood id="glowAlpha" flood-color="#212121" flood-opacity="0.13"></feFlood>
+        <feComposite in2="offsetblur" operator="in"></feComposite>
+        <feMerge>
+          <feMergeNode></feMergeNode>          
+          <feMergeNode in="SourceGraphic"></feMergeNode>
+        </feMerge>
+      </filter>    
+
+    <line id="dialMarker" fill="none" stroke="#D6DADD" stroke-width="1" stroke-dasharray="0" stroke-miterlimit="10" x1="400" y1="0" x2="400" y2="14"></line>
+    <g id="dialLabelGroup">
+<text x="400" id="dialLabel" class="dialLabel" font-size="18">.</text>   
+    </g>
+  <clipPath id="iconMask">
+  	<rect class="iconMask" x="308.54" y="225.26" width="190.92" height="50.24" fill="#ffa0a5"></rect>
+  </clipPath>    
+  </defs>
+  
+
+<g id="dialMarkerContainer">
+   <circle id="dialArc" cx="400" cy="356" r="206" fill="none" stroke-width="2" stroke="#D6DADD"></circle>
+  </g>  
+  <g id="dialContainer">
+     <line id="dialLine" x1="400" x2="400" y1="185" y2="122" stroke-width="3" stroke="#FFF" opacity="1"></line>      
+    <circle id="hit" cx="400" cy="356" r="260" fill="transparent" stroke="#FFF" stroke-width="0"></circle>     
+    <circle id="dial" cx="400" cy="356" r="170" fill="#F6F7F9" stroke-width="3" stroke-dasharray="6" opacity="1" stroke="#D6DADD"></circle>
+
+
+  </g>
+
+ 
+  <g id="centerGroup" opacity="1">
+    <circle id="dialCenterOutline" cx="400" cy="376" r="30" fill="#FFF" stroke="#D6DADD" opacity="0"></circle>  
+    <circle id="dialCenter" cx="400" cy="356" r="30" stroke="#FFF" stroke-width="6" opacity="0"></circle>  
+
+    <clipPath id="centerLabelMask">
+      <use class="centerLabelMask" xlink:href="#dialCenter"></use>
+    </clipPath>
+    <g><!--   clip-path="url(#centerLabelMask)"> -->
+      <g id="centerLabelGroup">
+      <text id="centerLabel" transform="translate(404, 403)" fill="#F6F7F9">--</text>
+      </g>
+    </g>
+<text id="selectionLabel" font-size="28" x="402" y="440" class="selectionLabel" fill="#F6F7F9">--</text>    
+  </g>
+  
+  <g id="paginatorGroup" opacity="1">
+     <circle id="page0" cx="379" cy="486" r="4" fill="#F6F7F9"></circle>  
+     <circle id="page1" cx="393" cy="486" r="4" fill="#F6F7F9"></circle>  
+    <circle id="page2" cx="407" cy="486" r="4" fill="#F6F7F9"></circle>  
+    <circle id="page3" cx="421" cy="486" r="4" fill="#F6F7F9"></circle>  
+  </g>
+
+  <g clip-path="url(#iconMask)">
+    <g id="iconGroup">
+    <path id="lightIcon" icon-data="0" class="icon" d="M336.24,241.65a9.26,9.26,0,1,0,9.26,9.26A9.26,9.26,0,0,0,336.24,241.65Zm0,15.44a6.17,6.17,0,1,1,6.17-6.17A6.18,6.18,0,0,1,336.24,257.09Zm17-4.63h-3.09a1.54,1.54,0,1,1,0-3.09h3.09A1.54,1.54,0,1,1,353.21,252.46Zm-6.06-10.27A1.54,1.54,0,0,1,345,240l2.18-2.18a1.54,1.54,0,1,1,2.18,2.18Zm-10.92-3.62a1.54,1.54,0,0,1-1.54-1.54v-3.09a1.54,1.54,0,0,1,3.09,0V237A1.55,1.55,0,0,1,336.24,238.57Zm-10.92,3.62L323.14,240a1.54,1.54,0,0,1,2.18-2.18L327.5,240A1.54,1.54,0,1,1,325.32,242.18Zm-1.43,8.73a1.54,1.54,0,0,1-1.54,1.54h-3.09a1.54,1.54,0,0,1,0-3.09h3.09A1.54,1.54,0,0,1,323.89,250.92Zm1.43,8.73a1.54,1.54,0,1,1,2.18,2.18L325.32,264a1.54,1.54,0,0,1-2.18-2.18Zm10.92,3.62a1.54,1.54,0,0,1,1.54,1.54v3.09a1.54,1.54,0,0,1-3.09,0v-3.09A1.54,1.54,0,0,1,336.24,263.26Zm10.92-3.62,2.18,2.18a1.54,1.54,0,1,1-2.18,2.18L345,261.83A1.54,1.54,0,0,1,347.15,259.65Z" fill="#d6dadd"><title>LIGHTING</title></path>
+    <path id="volumeIcon" icon-data="1" class="icon" d="M410.85,238.27a1.27,1.27,0,0,0-.28,2.42,11.44,11.44,0,0,1,0,20.42,1.27,1.27,0,1,0,1.11,2.26,14,14,0,0,0,0-25,1.27,1.27,0,0,0-.72-0.16h-0.12Zm-3,4.93a1.27,1.27,0,0,0-.52,2.38,6.06,6.06,0,0,1,0,10.69,1.27,1.27,0,1,0,1.18,2.25l0.17-.11a8.62,8.62,0,0,0,0-15,1.27,1.27,0,0,0-.72-0.2h-0.12Zm-6.19,24.22a3.23,3.23,0,0,1-2.24-1l-0.05-.06-6.84-7.74h-4.89A2.58,2.58,0,0,1,385,256V245.82a2.58,2.58,0,0,1,2.58-2.58h4.89l6.94-7.84a3.15,3.15,0,0,1,2.19-1h0a2.33,2.33,0,0,1,1.73.7,2.92,2.92,0,0,1,.81,2.15v27.06a3,3,0,0,1-1.64,2.91A2.32,2.32,0,0,1,401.64,267.41Zm-0.37-2.87a1.52,1.52,0,0,0,.24.19,1.48,1.48,0,0,0,0-.41V237.27a1,1,0,0,0,0-.22,0.85,0.85,0,0,0-.23.16l-7.63,8.63h-6.07l0,10.14,6,0ZM401.64,237h0Z" fill="#d6dadd"><title>VOLUME</title></path>
+    <path id="airconIcon" icon-data="2" class="icon" d="M468.1,266.93a1.33,1.33,0,0,1-1.31-1.35v-1.15a0.5,0.5,0,0,0-.74-0.44,1.36,1.36,0,0,1-1.63-2.13l2.22-2.22a0.5,0.5,0,0,0,.15-0.35v-5.15a0.5,0.5,0,0,0-.5-0.5,0.5,0.5,0,0,0-.25.07l-4.52,2.57a0.5,0.5,0,0,0-.23.3l-0.86,3a1.37,1.37,0,0,1-1.35,1.31H459a1.34,1.34,0,0,1-1.21-1.46,0.5,0.5,0,0,0-.5-0.55,0.5,0.5,0,0,0-.26.07l-0.86.51a1.34,1.34,0,0,1-1.33-2.34l0.87-.52a0.5,0.5,0,0,0,0-.86,1.33,1.33,0,0,1,.5-2.45h0.16a1.37,1.37,0,0,1,.37.05l3.11,0.75h0.12a0.5,0.5,0,0,0,.25-0.07l4.52-2.63a0.5,0.5,0,0,0,0-.86l-4.52-2.63a0.5,0.5,0,0,0-.25-0.07h-0.12l-3.09.74a1.55,1.55,0,0,1-.6.13,1.33,1.33,0,0,1-.52-2.56,0.5,0.5,0,0,0,0-.9l-0.86-.46a1.33,1.33,0,0,1,.46-2.49l0.21,0a1.34,1.34,0,0,1,.67.18l1,0.57a0.5,0.5,0,0,0,.75-0.41,1.33,1.33,0,0,1,1-1.25l0.27,0a1.32,1.32,0,0,1,1.25,1l0.86,3a0.5,0.5,0,0,0,.23.29l4.52,2.63a0.5,0.5,0,0,0,.25.07,0.5,0.5,0,0,0,.5-0.5v-5.21a0.5,0.5,0,0,0-.15-0.35L464.41,240a1.33,1.33,0,0,1,.65-2.3l0.23-.06a1.38,1.38,0,0,1,.73.21,0.5,0.5,0,0,0,.77-0.42v-1.14a1.34,1.34,0,0,1,1-1.34l0.21-.05h0.08a1.34,1.34,0,0,1,1.33,1.38v1.16a0.5,0.5,0,0,0,.74.44,1.36,1.36,0,0,1,1.63,2.13l-2.22,2.22a0.5,0.5,0,0,0-.15.35v5.15a0.5,0.5,0,0,0,.5.5,0.5,0.5,0,0,0,.25-0.07l4.52-2.57a0.5,0.5,0,0,0,.23-0.3l0.86-3a1.33,1.33,0,0,1,1-1l0.27,0a1.32,1.32,0,0,1,1.3,1.29,0.5,0.5,0,0,0,.26.42,0.49,0.49,0,0,0,.24.06,0.5,0.5,0,0,0,.25-0.07l1-.57a1.34,1.34,0,0,1,.46-0.17l0.22-.07H481a1.33,1.33,0,0,1,.52,2.56l-0.92.55a0.5,0.5,0,0,0,0,.85,1.33,1.33,0,0,1-1,2.41l-3.09-.74H476.3a0.5,0.5,0,0,0-.25.07l-4.52,2.63a0.5,0.5,0,0,0,0,.86L476,254a0.5,0.5,0,0,0,.25.07h0.12l3.09-.74,0.18-.06,0.22,0h0.18a1.34,1.34,0,0,1,.57,2.55,0.5,0.5,0,0,0,0,.89l0.8,0.46a1.34,1.34,0,1,1-1.33,2.33l-0.85-.51a0.5,0.5,0,0,0-.52,0,0.5,0.5,0,0,0-.23.47,1.34,1.34,0,0,1-1.21,1.46h-0.13a1.33,1.33,0,0,1-1.33-1.21l-0.88-3.07a0.5,0.5,0,0,0-.23-0.3l-4.52-2.57a0.5,0.5,0,0,0-.5,0,0.5,0.5,0,0,0-.25.43v5.15a0.5,0.5,0,0,0,.15.35l2.23,2.23a1.36,1.36,0,0,1-1,2.28,1.34,1.34,0,0,1-.64-0.16,0.5,0.5,0,0,0-.74.44v1.14a1.35,1.35,0,0,1-1.33,1.36h0Z" fill="#d6dadd"><title>AIR TEMPERATURE</title></path>
+<path id="fanIcon" icon-data="3" class="icon" d="M541.88,267.3a4.89,4.89,0,0,1-4-2.08,4.73,4.73,0,0,1-.13-5.08,4.3,4.3,0,0,0,.47-1.31,11.15,11.15,0,0,1-2.12,3.5,6.33,6.33,0,0,1-8.22,1.42,9.49,9.49,0,0,1-4.46-6.9,4.9,4.9,0,0,1,2-4.71,4.73,4.73,0,0,1,5.08-.13,4.3,4.3,0,0,0,1.31.47,11.12,11.12,0,0,1-3.5-2.12,6.33,6.33,0,0,1-1.42-8.22,9.49,9.49,0,0,1,6.9-4.46,4.9,4.9,0,0,1,4.71,2,4.73,4.73,0,0,1,.13,5.08,4.29,4.29,0,0,0-.47,1.32,11.13,11.13,0,0,1,2.12-3.5,6.33,6.33,0,0,1,8.22-1.42,9.49,9.49,0,0,1,4.46,6.9,4.9,4.9,0,0,1-2,4.71,4.73,4.73,0,0,1-5.08.13,4.3,4.3,0,0,0-1.31-.47,11.14,11.14,0,0,1,3.5,2.12,6.33,6.33,0,0,1,1.42,8.22,9.49,9.49,0,0,1-6.9,4.46A4.88,4.88,0,0,1,541.88,267.3Zm-3.58-13a2,2,0,0,1,1.83,1.31,6.93,6.93,0,0,1-.41,5.66,2.41,2.41,0,0,0,0,2.67,2.6,2.6,0,0,0,2.51,1.07,7.35,7.35,0,0,0,5.21-3.26,4.06,4.06,0,0,0-.95-5.49,8.26,8.26,0,0,0-4.69-2.09,1.81,1.81,0,0,1-1.79-1.52,2,2,0,0,1,1.3-2.12h0a6.92,6.92,0,0,1,5.66.41,2.41,2.41,0,0,0,2.67,0,2.6,2.6,0,0,0,1.07-2.51,7.34,7.34,0,0,0-3.26-5.21,4.06,4.06,0,0,0-5.49.95,8.27,8.27,0,0,0-2.09,4.7,1.81,1.81,0,0,1-1.53,1.79,2,2,0,0,1-2.11-1.3,6.93,6.93,0,0,1,.41-5.65,2.41,2.41,0,0,0,0-2.68,2.6,2.6,0,0,0-2.51-1.07,7.35,7.35,0,0,0-5.21,3.26,4.06,4.06,0,0,0,.95,5.49,8.25,8.25,0,0,0,4.69,2.09,1.81,1.81,0,0,1,1.79,1.53,2,2,0,0,1-1.3,2.11,6.93,6.93,0,0,1-5.66-.41,2.41,2.41,0,0,0-2.67,0,2.6,2.6,0,0,0-1.07,2.51,7.35,7.35,0,0,0,3.26,5.21,4.06,4.06,0,0,0,5.49-.95,8.26,8.26,0,0,0,2.09-4.69A1.81,1.81,0,0,1,538,254.3Zm3.79-1.62h0Z" fill="#d6dadd"> <title>FAN SPEED</title></path>
+
+  </g>
+  </g>
+  
+<g id="powerBtn" filter="url(#drop)">
+  
+<circle fill="#F8F9FB" stroke="#D6DADD" stroke-width="3" stroke-miterlimit="10" cx="400" cy="356" r="51.5"></circle>
+	<path fill="none" stroke="#3CC269" stroke-width="4" stroke-linecap="round" stroke-miterlimit="10" d="M390.2,347.3
+		c-5,5-5,13.2,0,18.2c5,5,13.2,5,18.2,0c5-5,5-13.2,0-18.2"></path>
+	
+		<line fill="none" stroke="#3CC269" stroke-width="4" stroke-linecap="round" stroke-miterlimit="10" x1="399" y1="343" x2="399" y2="358"></line>  
+  <circle id="powerBtnHit" fill="transparent" stroke="none" stroke-width="3" stroke-miterlimit="10" cx="400" cy="356" r="51.5"></circle>
+</g>
+</svg>
+  <script src="/runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/4e29c83c8a3ce804799b/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/4e29c83c8a3ce804799b/__gsap_vendor__/InertiaPlugin.min.js"></script><script src="/runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/4e29c83c8a3ce804799b/__gsap_vendor__/Draggable.min.js"></script><script src="/runtime/bulk-01m3n4zycavdyc8zzczxz1bcxx/4e29c83c8a3ce804799b/__gsap_vendor__/DrawSVGPlugin.min.js"></script>
+
+
+
+    <script id="rendered-js">
+gsap.registerPlugin(Draggable,InertiaPlugin,DrawSVGPlugin);
+var xmlns = "http://www.w3.org/2000/svg",
+xlinkns = "http://www.w3.org/1999/xlink",
+select = function (s) {
+  return document.querySelector(s);
+},
+selectAll = function (s) {
+  return document.querySelectorAll(s);
+},
+dialDragger,
+startTl,
+powerBtn = select('#powerBtn'),
+iconGroup = select('#iconGroup'),
+//brackets = select('#brackets'),
+selectionLabel = select('#selectionLabel'),
+centerGroup = select('#centerGroup'),
+centerLabel = select('#centerLabel'),
+centerLabelMask = select('.centerLabelMask'),
+dialLine = select('#dialLine'),
+dialCenter = select('#dialCenter'),
+dialContainer = select('#dialContainer'),
+dialArc = select('#dialArc'),
+lightIcon = select('#lightIcon'),
+volumeIcon = select('#volumeIcon'),
+airconIcon = select('#airconIcon'),
+fanIcon = select('#fanIcon'),
+dialMarkerContainer = select('#dialMarkerContainer'),
+dialMaxRot = 224,
+dialInitRot = -(dialMaxRot / 2),
+numDialMarkers = -1,
+dialStep = dialMaxRot / numDialMarkers,
+page = -1,
+currentColor,
+iconDataArray = [{
+  min: 0,
+  max: 100,
+  displayIntervalValue: 10,
+  markerIntervalValue: 10,
+  storedRotation: -60.48,
+  valueLabel: '<tspan style="font-size:46px;" dy="-0" class="unit" > %</tspan>',
+  name: 'LIGHTING',
+  color: '#F9D73C' },
+{
+  min: 20,
+  max: 140,
+  displayIntervalValue: 20,
+  markerIntervalValue: 5,
+  storedRotation: -65.3333,
+  valueLabel: '<tspan style="font-size:46px;" dy="-0" class="unit" > dB</tspan>',
+  name: 'VOLUME',
+  color: '#FB9E21' },
+
+
+{
+  min: 10,
+  max: 30,
+  displayIntervalValue: 2,
+  markerIntervalValue: 4,
+  storedRotation: -11.2,
+  valueLabel: '<tspan style="font-size:60px;"  dy="-50" class="unit" > °</tspan>',
+  name: 'AIR TEMP',
+  color: '#6681C3' },
+
+{
+  min: 0,
+  max: 200,
+  displayIntervalValue: 25,
+  markerIntervalValue: 20,
+  storedRotation: 35.84,
+  valueLabel: '<tspan style="font-size:36px;"  dy="0" class="unit" > RPM</tspan>',
+  name: 'FAN SPEED',
+  color: '#D85EB4' }],
+
+
+displayIntervalValue = 0;
+
+TweenMax.set('svg', {
+  visibility: 'visible' });
+
+
+TweenMax.set([dialMarkerContainer, dialArc], {
+  rotation: dialInitRot,
+  transformOrigin: '50% 50%' });
+
+TweenMax.set(dialContainer, {
+  //rotation:-dialInitRot,
+  //transformOrigin:'50% 50%'
+  svgOrigin: '400 356' });
+
+TweenMax.set(iconGroup, {
+  y: 5 });
+
+
+TweenMax.set(dialArc, {
+  drawSVG: '6.05% 68.3%' });
+
+
+
+Draggable.create(iconGroup, {
+  type: 'x',
+  bounds: { minX: -65, maxX: 0 },
+  dragClickables: true,
+  inertia: true,
+  snap: [-65, 0] });
+
+
+function makeDialMarkers() {
+  var dialMarker = select('#dialMarker'),
+  dialMarkerClone,dialLabel = select('#dialLabel'),
+  dialLabelClone,dialMarkerStrokeColor = '#66CB70',
+  dialMarkerStrokeColor = '#D6DADD';
+
+
+  for (var i = 0; i <= numDialMarkers; i++) {if (window.CP.shouldStopExecution(0)) break;
+
+    if (i % displayIntervalValue == 0) {
+      dialLabelClone = dialLabel.cloneNode(true);dialLabelClone.removeAttribute("id");
+      dialMarkerContainer.appendChild(dialLabelClone);
+      dialLabelClone.textContent = i + iconDataArray[page].min;
+      dialLabelClone.setAttribute('class', 'dialInfo dialNumber');
+      TweenMax.set(dialLabelClone, {
+        fill: '#D6DADD',
+        y: 156 - 40,
+        svgOrigin: '400 240',
+        transformOrigin: '50% 100%',
+        rotation: i * dialStep });
+
+
+    }
+
+    dialMarkerClone = dialMarker.cloneNode(true);
+    dialMarkerContainer.appendChild(dialMarkerClone);
+    dialMarkerClone.id = "dialMarkerClone" + i;
+    dialMarkerClone.setAttribute('class', 'dialInfo dialMarker');
+
+    TweenMax.set(dialMarkerClone, {
+      y: 156 - 20,
+      svgOrigin: '400 220',
+      transformOrigin: '50% 100%',
+      rotation: i * dialStep,
+      stroke: dialMarkerStrokeColor,
+      strokeWidth: i % (markerIntervalValue / 2) == 0 || i == numDialMarkers ? 2 : 1,
+      attr: {
+        y1: i % (markerIntervalValue / 2) == 0 || i === numDialMarkers ? -14 : 0 },
+
+      drawSVG: '100% 100%' });
+
+
+  }window.CP.exitedLoop(0);
+
+  var revealTl = new TimelineMax();
+
+  revealTl.staggerTo('.dialMarker', 0.1, {
+    drawSVG: '0% 100%' },
+  0.005).
+  staggerFrom('.dialNumber', 0.3, {
+    alpha: 0 },
+  0.005);
+}
+
+dialDragger = Draggable.create(dialContainer, {
+  type: 'rotation',
+  bounds: {
+    minRotation: dialInitRot,
+    maxRotation: -dialInitRot },
+
+  inertia: true,
+  onDrag: onDrag,
+  onThrowUpdate: onDrag,
+  dragResistance: 0.5,
+  onThrowComplete: function () {
+    if(page>=0)iconDataArray[page].storedRotation=Number(gsap.getProperty(dialContainer,"rotation"));
+  },
+  onRelease: onRelease,
+  resistance: 2000,
+  ease: Power4.easeOut,
+  snap: function (val) {
+
+    return Math.round(val / dialStep) * dialStep;
+  },
+  overshootTolerance: 0 });
+
+
+dialDragger[0].disable();
+function onRelease() {if(page<0)return;
+  TweenMax.to([dialCenter], 0.4, {
+    attr: {
+      r: 70 },
+
+    ease: Elastic.easeOut.config(0.4, 0.8) });
+
+
+
+  TweenMax.to("#centerLabelGroup", 0.2, {
+    scale: 1,
+    transformOrigin: '50% 50%',
+    ease: Elastic.easeOut.config(0.4, 0.8) });
+
+  iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+}
+
+function onDrag() {if(page<0)return;
+  var rot = Math.abs(-(dialInitRot - Number(gsap.getProperty(dialContainer,"rotation"))));
+
+  var scaleValue = Math.round(rot / dialMaxRot * numDialMarkers);
+  var displayIntervalValue = iconDataArray[page].min + Math.round(rot / dialMaxRot * numDialMarkers);
+
+  centerLabel.innerHTML = displayIntervalValue + iconDataArray[page].valueLabel;
+
+
+}
+
+function clearScale() {TweenMax.killTweensOf(dialContainer);dialDragger[0].tween?.kill();
+  dialDragger[0].disable();
+  [].forEach.call(selectAll('.dialInfo'), function (el) {
+    dialMarkerContainer.removeChild(el);
+  });
+
+  TweenMax.staggerTo('#paginatorGroup circle', 0.21, {
+    fill: function (i) {
+        return i == page ? '#D6DADD' : '#FFF';
+      } },
+
+  0);
+
+  reset();
+
+
+}
+
+function reset() {
+
+  numDialMarkers = iconDataArray[page].max - iconDataArray[page].min;
+  dialStep = dialMaxRot / numDialMarkers;
+  displayIntervalValue = iconDataArray[page].displayIntervalValue;
+  markerIntervalValue = iconDataArray[page].markerIntervalValue;
+  selectionLabel.innerHTML = iconDataArray[page].name;
+
+  TweenMax.fromTo(dialContainer, 0.62, {
+    rotation: dialInitRot },
+  {
+    rotation: iconDataArray[page].storedRotation,
+    onUpdate: onDrag,
+    onStart: function () {
+
+      TweenMax.set([centerLabel, selectionLabel], {
+        fill: '#FFF' });
+
+    },
+    ease: Expo.easeInOut,
+    onComplete: init });
+
+
+
+  TweenMax.to([dialCenter], 0.2, {
+    attr: {
+      r: 0 },
+
+    ease: Sine.easeInOut });
+
+
+  TweenMax.to("#centerLabelGroup", 0.5, {
+    scale: 2,
+    transformOrigin: '50% 50%',
+    ease: Sine.easeInOut });
+
+
+
+
+
+}
+
+function init() {
+
+  TweenMax.staggerTo([centerLabel, selectionLabel], 0.31, {
+    fill: currentColor,
+    ease: Power3.easeIn },
+  0.12);
+
+  makeDialMarkers();
+  onDrag();
+  onRelease();
+
+  dialDragger[0].enable();
+}
+
+
+
+function clickIcon(e) {
+
+
+  if (page == Number(e.currentTarget.getAttribute('icon-data'))) {
+
+    return;
+  }
+
+  page = Number(e.currentTarget.getAttribute('icon-data'));
+  currentColor = iconDataArray[page].color;
+  clearScale();
+
+  TweenMax.staggerTo('.iconText', 0.1, {
+    fill: function (i) {
+
+        return i == page ? currentColor : '#D6DADD';
+      } },
+
+  0);
+  TweenMax.staggerTo('.icon', 0.5, {
+    fill: function (i) {
+
+        return i == page ? currentColor : '#D6DADD';
+      } },
+
+  0);
+
+  TweenMax.set('#dialLine', {
+    stroke: currentColor });
+
+
+  onRelease();
+}
+
+function start() {
+
+  TweenMax.set(dialContainer, {
+    rotation: dialInitRot });
+
+
+  fanIcon.onclick = lightIcon.onclick = volumeIcon.onclick = airconIcon.onclick = clickIcon;
+
+  startTl = new TimelineMax({ onComplete: function () {
+      lightIcon.onclick({ currentTarget: lightIcon });
+    } });
+  startTl.from(powerBtn, 3, {
+    autoAlpha: 0,
+    ease: Expo.easeIn }).
+
+  addPause().
+  to(powerBtn, 0.6, {
+    scale: 3.3,
+    transformOrigin: '50% 50%',
+    autoAlpha: 0 }).
+
+
+  from('#dial', 3, {
+    scale: 0.7,
+    transformOrigin: '50% 50%',
+    alpha: 0,
+    ease: Elastic.easeOut.config(0.6, 0.8) },
+
+  '-=0.6').
+  from(centerGroup, 1, {
+    autoAlpha: 0,
+    ease: Power1.easeIn },
+  '-=3').
+  staggerFrom('#iconGroup path', 0.5, {
+    autoAlpha: 0,
+    ease: Power1.easeIn },
+  0.1, '-=2').
+  from(['#dialLine', dialArc], 2, {
+    drawSVG: '0% 0%',
+    ease: Sine.easeInOut },
+  '-=3').
+
+  staggerFrom('#paginatorGroup circle', 1, {
+    autoAlpha: 0 },
+  0.05, '-=1.5');
+
+  startTl.timeScale(2);
+
+  document.onkeydown = keyCheck;
+}
+
+function keyCheck(e) {if(page<0)return;if([37,38,39,40,49,50,51,52,97,98,99,100].includes(e.keyCode))e.preventDefault();
+
+  var currentRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+  var keyCode = e.keyCode;
+
+  switch (keyCode) {
+
+    case 39:
+    case 38:
+
+      currentRotation += dialStep;
+
+      if (currentRotation > dialMaxRot / 2) {
+        currentRotation = dialMaxRot / 2;
+      }
+      TweenMax.set(dialContainer, {
+        rotation: currentRotation,
+        onUpdate: onDrag });
+
+
+      iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+
+      break;
+    case 37:
+    case 40:
+
+      currentRotation -= dialStep;
+
+      if (currentRotation < -dialMaxRot / 2) {
+
+        currentRotation = -dialMaxRot / 2;
+      }
+      //console.log(dialStep)
+      TweenMax.set(dialContainer, {
+        rotation: currentRotation,
+        onUpdate: onDrag });
+
+
+      iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+      break;
+
+    case 97:
+    case 49:
+      //icon1
+      TweenMax.to(iconGroup, 0.6, {
+        x: 0,
+        ease: Elastic.easeOut.config(0.6, 0.8) });
+
+      lightIcon.onclick({ currentTarget: lightIcon });
+      iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+      break;
+
+    case 98:
+    case 50:
+      //icon2
+      TweenMax.to(iconGroup, 0.6, {
+        x: 0,
+        ease: Elastic.easeOut.config(0.6, 0.8) });
+
+      volumeIcon.onclick({ currentTarget: volumeIcon });
+
+      iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+      break;
+
+    case 99:
+    case 51:
+      //icon3
+      TweenMax.to(iconGroup, 0.6, {
+        x: 0,
+        ease: Elastic.easeOut.config(0.6, 0.8) });
+
+      airconIcon.onclick({ currentTarget: airconIcon });
+
+      iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+
+      break;
+
+    case 100:
+    case 52:
+      //icon4
+      TweenMax.to(iconGroup, 0.6, {
+        x: -65,
+        ease: Elastic.easeOut.config(0.6, 0.8) });
+
+      fanIcon.onclick({ currentTarget: fanIcon });
+
+      iconDataArray[page].storedRotation = Number(gsap.getProperty(dialContainer,"rotation"));
+
+
+      break;}
+
+
+
+
+
+}
+
+start();
+
+powerBtn.setAttribute("role","button");powerBtn.setAttribute("tabindex","0");powerBtn.setAttribute("aria-label","홈 다이얼 전원 켜기");powerBtn.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startTl.play()}});
+powerBtn.onclick = function (e) {
+  startTl.play();
+};
+
+//TweenMax.globalTimeScale(0.5)
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p class="dial-instruction">전원 버튼 → 모드 선택 → 다이얼 드래그 · 키보드 1~4 / 방향키</p><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

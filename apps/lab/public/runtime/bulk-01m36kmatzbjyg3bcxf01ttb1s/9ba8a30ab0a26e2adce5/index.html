@@ -1,0 +1,345 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/"><!-- Source and license: /runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Shaders Example #15</title>
+
+    <link rel="canonical" href="https://codepen.io/sfi0zy/pen/VwLBXGg">
+  
+  
+
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  overflow: hidden;
+}
+.canvas-container {
+  height: 100vh;
+  width: 100vw;
+  background: #000000;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,sans-serif}.canvas-container{width:100%;height:100%;touch-action:none}.canvas-container canvas{display:block;width:100%;height:100%}.canvas-container:focus-visible{outline:3px solid #fff;outline-offset:-5px}.shader-instruction{position:fixed;left:16px;right:16px;bottom:14px;margin:0;color:#fff;text-shadow:0 1px 3px #000;font:13px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div class="canvas-container" tabindex="0" role="group" aria-label="포인터 또는 방향키로 이미지 영역 변경"></div>
+
+<script src="/runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/__offline_controls_v4__/controls-three-0.99.0/three.min.js"></script>
+<!--  -->
+<script src="/runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/__offline_controls_v4__/controls-three-0.99.0/EffectComposer.js"></script>
+<script src="/runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/__offline_controls_v4__/controls-three-0.99.0/RenderPass.js"></script>
+<script src="/runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/__offline_controls_v4__/controls-three-0.99.0/ShaderPass.js"></script>
+<script src="/runtime/bulk-01m36kmatzbjyg3bcxf01ttb1s/9ba8a30ab0a26e2adce5/__offline_controls_v4__/controls-three-0.99.0/CopyShader.js"></script>
+<!--  -->
+<!--  -->
+
+<script id="plane-vertex-shader" type="x-shader/x-vertex">
+    
+    uniform sampler2D uImage1;
+    uniform sampler2D uImage2;
+    uniform vec2 uImageSize;
+    uniform vec2 uWindowSize;
+    uniform vec2 uMousePosition;
+    uniform float uTime;
+    
+    varying vec3 vPosition;
+    varying vec2 vUv;
+
+    void main() {
+        vec3 delta = vec3(0.0, 0.0, 0.0);
+        vec3 newPosition = position + delta;
+        
+        vUv = uv;
+
+        gl_Position = vec4(newPosition, 1.0);
+    }
+
+</script>
+
+
+<script id="plane-fragment-shader" type="x-shader/x-fragment">
+    
+    uniform sampler2D uImage1;
+    uniform sampler2D uImage2;
+    uniform vec2 uImageSize;
+    uniform vec2 uWindowSize;
+    uniform vec2 uMousePosition;
+    uniform float uTime;
+    
+    varying vec2 vUv;
+    
+    void main() {
+        vec2 ratio = vec2(
+            min((uWindowSize.x / uWindowSize.y) / (uImageSize.x / uImageSize.y), 1.0),
+            min((uWindowSize.y / uWindowSize.x) / (uImageSize.y / uImageSize.x), 1.0)
+        );
+
+        vec2 uv = vec2(
+            vUv.x * ratio.x + (1.0 - ratio.x) * 0.5,
+            vUv.y * ratio.y + (1.0 - ratio.y) * 0.5
+        );
+        
+        float mouseX = uMousePosition.x / uWindowSize.x;
+        float mouseY = uMousePosition.y / uWindowSize.y;
+        
+        if ((mouseX > vUv.x && mouseY < vUv.y) || (mouseX < vUv.x && mouseY > vUv.y)) {
+            gl_FragColor = texture2D(uImage1, uv);
+        } else {
+            gl_FragColor = texture2D(uImage2, uv);
+        }
+        
+        if ((uImageSize.x / uImageSize.y) * abs(mouseX - vUv.x) / ratio.y + abs(mouseY - vUv.y) / ratio.x > 0.6) {
+            float color = (gl_FragColor.x + gl_FragColor.y + gl_FragColor.z) / 5.0;
+            gl_FragColor = vec4(vec3(color), 1.0);
+        }
+    }
+    
+</script>
+  
+    <script id="rendered-js">
+let SCENE;
+let CAMERA;
+let RENDERER;
+let CONTROLS;
+let COMPOSER;
+
+let TIME = 10; // Let it be non zero at start
+
+let WINDOW_SIZE = new THREE.Vector2(window.innerWidth, window.innerHeight);
+let MOUSE_POSITION = new THREE.Vector2(WINDOW_SIZE.x / 2.0, WINDOW_SIZE.y / 2.0);
+
+
+main();
+
+
+function main() {
+  init();
+  onWindowResize();
+  animate();
+}
+
+
+function init() {
+  initScene();
+  initCamera();
+  initRenderer();
+  initComposer();
+  initControls();
+  initEventListeners();
+
+  createObjects();
+
+  document.querySelector('.canvas-container').appendChild(RENDERER.domElement);
+}
+
+
+function initScene() {
+  SCENE = new THREE.Scene();
+
+  initLights();
+}
+
+
+function initLights() {
+  const point = new THREE.PointLight(0xffffff, 1, 0);
+  point.position.set(0, 100, 50);
+  SCENE.add(point);
+}
+
+
+function initCamera() {
+  CAMERA = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
+  CAMERA.position.z = 5;
+}
+
+
+function initRenderer() {
+  RENDERER = new THREE.WebGLRenderer({ alpha: true });
+  RENDERER.setPixelRatio(window.devicePixelRatio);
+  RENDERER.setSize(window.innerWidth, window.innerHeight);
+  RENDERER.shadowMap.enabled = true;
+  RENDERER.shadowMapSort = true;
+  RENDERER.setClearColor(0x000000, 0.3);
+}
+
+
+function initComposer() {
+  COMPOSER = new THREE.EffectComposer(RENDERER);
+  COMPOSER.setSize(window.innerWidth, window.innerHeight);
+
+  const renderPass = new THREE.RenderPass(SCENE, CAMERA);
+  COMPOSER.addPass(renderPass);
+
+  renderPass.renderToScreen = true;
+}
+
+
+function initControls() {
+  /*
+  CONTROLS = new THREE.OrbitControls(CAMERA);
+  CONTROLS.enableZoom = false;
+  CONTROLS.minPolarAngle = Math.PI * 1 / 4;
+  CONTROLS.maxPolarAngle = Math.PI * 3 / 4;
+  CONTROLS.update();
+  */
+}
+
+
+function initEventListeners() {
+  window.addEventListener('resize', onWindowResize);
+  document.addEventListener('pointermove', onMouseMove);document.querySelector('.canvas-container').addEventListener('keydown',e=>{const d=40;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();MOUSE_POSITION.x=Math.max(0,Math.min(WINDOW_SIZE.x,MOUSE_POSITION.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0)));MOUSE_POSITION.y=Math.max(0,Math.min(WINDOW_SIZE.y,MOUSE_POSITION.y+(e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0)))}});
+
+  onWindowResize();
+}
+
+
+function onWindowResize() {
+  WINDOW_SIZE.set(window.innerWidth, window.innerHeight);
+
+  CAMERA.aspect = window.innerWidth / window.innerHeight;
+  CAMERA.updateProjectionMatrix();
+
+  RENDERER.setSize(window.innerWidth, window.innerHeight);
+  COMPOSER.setSize(window.innerWidth, window.innerHeight);
+}
+
+
+function onMouseMove(e) {
+  MOUSE_POSITION.set(parseFloat(e.clientX), parseFloat(WINDOW_SIZE.y - e.clientY));
+}
+
+
+function animate() {
+  requestAnimationFrame(animate);
+  // CONTROLS.update();
+  TIME += 0.005;
+  updateUniforms();
+  render();
+}
+
+
+function updateUniforms() {
+  SCENE.traverse(function (child) {
+    if (child instanceof THREE.Mesh &&
+    child.material.type === 'ShaderMaterial') {
+      child.material.uniforms.uTime.value = TIME;
+      child.material.uniforms.uWindowSize.value = WINDOW_SIZE;
+      child.material.uniforms.uMousePosition.value = MOUSE_POSITION;
+      child.material.needsUpdate = true;
+    }
+  });
+}
+
+
+function render() {
+  CAMERA.lookAt(SCENE.position);
+  COMPOSER.render(SCENE, CAMERA);
+}
+
+
+function createObjects() {
+  const loader = new THREE.TextureLoader();
+
+  const urls = [
+  'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InJnYig0MCwxMDAsMTkwKSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE1MCIgcj0iOTAiIGZpbGw9IiNlNmMzOTIiLz48cGF0aCBkPSJNMCAxMDgwTDQwMCA4NjBMOTAwIDEwMzBMMTMwMCA4NTBMMTkyMCAxMDgwWiIgZmlsbD0iIzI5NDg1ZCIvPjx0ZXh0IHg9IjQwIiB5PSI2NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiPkZJRUxEIC8gMTwvdGV4dD48L3N2Zz4=',
+  'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InJnYigyMDAsMTQwLDUwKSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE1MCIgcj0iOTAiIGZpbGw9IiNmNWRmYjIiLz48cGF0aCBkPSJNMCAxMDgwTDQwMCA4NjBMOTAwIDEwMzBMMTMwMCA4NTBMMTkyMCAxMDgwWiIgZmlsbD0iIzc5NTQzOCIvPjx0ZXh0IHg9IjQwIiB5PSI2NSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiPkZJRUxEIC8gMjwvdGV4dD48L3N2Zz4='];
+
+
+  const promises = [];
+
+  urls.forEach(url => {
+    promises.push(new Promise((resolve, reject) => {
+      loader.load(url, texture => {
+        texture.magFilter = THREE.NearestFilter;
+        texture.minFilter = THREE.NearestFilter;
+        resolve(texture);
+      });
+    }));
+  });
+
+  Promise.all(promises).then(loadedTextures => {
+    const geometry = new THREE.PlaneGeometry(2, 2, 100, 100);
+
+    const shaderMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uImage1: {
+          type: 't',
+          value: loadedTextures[0] },
+
+        uImage2: {
+          type: 't',
+          value: loadedTextures[1] },
+
+        uImageSize: {
+          type: 'v2',
+          value: new THREE.Vector2(1920, 1080) },
+
+        uWindowSize: {
+          type: 'v2',
+          value: WINDOW_SIZE },
+
+        uMousePosition: {
+          type: 'v2',
+          value: MOUSE_POSITION },
+
+        uTime: {
+          type: 'f',
+          value: TIME } },
+
+
+      transparent: true,
+      side: THREE.DoubleSide,
+      vertexShader: document.getElementById('plane-vertex-shader').textContent,
+      fragmentShader: document.getElementById('plane-fragment-shader').textContent });
+
+
+    const plane = new THREE.Mesh(geometry, shaderMaterial);
+
+    SCENE.add(plane);
+  });
+}
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p class="shader-instruction">포인터 / 방향키로 색상과 회색 영역을 바꿔보세요 · 자체 SVG 이미지</p><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

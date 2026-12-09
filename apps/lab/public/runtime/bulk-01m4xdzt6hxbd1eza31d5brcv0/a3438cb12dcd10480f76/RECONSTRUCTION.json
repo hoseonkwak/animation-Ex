@@ -1,0 +1,130 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/gvrban/pen/qPEyJO",
+  "sourceSignature": "49ec184abf9b68c6724195cb2b097075ef87d4e911e53fb5e5937cfe41044ee1",
+  "baseVersion": "d88cc0ebcf9c72c67a4c",
+  "baseArtifactSha256": "c812a302c3c4199440d3d40885a6e67eea77ffe26df3e6ab546fc7ac4ff3c29e",
+  "existingVisualRepair": {
+    "method": "observe-original-runtime-v1",
+    "removeScriptUrls": [
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/86/three.min.js",
+      "https://assets.codepen.io/1037366/orbitcontrols.js",
+      "https://assets.codepen.io/1037366/OBJLoader.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "<script id=\"rendered-js\">",
+        "after": "<script type=\"module\" id=\"rendered-js\">\nimport * as THREE from \"https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js\";import {OrbitControls} from \"https://cdn.jsdelivr.net/npm/three@0.151.0/examples/jsm/controls/OrbitControls.js\";\n// Independently authored faceted dragon head; no OBJ source/model reused.\nfunction createFacetedDragon(){\n const head=new THREE.Group(),eyes=new THREE.Group(),jaw=new THREE.Group(),teeth=new THREE.Group();\n const shell=new THREE.MeshPhongMaterial({color:0x334752,shininess:100,emissive:0x314b5b,emissiveIntensity:.6,flatShading:true,specular:0x8899aa}),red=new THREE.MeshToonMaterial({color:0xe82f29,emissive:0x60100b,emissiveIntensity:.5}),ivory=new THREE.MeshPhongMaterial({color:0xffd8a0,emissive:0x3d2f19,emissiveIntensity:.7,flatShading:true});\n const piece=(group,name,geometry,material,position,scale=[1,1,1])=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(...position);mesh.scale.set(...scale);group.add(mesh);return mesh;};\n piece(head,'faceted-skull',new THREE.IcosahedronGeometry(1.12,0),shell,[0,.12,-.15],[.92,.86,1.25]);\n piece(head,'long-muzzle',new THREE.CylinderGeometry(.48,.73,1.4,5),shell,[0,-.12,1.17],[1,1,.8]).rotation.x=Math.PI/2;\n for(const side of [-1,1]){\n  const horn=piece(head,side<0?'horn-left':'horn-right',new THREE.ConeGeometry(.22,1.4,4),ivory,[side*.69,1.12,-.48]);horn.rotation.z=side*-.35;horn.rotation.x=-.25;\n  const cheek=piece(head,'cheek-'+side,new THREE.TetrahedronGeometry(.5),shell,[side*.87,-.04,.35],[.8,.8,1.25]);cheek.rotation.y=side*.7;\n  piece(eyes,'eye-'+side,new THREE.OctahedronGeometry(.2,0),red,[side*.69,.24,.72],[.8,.62,1]);\n  piece(head,'nostril-'+side,new THREE.OctahedronGeometry(.12,0),red,[side*.28,.1,1.87],[1,.45,.5]);\n }\n const lower=piece(jaw,'red-lower-jaw',new THREE.BoxGeometry(.82,.22,1.5),red,[0,-.67,1.05]);lower.rotation.x=-.15;\n for(let j=0;j<4;j++)for(const side of [-1,1]){const t=piece(teeth,'tooth-'+j+'-'+side,new THREE.ConeGeometry(.085,.35,4),ivory,[side*.35,-.41,.5+j*.35]);t.rotation.z=Math.PI;}\n for(let i=0;i<4;i++)piece(head,'brow-ridge-'+i,new THREE.ConeGeometry(.2,.42,4),ivory,[0,.95-i*.06,-.75+i*.36]);\n for(const [name,group] of Object.entries({head,eyes,jaw,teeth})){group.name='independent-dragon-'+name;group.position.y=10;group.scale.setScalar(6);}\n return {head,eyes,jaw,teeth};\n}\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "</head>",
+        "after": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js\"}}</script><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b111b}canvas{display:block;width:100vw;height:100vh;touch-action:none}.dragon-notice{position:fixed;left:14px;right:14px;bottom:12px;color:#dfedfb;font:12px/1.5 system-ui;pointer-events:none;text-align:center}</style></head>",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "</body>",
+        "after": "<p class=\"dragon-notice\">재구성 · 자체 제작한 용 머리 / 원래 OBJ 모델 미복구<br>드래그로 회전 · 휠로 확대</p></body>",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "var camera, scene, renderer;",
+        "after": "var camera, scene, renderer, dragonControls,dragonParts;",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  var manager = new THREE.LoadingManager();\n  var material = new THREE.MeshPhongMaterial({ color: 0x000000, shininess: 100 });\n  var materialred = new THREE.MeshToonMaterial({ color: 0xff0000 });\n\n  //HEAD\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Head.OBJ', function (head) {\n    head.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = material;\n      }\n    });\n    head.position.y = position;\n    head.scale.set(scale, scale, scale);\n    scene.add(head);\n  });\n\n  //EYES\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Eyes.OBJ', function (eyes) {\n    eyes.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = materialred;\n      }\n    });\n    eyes.position.y = position;\n    eyes.scale.set(scale, scale, scale);\n    scene.add(eyes);\n\n  });\n\n  //jaw\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Jaw.OBJ', function (jaw) {\n    jaw.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = materialred;\n      }\n\n    });\n    jaw.position.y = position;\n    jaw.scale.set(scale, scale, scale);\n    scene.add(jaw);\n  });\n\n  //teeth\n  var loader = new THREE.OBJLoader(manager);\n  loader.load('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1037366/Teeth.OBJ', function (teeth) {\n    teeth.traverse(function (child) {\n      if (child instanceof THREE.Mesh) {\n        child.material = materialred;\n      }\n    });\n    teeth.position.y = position;\n    teeth.scale.set(scale, scale, scale);\n    scene.add(teeth);\n  });\n\n  //\n",
+        "after": "  dragonParts=createFacetedDragon();for(const part of Object.values(dragonParts))scene.add(part);\n\n",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  renderer = new THREE.WebGLRenderer({ antialias: true });\n  renderer = new THREE.WebGLRenderer({ alpha: true });",
+        "after": "  renderer = new THREE.WebGLRenderer({ antialias:true,alpha:true });",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "var controls = new THREE.OrbitControls(camera, renderer.domElement);",
+        "after": "dragonControls = new OrbitControls(camera, renderer.domElement);",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "controls.target.set(0, 10, 0);",
+        "after": "dragonControls.target.set(0, 10, 0);dragonControls.minDistance=50*Math.max(1,.8/camera.aspect);dragonControls.maxDistance=250;",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "controls.update();",
+        "after": "dragonControls.update();",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "camera.position.set(0, 10, 40);",
+        "after": "camera.position.set(0,10,50*Math.max(1,.8/camera.aspect));",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  camera.aspect = window.innerWidth / window.innerHeight;",
+        "after": "  var oldDistance=camera.position.distanceTo(dragonControls.target),oldFit=Math.max(1,.8/camera.aspect);\n  camera.aspect = window.innerWidth / window.innerHeight;\n  camera.position.sub(dragonControls.target).multiplyScalar(oldDistance?Math.max(1,.8/camera.aspect)/oldFit:1).add(dragonControls.target);dragonControls.minDistance=50*Math.max(1,.8/camera.aspect);",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  var time = performance.now() * 0.0005;",
+        "after": "  var time = performance.now() * 0.0005;globalThis.__dragonRenderTime=time;",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "  renderer.render(scene, camera);",
+        "after": "  renderer.render(scene,camera);globalThis.__readDragon=()=>({camera,scene,renderer,controls:dragonControls,parts:dragonParts,three:THREE,renderTime:globalThis.__dragonRenderTime});",
+        "expectedCount": 1
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [
+        {
+          "packageName": "three-three.module.js",
+          "version": "0.151.0",
+          "file": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/three.module.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/LICENSE.txt",
+          "sha256": "7a98efe8dca64edb19eb70cf1019320950a1ed994689cb234cf90152f490f46e",
+          "licenseSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.151.0/build/three.module.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.151.0.tgz"
+        },
+        {
+          "packageName": "three-OrbitControls.js",
+          "version": "0.151.0",
+          "file": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/OrbitControls.js",
+          "licenseFile": "content/reconstruction-dependencies/three-0.151.0-visuals-v65/LICENSE.txt",
+          "sha256": "366f9ec2e4c742e52eb85ab6d54c282524f4cdaf54da07f56afad469ee30b212",
+          "licenseSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+          "licenseCode": "MIT",
+          "sourceUrl": "https://cdn.jsdelivr.net/npm/three@0.151.0/examples/jsm/controls/OrbitControls.js",
+          "evidenceUrl": "https://registry.npmjs.org/three/-/three-0.151.0.tgz"
+        }
+      ],
+      "noiseImages": [],
+      "prependCss": "body{margin:0}",
+      "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}"
+    }
+  }
+}
