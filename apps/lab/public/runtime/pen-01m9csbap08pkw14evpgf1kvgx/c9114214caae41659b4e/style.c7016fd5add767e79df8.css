@@ -1,0 +1,166 @@
+@layer reset, base, sphere, controls, responsive, accessibility;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+}
+
+@layer base {
+  :root {
+    --surface: oklch(15.91% 0.0000 0.00);
+    --text: oklch(94% .006 105);
+    --muted: oklch(56% .008 105);
+    --white: oklch(97.72% 0.0132 102.01);
+    --pink: oklch(65.49% 0.2239 7.73);
+    --cyan: oklch(65.86% 0.1116 220.25);
+    --violet: oklch(64.96% 0.1463 284.27);
+    --yellow: oklch(87.76% 0.1499 93.44);
+    font-family: "Avenir Next", system-ui, sans-serif;
+    color-scheme: dark;
+    color: var(--text);
+    background: var(--surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23363631%22%20stroke-width%3D%220.6%22%3E%20%3Cpath%20d%3D%22M64%200H0V64%22%20stroke-opacity%3D%220.32%22%20%2F%3E%20%3Cpath%20d%3D%22M30%2032h4M32%2030v4%22%20stroke-opacity%3D%220.26%22%20%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+    background-size: 64px 64px;
+    background-position: center;
+    padding: 28px clamp(20px, 5vw, 64px) 22px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  header, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  h1 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -.03em; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .meta, footer { margin: 0; color: var(--muted); font-size: 11px; }
+  footer { flex-wrap: wrap; line-height: 1.6; }
+  footer p { margin: 0; }
+  a { color: var(--muted); text-decoration: none; }
+  a:hover { color: var(--text); }
+  a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .footer-links [aria-current="page"] { color: var(--text); }
+  .footer-notes { display: grid; gap: 8px; }
+
+  main { display: grid; place-items: center; padding-block: 32px; }
+  .experiment { display: grid; justify-items: center; gap: 32px; }
+}
+
+@layer controls {
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; color: var(--muted); font-size: 12px; }
+  .controls label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; }
+  .controls input { width: 13px; height: 13px; margin: 0; accent-color: var(--cyan); }
+  .controls input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  .controls button {
+    padding: 7px 12px;
+    border: 1px solid oklch(100% 0 0 / .16);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .controls button:hover { border-color: var(--cyan); }
+  .controls button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  .controls a { padding: 8px 0; }
+}
+@layer responsive {
+  @media (max-width: 520px) {
+    body { padding: 22px 20px 20px; }
+    header { align-items: flex-start; }
+    h1 { font-size: 15px; }
+    h1 span { display: block; margin-top: 5px; font-size: 12px; }
+    .meta { font-size: 10px; padding-top: 3px; text-align: right; }
+    .scene { --diameter: min(88vw, calc(100vw - 40px), 62svh); }
+    .controls { gap: 8px 16px; font-size: 11px; }
+    footer { flex-direction: column; align-items: flex-start; gap: 12px; font-size: 10px; }
+  }
+}
+
+
+@layer sphere {
+  .scene {
+    --diameter: min(82vw, 70svh, 800px);
+    --radius: calc(var(--diameter) * .43);
+    width: var(--diameter);
+    height: var(--diameter);
+    position: relative;
+    perspective: calc(var(--diameter) * 2.8);
+    /* Shade the completed 3D scene once; keep the letter transforms static. */
+    mask-image: radial-gradient(ellipse 44% 44% at 50% 50%,
+      oklch(0% 0 0) 0% 35%,
+      oklch(0% 0 0 / .92) 55%,
+      oklch(0% 0 0 / .72) 72%,
+      oklch(0% 0 0 / .42) 86%,
+      oklch(0% 0 0 / .16) 96%,
+      oklch(0% 0 0 / .08) 100%);
+    animation: arrive 1.1s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .sphere, .rotor, .text-row, .phrase {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .sphere { transform: rotateZ(-8deg); }
+  /* Only this transform changes each frame. All glyph transforms stay static. */
+  .rotor { animation: circulate 24s linear infinite; }
+  .glyph {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--radius) * sin(var(--latitude)));
+    font: 600 calc(var(--font-size) * var(--diameter)) / 1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color: var(--color);
+    white-space: pre;
+    pointer-events: auto;
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    /* Trig runs at layout time, never from an inherited animated property. */
+    transform: translate(-50%, -50%)
+      rotateY(calc(90deg - var(--phase)))
+      translateZ(calc(var(--radius) * cos(var(--latitude))))
+      rotateX(calc(-1 * var(--latitude)));
+  }
+  .glyph::after {
+    content: none;
+    position: absolute;
+    inset: 0;
+    opacity: .08;
+    visibility: hidden;
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+  }
+  .phrase:focus-visible { outline: none; }
+  .phrase:focus-visible .glyph { text-decoration: underline; text-underline-offset: .14em; }
+  .experiment:has(#pause:checked) .rotor,
+  .experiment:has(#pause:checked) .scene,
+  .rotor:has(.phrase:focus-visible) { animation-play-state: paused; }
+  .experiment:has(#slow:checked) .rotor { animation-duration: 48s; }
+  .experiment:has(#reverse:checked) .rotor { animation-direction: reverse; }
+  .experiment:has(#half:checked) .glyph[data-half="0"] { display: none; }
+  .experiment:has(#rear:checked) .glyph::after { content: attr(data-char); visibility: visible; }
+  .experiment:has(#replay:active) .scene { animation: none; transform: scale(.1); }
+  @media (hover: hover) {
+    .phrase:has(.glyph:hover) .glyph { text-decoration: underline; text-underline-offset: .14em; }
+  }
+  @keyframes circulate { to { transform: rotateY(-360deg); } }
+  @keyframes arrive { from { transform: scale(.1); } to { transform: scale(1); } }
+}
+@layer accessibility {
+  @media (prefers-reduced-motion: reduce) {
+    .scene, .rotor { animation: none; }
+  }
+}
