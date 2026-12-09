@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">html,body{margin:0;font-family:Arial,sans-serif}</style><base href="/runtime/bulk-01m36en8sntznqq7c1q0xqjsy4/56c9fdae31eb96c2e1b4/"><!-- Source and license: /runtime/bulk-01m36en8sntznqq7c1q0xqjsy4/56c9fdae31eb96c2e1b4/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Dual Sliding Panels</title>
+
+    <link rel="canonical" href="https://codepen.io/ettrics/pen/ogrgOy">
+  
+<meta name="viewport" content="width=device-width">
+  
+
+  
+  
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: rgba(255,255,255,0);
+}
+body {
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.overflow {
+  height: 100vh;
+  overflow: hidden;
+}
+.panels {
+  width: 200%;
+}
+.panels__side {
+  float: left;
+  width: 50%;
+  perspective: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.panels__side--left,
+.panels__side--right {
+  will-change: transform;
+  position: relative;
+  left: -25%;
+  transform: translate(0, 0);
+}
+.panels__side--left {
+  background: #f4d03f;
+}
+.panels__side--left:hover .arrow {
+  transform: translate(-100%, -50%);
+}
+.panels__side--right {
+  background: #19b5fe;
+}
+.panels__side--right:hover .arrow {
+  transform: translate(0, -50%);
+}
+.panels__side--left-active {
+  transform: translate(50%, 0);
+}
+.panels__side--left-active .panels__side--inner-left {
+  transform: rotateY(0);
+}
+.panels__side--left-active .arrow {
+  transform: translate(-50%, -50%) rotate(180deg) !important;
+}
+.panels__side--right-active {
+  transform: translate(-50%, 0);
+}
+.panels__side--right-active .panels__side--inner-right {
+  transform: rotateY(0);
+}
+.panels__side--right-active .arrow {
+  transform: translate(-50%, -50%) rotate(180deg) !important;
+}
+.panels__side--left-hidden {
+  transform: translate(-50%, 0);
+}
+.panels__side--right-hidden {
+  transform: translate(50%, 0);
+}
+.panels__side--inner {
+  cursor: pointer;
+}
+.panels__side--inner-left,
+.panels__side--inner-right,
+.panels__side--inner {
+  will-change: transform;
+  padding: 0 5vw;
+  height: 100vh;
+}
+.panels__side--inner-left {
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  transition-delay: 0.1s;
+  background: url("/runtime/bulk-01m36en8sntznqq7c1q0xqjsy4/56c9fdae31eb96c2e1b4/__sample_visual_images__/8a726fb2eaf218fb1267.svg") center/cover;
+}
+.panels__side--inner-left:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #f4d03f;
+  z-index: -1;
+  opacity: 0.85;
+}
+.panels__side--inner-right {
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  transition-delay: 0.1s;
+  background: url("/runtime/bulk-01m36en8sntznqq7c1q0xqjsy4/56c9fdae31eb96c2e1b4/__sample_visual_images__/f1949e2e95c91739af59.svg") center/cover;
+}
+.panels__side--inner-right:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #19b5fe;
+  z-index: -1;
+  opacity: 0.85;
+}
+.panels__headline {
+  margin: 0;
+  font-size: 40px;
+  text-align: center;
+  color: #1a1a1a;
+}
+.panels p {
+  font-size: 30px;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .panels {
+    width: 100%;
+    height: 200vh;
+  }
+  .panels__side {
+    float: none;
+    width: 100%;
+    height: 100vh;
+    display: block;
+    text-align: center;
+  }
+  .panels__side--left,
+  .panels__side--right {
+    top: -25%;
+    left: 0;
+  }
+  .panels__side--left:hover .arrow {
+    transform: translate(-50%, -80%) rotate(90deg);
+  }
+  .panels__side--right:hover .arrow {
+    transform: translate(-50%, -20%) rotate(90deg);
+  }
+  .panels__side--left-active {
+    transform: translate(0, 50%);
+  }
+  .panels__side--left-active .panels__side--inner-left {
+    transform: rotateX(0);
+  }
+  .panels__side--left-active .arrow {
+    transform: translate(-50%, -50%) rotate(-90deg) !important;
+  }
+  .panels__side--right-active {
+    transform: translate(0, -50%);
+  }
+  .panels__side--right-active .panels__side--inner-right {
+    transform: rotateX(0);
+  }
+  .panels__side--right-active .arrow {
+    transform: translate(-50%, -50%) rotate(-90deg) !important;
+  }
+  .panels__side--left-hidden {
+    transform: translate(0, -50%);
+  }
+  .panels__side--right-hidden {
+    transform: translate(0, 50%);
+  }
+  .panels__side--inner-left,
+  .panels__side--inner-right,
+  .panels__side--inner {
+    height: 50vh;
+    padding: 2vh 8vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panels__side--inner-left {
+    transform-origin: center bottom;
+    transform: rotateX(90deg);
+  }
+  .panels__side--inner-right {
+    transform-origin: center top;
+    transform: rotateX(-90deg);
+  }
+  .panels__headline {
+    font-size: 32px;
+  }
+  .panels p {
+    font-size: 20px;
+  }
+}
+.arrow {
+  position: absolute;
+  top: 75%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  fill: #1a1a1a;
+  border: 3px solid #1a1a1a;
+  border-radius: 50%;
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (max-width: 640px) {
+  .arrow {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .arrow--left {
+    top: 25%;
+  }
+}
+.logo {
+  position: fixed;
+  bottom: 3vh;
+  right: 3vw;
+  z-index: 2;
+}
+.logo img {
+  width: 45px;
+  transform: rotate(0);
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.logo img:hover {
+  transform: rotate(180deg) scale(1.1);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">.panels__side--inner-left p,.panels__side--inner-right p{max-width:100%;word-break:keep-all;font-size:clamp(18px,2.4vw,30px)}.panels__side:focus-visible{outline:4px solid white;outline-offset:-6px}.motion-example-note{position:fixed;bottom:6px;left:6px;right:6px;z-index:1000;text-align:center;pointer-events:none;font:11px/1.4 Arial,sans-serif;color:white;text-shadow:0 1px 3px black}</style></head>
+
+<body translate="no"><p class="motion-example-note">재구성 · 두 화면을 눌러 펼쳐보세요. 이미지와 글꼴은 학습용 샘플입니다.</p>
+  <div class="overflow">
+  <section class="panels">
+    <article class="panels__side panels__side--left">
+      <div class="panels__side panels__side--inner-left">
+        <p>새로운 아이디어는 작은 시도에서 시작됩니다.</p>
+      </div>
+      <div class="panels__side panels__side--inner">
+        <h1 class="panels__headline">Sunrise</h1>      
+        <svg class="arrow arrow--left" width="40" height="40" viewBox="0 0 24 24"><path d="M0 0h24v24h-24z" fill="none"></path><path d="M20 11h-12.17l5.59-5.59-1.42-1.41-8 8 8 8 1.41-1.41-5.58-5.59h12.17v-2z"></path></svg>
+      </div>
+    </article>
+    <article class="panels__side panels__side--right">
+      <div class="panels__side panels__side--inner">
+        <h1 class="panels__headline">Blue Horizon</h1>
+        <svg class="arrow arrow--right" width="40" height="40" viewBox="0 0 24 24"><path d="M0 0h24v24h-24z" fill="none"></path><path d="M12 4l-1.41 1.41 5.58 5.59h-12.17v2h12.17l-5.58 5.59 1.41 1.41 8-8z"></path></svg>
+      </div>
+      <div class="panels__side panels__side--inner-right">
+        <p>서로 다른 방향에서 펼쳐지는 두 화면을 탐색해보세요.</p>
+      </div>
+    </article>
+  </section>
+</div>
+<!-- Ettrics -->
+
+  
+    <script id="rendered-js">
+var Panels = function () {
+
+  var panelLeft = document.querySelector('.panels__side--left');
+  var panelRight = document.querySelector('.panels__side--right');
+
+  var openLeft = function () {
+    panelLeft.classList.toggle('panels__side--left-active');
+    panelRight.classList.toggle('panels__side--right-hidden');
+  };
+
+  var openRight = function () {
+    panelRight.classList.toggle('panels__side--right-active');
+    panelLeft.classList.toggle('panels__side--left-hidden');
+  };
+
+  var bindActions = function () {
+    panelLeft.addEventListener('click', openLeft, false);
+    panelRight.addEventListener('click', openRight, false);
+  };
+
+  var init = function () {
+    bindActions();
+  };
+
+  return {
+    init: init };
+
+
+}();
+
+Panels.init();document.querySelectorAll('.panels > article').forEach((p,i)=>{p.tabIndex=0;p.setAttribute('role','button');p.setAttribute('aria-label',i?'오른쪽 화면 열고 닫기':'왼쪽 화면 열고 닫기');p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click();}});});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

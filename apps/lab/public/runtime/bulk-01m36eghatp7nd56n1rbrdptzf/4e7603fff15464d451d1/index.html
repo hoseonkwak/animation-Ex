@@ -1,0 +1,718 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36eghatp7nd56n1rbrdptzf/4e7603fff15464d451d1/"><!-- Source and license: /runtime/bulk-01m36eghatp7nd56n1rbrdptzf/4e7603fff15464d451d1/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Netflix style horizontal slider w/ Preact</title>
+
+    <link rel="canonical" href="https://codepen.io/hussard/pen/EzxBgb">
+  
+  
+  
+  
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #12191C;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.scroller-row {
+  overflow: hidden;
+  padding: 0 60px;
+  position: relative;
+}
+
+.scroller-items {
+  align-items: flex-start;
+  /* Seems to fix overfow, but meh */
+  display: flex;
+  overflow-x: visible;
+  width: 100%;
+}
+
+.scroller-item {
+  padding: 0 3px;
+}
+
+.scroller-item--loader {
+  overflow: hidden;
+  padding-bottom: 12.5%;
+  position: relative;
+}
+.scroller-item--loader:before {
+  background-color: #fff;
+  opacity: 0.1;
+  content: "";
+  display: block;
+  height: 100%;
+  position: absolute;
+  width: 100%;
+}
+.scroller-item--loader:after {
+  animation: loading 1.5s infinite;
+  background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.1) 50%, transparent 80%);
+  content: "";
+  display: block;
+  height: 100%;
+  position: absolute;
+  opacity: 0.4;
+  transform: translateX(-200%);
+  width: 100%;
+}
+
+.scroller-item--loader:first-child:before {
+  opacity: 0.2;
+}
+.scroller-item--loader:nth-child(2):before {
+  opacity: 0.16;
+}
+
+@keyframes loading {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.scroller-item--placeholder {
+  visibility: hidden;
+}
+
+.scroller-block {
+  align-items: center;
+  display: flex;
+  padding: 20px 60px;
+  justify-content: space-between;
+}
+
+.scroller-title {
+  color: #fff;
+}
+
+.scroller-nav-button {
+  -webkit-apparence: none;
+  background: rgba(0, 0, 0, 0.33);
+  border: 0;
+  bottom: 0;
+  color: #ffffff;
+  cursor: pointer;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 60px;
+}
+.scroller-nav-button svg {
+  fill: #ffffff;
+  height: 35px;
+  width: 35px;
+  transition: transform 0.2s;
+}
+.scroller-nav-button:focus, .scroller-nav-button:hover {
+  outline: none;
+}
+.scroller-nav-button:focus svg, .scroller-nav-button:hover svg {
+  transform: scale(1.25);
+}
+
+.scroller-nav-button--prev {
+  left: 0;
+}
+
+.scroller-nav-button--next {
+  right: 0;
+}
+
+.scroller-pagination-page {
+  background-color: #ffffff;
+  display: inline-block;
+  height: 2px;
+  opacity: 0.3;
+  transition: opacity 0.3s;
+  width: 20px;
+}
+.scroller-pagination-page + .scroller-pagination-page {
+  margin-left: 5px;
+}
+.scroller-pagination-page.scroller-pagination-page--active {
+  opacity: 1;
+}
+
+.card {
+  border-radius: 0;
+}
+
+.card-img {
+  border-radius: 0;
+  display: block;
+  position: relative;
+}
+.card-img > img {
+  border-radius: 0;
+  display: block;
+  max-width: 100%;
+}
+.card-img:after {
+  bottom: 0;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 3px 0px rgba(255, 255, 255, 0.21);
+  content: "";
+  display: block;
+  left: 0;
+  position: absolute;
+  user-select: none;
+  right: 0;
+  top: 0;
+  z-index: 2;
+}
+
+.card-block {
+  padding: 10px;
+}
+
+.card-title {
+  margin: 0;
+  margin-bottom: 10px;
+}
+
+/* Skin */
+.card-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34% 0;
+}
+
+.card-title {
+  color: #ffffff;
+  font-size: 45px;
+  margin: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%;margin:0}#motion-netflix-notice{position:fixed;bottom:8px;left:10px;right:10px;color:#ddd;background:#131414c9;font:12px/1.4 system-ui;pointer-events:none;z-index:3}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <div id="root"></div>
+  <script src="/runtime/bulk-01m36eghatp7nd56n1rbrdptzf/4e7603fff15464d451d1/__responsive_vendors__/responsive-netflix-preact-8.4.2/dist/preact.min.js"></script>
+<script src="/runtime/bulk-01m36eghatp7nd56n1rbrdptzf/4e7603fff15464d451d1/__responsive_vendors__/responsive-netflix-animejs-2.2.0/anime.min.js"></script>
+<script src="/runtime/bulk-01m36eghatp7nd56n1rbrdptzf/4e7603fff15464d451d1/__responsive_vendors__/responsive-netflix-lodash-4.17.21/lodash.min.js"></script>
+    <script id="rendered-js" type="module">
+let { h, render, Component } = preact; // import {h, render, Component,} from 'preact';
+
+/** @jsx h */
+class Paginator {
+  constructor(items, itemsPerPage) {
+    this.items = items;
+    this.itemsPerPage = itemsPerPage;
+    this.page = 1;
+  }
+
+  getData()
+  {
+    return this.items;
+  }
+
+  getItems(current)
+  {
+    const lowerLimit = Math.max(0, current - (this.itemsPerPage + 1));
+    const upperLimit = Math.min(this.items.length, current + this.itemsPerPage * 2 + 1);
+
+    return this.items.slice(lowerLimit, upperLimit);
+  }
+
+  setPage(page) {
+    this.page = page;
+
+    return this;
+  }
+
+  getPage() {
+    return this.page;
+  }
+
+  getPages()
+  {
+    return Array.apply(null, {
+      length: this.getTotalPages() }).
+    map(Number.call, Number); // Clever thing from StackOverfow.
+  }
+
+  getItemsPerPage()
+  {
+    return this.itemsPerPage;
+  }
+
+  getTotalPages()
+  {
+    return Math.ceil(this.items.length / this.itemsPerPage);
+  }}
+
+
+const ScrollerPaginator = props => {
+  return (
+    h("div", { className: "scroller-pagination" },
+    props.paginator ? props.paginator.getPages().map((page, index) => {
+      return (
+        h("span", { className: props.page === page ? 'scroller-pagination-page scroller-pagination-page--active' : 'scroller-pagination-page' }));
+
+    }) : null));
+
+
+};
+
+const ScrollerNavigation = ({ paginator, onClickPrev, onClickNext }) => {
+  return (
+    h("div", { className: "scroller-nav" },
+    paginator && 1 < paginator.getPage() ?
+    h("button", { className: "scroller-nav-button scroller-nav-button--prev", type: "button", onClick: onClickPrev },
+    h("svg", { xmlns: "http://www.w3.org/2000/svg", width: "24", height: "24", viewBox: "0 0 24 24" }, h("path", { d: "M16.67 0l2.83 2.829-9.339 9.175 9.339 9.167-2.83 2.829-12.17-11.996z" }))) :
+
+    null,
+
+    paginator && paginator.getTotalPages() > paginator.getPage() ?
+    h("button", { className: "scroller-nav-button scroller-nav-button--next", type: "button", onClick: onClickNext },
+    h("svg", { xmlns: "http://www.w3.org/2000/svg", width: "24", height: "24", viewBox: "0 0 24 24" }, h("path", { d: "M7.33 24l-2.83-2.829 9.339-9.175-9.339-9.167 2.83-2.829 12.17 11.996z" }))) :
+
+    null));
+
+
+};
+
+const ScrollerItem = ({ item, width }) => {
+  return (
+    h("div", { className: item.type ? 'scroller-item scroller-item--' + item.type : 'scroller-item', style: {
+        flex: '0 0 ' + width } },
+
+    h("div", { className: "card" },
+    h("div", { className: "card-img" },
+    item.type ? null : h("img", { src: item.img, alt: "새로 제작한 풍경 샘플" })))));
+
+
+
+
+};
+
+class Scroller extends Component
+{
+  constructor(props)
+  {
+    super(props);
+    this.onClickHandler = _.debounce(
+    this.goto, 325, { leading: true });
+
+
+    this.sliderRef = preact.createRef();
+  }
+
+  componentDidMount()
+  {
+    const current = this.props.current || 0;
+    this.props.dataSource(this.props.itemsPerPage).then(paginator => {
+      this.setState({
+        current: current,
+        paginator: paginator,
+        items: paginator.getItems(current) });
+
+    });
+
+  }
+
+  goto(value)
+  {
+    if (0 === value) {
+      return;
+    }
+
+    var offset = 0 < value ?
+    '-' + this.computeOffset(200, this.props.itemsPerPage) + '%' :
+    '-' + this.computeOffset(0, this.props.itemsPerPage) + '%';
+
+
+    const newCurrent = this.state.current + value * this.props.itemsPerPage;
+
+    if (0 < value && this.state.paginator.getData().length <= newCurrent) {
+      return;
+    }
+
+    if (0 > value && 0 > newCurrent) {
+      return;
+    }
+
+    if (0 < value && 0 === this.state.current) {
+      offset = '-' + this.computeOffset(100, this.props.itemsPerPage) + '%';
+    }
+
+    anime({
+      complete: () => {
+        this.state.paginator.setPage(this.state.paginator.getPage() + value);
+        this.setState({
+          current: newCurrent,
+          items: this.state.paginator.getItems(newCurrent) });
+
+      },
+      delay: 75,
+      duration: 200,
+      easing: 'easeOutQuad',
+      targets: this.sliderRef.current,
+      translateX: offset });
+
+  }
+
+  computeOffset(baseOffset, itemsPerPage)
+  {
+    return baseOffset + 100 / itemsPerPage;
+  }
+
+  render() {
+    const computedWidth = 100 / this.props.itemsPerPage + '%';
+    return (
+      h("div", { className: "scroller" },
+      h("div", { className: "scroller-block scroller-block--header" },
+      h("h3", { className: "scroller-title" }, this.props.title),
+      this.state.paginator ?
+      h(ScrollerPaginator, { paginator: this.state.paginator, page: this.state.current / this.props.itemsPerPage, itemsPerPage: this.props.itemsPerPage }) :
+      null),
+
+      h("div", { className: "scroller-row" },
+      h(ScrollerNavigation, { paginator: this.state.paginator, onClickPrev: this.onClickHandler.bind(this, -1), onClickNext: this.onClickHandler.bind(this, 1) }),
+
+      this.state.paginator ?
+      h("div", { className: "scroller-items", ref: this.sliderRef, style: {
+          'transform': this.state.current > 0 ?
+          'translateX(-' + this.computeOffset(100, this.state.paginator.getItemsPerPage()) + '%)' :
+          'translateX(-' + this.computeOffset(0, this.state.paginator.getItemsPerPage()) + '%)' } },
+
+      this.state.paginator.getItemsPerPage() >= this.state.current ?
+      h(ScrollerItem, { item: { type: 'placeholder' }, width: computedWidth }) :
+      null,
+
+      this.state.paginator.getItems(this.state.current).map((item, index) =>
+      h(ScrollerItem, {
+        key: 'scroller-item--' + index,
+        item: item,
+        width: computedWidth }))) :
+
+
+
+
+      h("div", { className: "scroller-items" },
+      Array(this.props.itemsPerPage + 1).fill(0).map(Number.call, Number).map((item) =>
+      h(ScrollerItem, { item: { type: 'loader' }, width: computedWidth }))))));
+
+
+
+
+
+
+  }}
+
+
+render(
+h("div", null,
+h(Scroller, { itemsPerPage: 4, dataSource: itemsPerPage => {
+    const baseData = [
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(37%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(82%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(37%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(37%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(322%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(7%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(322%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(322%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(22%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(67%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(22%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(22%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(239%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(284%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(239%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(239%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(82%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(127%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(82%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(82%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(44%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(89%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(44%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(44%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(319%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(4%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(319%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(319%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(323%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(8%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(323%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(323%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(171%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(216%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(171%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(171%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(344%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(29%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(344%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(344%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(354%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(39%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(354%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(354%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(148%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(193%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(148%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(148%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(188%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(233%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(188%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(188%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(48%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(93%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(48%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(48%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(300%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(345%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(300%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(300%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(13%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(58%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(13%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(13%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(107%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(152%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(107%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(107%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22485%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(339%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(24%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(339%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(339%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' }];
+
+
+    return new Promise(function (resolve, reject) {
+      setTimeout(() => {
+        resolve(new Paginator(baseData, itemsPerPage));
+      }, 2200);
+    });
+  }, title: "Discover new stuff around you." }),
+h(Scroller, { itemsPerPage: 5, dataSource: itemsPerPage => {
+    const baseData = [
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(293%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(338%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(293%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(293%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(234%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(279%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(234%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(234%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(98%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(143%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(98%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(98%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(50%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(95%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(50%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(50%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(256%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(301%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(256%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(256%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(346%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(31%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(346%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(346%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(35%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(80%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(35%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(35%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(128%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(173%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(128%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(128%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(13%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(58%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(13%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(13%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' },
+    { img: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22485%22%20height%3D%22900%22%20viewBox%3D%220%200%20900%20600%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20role%3D%22img%22%20aria-label%3D%22%EC%83%98%ED%94%8C%20%ED%92%8D%EA%B2%BD%20%EC%9D%B4%EB%AF%B8%EC%A7%80%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22hsl(223%2065%25%2078%25)%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22hsl(268%2055%25%2040%25)%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M0%200h900v600H0z%22%2F%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22140%22%20r%3D%2270%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20460%20260%20170%20500%20460%20680%20280%20900%20480V600H0Z%22%20fill%3D%22hsl(223%2035%25%2026%25)%22%2F%3E%3Cpath%20d%3D%22M0%20530%20300%20420%20560%20550%20900%20440V600H0Z%22%20fill%3D%22hsl(223%2040%25%2018%25)%22%2F%3E%3C%2Fsvg%3E' }];
+
+    return new Promise(function (resolve, reject) {
+      setTimeout(() => {
+        resolve(new Paginator(baseData, itemsPerPage));
+      }, 2500);
+    });
+  }, title: "On other networks" })),
+
+document.getElementById('root'));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p id="motion-netflix-notice">재구성 · 원문 페이지 전환/제한된 DOM 창 유지 · 원본 사진 대신 자체 풍경 SVG 28종</p></body></html>
