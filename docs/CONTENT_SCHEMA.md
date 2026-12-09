@@ -34,9 +34,7 @@
     "html": "<main>...</main>",
     "css": "html, body { ... }",
     "javascript": "gsap.registerPlugin(ScrollTrigger);",
-    "externalScripts": [
-      "https://cdn.jsdelivr.net/npm/gsap/dist/gsap.min.js"
-    ],
+    "externalScripts": ["https://cdn.jsdelivr.net/npm/gsap/dist/gsap.min.js"],
     "externalStyles": [],
     "assets": [],
     "viewport": {
@@ -144,3 +142,9 @@ Phase 1 Candidate는 `candidate`, `analyzing`, `review`, `approved`, `rejected`,
 3. 기존 데이터 migration 계획
 4. fixture 갱신
 5. contract validation 갱신
+
+## 8. 신규 자동 자체 실행 상태 · D-085
+
+기존 schema의 Candidate metadata에 선택 객체 `selfHosting`을 추가한다. 기존 Candidate/Entry 상태 enum과 필드 형식은 유지한다. 신규 수집만 `required=true,state=queued`로 시작하고 analyzing Candidate/draft Entry로 저장한다. 객체의 내부 상태는 queued/leased/ready/published/retryable/blocked이며 버전·lease·검증 증거를 D1 계약대로 결합한다. 공개 객체에 lease나 비밀 값은 포함하지 않는다.
+
+원본 코드 확보·격리 원본 비교·배포 확인 후에만 새 Entry를 공개한다. 기존 공개 102개는 원래 공개 시각·원본 링크를 유지하면서 검증된 자체 실행으로 교체한다. 공개 `preview.kind=internal` 선택은 배포 버전과 D1 state/version 일치가 필수다. 세부 필드와 운영 절차는 [D1_SCHEMA.md](D1_SCHEMA.md), [AUTOMATIC_SELF_HOSTING.md](AUTOMATIC_SELF_HOSTING.md)를 따른다.

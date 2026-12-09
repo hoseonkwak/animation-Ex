@@ -424,6 +424,6 @@ npx playwright install chromium
 
 ### 수집한 예제의 자체 실행 자동 공개
 
-신규 CodePen은 수집 즉시 공개하지 않고 코드 확보·PC/모바일 반복 비교·배포 검증을 마친 뒤 공개합니다. GitHub Actions `Automatic self-hosted conversion`과 `Publish self-hosted examples`가 연결되며, 관리자 **자체 실행 자동 변환**에서 대기·보류 사유·공개 상태를 확인할 수 있습니다. 접근 제한이나 미지원 의존성은 보류로 남깁니다. 기존 공개 예제는 검증된 버전으로 교체할 때까지 유지합니다.
+신규 CodePen은 수집 즉시 공개하지 않고 코드 확보·PC/모바일 반복 비교·배포 검증을 마친 뒤 공개합니다. GitHub Actions `Automatic self-hosted conversion`과 CI 내부 `publish-self-hosted` 작업이 연결되며, 별도 `Publish self-hosted examples`는 복구용으로 사용합니다. 관리자 **자체 실행 자동 변환**에서 대기·보류 사유·공개 상태를 확인할 수 있습니다. 접근 제한이나 미지원 의존성은 보류로 남깁니다. 기존 공개 예제는 검증된 버전으로 교체할 때까지 유지합니다.
 
 운영 명령, 상태 계약과 실패 복구는 [자동 자체 실행 공개](docs/AUTOMATIC_SELF_HOSTING.md)를 참고하세요.
