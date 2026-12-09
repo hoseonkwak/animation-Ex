@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">html,body{margin:0;min-height:100vh;font:16px Arial,sans-serif}*{box-sizing:border-box}</style><base href="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/"><!-- Source and license: /runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>29/52 - Circular Slider</title>
+
+    <link rel="canonical" href="https://codepen.io/nevernotsean/pen/ENQgoW">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+  
+
+  
+
+  
+<style>
+body {
+  /*font-family: serif !important;*/
+  background: #222;
+  color: #eee;
+  overflow: hidden;
+}
+
+a {
+  color: #fff;
+}
+
+a:hover {
+  color: gray;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.site {
+  /*padding: 70px;*/
+}
+
+.header {
+  position: fixed;
+  width: 100%;
+  left: 0;
+  padding: 0 50px;
+  z-index: 9;
+}
+
+.header {
+  top: 0;
+  padding-top: 50px;
+  pointer-events: none;
+}
+
+.header:after {
+  content: " ";
+  width: 100%;
+  height: 100px;
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  /* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#333333+0,000000+100&1+0,0+50 */
+  /* FF3.6-15 */
+  /* Chrome10-25,Safari5.1-6 */
+  background: linear-gradient(to bottom, #222222 0%, rgba(34, 34, 34, 0) 100%);
+  /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr="#222222", endColorstr="#222222",GradientType=0 );
+  /* IE6-9 */
+}
+
+.header > * {
+  position: relative;
+  z-index: 10;
+  pointer-events: all;
+}
+
+hr.small {
+  width: 50px;
+}
+
+.details {
+  position: fixed;
+  width: 500px;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.details .title {
+  margin-bottom: 0;
+}
+.details .button {
+  background: transparent;
+  border: 1px solid white;
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 1rem;
+  z-index: 9999;
+}
+.details .button:hover {
+  background: #fff;
+  color: #222;
+}
+
+.svg-mask {
+  position: absolute;
+}
+
+.featured-slider {
+  position: relative;
+  margin: 0;
+  height: 0;
+  width: 0;
+  top: 0;
+  left: 50%;
+  transform: scale(0.75) translateY(-100px);
+}
+.featured-slider li {
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  list-style: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 0.5s ease;
+  opacity: 0.25;
+}
+.featured-slider li.active {
+  opacity: 1;
+}
+.featured-slider li:nth-child(1) {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.featured-slider li:nth-child(2) {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.featured-slider li:nth-child(3) {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+.featured-slider li:nth-child(4) {
+  transform: translate(-50%, -50%) rotate(270deg);
+}
+.featured-slider li .image {
+  width: 1200px;
+  height: auto;
+  transform: translate(1px, 728px);
+}
+.featured-slider li .image img {
+  clip-path: url(#quarterMask);
+}
+
+nav {
+  position: absolute;
+  bottom: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  width: 100%;
+}
+nav .prev,
+nav .next {
+  background-color: black;
+  padding: 0.25rem 0.5rem;
+  color: white;
+}
+nav .prev {
+  float: left;
+}
+nav .next {
+  float: right;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">.content{position:absolute;inset:0;width:100vw;height:100vh;overflow:clip}.svg-mask{width:0;height:0;overflow:hidden}.featured-slider{top:150px;padding:0;transform:scale(var(--wheel-scale)) translateY(-100px)}.featured-slider li .image img{display:block;width:1200px;height:900px;object-fit:cover}.motion-wheel-title{z-index:120;position:fixed;left:12px;right:12px;top:30px;margin:0;text-align:center;font:24px/1.4 Arial,sans-serif}nav{text-align:center;bottom:10%;}nav a{display:inline-flex;align-items:center;justify-content:center;min-width:75px;min-height:44px;margin:0 10px;cursor:pointer}nav a:focus-visible{outline:3px solid white}.details .button{display:inline-block;padding:10px;color:#fff;cursor:default}.motion-example-note{position:fixed;bottom:8px;left:8px;right:8px;text-align:center;font:11px/1.5 Arial,sans-serif;z-index:1000;pointer-events:none}</style></head>
+
+<body translate="no"><h1 class="motion-wheel-title"></h1><p class="motion-example-note">재구성 · 사진을 잡아 원형으로 돌리거나 이전·다음을 눌러보세요. 새 풍경 샘플이며 프로젝트 링크는 제공하지 않습니다.</p>
+  <svg class="svg-mask" width="1200px" height="600px" viewBox="0 0 1200 600">
+ <defs>
+  <clipPath id="quarterMask">
+    <path d="M299.001,26.649L0,325.65c330.267,330.268,865.736,330.268,1196.004,0L897.003,26.649
+	C731.868,191.784,464.136,191.784,299.001,26.649z"></path>
+  </clipPath>
+ </defs>
+</svg>
+<div class="header"></div>
+<div class="content">
+  <ul class="featured-slider" id="wheel">
+    <li class="active">
+      <div class="image">
+          <div class="details">
+    <h1 class="title">Lorem Ipsum</h1>
+    <hr class="small">
+    <h6 class="roles">Videography / Editing</h6>
+    <a href="#" class="button">View Project</a>
+  </div>
+        <img src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__sample_visual_images__/60c7e8e3d548f1bd01cd.svg" alt="">
+      </div>
+    </li>
+    <li>
+      <div class="image">
+          <div class="details">
+    <h1 class="title">Lorem Ipsum</h1>
+    <hr class="small">
+    <h6 class="roles">Videography / Editing</h6>
+    <a href="#" class="button">View Project</a>
+  </div>
+        <img src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__sample_visual_images__/2ecc17b22a1ebdbd0011.svg" alt="">
+      </div>
+    </li>
+    <li>
+      <div class="image">
+          <div class="details">
+    <h1 class="title">Lorem Ipsum</h1>
+    <hr class="small">
+    <h6 class="roles">Videography / Editing</h6>
+    <a href="#" class="button">View Project</a>
+  </div>
+        <img src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__sample_visual_images__/d9d1be60a4e0963e7505.svg" alt="">
+      </div>
+    </li>
+    <li>
+      <div class="image">
+          <div class="details">
+            <h1 class="title">Lorem Ipsum</h1>
+            <hr class="small">
+            <h6 class="roles">Videography / Editing</h6>
+            <a href="#" class="button">View Project</a>
+          </div>
+        <img src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__sample_visual_images__/e0c44da1f77653038a79.svg" alt="">
+      </div>
+    </li>
+  </ul>
+</div>
+
+<nav>
+  <a class="prev">Prev</a>
+  <a class="next">Next</a>
+</nav>
+<div id="pentitle" style="display: none;" data-title="29/52 - Circular Slider"></div>
+  <script src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__local_visual_dependencies__/jquery-2.2.4-0f457a8179.js"></script>
+<script src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__gsap_vendor__/Draggable.min.js"></script><script src="/runtime/bulk-01m36encyj0eh95e9f5ns0f43c/f90aa84f5be88d8a102f/__gsap_vendor__/InertiaPlugin.min.js"></script>
+
+
+
+
+    <script id="rendered-js">
+gsap.registerPlugin(Draggable,InertiaPlugin);
+var wheel = Draggable.create("#wheel", {
+  type: "rotation",
+  inertia: true,
+  snap: function (endValue) {
+    return Math.round(endValue / 90) * 90;
+  },
+  onDrag: function () {},
+  onThrowComplete: function () {
+    dragActive();
+  } });
+
+
+TweenMax.set('#wheel li:not(.active) .details > *', {
+  opacity: 0,
+  y: -10 });
+
+
+// Calculate which product is active
+function dragActive() {
+  var rot = wheel[0].rotation / 360;
+  var decimal = rot % 1;
+  var sliderLength = $('#wheel li').length;
+  var tempIndex = Math.round(sliderLength * decimal);
+  var index;
+
+  if (rot < 0) {
+    index = Math.abs(tempIndex);
+  } else {
+    index = sliderLength - tempIndex;
+  }
+
+  if (decimal === 0) {
+    index = 0;
+  }
+
+  TweenMax.staggerTo('#wheel li.active .details > *', 0.6, {
+    opacity: 0,
+    y: -10 },
+  0.1);
+
+  $('#wheel li.active').removeClass('active');
+  $($('#wheel li')[index]).addClass('active');
+
+  TweenMax.staggerTo('#wheel li.active .details > *', 0.6, {
+    opacity: 1,
+    y: 0 },
+  0.1);
+
+}
+
+// Tween rotation
+function rotateDraggable(deg, callback) {
+  var rot = wheel[0].rotation;
+  var tl = new TimelineMax();
+
+  tl.
+  to('#wheel', .5, {
+    rotation: rot + deg,
+    onComplete: function () {
+      callback();
+    } });
+
+
+  wheel[0].rotation = rot + deg;
+}
+
+// Handlers
+function nextHandler() {
+  var current = $('#wheel li.active');
+  var item = current + 1;
+  if (item > $('#wheel li').length) {
+    item = 1;
+  }
+  rotateDraggable(360 / $('#wheel li').length, dragActive);
+}
+
+function prevHandler() {
+  var current = $('#wheel li.active');
+  var item = current - 1;
+  if (item > 1) {
+    item = $('#wheel li').length;
+  }
+  rotateDraggable(-360 / $('#wheel li').length, dragActive);
+}
+
+$('.next').on('click', nextHandler);
+$('.prev').on('click', prevHandler);document.querySelectorAll('nav a').forEach(a=>{a.tabIndex=0;a.setAttribute('role','button');a.setAttribute('aria-label',a.classList.contains('next')?'다음 풍경':'이전 풍경');a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.click();}});});document.querySelectorAll('.details .button').forEach(a=>{a.textContent='학습용 샘플';a.setAttribute('aria-disabled','true');a.removeAttribute('href');});function fitWheel(){const s=Math.min(.75,(innerWidth-24)/1200,(innerHeight-170)/900);document.documentElement.style.setProperty('--wheel-scale',String(s));gsap.set('#wheel',{scale:s,y:-100*s});wheel[0].update();}window.addEventListener('resize',fitWheel);fitWheel();const updateCaption=()=>{const active=[...document.querySelectorAll('#wheel li')].findIndex(el=>el.classList.contains('active'));document.querySelector('.motion-wheel-title').textContent='샘플 풍경 '+(active+1)+' / 4';};new MutationObserver(updateCaption).observe(document.querySelector('#wheel'),{subtree:true,attributes:true,attributeFilter:['class']});updateCaption();
+
+var square = '<svg x="0px" y="0px" width="1200px" height="600px" viewBox="0 0 1200 600"><rect x="0.002" y="0.499" width="1200" height="600"/></svg>';
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

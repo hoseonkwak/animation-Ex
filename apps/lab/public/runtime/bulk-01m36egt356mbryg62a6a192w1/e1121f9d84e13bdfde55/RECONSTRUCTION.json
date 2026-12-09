@@ -1,0 +1,375 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/jh3y/pen/zaNvxr",
+  "sourceSignature": "c94d1fc76bf5e287185f9bf722e5c5c53b6825c934e47e4449161df77200e23a",
+  "baseVersion": "0a04a8e007e3c4c3fb68",
+  "baseArtifactSha256": "175d82be818459a6708086aeacb0bb9671fc55d95f632a68c411bf11ef4cdb30",
+  "existingVisualRepair": {
+    "method": "sample-dead-images-v1",
+    "removeScriptUrls": [
+      "https://unpkg.com/react@16.4.0/umd/react.development.js",
+      "https://unpkg.com/react-dom@16.4.0/umd/react-dom.development.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.6.1/prop-types.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/Faker/3.1.0/faker.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/styled-components/5.3.10/styled-components.min.js"
+    ],
+    "removeAssetPaths": [],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "<link rel=\"stylesheet\" href=\"https://public.codepenassets.com/css/normalize-5.0.0.min.css\">",
+        "after": "",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "\nfunction _extends() {_extends = Object.assign || function (target) {for (var i = 1; i < arguments.length; i++) {if (window.CP.shouldStopExecution(2)) break;var source = arguments[i];for (var key in source) {if (Object.prototype.hasOwnProperty.call(source, key)) {target[key] = source[key];}}}window.CP.exitedLoop(2);return target;};return _extends.apply(this, arguments);}function _defineProperty(obj, key, value) {if (key in obj) {Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true });} else {obj[key] = value;}return obj;}const { Component, Fragment } = React;\nconst { render } = ReactDOM;\nconst root = document.querySelector('#app');\nconst MAGIC_NUMBER = 3;\nconst CardTrack = styled.div`\n  height: 300px;\n  position: relative;\n  transform-style: preserve-3d;\n  width: 200px;\n`;\nconst getPosRules = () => {\n\n  let result = '';\n  for (let i = 0; i < MAGIC_NUMBER + 1; i++) {if (window.CP.shouldStopExecution(0)) break;\n    if (i === 0) {\n      result += `\n        &[data-pos=\"0\"] {\n          filter: grayscale(0) drop-shadow(10px 10px 10px black);\n          transform: scale(1) translate(0, 0); z-index:${MAGIC_NUMBER + 1};\n        }`;\n    } else if (i === 1) {\n      result += `\n        &[data-pos=\"1\"],\n        &[data-pos=\"-1\"] {\n          z-index: 3;\n        }\n        &[data-pos=\"1\"] {\n          transform: scale(0.8) translate(75%, 0);\n        }\n        &[data-pos=\"-1\"] {\n          transform: scale(0.8) translate(-75%, 0);\n        }\n      `;\n    } else if (i === 2) {\n      result += `\n        &[data-pos=\"2\"],\n        &[data-pos=\"-2\"] {\n          z-index: 2;\n        }\n        &[data-pos=\"2\"] {\n          transform: scale(0.6) translate(175%, 0);\n        }\n        &[data-pos=\"-2\"] {\n          transform: scale(0.6) translate(-175%, 0);\n        }\n      `;\n    } else if (i === 3) {\n      result += `\n        &[data-pos=\"3\"],\n        &[data-pos=\"-3\"] {\n          z-index: 1;\n        }\n        &[data-pos=\"3\"] {\n          transform: scale(0.5) translate(275%, 0);\n        }\n        &[data-pos=\"-3\"] {\n          transform: scale(0.5) translate(-275%, 0);\n        }\n      `;\n    }\n  }window.CP.exitedLoop(0);\n  return result;\n};\nconst Container = styled.div`\n  border-radius: 6px;\n  height: 100%;\n  left: 0;\n  overflow: hidden;\n  position: absolute;\n  top: 0;\n  filter: grayscale(1) drop-shadow(0px 5px 10px rgba(0, 0, 0, 0.15));\n  transform: scale(0) translate(0, 0);\n  transition: transform 0.5s, filter 0.5s, z-index 0.5s;\n  width: 100%;\n  ${getPosRules()}\n  z-index: -1;\n\n  &[data-gone=\"true\"] .content-mark {\n    clip-path: polygon(100% 70%, 0% 30%, 0% 100%, 100% 100%);\n  }\n  &[data-coming=\"true\"] .content-mark {\n    clip-path: polygon(100% 30%, 0% 70%, 0% 100%, 100% 100%);\n  }\n`;\nconst AuthorAvatar = styled.img`\n  background: #87d37c;\n  border-radius: 100%;\n  height: 60px;\n  left: 50%;\n  position: absolute;\n  top: 50%;\n  transform: translate(-50%, -50%);\n  width: 60px;\n`;\nconst Hero = styled.img`\n  background: #db0a5b;\n  height: 70%;\n  object-fit: cover;\n  width: 100%;\n`;\nconst ContentMark = styled.div`\n  background-color: ${p => p.pos === 0 ? '#fafafa' : '#999'};\n  bottom: 0;\n  clip-path: polygon(100% 50%, 0% 50%, 0% 100%, 100% 100%);\n  height: 100%;\n  left: -1px;\n  position: absolute;\n  right: -1px;\n  transition: clip-path 0.5s, background 0.5s;\n`;\nconst Content = styled.div`\n  bottom: 0;\n  height: 50%;\n  left: 0;\n  padding: 30px 10px 10px 10px;\n  position: absolute;\n  right: 0;\n`;\nconst Title = styled.h1`\n  align-items: center;\n  color: #111;\n  display: flex;\n  font-family: 'HelveticaNeue-Light', 'Helvetica Neue Light', 'Helvetica Neue',\n    Helvetica, Arial, 'Lucida Grande', sans-serif;\n  font-size: 1.25rem;\n  height: 5rem;\n  justify-content: center;\n  margin: 10px 0 0 0;\n  padding: 0;\n  text-align: center;\n`;\nconst AuthorName = styled.h2`\n  bottom: 10px;\n  color: ${(p) =>\np.pos === 0 ?\n['#f89406', '#22a7f0', '#db0a5b', '#2eec71'][\nMath.floor(Math.random() * 4)] :\n\n'#777'};\n  font-family: 'HelveticaNeue-Light', 'Helvetica Neue Light', 'Helvetica Neue',\n    Helvetica, Arial, 'Lucida Grande', sans-serif;\n  font-size: 0.75rem;\n  font-weight: 300;\n  left: 0;\n  margin: 0;\n  padding: 0;\n  position: absolute;\n  text-align: center;\n  text-transform: uppercase;\n  transition: color 0.5s;\n  width: 100%;\n`;\nconst SVG = styled.svg`\n  height: 30px;\n  width: 30px;\n`;\nconst Button = styled.button`\n  align-items: center;\n  background: 0;\n  border: 4px solid #fff;\n  border-radius: 100%;\n  cursor: pointer;\n  display: inline-flex;\n  justify-content: center;\n  height: 44px;\n  left: 50%\n  margin: 30px 20px 0 20px;\n  top: 50%;\n  transition: background 0.5s;\n  width: 44px;\n\n  &:hover {\n    background: rgba(255, 255, 255, 0.25);\n  }\n`;\n\nconst Actions = styled.div`\n  display: flex;\n  justify-content: center;\n`;\nclass Card extends Component {constructor(...args) {super(...args);_defineProperty(this, \"render\",\n\n\n\n    () => {\n      const { hero, title, author } = this.props.data;\n      return /*#__PURE__*/(\n        React.createElement(Container, _extends({}, this.props, { \"data-pos\": this.props.pos, \"data-gone\": this.props.pos < 0, \"data-coming\": this.props.pos > 0 }), /*#__PURE__*/\n        React.createElement(Hero, { src: hero }), /*#__PURE__*/\n        React.createElement(ContentMark, _extends({ className: \"content-mark\" }, this.props), /*#__PURE__*/\n        React.createElement(Content, null, /*#__PURE__*/\n        React.createElement(Title, null, title.charAt(0).toUpperCase() + title.slice(1)), /*#__PURE__*/\n        React.createElement(AuthorName, this.props, `${author.firstName} ${\n        author.lastName\n        }`))), /*#__PURE__*/\n\n\n        React.createElement(AuthorAvatar, { src: author.avatar })));\n\n\n    });}}\n\n/**\n * Main app entry point\n */_defineProperty(Card, \"propTypes\", { pos: PropTypes.number });\nclass App extends Component {constructor(...args) {super(...args);_defineProperty(this, \"state\",\n    {\n      active: 0,\n      cards: [] });_defineProperty(this, \"generateCards\",\n\n\n\n\n\n\n\n    () => {\n      const cards = [];\n      for (let i = 0; i < this.props.amount; i++) {if (window.CP.shouldStopExecution(4)) break;if (window.CP.shouldStopExecution(3)) break;if (window.CP.shouldStopExecution(1)) break;\n        cards.push({\n          hero: `https://picsum.photos/420/320?image=${i}`,\n          author: {\n            avatar: faker.internet.avatar(),\n            firstName: faker.name.firstName(),\n            lastName: faker.name.lastName() },\n\n          title: faker.company.bs() });\n\n      }window.CP.exitedLoop(4);window.CP.exitedLoop(3);window.CP.exitedLoop(1);\n      this.setState({ cards });\n    });_defineProperty(this, \"componentDidMount\",\n    () => {\n      this.generateCards();\n    });_defineProperty(this, \"render\",\n    () => {\n      const { onNext, onPrev, props, state } = this;\n      const { amount } = props;\n      const { active, cards, next, prev } = state;\n      return /*#__PURE__*/(\n        React.createElement(Fragment, null,\n        cards.length === 0 && /*#__PURE__*/React.createElement(\"h1\", null, \"Grabbing cards...\"),\n        cards.length > 0 && /*#__PURE__*/\n        React.createElement(CardTrack, null,\n        cards.map((data, idx) => {\n          let pos = idx - active;\n          // Prep for continuous rolling\n          if (active >= amount - MAGIC_NUMBER && idx <= MAGIC_NUMBER) {\n            pos = idx + (amount - active);\n          } else if (active <= MAGIC_NUMBER && idx >= amount - MAGIC_NUMBER) {\n            pos = 0 - (amount - idx + active);\n          }\n          return /*#__PURE__*/React.createElement(Card, _extends({ pos }, { data: data, key: `card--${idx}` }));\n        })), /*#__PURE__*/\n\n\n        React.createElement(Actions, null, /*#__PURE__*/\n        React.createElement(Button, { onClick: () => this.setState({ active: active - 1 >= 0 ? active - 1 : amount - 1 }) }, /*#__PURE__*/\n        React.createElement(SVG, { viewBox: \"0 0 24 24\" }, /*#__PURE__*/\n        React.createElement(\"path\", { fill: \"#fff\", d: \"M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z\" }))), /*#__PURE__*/\n\n\n        React.createElement(Button, { onClick: () => this.setState({ active: active + 1 > amount - 1 ? 0 : active + 1 }) }, /*#__PURE__*/\n        React.createElement(SVG, { viewBox: \"0 0 24 24\" }, /*#__PURE__*/\n        React.createElement(\"path\", { fill: \"#fff\", d: \"M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z\" }))))));\n\n\n\n\n\n    });}}_defineProperty(App, \"propTypes\", { amount: PropTypes.number });_defineProperty(App, \"defaultProps\", { amount: 20 });\n\n\nReactDOM.render( /*#__PURE__*/React.createElement(App, null), root);\n//# sourceURL=pen.js\n  ",
+        "after": "const heroes=[\"urn:motion-lab:deck-landscape:0\",\"urn:motion-lab:deck-landscape:1\",\"urn:motion-lab:deck-landscape:2\",\"urn:motion-lab:deck-landscape:3\",\"urn:motion-lab:deck-landscape:4\",\"urn:motion-lab:deck-landscape:5\",\"urn:motion-lab:deck-landscape:6\",\"urn:motion-lab:deck-landscape:7\",\"urn:motion-lab:deck-landscape:8\",\"urn:motion-lab:deck-landscape:9\",\"urn:motion-lab:deck-landscape:10\",\"urn:motion-lab:deck-landscape:11\",\"urn:motion-lab:deck-landscape:12\",\"urn:motion-lab:deck-landscape:13\",\"urn:motion-lab:deck-landscape:14\",\"urn:motion-lab:deck-landscape:15\",\"urn:motion-lab:deck-landscape:16\",\"urn:motion-lab:deck-landscape:17\",\"urn:motion-lab:deck-landscape:18\",\"urn:motion-lab:deck-landscape:19\"],avatars=[\"urn:motion-lab:deck-portrait:0\",\"urn:motion-lab:deck-portrait:1\",\"urn:motion-lab:deck-portrait:2\",\"urn:motion-lab:deck-portrait:3\",\"urn:motion-lab:deck-portrait:4\",\"urn:motion-lab:deck-portrait:5\",\"urn:motion-lab:deck-portrait:6\",\"urn:motion-lab:deck-portrait:7\",\"urn:motion-lab:deck-portrait:8\",\"urn:motion-lab:deck-portrait:9\",\"urn:motion-lab:deck-portrait:10\",\"urn:motion-lab:deck-portrait:11\",\"urn:motion-lab:deck-portrait:12\",\"urn:motion-lab:deck-portrait:13\",\"urn:motion-lab:deck-portrait:14\",\"urn:motion-lab:deck-portrait:15\",\"urn:motion-lab:deck-portrait:16\",\"urn:motion-lab:deck-portrait:17\",\"urn:motion-lab:deck-portrait:18\",\"urn:motion-lab:deck-portrait:19\"],root=document.querySelector('#app');root.innerHTML='<div class=\"motion-deck\"><div class=\"card-track\"></div><div class=\"deck-actions\"><button type=\"button\" aria-label=\"이전 카드\">←</button><button type=\"button\" aria-label=\"다음 카드\">→</button></div><p class=\"deck-count\" aria-live=\"polite\"></p></div>';const track=root.querySelector('.card-track');for(let i=0;i<20;i++){const card=document.createElement('article');card.className='deck-card';card.dataset.index=i;card.innerHTML='<img class=\"deck-hero\" alt=\"직접 제작한 풍경 '+(i+1)+'\"><div class=\"content-mark\"><div class=\"deck-content\"><h1>Motion card '+(i+1)+'</h1><h2>Studio '+String(i+1).padStart(2,'0')+'</h2></div></div><img class=\"deck-avatar\" alt=\"직접 제작한 프로필\">';card.querySelector('.deck-hero').src=heroes[i];card.querySelector('.deck-avatar').src=avatars[i];track.append(card);}let active=0;function render(){[...track.children].forEach((card,idx)=>{let pos=idx-active;if(active>=20-3&&idx<=3)pos=idx+(20-active);else if(active<=3&&idx>=20-3)pos=0-(20-idx+active);card.dataset.pos=pos;card.dataset.gone=pos<0;card.dataset.coming=pos>0;card.querySelector('h2').style.color=pos===0?['#f89406','#22a7f0','#db0a5b','#2eec71'][active%4]:'#777';});root.querySelector('.deck-count').textContent=(active+1)+' / 20';}root.querySelectorAll('button')[0].addEventListener('click',()=>{active=active-1>=0?active-1:19;render();});root.querySelectorAll('button')[1].addEventListener('click',()=>{active=active+1>19?0:active+1;render();});render();",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "<body translate=\"no\">",
+        "after": "<body translate=\"no\"><p class=\"motion-example-note\">재구성 · 20개 카드를 앞뒤로 넘겨보세요. 새 풍경·프로필·샘플 문구입니다.</p>",
+        "expectedCount": 1
+      }
+    ],
+    "sampleImageGenerator": "semantic-role-svg-v1",
+    "sampleImageAuthor": "Kwak Motion Lab",
+    "sampleImageLicense": "CC0-1.0",
+    "sampleImages": [
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:0",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:0"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:1",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:1"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:2",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:2"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:3",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:3"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:4",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:4"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:5",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:5"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:6",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:6"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:7",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:7"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:8",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:8"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:9",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:9"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:10",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:10"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:11",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:11"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:12",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:12"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:13",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:13"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:14",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:14"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:15",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:15"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:16",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:16"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:17",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:17"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:18",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:18"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-landscape:19",
+        "aliases": [
+          "urn:motion-lab:deck-landscape:19"
+        ],
+        "role": "landscape",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:0",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:0"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:1",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:1"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:2",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:2"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:3",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:3"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:4",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:4"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:5",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:5"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:6",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:6"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:7",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:7"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:8",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:8"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:9",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:9"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:10",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:10"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:11",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:11"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:12",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:12"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:13",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:13"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:14",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:14"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:15",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:15"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:16",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:16"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:17",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:17"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:18",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:18"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      },
+      {
+        "sourceUrl": "urn:motion-lab:deck-portrait:19",
+        "aliases": [
+          "urn:motion-lab:deck-portrait:19"
+        ],
+        "role": "avatar",
+        "assetPaths": []
+      }
+    ],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [],
+      "noiseImages": [],
+      "sampleAssetOverrides": [],
+      "prependCss": "html,body{margin:0;font-family:Arial,sans-serif}*{box-sizing:border-box}",
+      "baselineCss": "#app{width:100%}.motion-deck{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:35px 0 70px;background:#34495e;overflow-x:clip}.card-track{height:300px;width:200px;position:relative;transform-style:preserve-3d}.deck-card{position:absolute;inset:0;border-radius:6px;overflow:hidden;filter:grayscale(1) drop-shadow(0 5px 10px #0003);transform:scale(0) translate(0,0);transition:transform .5s,filter .5s,z-index .5s;z-index:-1}.deck-card[data-pos=\"0\"]{filter:grayscale(0) drop-shadow(10px 10px 10px black);transform:scale(1) translate(0,0);z-index:4}.deck-card[data-pos=\"1\"],.deck-card[data-pos=\"-1\"]{z-index:3}.deck-card[data-pos=\"1\"]{transform:scale(.8) translate(75%,0)}.deck-card[data-pos=\"-1\"]{transform:scale(.8) translate(-75%,0)}.deck-card[data-pos=\"2\"],.deck-card[data-pos=\"-2\"]{z-index:2}.deck-card[data-pos=\"2\"]{transform:scale(.6) translate(175%,0)}.deck-card[data-pos=\"-2\"]{transform:scale(.6) translate(-175%,0)}.deck-card[data-pos=\"3\"],.deck-card[data-pos=\"-3\"]{z-index:1}.deck-card[data-pos=\"3\"]{transform:scale(.5) translate(275%,0)}.deck-card[data-pos=\"-3\"]{transform:scale(.5) translate(-275%,0)}.deck-hero{width:100%;height:70%;object-fit:cover;background:#db0a5b}.content-mark{position:absolute;left:-1px;right:-1px;bottom:0;height:100%;background:#999;clip-path:polygon(100% 50%,0 50%,0 100%,100% 100%);transition:clip-path .5s,background .5s}.deck-card[data-pos=\"0\"] .content-mark{background:#fafafa}.deck-card[data-gone=\"true\"] .content-mark{clip-path:polygon(100% 70%,0 30%,0 100%,100% 100%)}.deck-card[data-coming=\"true\"] .content-mark{clip-path:polygon(100% 30%,0 70%,0 100%,100% 100%)}.deck-content{position:absolute;bottom:0;left:0;right:0;height:50%;padding:30px 10px 10px}.deck-content h1{color:#111;font:20px/1.3 Arial,sans-serif;height:80px;display:flex;align-items:center;justify-content:center;margin:10px 0 0;text-align:center}.deck-content h2{position:absolute;bottom:10px;left:0;width:100%;font:12px/1.3 Arial,sans-serif;text-align:center;text-transform:uppercase;margin:0;transition:color .5s}.deck-avatar{position:absolute;left:50%;top:50%;width:60px;height:60px;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#87d37c}.deck-actions{display:flex;justify-content:center;margin-top:30px;gap:40px}.deck-actions button{border:4px solid white;border-radius:50%;background:transparent;color:white;width:44px;height:44px;font:24px Arial;cursor:pointer}.deck-actions button:hover,.deck-actions button:focus-visible{background:#ffffff40}.deck-count{font:14px Arial;color:white}.motion-example-note{position:fixed;left:6px;right:6px;bottom:6px;z-index:1000;text-align:center;font:11px/1.5 Arial,sans-serif;color:#fff;text-shadow:0 1px 3px black;pointer-events:none}"
+    }
+  }
+}
