@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m36dntfgeg34488k16m4s5dd/5f9611de96f6bf252e2f/"><!-- Source and license: /runtime/bulk-01m36dntfgeg34488k16m4s5dd/5f9611de96f6bf252e2f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Canvallax Demo: Parallax Sky Background</title>
+
+    <link rel="canonical" href="https://codepen.io/shshaw/pen/ZbExyV">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+canvas {
+  display: block;
+  margin: 2em;
+}
+.bg-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+body {
+  background-image: linear-gradient(to top, #d7dde6 40%, #97a8c0 80%);
+  background-size: cover;
+  width: 400vw;
+  height: 400vh;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-motion-repair="all-width-horizontal-pan-v1">html{overflow-x:auto;min-width:0;max-width:100%}body{overflow-x:auto;width:auto!important;min-width:0!important;max-width:100%;box-sizing:border-box;scrollbar-width:thin}</style><style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html{background:#d7e9ef;overflow-x:hidden}body{margin:0;width:100%!important;max-width:100%;height:400vh;overflow-x:hidden;background:none}.bg-canvas{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%;margin:0}.cloud-instruction{position:fixed;left:16px;right:16px;bottom:18px;margin:0;text-align:center;color:#23465c;text-shadow:0 1px #fff;font:14px/1.5 system-ui,sans-serif;z-index:1;pointer-events:none}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <script>console.clear();</script>
+<script>/*! Canvallax, v1.2.1 (built 2015-11-13) https://github.com/shshaw/Canvallax.js @preserve */
+!function(){function a(a,b){return a.zIndex===b.zIndex?0:a.zIndex<b.zIndex?-1:1}function b(){this.width=this.width?this.width:this.image.width,this.height=this.height?this.height:this.image.height}var c=window,d=document,e=d.documentElement,f=d.body,g=c.requestAnimationFrame||c.mozRequestAnimationFrame||c.webkitRequestAnimationFrame||c.msRequestAnimationFrame||c.oRequestAnimationFrame||function(a){c.setTimeout(a,20)},h=function(){},i={tracking:"scroll",trackingInvert:!1,x:0,y:0,damping:1,canvas:void 0,className:"",parent:document.body,elements:void 0,animating:!0,fullscreen:!0,preRender:h,postRender:h},j=!1,k=0,l=0,m=function(){k=e.scrollLeft||f.scrollLeft,l=e.scrollTop||f.scrollTop},n=!1,o=0,p=0,q=function(a){o=a.touches?a.touches[0].clientX:a.clientX,p=a.touches?a.touches[0].clientY:a.clientY};if(!c.CanvasRenderingContext2D)return c.Canvallax=function(){return!1};c.Canvallax=function s(a){if(!(this instanceof s))return new s(a);var b=this;return s.extend(this,i,a),b.canvas=b.canvas||d.createElement("canvas"),b.canvas.className+=" canvallax "+b.className,b.parent.insertBefore(b.canvas,b.parent.firstChild),b.fullscreen?(b.resizeFullscreen(),c.addEventListener("resize",b.resizeFullscreen.bind(b))):b.resize(b.width,b.height),b.ctx=b.canvas.getContext("2d"),b.elements=[],a&&a.elements&&b.addElements(a.elements),b.damping=!b.damping||b.damping<1?1:b.damping,b.render(),b},Canvallax.prototype={_x:0,_y:0,add:function(b){for(var c=b.length?b:arguments,d=c.length,e=0;d>e;e++)this.elements.push(c[e]);return this.elements.sort(a),this},remove:function(a){var b=this.elements.indexOf(a);return b>-1&&this.elements.splice(b,1),this},render:function(){var a=this,b=0,d=a.elements.length,e=0,f=0,h=a.fullscreen||"pointer"!==a.tracking;for(a.animating&&(a.animating=g(a.render.bind(a))),a.tracking&&("scroll"===a.tracking?(j||(j=!0,m(),c.addEventListener("scroll",m),c.addEventListener("touchmove",m)),a.x=k,a.y=l):"pointer"===a.tracking&&(n||(n=!0,c.addEventListener("mousemove",q),c.addEventListener("touchmove",q)),h||(e=a.canvas.offsetLeft,f=a.canvas.offsetTop,h=o>=e&&o<=e+a.width&&p>=f&&p<=f+a.height),h&&(a.x=-o+e,a.y=-p+f)),a.x=!h||a.trackingInvert!==!0&&"invertx"!==a.trackingInvert?a.x:-a.x,a.y=!h||a.trackingInvert!==!0&&"inverty"!==a.trackingInvert?a.y:-a.y),a._x+=(-a.x-a._x)/a.damping,a._y+=(-a.y-a._y)/a.damping,a.ctx.clearRect(0,0,a.width,a.height),a.preRender(a.ctx,a);d>b;b++)a.ctx.save(),a.elements[b]._render(a.ctx,a),a.ctx.restore();return a.postRender(a.ctx,a),this},resize:function(a,b){return this.width=this.canvas.width=a,this.height=this.canvas.height=b,this},resizeFullscreen:function(){return this.resize(c.innerWidth,c.innerHeight)},play:function(){return this.animating=!0,this.render()},pause:function(){return this.animating=!1,this}},Canvallax.createElement=function(){function a(a){var c=b(a);return a._pointCache&&a._pointChecksum===c||(a._pointCache=a.getTransformPoint(),a._pointChecksum=c),a._pointCache}function b(a){return[a.transformOrigin,a.x,a.y,a.width,a.height,a.size].join(" ")}var c=Math.PI/180,d={x:0,y:0,distance:1,fixed:!1,opacity:1,fill:!1,stroke:!1,lineWidth:!1,transformOrigin:"center center",scale:1,rotation:0,preRender:h,render:h,postRender:h,init:h,crop:!1,getTransformPoint:function(){var a=this,b=a.transformOrigin.split(" "),c={x:a.x,y:a.y};return"center"===b[0]?c.x+=a.width?a.width/2:a.size:"right"===b[0]&&(c.x+=a.width?a.width:2*a.size),"center"===b[1]?c.y+=a.height?a.height/2:a.size:"bottom"===b[1]&&(c.y+=a.height?a.height:2*a.size),c},_render:function(b,d){var e=this,f=e.distance||1,g=d._x,h=d._y,i=a(e);return e.preRender.call(e,b,d),e.blend&&(d.ctx.globalCompositeOperation=e.blend),d.ctx.globalAlpha=e.opacity,d.ctx.translate(i.x,i.y),e.scale===!1?(g*=f,h*=f):d.ctx.scale(f,f),e.fixed||d.ctx.translate(g,h),e.scale!==!1&&d.ctx.scale(e.scale,e.scale),e.rotation&&d.ctx.rotate(e.rotation*c),d.ctx.translate(-i.x,-i.y),e.crop&&(b.beginPath(),"function"==typeof e.crop?e.crop.call(e,b,d):b.rect(e.crop.x,e.crop.y,e.crop.width,e.crop.height),b.clip(),b.closePath()),e.outline&&(b.beginPath(),b.rect(e.x,e.y,e.width||2*e.size,e.height||2*e.size),b.closePath(),b.strokeStyle=e.outline,b.stroke()),e.render.call(e,b,d),this.fill&&(b.fillStyle=this.fill,b.fill()),this.stroke&&(this.lineWidth&&(b.lineWidth=this.lineWidth),b.strokeStyle=this.stroke,b.stroke()),e.postRender.call(e,b,d),e},clone:function(a){var a=Canvallax.extend({},this,a);return new this.constructor(a)}};return function(a){function b(a){return this instanceof b?(Canvallax.extend(this,a),this.init.apply(this,arguments),this):new b(a)}return b.prototype=Canvallax.extend({},d,a),b.prototype.constructor=b,b.clone=b.prototype.clone,b}}(),Canvallax.extend=function(a){a=a||{};var b=arguments.length,c=1;for(1===arguments.length&&(a=this,c=0);b>c;c++)if(arguments[c])for(var d in arguments[c])arguments[c].hasOwnProperty(d)&&(a[d]=arguments[c][d]);return a};var r=2*Math.PI;Canvallax.Circle=Canvallax.createElement({size:20,render:function(a){a.beginPath(),a.arc(this.x+this.size,this.y+this.size,this.size,0,r),a.closePath()}}),Canvallax.Element=Canvallax.createElement(),Canvallax.Image=Canvallax.createElement({src:null,image:null,width:null,height:null,init:function(a){this.image=this.image&&1===this.image.nodeType?this.image:a&&1===a.nodeType?a:new Image,b.bind(this)(),this.image.onload=b.bind(this),this.image.src=this.image.src||a.src||a},render:function(a){this.image&&a.drawImage(this.image,this.x,this.y,this.width,this.height)}});var r=2*Math.PI;Canvallax.Polygon=Canvallax.createElement({sides:6,size:20,render:function(a){var b=this.sides;for(a.translate(this.x+this.size,this.y+this.size),a.beginPath(),a.moveTo(this.size,0);b--;)a.lineTo(this.size*Math.cos(b*r/this.sides),this.size*Math.sin(b*r/this.sides));a.closePath()}}),Canvallax.Rectangle=Canvallax.createElement({width:100,height:100,render:function(a){a.beginPath(),a.rect(this.x,this.y,this.width,this.height),a.closePath()}})}();</script>
+  
+    <script id="rendered-js">
+var can = Canvallax({
+  className: 'bg-canvas',
+  damping: 40 });
+
+
+// Clouds
+(function () {
+
+  ////////////////////////////////////////
+
+
+  var origWidth = width = document.body.clientWidth,
+  origHeight = height = document.body.clientHeight;
+
+  var gradient = Canvallax.Rectangle({
+    width: width * 1.5,
+    height: height * 1.1,
+    zIndex: 1,
+    fill: function () {
+      var canvas = document.createElement('canvas'),
+      ctx = canvas.getContext('2d'),
+      gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, '#07588A');
+      gradient.addColorStop(1, '#E1F6F4');
+      return gradient;
+    }() });
+
+
+  can.add(gradient);
+
+  function randomRange(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  var stars = [],
+  number = 300,
+  i = 0,
+  distance;
+
+  for (; i < number; i++) {if (window.CP.shouldStopExecution(0)) break;
+    distance = randomRange(0.1, 0.3);
+    stars.push(
+    Canvallax.Circle({
+      x: Math.random() * width,
+      y: Math.random() * height * 0.9,
+      distance: distance,
+      size: 4,
+      fill: '#FFF' }));
+
+
+  }window.CP.exitedLoop(0);
+
+  can.add(stars);
+
+  window.addEventListener('resize', function () {
+
+    height = document.body.clientHeight;
+
+    var i = can.elements.length,
+    max = document.body.clientWidth,
+    heightScale = height / origHeight;
+
+    console.log(height, origHeight, heightScale);
+
+    while (i--) {if (window.CP.shouldStopExecution(1)) break;
+      can.elements[i].maxX = max; //document.body.clientWidth;
+      can.elements[i].origY = can.elements[i].origY || can.elements[i].y;
+      can.elements[i].y = can.elements[i].origY * heightScale;
+    }window.CP.exitedLoop(1);
+  });
+
+  ////////////////////////////////////////
+
+  // Adapted from https://bost.ocks.org/mike/algorithms/
+  function bestCandidateSampler(width, height, numCandidates) {
+
+    var samples = [];
+
+    function findDistance(a, b) {
+      var dx = a[0] - b[0],
+      dy = a[1] - b[1];
+      return dx * dx + dy * dy;
+    }
+
+    function findClosest(c) {
+      var i = samples.length,
+      sample,
+      closest,
+      distance,
+      closestDistance;
+
+      while (i--) {if (window.CP.shouldStopExecution(2)) break;
+        sample = samples[i];
+        distance = findDistance(sample, c);
+
+        if (!closestDistance || distance < closestDistance) {
+          closest = sample;
+          closestDistance = distance;
+        }
+      }window.CP.exitedLoop(2);
+
+      return closest;
+    }
+
+    function getSample() {
+      var bestCandidate,
+      bestDistance = 0,
+      i = 0,
+      c,d;
+
+      c = [Math.random() * width, Math.random() * height];
+
+      if (samples.length < 1) {
+        bestCandidate = c;
+      } else {
+        for (; i < numCandidates; i++) {if (window.CP.shouldStopExecution(3)) break;
+          c = [Math.random() * width, Math.random() * height];
+          d = findDistance(findClosest(c), c);
+
+          if (d > bestDistance) {
+            bestDistance = d;
+            bestCandidate = c;
+          }
+        }window.CP.exitedLoop(3);
+      }
+
+      samples.push(bestCandidate);
+      //console.log('bestCandidate',bestCandidate);
+      return bestCandidate;
+    }
+
+    getSample.all = function () {return samples;};
+    getSample.samples = samples;
+
+    return getSample;
+  }
+
+  var getCandidate = bestCandidateSampler(width, height, 10);
+
+  var CLOUD_COUNT = 40,
+  CLOUD_WIDTH = 510,
+  CLOUD_HEIGHT = 260;
+
+  CLOUD_COUNT = Math.floor(width * height / (CLOUD_WIDTH * CLOUD_HEIGHT));
+
+  function randomRange(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function randomizedCloud(image) {
+
+    var canvas = document.createElement('canvas'),
+    ctx = canvas.getContext('2d'),
+    width = canvas.width = randomRange(400, 700), //CLOUD_WIDTH,
+    height = canvas.height = randomRange(200, 260), //CLOUD_HEIGHT,
+    w = image.width,
+    h = image.height,
+    halfw = w / 2,
+    halfh = h / 2,
+    i = Math.ceil(randomRange(20, 90)), //60
+    flip,
+    randScale,
+    randTex,
+    maxScale = 2.5,
+    fullPi = Math.PI / 2;
+
+    while (i--) {if (window.CP.shouldStopExecution(4)) break;
+      randScale = randomRange(0.4, maxScale);
+      ctx.globalAlpha = Math.random() - 0.2;
+      ctx.translate(randomRange(halfw, width - w * maxScale * 1.3), randomRange(halfh + halfh / 4, height - h * maxScale));
+      ctx.scale(randScale, randomRange(randScale - 0.3, randScale));
+      ctx.translate(halfw, halfh);
+      ctx.rotate(randomRange(0, fullPi));
+      ctx.drawImage(image, -halfw, -halfh); //, w, h, 0, 0, w, h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }window.CP.exitedLoop(4);
+
+    return canvas; //.toDataURL();
+  }
+
+  var cloudImg = new Image();
+
+  cloudImg.addEventListener('load', function () {
+
+    var i = CLOUD_COUNT, //Math.ceil(CLOUD_COUNT * 0.5),
+    el,rand,pos,tex;
+
+    while (i--) {if (window.CP.shouldStopExecution(5)) break;
+      rand = randomRange(0.4, 1.2);
+      pos = getCandidate();
+      tex = randomizedCloud(cloudImg);
+
+      cloud = Canvallax.Image({
+        image: tex,
+        width: tex.width,
+        height: tex.height,
+        //init: function(){},
+
+        zIndex: rand * 13,
+        x: pos[0],
+        y: pos[1],
+        opacity: rand < 0.8 ? 0.8 : rand,
+        distance: rand,
+
+        maxX: width,
+        speed: rand * randomRange(0.2, 0.4),
+        postRender: function () {
+          this.x = this.x * this.distance > -this.width ? this.x - this.speed : this.maxX + this.width * 2;
+        } });
+
+
+      can.add(cloud);
+    }window.CP.exitedLoop(5);
+
+    can.render();
+  });
+
+  cloudImg.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MCIgaGVpZ2h0PSI3MCIgdmlld0JveD0iMCAwIDcwIDcwIj48ZGVmcz48ZmlsdGVyIGlkPSJzb2Z0IiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0Ii8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbGw9IndoaXRlIiBmaWx0ZXI9InVybCgjc29mdCkiPjxlbGxpcHNlIGN4PSIzMyIgY3k9IjQwIiByeD0iMjMiIHJ5PSIxMiIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iMzIiIHI9IjE0Ii8+PGNpcmNsZSBjeD0iNDIiIGN5PSIzMSIgcj0iMTYiLz48L2c+PC9zdmc+';
+
+})();
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p class="cloud-instruction">스크롤해 구름의 깊이를 확인해 보세요 · 자체 SVG 구름 질감</p><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

@@ -1,0 +1,258 @@
+{
+  "checkedAt": "2026-12-09T01:12:05.288Z",
+  "decision": "D-080",
+  "frozen": true,
+  "transformer": {
+    "path": "scripts/repair-existing-visuals-local-v3.mjs",
+    "sha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40"
+  },
+  "items": [
+    {
+      "slug": "bulk-01m4xdzm030g2r5ak9hdxmmnnx",
+      "title": "WebGL을 이용한 이미지 슬라이드",
+      "kind": "adapted-original",
+      "sourceSignature": "1afb1ad46e30971049e822fd0eb0f4e9b7d98eed86c7fe25861043f8951efe02",
+      "baseVersion": "206ce26bc17daea511c2",
+      "baseArtifactSha256": "2bcf6936df38d3f9b3e3962392d16ff441ea81c4a0648ba223424709954d5ec6",
+      "sourceCanonicalUrl": "https://codepen.io/lmgonzalves/pen/oRdwQJ",
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "notice": "확보된 원래 PixiJS5 masonry 분할·5배 grid·native drag clamp·pointer .075/position .2 easing·가시영역 이미지 지연로딩/alpha .01 fade를 보존한 재구성이며 원본 화면 동일성은 미검증입니다. 원래 Pixi5.0.2 대신 공식5.1.6 MIT 및 같은 버전 공식정적 uniform adapter를 사용하고 unsafe-eval 정책은 허용하지 않습니다. 출처가 별도 Shadertoy로 표시된 두 원문 GLSL 블록은 전체 제외하고 독립 새 격자/방사변형·채널분리 GLSL로 재제작하여 원래 광학 수식/화면 동일성은 주장하지 않습니다. Unsplash 사진은 전체 제외하고 자체 CC0 6주제 SVG를 cover-crop하여 로컬 Canvas texture로 사용합니다. 사진 중복방지 재귀는 반복 가능한 자체6그림으로 바꾸며 취소/실패 기록·최신 resize epoch를 적용합니다. resize는 하나의 renderer/context/ticker를 재사용하고 이전 texture/filter를 해제합니다.",
+      "existingVisualRepair": {
+        "method": "observe-original-runtime-v1",
+        "removeScriptUrls": [],
+        "removeAssetPaths": [],
+        "textReplacements": [
+          {
+            "path": "/index.html",
+            "before": "https://cdnjs.cloudflare.com/ajax/libs/pixi.js/5.0.2/pixi.min.js",
+            "after": "https://cdn.jsdelivr.net/npm/pixi.js@5.1.6/dist/pixi.min.js",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "</head>",
+            "after": "<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}.view{display:block;touch-action:none;width:100vw;height:100vh}</style></head>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script src=\"https://cdn.jsdelivr.net/npm/pixi.js@5.1.6/dist/pixi.min.js\"></script>",
+            "after": "<script src=\"https://cdn.jsdelivr.net/npm/pixi.js@5.1.6/dist/pixi.min.js\"></script><script src=\"https://cdn.jsdelivr.net/npm/@pixi/unsafe-eval@5.1.6/dist/unsafe-eval.js\"></script>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  // Get canvas view",
+            "after": "// Independently authored local asset loader and renderer lifecycle; not original source.\nconst localGridState={epoch:0,pending:0,loaded:0,aborted:0,disposed:0,resizes:0,frame:0,failures:[],lastPointer:null};\nconst localGridSamples=[\"https://motion-lab.invalid/own-grid-v80/nature.svg\",\"https://motion-lab.invalid/own-grid-v80/travel.svg\",\"https://motion-lab.invalid/own-grid-v80/fashion.svg\",\"https://motion-lab.invalid/own-grid-v80/animals.svg\",\"https://motion-lab.invalid/own-grid-v80/business.svg\",\"https://motion-lab.invalid/own-grid-v80/art.svg\"];\nasync function loadLocalGridTexture(index){\n const image=images[index],rect=rects[index],epoch=localGridState.epoch;\n const controller=new AbortController();rect.controller=controller;localGridState.pending++;\n let blobUrl;\n try{\n  const response=await fetch(localGridSamples[index%localGridSamples.length],{signal:controller.signal});\n  if(!response.ok)throw Error('Local sample status '+response.status);\n  const blob=await response.blob();if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');\n  const sample=new Image();blobUrl=URL.createObjectURL(blob);\n  await new Promise((resolve,reject)=>{sample.onload=resolve;sample.onerror=()=>reject(Error('Local SVG image load'));sample.src=blobUrl;});\n  if(controller.signal.aborted||epoch!==localGridState.epoch)throw new DOMException('Aborted','AbortError');\n  const w=rect.w*gridSize-imagePadding,h=rect.h*gridSize-imagePadding,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;\n  const scale=Math.max(w/sample.naturalWidth,h/sample.naturalHeight),sw=w/scale,sh=h/scale;\n  canvas.getContext('2d').drawImage(sample,(sample.naturalWidth-sw)/2,(sample.naturalHeight-sh)/2,sw,sh,0,0,w,h);\n  image.texture=PIXI.Texture.from(canvas);image.width=w;image.height=h;rect.loaded=true;rect.sample=index%localGridSamples.length;localGridState.loaded++;\n }catch(error){if(error.name==='AbortError')localGridState.aborted++;else{localGridState.failures.push(String(error));console.error(error);}}\n finally{if(blobUrl)URL.revokeObjectURL(blobUrl);localGridState.pending--;}\n}\nfunction rebuildLocalGrid(){\n clean();app.renderer.shader.reset();localGridState.epoch++;localGridState.resizes++;pointerDownTarget=0;\n for(const filter of app.stage.filters||[])filter.destroy();app.stage.filters=null;\n for(const child of app.stage.removeChildren()){\n  for(const filter of child.filters||[])filter.destroy();\n  if(child===container){for(const image of images){if(image.texture!==PIXI.Texture.EMPTY){image.texture.destroy(true);localGridState.disposed++;}}}\n  child.destroy({children:true,texture:false,baseTexture:false});\n }\n initDimensions();initUniforms();initGrid();app.renderer.resize(width,height);\n app.stage.filters=[new PIXI.Filter(undefined,document.getElementById('stageFragment').textContent,uniforms)];\n initBackground();initContainer();initRectsAndImages();initEvents();app.stage.hitArea=app.renderer.screen;app.ticker.start();\n}\n\n  // Get canvas view",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script id=\"backgroundFragment\" type=\"x-shader/x-fragment\">\n// Adapted from: https://www.shadertoy.com/view/MdlGRr\n\n// It is required to set the float precision for fragment shaders in OpenGL ES\n// More info here: https://stackoverflow.com/a/28540641/4908989\n#ifdef GL_ES\nprecision mediump float;\n#endif\n\nuniform vec2 uPointerDiff;\n\n// This function returns 1 if `coord` correspond to a grid line, 0 otherwise\nfloat isGridLine (vec2 coord) {\n  vec2 pixelsPerGrid = vec2(50.0, 50.0);\n  vec2 gridCoords = fract(coord / pixelsPerGrid);\n  vec2 gridPixelCoords = gridCoords * pixelsPerGrid;\n  vec2 gridLine = step(gridPixelCoords, vec2(1.0));\n  float isGridLine = max(gridLine.x, gridLine.y);\n  return isGridLine;\n}\n\n// Main function\nvoid main () {\n  // Coordinates minus the `uPointerDiff` value, and plus an offset\n  vec2 coord = gl_FragCoord.xy - uPointerDiff + vec2(10.0);\n  // Set `color` to black\n  vec3 color = vec3(0.0);\n  // If it is a grid line, change blue channel to 0.3\n  color.b = isGridLine(coord) * 0.3;\n  // Assing the final rgba color to `gl_FragColor`\n  gl_FragColor = vec4(color, 1.0);\n}\n</script>",
+            "after": "<script id=\"backgroundFragment\" type=\"x-shader/x-fragment\">\nprecision mediump float;\nuniform vec2 uPointerDiff;\nvoid main(){vec2 q=mod(gl_FragCoord.xy-vec2(uPointerDiff.x,-uPointerDiff.y),50.0);float line=1.0-step(1.25,min(q.x,q.y));gl_FragColor=vec4(vec3(.012,.018,.035)+line*vec3(.02,.06,.12),1.0);}\n</script>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "<script id=\"stageFragment\" type=\"x-shader/x-fragment\">\n// Adapted from: https://www.shadertoy.com/view/4lSGRw\n\n#ifdef GL_ES\nprecision mediump float;\n#endif\n\n// Uniforms from Javascript\nuniform vec2 uResolution;\nuniform float uPointerDown;\n\n// The texture is defined by PixiJS\nvarying vec2 vTextureCoord;\nuniform sampler2D uSampler;\n\n// Function used to get the distortion effect\nvec2 computeUV (vec2 uv, float k, float kcube) {\n  vec2 t = uv - 0.5;\n  float r2 = t.x * t.x + t.y * t.y;\n  float f = 0.0;\n  if (kcube == 0.0) {\n    f = 1.0 + r2 * k;\n  } else {\n    f = 1.0 + r2 * (k + kcube * sqrt(r2));\n  }\n  vec2 nUv = f * t + 0.5;\n  nUv.y = 1.0 - nUv.y;\n  return nUv;\n}\n\nvoid main () {\n  // Normalized coordinates\n  vec2 uv = gl_FragCoord.xy / uResolution.xy;\n\n  // Settings for the effect\n  // Multiplied by `uPointerDown`, a value between 0 and 1\n  float k = -1.0 * uPointerDown;\n  float kcube = 0.5 * uPointerDown;\n  float offset = 0.02 * uPointerDown;\n  \n  // Get each channel's color using the texture provided by PixiJS\n  // and the `computeUV` function\n  float red = texture2D(uSampler, computeUV(uv, k + offset, kcube)).r;\n  float green = texture2D(uSampler, computeUV(uv, k, kcube)).g;\n  float blue = texture2D(uSampler, computeUV(uv, k - offset, kcube)).b;\n  \n  // Assing the final rgba color to `gl_FragColor`\n  gl_FragColor = vec4(red, green, blue, 1.0);\n}\n</script>",
+            "after": "<script id=\"stageFragment\" type=\"x-shader/x-fragment\">\nprecision mediump float;\nvarying vec2 vTextureCoord;\nuniform sampler2D uSampler;\nuniform vec2 uResolution;\nuniform float uPointerDown;\nvoid main(){vec2 q=vTextureCoord-.5;float radius=dot(q,q);vec2 uv=.5+q*(1.0-.24*uPointerDown*radius);vec2 split=normalize(q+vec2(.0001))*.004*uPointerDown;vec4 middle=texture2D(uSampler,uv);gl_FragColor=vec4(texture2D(uSampler,uv+split).r,middle.g,texture2D(uSampler,uv-split).b,middle.a);}\n</script>",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "  function loadTextureForImage(index) {\n    // Get image Sprite\n    const image = images[index];\n    // Set the url to get a random image from Unsplash Source, given image dimensions\n    const url = `https://source.unsplash.com/random/${image.width}x${image.height}`;\n    // Get the corresponding rect, to store more data needed (it is a normal Object)\n    const rect = rects[index];\n    // Create a new AbortController, to abort fetch if needed\n    const { signal } = rect.controller = new AbortController();\n    // Fetch the image\n    fetch(url, { signal }).then(response => {\n      // Get image URL, and if it was downloaded before, load another image\n      // Otherwise, save image URL and set the texture\n      const id = response.url.split('?')[0];\n      if (imagesUrls[id]) {\n        loadTextureForImage(index);\n      } else {\n        imagesUrls[id] = true;\n        image.texture = PIXI.Texture.from(response.url);\n        rect.loaded = true;\n      }\n    }).catch(() => {\n      // Catch errors silently, for not showing the following error message if it is aborted:\n      // AbortError: The operation was aborted.\n    });\n  }\n\n",
+            "after": "  function loadTextureForImage(index){loadLocalGridTexture(index);}\n\n",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "background = new PIXI.Sprite();",
+            "after": "background = new PIXI.Sprite(PIXI.Texture.WHITE);",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "    app.stage.interactive = true;",
+            "after": "    app.stage.interactive = true;app.stage.hitArea=app.renderer.screen;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "    app.ticker.add(() => {",
+            "after": "    app.ticker.add(() => {\n      localGridState.frame++;",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "      clean();\n      init();",
+            "after": "      rebuildLocalGrid();",
+            "expectedCount": 1
+          },
+          {
+            "path": "/index.html",
+            "before": "    const { x, y } = e.data.global;",
+            "after": "    const { x, y } = e.data.global;localGridState.lastPointer={x,y,frame:localGridState.frame,down:pointerDownTarget};",
+            "expectedCount": 2
+          },
+          {
+            "path": "/index.html",
+            "before": "  // Init the app\n  init();",
+            "after": "  globalThis.__readMasonryGrid=()=>({app,uniforms,container,rects,images,width,height,centerX,centerY,diffX,diffY,pointerDownTarget,gridColumns,gridRows,gridColumnsCount,gridRowsCount,widthRest,heightRest,state:localGridState});\n  // Init the app\n  init();",
+            "expectedCount": 1
+          }
+        ],
+        "localExecution": {
+          "strategy": "source-visual-local-dependencies-v3",
+          "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+          "stylesheetUrls": [
+            "https://public.codepenassets.com/css/normalize-5.0.0.min.css"
+          ],
+          "vendors": [
+            {
+              "packageName": "pixi.js",
+              "version": "5.1.6",
+              "file": "content/reconstruction-dependencies/responsive-transfer-pixi.js-5.1.6/pixi.min.js",
+              "licenseFile": "content/reconstruction-dependencies/responsive-transfer-pixi.js-5.1.6/LICENSE.txt",
+              "sha256": "bef4175485efeaa2c191eb5ab0589da6d0059fbe129c3d1a66e01fe9cee0b47a",
+              "licenseSha256": "536a16e090f0b6c1454a7c0b47ee8414a39a2f1724a154f10ca1edc750a2dcfd",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/pixi.js@5.1.6/dist/pixi.min.js",
+              "evidenceUrl": "https://registry.npmjs.org/pixi.js"
+            },
+            {
+              "packageName": "@pixi/unsafe-eval",
+              "version": "5.1.6",
+              "file": "content/reconstruction-dependencies/responsive-transfer-pixi-unsafe-eval-5.1.6/unsafe-eval.js",
+              "licenseFile": "content/reconstruction-dependencies/responsive-transfer-pixi-unsafe-eval-5.1.6/LICENSE.txt",
+              "sha256": "80dc3605153ae08c49aba9dffeb165f9d2a94f0e0372ea454a1e054870280f9e",
+              "licenseSha256": "ef9ae15b5a2b39f6e1445fb1e12ade9f000ebb19c173fb1e505879ba215d9c9d",
+              "licenseCode": "MIT",
+              "sourceUrl": "https://cdn.jsdelivr.net/npm/@pixi/unsafe-eval@5.1.6/dist/unsafe-eval.js",
+              "evidenceUrl": "https://registry.npmjs.org/@pixi/unsafe-eval"
+            }
+          ],
+          "noiseImages": [],
+          "prependCss": "body{margin:0}",
+          "baselineCss": "html,body{font-family:Arial,system-ui,sans-serif}",
+          "sampleAssetOverrides": [
+            {
+              "sourceUrl": "https://motion-lab.invalid/own-grid-v80/nature.svg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/nature.svg",
+              "sha256": "387d79f38a28c5435dd5214451237db8cf3b1e0dc8c7fe9c5e01cc0b8d2a4c0a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "nature authored illustration"
+            },
+            {
+              "sourceUrl": "https://motion-lab.invalid/own-grid-v80/travel.svg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/travel.svg",
+              "sha256": "f69e145c6ec1b4d42032d5d7799a297cb2770859d694d6c9303a978f7a0e4c5a",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "travel authored illustration"
+            },
+            {
+              "sourceUrl": "https://motion-lab.invalid/own-grid-v80/fashion.svg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/fashion.svg",
+              "sha256": "18a207510184a74491fb0bbe36d3687edfbe22aa84a9c5dbfd85a5f3a92b7e79",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "fashion authored illustration"
+            },
+            {
+              "sourceUrl": "https://motion-lab.invalid/own-grid-v80/animals.svg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/animals.svg",
+              "sha256": "d31c40d23f1db69ba935ef10ea8619926f2521be845287c6488d58293cebe0e2",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "animals authored illustration"
+            },
+            {
+              "sourceUrl": "https://motion-lab.invalid/own-grid-v80/business.svg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/business.svg",
+              "sha256": "a23da78fa14f50e48d5074b3af0728f81349c6e6e0f81548d3797bd5b6887474",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "business authored illustration"
+            },
+            {
+              "sourceUrl": "https://motion-lab.invalid/own-grid-v80/art.svg",
+              "file": "content/reconstruction-dependencies/authored-hover-topics-v68/art.svg",
+              "sha256": "8a42eeb8b57514d882bf1b4c8843e5863f0c8a18347f9ca19623270f7ba48fe5",
+              "licenseCode": "CC0-1.0",
+              "sampleRole": "art authored illustration"
+            }
+          ]
+        },
+        "sampleImages": [
+          {
+            "sourceUrl": "https://motion-lab.invalid/own-grid-v80/nature.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://motion-lab.invalid/own-grid-v80/nature.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://motion-lab.invalid/own-grid-v80/travel.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://motion-lab.invalid/own-grid-v80/travel.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://motion-lab.invalid/own-grid-v80/fashion.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://motion-lab.invalid/own-grid-v80/fashion.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://motion-lab.invalid/own-grid-v80/animals.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://motion-lab.invalid/own-grid-v80/animals.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://motion-lab.invalid/own-grid-v80/business.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://motion-lab.invalid/own-grid-v80/business.svg"
+            ],
+            "assetPaths": []
+          },
+          {
+            "sourceUrl": "https://motion-lab.invalid/own-grid-v80/art.svg",
+            "role": "pattern",
+            "aliases": [
+              "https://motion-lab.invalid/own-grid-v80/art.svg"
+            ],
+            "assetPaths": []
+          }
+        ]
+      },
+      "authoredSupport": {
+        "kind": "local-cover-loader-context-reuse-and-independent-GLSL",
+        "author": "Kwak Motion Lab",
+        "licenseCode": "MIT",
+        "path": "content/reconstruction-dependencies/authored-masonry-grid-v80/support.js",
+        "sha256": "a732ce8a9e09d0dbbaf777ed5fd1d10bdb133fb657115233ee30a8846c071946",
+        "sourceCodeCopied": false,
+        "externalResources": [],
+        "licenseFile": "content/reconstruction-dependencies/authored-masonry-grid-v80/LICENSE.txt",
+        "licenseSha256": "7b893b0dad02d2e9cadbe655612ff2885e3b24e85edb9effde88204af8ab1db4",
+        "shaders": [
+          {
+            "file": "content/reconstruction-dependencies/authored-masonry-grid-v80/background.frag",
+            "sha256": "ff6876b0c8d0745806ca03f9faba4baf311472459a1e0dc078b9e4f7e9efbbf6"
+          },
+          {
+            "file": "content/reconstruction-dependencies/authored-masonry-grid-v80/stage.frag",
+            "sha256": "4ce7a9d0ec38ad46a38122fc699e2fafcf5a750ef9ba401b32912b2ccbb0a6b0"
+          }
+        ]
+      }
+    }
+  ],
+  "frozenAt": "2026-12-09T01:17:16.496Z"
+}

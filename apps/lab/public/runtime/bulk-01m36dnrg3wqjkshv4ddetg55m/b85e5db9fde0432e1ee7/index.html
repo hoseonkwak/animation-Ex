@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">html,body{margin:0;font-family:Arial,sans-serif}</style><base href="/runtime/bulk-01m36dnrg3wqjkshv4ddetg55m/b85e5db9fde0432e1ee7/"><!-- Source and license: /runtime/bulk-01m36dnrg3wqjkshv4ddetg55m/b85e5db9fde0432e1ee7/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>GSAP ScrollTrigger on Variable Fonts Perspective</title>
+
+    <link rel="canonical" href="https://codepen.io/petebarr/pen/MWKgmYW">
+  
+  
+
+  <link rel="source-stylesheet-omitted" data-source-href="/runtime/bulk-01m36dnrg3wqjkshv4ddetg55m/b85e5db9fde0432e1ee7/__codepen_assets__/db36c2176b2f0295f61da6ca.css">
+  
+<style>
+
+:root {
+  --fontSize: 4;
+}
+
+html {
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  color: white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 1000vh;
+  background: black;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.tube {
+  position: fixed;
+  top: 50vh;
+  left: 50vw;
+  perspective: 100vw;
+}
+
+.tube__inner {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: calc(var(--fontSize) * 1vw);
+  font-stretch: 800%;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  transform-style: preserve-3d;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">.line{font-family:Arial,sans-serif;font-stretch:100%}.motion-scroll-note{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;padding:5px;background:#222b;color:white;text-align:center;font:11px/1.5 Arial,sans-serif;pointer-events:none}</style></head>
+
+<body translate="no"><p class="motion-scroll-note">재구성 · 스크롤을 위아래로 움직여보세요. 원래 글꼴 대신 시스템 글꼴의 새 폭·윤곽 효과를 사용합니다.</p>
+  <div class="stage">
+    <div class="tube">
+        <div class="tube__inner">
+            <h1 class="line">Rotation</h1>
+        </div>
+	</div>
+</div>
+  <script src="/runtime/bulk-01m36dnrg3wqjkshv4ddetg55m/b85e5db9fde0432e1ee7/__gsap_vendor__/gsap.min.js"></script><script src="/runtime/bulk-01m36dnrg3wqjkshv4ddetg55m/b85e5db9fde0432e1ee7/__gsap_vendor__/ScrollTrigger.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <script id="rendered-js">
+console.clear();
+
+select = e => document.querySelector(e);
+selectAll = e => document.querySelectorAll(e);
+
+const stage = select('.stage');
+const tubeInner = select(".tube__inner");
+const clone = document.getElementsByClassName("line"); // as need to update node list
+const numLines = 10;
+const fontSize = gsap.getProperty(':root', '--fontSize');
+const angle = 360 / numLines;
+let radius = 0;
+let origin = 0;
+
+function set3D() {
+  let width = window.innerWidth;
+  let fontSizePx = width / 100 * fontSize;
+  radius = fontSizePx / 2 / Math.sin(180 / numLines * (Math.PI / 180)); // using Pythagoras Eq
+  origin = `50% 50% -${radius}px`;
+}
+
+function clodeNode() {
+
+  for (var i = 0; i < numLines - 1; i++) {if (window.CP.shouldStopExecution(0)) break;
+    let newClone = clone[0].cloneNode(true); // clone the header
+    let lineClass = "line--" + (i + 2); // create class name to append
+    newClone.classList.add(lineClass); // add incremented line class
+    tubeInner.appendChild(newClone); // append the clone
+  }window.CP.exitedLoop(0);
+
+  clone[0].classList.add("line--1"); // add line1 class to the first node
+}
+
+function positionTxt() {
+  gsap.set('.line', {
+    rotationX: function (index) {
+      return -angle * index;
+    },
+    z: radius,
+    transformOrigin: origin });
+
+}
+
+function setProps(targets) {
+  targets.forEach(function (target) {
+    let paramSet = gsap.quickSetter(target, "css");
+    let degrees = gsap.getProperty(target, "rotateX");
+    let radians = degrees * (Math.PI / 180);
+    let conversion = Math.abs(Math.cos(radians) / 2 + 0.5); // 1 - 0 half cosine wave
+    let fontW = 200 + 700 * conversion;
+    let fontS = `${100 + 700 * conversion}%`;
+
+    paramSet({
+      opacity: conversion + 0.1,
+      // x: 300*conversion, 
+      fontWeight: fontW,
+      scaleX: parseFloat(fontS)/400, webkitTextStrokeWidth: ((fontW-200)/700)*1.2 });
+
+    /* debug log omitted */
+  });
+}
+
+function scrollRotate() {
+  gsap.to('.line', {
+    scrollTrigger: {
+      trigger: '.stage',
+      scrub: 1,
+      start: "top top"
+      // markers: {
+      //     startColor: "white", 
+      //     endColor: "red", 
+      //     fontSize: "16px", 
+      //     fontWeight: "bold", 
+      //     indent: 0
+      // }
+    },
+    rotateX: "+=1080",
+    onUpdate: function () {
+      setProps(this.targets());
+    } });
+
+
+  gsap.to('.tube', {
+    scrollTrigger: {
+      trigger: '.stage',
+      scrub: 1,
+      start: "top top" },
+
+    perspective: '1vw',
+    ease: 'expo.out' });
+
+}
+
+function init() {
+  gsap.registerPlugin(ScrollTrigger);
+  clodeNode();
+  set3D();
+  window.onresize = () => {
+    set3D();
+    positionTxt();
+  };
+  positionTxt();
+  setProps(gsap.utils.toArray(".line"));
+  scrollRotate();
+  gsap.to(stage, { autoAlpha: 1, duration: 2, delay: 2 });
+}
+
+window.onload = () => {
+  init();
+};
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

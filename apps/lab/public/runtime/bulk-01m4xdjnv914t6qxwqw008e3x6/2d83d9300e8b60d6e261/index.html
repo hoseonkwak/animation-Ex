@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4xdjnv914t6qxwqw008e3x6/2d83d9300e8b60d6e261/"><!-- Source and license: /runtime/bulk-01m4xdjnv914t6qxwqw008e3x6/2d83d9300e8b60d6e261/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Particle Mario Vanilla JS OOP</title>
+
+    <link rel="canonical" href="https://codepen.io/webstoryboy/pen/ZEvNryL">
+  
+  
+  
+  
+<style>
+body {
+  backgorund: #f5f5f5;
+}
+canvas {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+img {
+    display: none;
+}
+a {
+  color: black;
+  position: absolute;
+  bottom: 50px;
+  left: 20px;
+  z-index: 100;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%;height:100%;margin:0;background:#f5f5f5}#motion-pixel-robot-notice{position:fixed;top:12px;left:12px;max-width:calc(100% - 24px);color:#274558;font:12px/1.5 system-ui;z-index:2;pointer-events:none}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <canvas id="canvas1"></canvas>
+
+    <img id="image" alt="독립 제작 픽셀 로봇 샘플" width="240" height="300" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22300%22%20viewBox%3D%220%200%20240%20300%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%2290%22%20y%3D%2215%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23f3c85b%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%2215%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23f3c85b%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2230%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23f3c85b%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%2230%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23f3c85b%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2245%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%2260%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%2275%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23eff1cb%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%2290%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22105%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e98570%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e98570%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e98570%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%238accc5%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22120%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22135%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22150%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22150%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22165%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22180%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22195%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22210%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23d9e9dc%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22225%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22105%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22240%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23589b9c%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22255%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22255%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22255%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22255%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22255%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22255%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22270%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22270%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22270%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22270%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22270%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22270%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23e6b357%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3Crect%20x%3D%22195%22%20y%3D%22285%22%20width%3D%2215%22%20height%3D%2215%22%20fill%3D%22%23274558%22%2F%3E%3C%2Fsvg%3E">
+
+    <script id="rendered-js">
+window.addEventListener('load', function () {
+  const canvas = document.getElementById('canvas1');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  class Particle {
+    constructor(effect, x, y, color) {
+      this.effect = effect;
+      this.x = this.originX = x;
+      this.y = this.originY = y;
+      this.size = 2;
+      this.color = color;
+      this.dx = 0;
+      this.dy = 0;
+      this.vx = 0;
+      this.vy = 0;
+      this.force = 0;
+      this.angle = 0;
+      this.distance = 0;
+      this.friction = 0.98;
+      this.ease = 0.2;
+    }
+    update() {
+      this.dx = this.effect.mouse.x - this.x;
+      this.dy = this.effect.mouse.y - this.y;
+      this.distance = Math.max(1, this.dx * this.dx + this.dy * this.dy);
+      this.force = -this.effect.mouse.radius / this.distance;
+      if (this.distance < this.effect.mouse.radius) {
+        this.angle = Math.atan2(this.dy, this.dx);
+        this.vx += this.force * Math.cos(this.angle);
+        this.vy += this.force * Math.sin(this.angle);
+      }
+      this.x += (this.vx *= this.friction) + (this.originX - this.x) * this.ease;
+      this.y += (this.vy *= this.friction) + (this.originY - this.y) * this.ease;
+    }}
+
+
+  class Effect {
+    constructor(width, height) {
+      this.width = width;
+      this.height = height;
+      this.image = document.getElementById('image');
+      this.centerX = this.width / 2;
+      this.centerY = this.height / 2;
+      this.x = this.centerX - this.image.width / 2;
+      this.y = this.centerY - this.image.height / 2;
+      this.particles = [];
+      this.gap = 2;
+      this.mouse = {
+        radius: 5000,
+        x: this.centerX,
+        y: this.centerY };
+
+      window.addEventListener("mousemove", event => {
+        this.mouse.x = event.x;
+        this.mouse.y = event.y;
+      });
+
+      window.addEventListener("touchstart", event => {
+        this.mouse.x = event.changedTouches[0].clientX;
+        this.mouse.y = event.changedTouches[0].clientY;
+      }, {passive:false});
+
+      window.addEventListener("touchmove", event => {
+        event.preventDefault();
+        this.mouse.x = event.targetTouches[0].clientX;
+        this.mouse.y = event.targetTouches[0].clientY;
+      }, {passive:false});
+
+      window.addEventListener("touchend", event => {
+        event.preventDefault();
+        this.mouse.x = 0;
+        this.mouse.y = 0;
+      }, {passive:false});
+    }
+    init(context) {
+      context.drawImage(this.image, this.x, this.y);
+      var pixels = context.getImageData(0, 0, this.width, this.height).data;
+      var index;
+      for (var y = 0; y < this.height; y += this.gap) {
+        for (var x = 0; x < this.width; x += this.gap) {
+          index = (y * this.width + x) * 4;
+          const red = pixels[index];
+          const green = pixels[index + 1];
+          const blue = pixels[index + 2];
+          const color = 'rgb(' + red + ',' + green + ',' + blue + ')';
+
+          const alpha = pixels[index + 3];
+          if (alpha > 0) {
+            this.particles.push(new Particle(this, x, y, color));
+          }
+        }
+      }
+      context.clearRect(0, 0, this.width, this.height);
+    }
+    update() {
+      for (var i = 0; i < this.particles.length; i++) {
+        this.particles[i].update();
+      }
+    }
+    render(context) {
+      context.clearRect(0, 0, this.width, this.height);
+      for (var i = 0; i < this.particles.length; i++) {
+        var p = this.particles[i];
+        context.fillStyle = p.color;
+        context.fillRect(p.x, p.y, p.size, p.size);
+      }
+    }}
+
+
+  const effect = new Effect(canvas.width, canvas.height);
+  effect.init(ctx);
+  Object.defineProperty(window,"__motionPixelRobotReadV1",{value:()=>({width:canvas.width,height:canvas.height,count:effect.particles.length,gap:effect.gap,mouse:{...effect.mouse},particles:effect.particles.slice(0,12).map(p=>({x:p.x,y:p.y,originX:p.originX,originY:p.originY})),maxDisplacement:effect.particles.reduce((m,p)=>Math.max(m,Math.hypot(p.x-p.originX,p.y-p.originY)),0),allFinite:effect.particles.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),imageWidth:effect.image.naturalWidth,imageHeight:effect.image.naturalHeight})});
+
+  function animate() {
+    effect.update();
+    effect.render(ctx);
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p id="motion-pixel-robot-notice">포인터로 입자를 흩트려 보세요 · 재구성 · 게임 캐릭터 대신 독립 제작 픽셀 로봇 SVG</p></body></html>

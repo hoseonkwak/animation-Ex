@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m37akre546jp9k9hqpgjarsn/282757e52303a9842f0c/"><!-- Source and license: /runtime/bulk-01m37akre546jp9k9hqpgjarsn/282757e52303a9842f0c/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+  
+
+  <title>Sticky Fruits</title>
+
+    <link rel="canonical" href="https://codepen.io/knyttneve/pen/KKaopaJ">
+  
+  
+
+  
+  
+<style>
+body {
+  margin: 0;
+  scroll-behavior: smooth;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+li {
+  position: sticky;
+  flex-shrink: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  color: transparent;
+  height: 100vh;
+}
+li:nth-child(1) {
+  transform: scale(calc(1 - 0.05));
+}
+li:nth-child(2) {
+  transform: scale(calc(1 - 0.1));
+}
+li:nth-child(3) {
+  transform: scale(calc(1 - 0.15));
+}
+li:nth-child(4) {
+  transform: scale(calc(1 - 0.2));
+}
+li:nth-child(5) {
+  transform: scale(calc(1 - 0.25));
+}
+li:nth-child(6) {
+  transform: scale(calc(1 - 0.3));
+}
+li:nth-child(7) {
+  transform: scale(calc(1 - 0.35));
+}
+li:nth-child(8) {
+  transform: scale(calc(1 - 0.4));
+}
+li:nth-child(9) {
+  transform: scale(calc(1 - 0.45));
+}
+li:nth-child(10) {
+  transform: scale(calc(1 - 0.5));
+}
+li:nth-child(11) {
+  transform: scale(calc(1 - 0.55));
+}
+li:nth-child(12) {
+  transform: scale(calc(1 - 0.6));
+}
+li:nth-child(13) {
+  transform: scale(calc(1 - 0.65));
+}
+li:nth-child(14) {
+  transform: scale(calc(1 - 0.7));
+}
+li:nth-child(15) {
+  transform: scale(calc(1 - 0.75));
+}
+li:nth-child(16) {
+  transform: scale(calc(1 - 0.8));
+}
+li:nth-child(17) {
+  transform: scale(calc(1 - 0.85));
+}
+
+img {
+  overflow: hidden;
+  border-radius: 20%;
+  object-position: center;
+  object-fit: cover;
+  max-width: 100%;
+  max-height: 100vh;
+  box-shadow: 0 0 200px 40px #fff;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">#motion-sticky-fruit-notice{position:fixed;left:12px;top:12px;max-width:calc(100% - 24px);z-index:3;padding:6px;background:rgba(0,0,0,.55);color:white;font:12px/1.4 system-ui;pointer-events:none}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <ul>
+  <li> <img src="
+data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23f0e6d9%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22205%22%20r%3D%22125%22%20fill%3D%22%23edab58%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22205%22%20r%3D%22108.75%22%20fill%3D%22%23ffe8b2%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L276.17%2C208.85%20A96.25%2C96.25%200%200%201%20260.07%2C258.42Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L255.54%2C264.64%20A96.25%2C96.25%200%200%201%20213.38%2C295.28Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L206.06%2C297.66%20A96.25%2C96.25%200%200%201%20153.94%2C297.66Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L146.62%2C295.28%20A96.25%2C96.25%200%200%201%20104.46%2C264.64Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L99.93%2C258.42%20A96.25%2C96.25%200%200%201%2083.83%2C208.85Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L83.83%2C201.15%20A96.25%2C96.25%200%200%201%2099.93%2C151.58Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L104.46%2C145.36%20A96.25%2C96.25%200%200%201%20146.62%2C114.72Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L153.94%2C112.34%20A96.25%2C96.25%200%200%201%20206.06%2C112.34Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L213.38%2C114.72%20A96.25%2C96.25%200%200%201%20255.54%2C145.36Z%22%20fill%3D%22%23edab58%22%2F%3E%3Cpath%20d%3D%22M180%2C205%20L260.07%2C151.58%20A96.25%2C96.25%200%200%201%20276.17%2C201.15Z%22%20fill%3D%22%23edab58%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22345%22%20r%3D%22110%22%20fill%3D%22%23e7836d%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22345%22%20r%3D%2295.7%22%20fill%3D%22%23ffe8b2%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L414.63%2C348.39%20A84.7%2C84.7%200%200%201%20400.46%2C392.01Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L396.48%2C397.49%20A84.7%2C84.7%200%200%201%20359.37%2C424.44Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L352.93%2C426.54%20A84.7%2C84.7%200%200%201%20307.07%2C426.54Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L300.63%2C424.44%20A84.7%2C84.7%200%200%201%20263.52%2C397.49Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L259.54%2C392.01%20A84.7%2C84.7%200%200%201%20245.37%2C348.39Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L245.37%2C341.61%20A84.7%2C84.7%200%200%201%20259.54%2C297.99Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L263.52%2C292.51%20A84.7%2C84.7%200%200%201%20300.63%2C265.56Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L307.07%2C263.46%20A84.7%2C84.7%200%200%201%20352.93%2C263.46Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L359.37%2C265.56%20A84.7%2C84.7%200%200%201%20396.48%2C292.51Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Cpath%20d%3D%22M330%2C345%20L400.46%2C297.99%20A84.7%2C84.7%200%200%201%20414.63%2C341.61Z%22%20fill%3D%22%23e7836d%22%2F%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22390%22%20r%3D%2268%22%20fill%3D%22%23e2c35a%22%2F%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22390%22%20r%3D%2259.16%22%20fill%3D%22%23ffe8b2%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L182.32%2C392.09%20A52.36%2C52.36%200%200%201%20173.56%2C419.06Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L171.10%2C422.45%20A52.36%2C52.36%200%200%201%20148.16%2C439.11Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L144.18%2C440.40%20A52.36%2C52.36%200%200%201%20115.82%2C440.40Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L111.84%2C439.11%20A52.36%2C52.36%200%200%201%2088.90%2C422.45Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L86.44%2C419.06%20A52.36%2C52.36%200%200%201%2077.68%2C392.09Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L77.68%2C387.91%20A52.36%2C52.36%200%200%201%2086.44%2C360.94Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L88.90%2C357.55%20A52.36%2C52.36%200%200%201%20111.84%2C340.89Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L115.82%2C339.60%20A52.36%2C52.36%200%200%201%20144.18%2C339.60Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L148.16%2C340.89%20A52.36%2C52.36%200%200%201%20171.10%2C357.55Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Cpath%20d%3D%22M130%2C390%20L173.56%2C360.94%20A52.36%2C52.36%200%200%201%20182.32%2C387.91Z%22%20fill%3D%22%23e2c35a%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ECUT%20CITRUS%3C%2Ftext%3E%3C%2Fsvg%3E" alt="cut citrus fruits. ">Lorem Ipsum</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e9dac3%22%2F%3E%3Cpath%20d%3D%22M150%20380C15%20245%20135%2067%20305%20128C430%20166%20430%20325%20324%20396C240%20450%20196%20427%20150%20380%22%20fill%3D%22%23d3a34b%22%2F%3E%3Cellipse%20cx%3D%22285%22%20cy%3D%22260%22%20rx%3D%22123%22%20ry%3D%22151%22%20fill%3D%22%23f4bd56%22%20transform%3D%22rotate(28%20285%20260)%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22145%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22145%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22187%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22187%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22187%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22346%22%20y%3D%22187%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22229%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22229%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22229%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22346%22%20y%3D%22229%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22271%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22271%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22271%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22346%22%20y%3D%22271%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22313%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22313%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22313%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22346%22%20y%3D%22313%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%22355%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%22355%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%22355%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22346%22%20y%3D%22355%22%20width%3D%2235%22%20height%3D%2235%22%20rx%3D%226%22%20fill%3D%22%23ffd275%22%20stroke%3D%22%23dda144%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M135%20179q-10-80%2080-106q16%2063-80%20106%22%20fill%3D%22%2360815a%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ESLICED%20MANGO%3C%2Ftext%3E%3C%2Fsvg%3E" alt="sliced mango. ">Dolor Sit</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e5e7ee%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22180%22%20r%3D%2265%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m160%20166%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22155%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%22290%22%20cy%3D%22155%22%20r%3D%2266%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m290%20141%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22270%22%20cy%3D%22130%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%22245%22%20r%3D%2269%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m370%20231%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22220%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%22245%22%20cy%3D%22266%22%20r%3D%2272%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m245%20252%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22241%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22300%22%20r%3D%2267%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m130%20286%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22275%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22390%22%20r%3D%2262%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m210%20376%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%22365%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ccircle%20cx%3D%22345%22%20cy%3D%22367%22%20r%3D%2265%22%20fill%3D%22%23535e8d%22%20stroke%3D%22%237885aa%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22m345%20353%208%2010%2013-2-5%2012%208%2010-13%201-7%2011-5-12-13-1%209-9-4-12%2012%204Z%22%20fill%3D%22%2336456e%22%2F%3E%3Ccircle%20cx%3D%22325%22%20cy%3D%22342%22%20r%3D%2215%22%20fill%3D%22%23a6b2cb%22%20opacity%3D%22.45%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EBLUEBERRIES%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a bunch of blueberries. ">Amet Consectetur</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23ecdfc4%22%2F%3E%3Cellipse%20cx%3D%22260%22%20cy%3D%22320%22%20rx%3D%22120%22%20ry%3D%22140%22%20fill%3D%22%23dfb754%22%2F%3E%3Cpath%20d%3D%22m210.05%20197%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m245.05%20197%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m280.05%20197%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m184.07%20237%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m219.07%20237%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m254.07%20237%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m289.07%20237%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m324.07%20237%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m172.44%20277%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m207.44%20277%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m242.44%20277%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m277.44%20277%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m312.44%20277%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m347.44%20277%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m170.27%20317%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m205.27%20317%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m240.27%20317%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m275.27%20317%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m310.27%20317%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m345.27%20317%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m176.92%20357%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m211.92%20357%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m246.92%20357%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m281.92%20357%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m316.92%20357%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m194.57%20397%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m229.57%20397%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m264.57%20397%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m299.57%20397%2014%2013-14%2013-14-13Z%22%20fill%3D%22%23edcc74%22%20stroke%3D%22%23bc963e%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M155%20225%20230%20190%20195%2060%20265%20150%20300%2035%20315%20167%20400%20104%20350%20231%20280%20208Z%22%20fill%3D%22%23638b5a%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EPINEAPPLE%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a pineapple sitting on a table. ">Adipiscing Elit</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23f0e6d9%22%2F%3E%3Ccircle%20cx%3D%22192.00%22%20cy%3D%22190.00%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22179.95%22%20cy%3D%22217.36%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22152.88%22%20cy%3D%22224.12%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22131.17%22%20cy%3D%22205.19%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22131.17%22%20cy%3D%22174.81%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22152.88%22%20cy%3D%22155.88%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22179.95%22%20cy%3D%22162.64%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22190%22%20r%3D%2226%22%20fill%3D%22%23d16c7c%22%2F%3E%3Cpath%20d%3D%22M132%20148q30-28%2060%200l-24-4-7%2017-8-17Z%22%20fill%3D%22%2372966f%22%2F%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22175%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22139%22%20cy%3D%22189%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%22203%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22157%22%20cy%3D%22175%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22189%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22175%22%20cy%3D%22203%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22184%22%20cy%3D%22175%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22357.00%22%20cy%3D%22185.00%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22344.95%22%20cy%3D%22212.36%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22317.88%22%20cy%3D%22219.12%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22296.17%22%20cy%3D%22200.19%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22296.17%22%20cy%3D%22169.81%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22317.88%22%20cy%3D%22150.88%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22344.95%22%20cy%3D%22157.64%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22325%22%20cy%3D%22185%22%20r%3D%2226%22%20fill%3D%22%23d16c7c%22%2F%3E%3Cpath%20d%3D%22M297%20143q30-28%2060%200l-24-4-7%2017-8-17Z%22%20fill%3D%22%2372966f%22%2F%3E%3Ccircle%20cx%3D%22295%22%20cy%3D%22170%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22304%22%20cy%3D%22184%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22313%22%20cy%3D%22198%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22322%22%20cy%3D%22170%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%22184%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22340%22%20cy%3D%22198%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22349%22%20cy%3D%22170%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22277.00%22%20cy%3D%22320.00%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22264.95%22%20cy%3D%22347.36%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22237.88%22%20cy%3D%22354.12%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22216.17%22%20cy%3D%22335.19%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22216.17%22%20cy%3D%22304.81%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22237.88%22%20cy%3D%22285.88%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22264.95%22%20cy%3D%22292.64%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22245%22%20cy%3D%22320%22%20r%3D%2226%22%20fill%3D%22%23d16c7c%22%2F%3E%3Cpath%20d%3D%22M217%20278q30-28%2060%200l-24-4-7%2017-8-17Z%22%20fill%3D%22%2372966f%22%2F%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22305%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22224%22%20cy%3D%22319%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22233%22%20cy%3D%22333%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22242%22%20cy%3D%22305%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22251%22%20cy%3D%22319%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22333%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22269%22%20cy%3D%22305%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22397.00%22%20cy%3D%22360.00%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22384.95%22%20cy%3D%22387.36%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22357.88%22%20cy%3D%22394.12%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22336.17%22%20cy%3D%22375.19%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22336.17%22%20cy%3D%22344.81%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22357.88%22%20cy%3D%22325.88%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22384.95%22%20cy%3D%22332.64%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22365%22%20cy%3D%22360%22%20r%3D%2226%22%20fill%3D%22%23d16c7c%22%2F%3E%3Cpath%20d%3D%22M337%20318q30-28%2060%200l-24-4-7%2017-8-17Z%22%20fill%3D%22%2372966f%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22345%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22344%22%20cy%3D%22359%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22353%22%20cy%3D%22373%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22362%22%20cy%3D%22345%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22371%22%20cy%3D%22359%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%22373%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22389%22%20cy%3D%22345%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22137.00%22%20cy%3D%22363.00%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22124.95%22%20cy%3D%22390.36%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2297.88%22%20cy%3D%22397.12%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2276.17%22%20cy%3D%22378.19%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2276.17%22%20cy%3D%22347.81%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2297.88%22%20cy%3D%22328.88%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22124.95%22%20cy%3D%22335.64%22%20r%3D%2223%22%20fill%3D%22%23bf5368%22%20stroke%3D%22%23a94761%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%22363%22%20r%3D%2226%22%20fill%3D%22%23d16c7c%22%2F%3E%3Cpath%20d%3D%22M77%20321q30-28%2060%200l-24-4-7%2017-8-17Z%22%20fill%3D%22%2372966f%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22348%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%22362%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2293%22%20cy%3D%22376%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%22348%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22111%22%20cy%3D%22362%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22376%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22129%22%20cy%3D%22348%22%20r%3D%223%22%20fill%3D%22%23f1e5e6%22%20opacity%3D%22.8%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EFROSTED%20RASPBERRIES%3C%2Ftext%3E%3C%2Fsvg%3E" alt="frozen raspberries. "> Nunc Tortor</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e9dac3%22%2F%3E%3Cg%20transform%3D%22translate(250%20245)%20scale(1.05)%22%3E%3Cpath%20d%3D%22M0-110C-160-170-145%2070%200%20180C145%2070%20160-170%200-110Z%22%20fill%3D%22%23dc5763%22%2F%3E%3Cpath%20d%3D%22M0-75C-95-115-90%2045%200%20135C90%2045%2095-115%200-75Z%22%20fill%3D%22%23f4aaa2%22%2F%3E%3Cpath%20d%3D%22m0-115-65-35%2030%2060-70-6%2069%2040%2036-40%2036%2040%2069-40-70%206%2030-60Z%22%20fill%3D%22%235a8860%22%2F%3E%3Cellipse%20cx%3D%22-58%22%20cy%3D%22-40%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-40%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%22-40%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-53%22%20cy%3D%22-13%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-13%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2253%22%20cy%3D%22-13%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-48%22%20cy%3D%2214%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2214%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2248%22%20cy%3D%2214%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-43%22%20cy%3D%2241%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2241%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2241%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-38%22%20cy%3D%2268%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2268%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2268%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-33%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ESLICED%20STRAWBERRY%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a sliced strawberry. ">Metus Mollis</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e5e7ee%22%2F%3E%3Ccircle%20cx%3D%22135%22%20cy%3D%22160%22%20r%3D%2292%22%20fill%3D%22%23e4b25a%22%2F%3E%3Ccircle%20cx%3D%22135%22%20cy%3D%22160%22%20r%3D%2280.04%22%20fill%3D%22%23ffe8b2%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L205.78%2C162.83%20A70.84%2C70.84%200%200%201%20193.93%2C199.31Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L190.60%2C203.90%20A70.84%2C70.84%200%200%201%20159.57%2C226.44Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L154.18%2C228.19%20A70.84%2C70.84%200%200%201%20115.82%2C228.19Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L110.43%2C226.44%20A70.84%2C70.84%200%200%201%2079.40%2C203.90Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L76.07%2C199.31%20A70.84%2C70.84%200%200%201%2064.22%2C162.83Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L64.22%2C157.17%20A70.84%2C70.84%200%200%201%2076.07%2C120.69Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L79.40%2C116.10%20A70.84%2C70.84%200%200%201%20110.43%2C93.56Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L115.82%2C91.81%20A70.84%2C70.84%200%200%201%20154.18%2C91.81Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L159.57%2C93.56%20A70.84%2C70.84%200%200%201%20190.60%2C116.10Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cpath%20d%3D%22M135%2C160%20L193.93%2C120.69%20A70.84%2C70.84%200%200%201%20205.78%2C157.17Z%22%20fill%3D%22%23e4b25a%22%2F%3E%3Cg%20transform%3D%22translate(330%20190)%20scale(0.65)%22%3E%3Cpath%20d%3D%22M0-110C-160-170-145%2070%200%20180C145%2070%20160-170%200-110Z%22%20fill%3D%22%23dc5763%22%2F%3E%3Cpath%20d%3D%22M0-75C-95-115-90%2045%200%20135C90%2045%2095-115%200-75Z%22%20fill%3D%22%23f4aaa2%22%2F%3E%3Cpath%20d%3D%22m0-115-65-35%2030%2060-70-6%2069%2040%2036-40%2036%2040%2069-40-70%206%2030-60Z%22%20fill%3D%22%235a8860%22%2F%3E%3Cellipse%20cx%3D%22-58%22%20cy%3D%22-40%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-40%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%22-40%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-53%22%20cy%3D%22-13%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-13%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2253%22%20cy%3D%22-13%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-48%22%20cy%3D%2214%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2214%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2248%22%20cy%3D%2214%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-43%22%20cy%3D%2241%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2241%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2241%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-38%22%20cy%3D%2268%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2268%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2268%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%22-33%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%227%22%20fill%3D%22%23ffe8b0%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(200%20370)%20scale(0.65)%22%3E%3Cellipse%20rx%3D%2287%22%20ry%3D%22120%22%20fill%3D%22%23467650%22%2F%3E%3Cellipse%20rx%3D%2272%22%20ry%3D%22104%22%20fill%3D%22%23bed68c%22%2F%3E%3Cellipse%20cy%3D%228%22%20rx%3D%2258%22%20ry%3D%2284%22%20fill%3D%22%23e0e5a1%22%2F%3E%3Ccircle%20cy%3D%2234%22%20r%3D%2237%22%20fill%3D%22%238c6546%22%2F%3E%3Ccircle%20cx%3D%22-10%22%20cy%3D%2223%22%20r%3D%2220%22%20fill%3D%22%23aa8157%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M282%20330h175q-87%20180-175%200%22%20fill%3D%22%2353815d%22%2F%3E%3Cpath%20d%3D%22M295%20334h150q-75%20148-150%200%22%20fill%3D%22%23e88484%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EASSORTED%20FRUITS%3C%2Ftext%3E%3C%2Fsvg%3E" alt="an arrangement of assorted sliced fruits. ">Congue Sagittis</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23ecdfc4%22%2F%3E%3Cg%20transform%3D%22translate(55%20150)%20scale(1)%22%3E%3Cpath%20d%3D%22M0%200h230q-115%20230-230%200%22%20fill%3D%22%23508762%22%2F%3E%3Cpath%20d%3D%22M14%206h202q-101%20194-202%200%22%20fill%3D%22%23d8e3ac%22%2F%3E%3Cpath%20d%3D%22M24%2010h182q-91%20168-182%200%22%20fill%3D%22%23e78489%22%2F%3E%3Cg%20fill%3D%22%234f4b44%22%3E%3Cellipse%20cx%3D%2285%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%22145%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(130%20260)%20scale(0.9)%22%3E%3Cpath%20d%3D%22M0%200h230q-115%20230-230%200%22%20fill%3D%22%23508762%22%2F%3E%3Cpath%20d%3D%22M14%206h202q-101%20194-202%200%22%20fill%3D%22%23d8e3ac%22%2F%3E%3Cpath%20d%3D%22M24%2010h182q-91%20168-182%200%22%20fill%3D%22%23e78489%22%2F%3E%3Cg%20fill%3D%22%234f4b44%22%3E%3Cellipse%20cx%3D%2285%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%22145%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(240%20140)%20scale(0.8)%22%3E%3Cpath%20d%3D%22M0%200h230q-115%20230-230%200%22%20fill%3D%22%23508762%22%2F%3E%3Cpath%20d%3D%22M14%206h202q-101%20194-202%200%22%20fill%3D%22%23d8e3ac%22%2F%3E%3Cpath%20d%3D%22M24%2010h182q-91%20168-182%200%22%20fill%3D%22%23e78489%22%2F%3E%3Cg%20fill%3D%22%234f4b44%22%3E%3Cellipse%20cx%3D%2285%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%22145%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2295%22%20rx%3D%224%22%20ry%3D%228%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EWATERMELON%20SLICES%3C%2Ftext%3E%3C%2Fsvg%3E" alt="sliced watermelons. ">Vestibulum Et</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23f0e6d9%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22170%22%20r%3D%22100%22%20fill%3D%22%23df8a87%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22170%22%20r%3D%2287%22%20fill%3D%22%23f7d8bf%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L226.94%2C173.08%20A77%2C77%200%200%201%20214.05%2C212.73Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L210.43%2C217.71%20A77%2C77%200%200%201%20176.70%2C242.22Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L170.85%2C244.12%20A77%2C77%200%200%201%20129.15%2C244.12Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L123.30%2C242.22%20A77%2C77%200%200%201%2089.57%2C217.71Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L85.95%2C212.73%20A77%2C77%200%200%201%2073.06%2C173.08Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L73.06%2C166.92%20A77%2C77%200%200%201%2085.95%2C127.27Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L89.57%2C122.29%20A77%2C77%200%200%201%20123.30%2C97.78Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L129.15%2C95.88%20A77%2C77%200%200%201%20170.85%2C95.88Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L176.70%2C97.78%20A77%2C77%200%200%201%20210.43%2C122.29Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Cpath%20d%3D%22M150%2C170%20L214.05%2C127.27%20A77%2C77%200%200%201%20226.94%2C166.92Z%22%20fill%3D%22%23df8a87%22%2F%3E%3Ccircle%20cx%3D%22123%22%20cy%3D%22365%22%20r%3D%2275%22%20fill%3D%22%23e5cd68%22%2F%3E%3Ccircle%20cx%3D%22123%22%20cy%3D%22365%22%20r%3D%2265.25%22%20fill%3D%22%23ffe8b2%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L180.70%2C367.31%20A57.75%2C57.75%200%200%201%20171.04%2C397.05Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L168.33%2C400.79%20A57.75%2C57.75%200%200%201%20143.03%2C419.17Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L138.64%2C420.59%20A57.75%2C57.75%200%200%201%20107.36%2C420.59Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L102.97%2C419.17%20A57.75%2C57.75%200%200%201%2077.67%2C400.79Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L74.96%2C397.05%20A57.75%2C57.75%200%200%201%2065.30%2C367.31Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L65.30%2C362.69%20A57.75%2C57.75%200%200%201%2074.96%2C332.95Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L77.67%2C329.21%20A57.75%2C57.75%200%200%201%20102.97%2C310.83Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L107.36%2C309.41%20A57.75%2C57.75%200%200%201%20138.64%2C309.41Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L143.03%2C310.83%20A57.75%2C57.75%200%200%201%20168.33%2C329.21Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Cpath%20d%3D%22M123%2C365%20L171.04%2C332.95%20A57.75%2C57.75%200%200%201%20180.70%2C362.69Z%22%20fill%3D%22%23e5cd68%22%2F%3E%3Ccircle%20cx%3D%22345%22%20cy%3D%22310%22%20r%3D%22108%22%20fill%3D%22%23b95769%22%2F%3E%3Ccircle%20cx%3D%22345%22%20cy%3D%22310%22%20r%3D%2292%22%20fill%3D%22%23eed5b6%22%2F%3E%3Cpath%20d%3D%22m320%20208%207-35%2018%2014%2018-14%209%2035%22%20fill%3D%22%23b95769%22%2F%3E%3Cellipse%20cx%3D%22345.00%22%20cy%3D%22310.00%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22335.78%22%20cy%3D%22318.44%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22346.55%22%20cy%3D%22292.39%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22358.17%22%20cy%3D%22327.18%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22320.38%22%20cy%3D%22305.65%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22368.58%22%20cy%3D%22295.00%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22337.05%22%20cy%3D%22339.57%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22329.76%22%20cy%3D%22280.65%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22378.21%22%20cy%3D%22322.13%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22310.34%22%20cy%3D%22324.31%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22361.75%22%20cy%3D%22274.20%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22357.41%22%20cy%3D%22349.56%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22307.53%22%20cy%3D%22288.29%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22389.02%22%20cy%3D%22300.32%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22318.10%22%20cy%3D%22348.26%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22338.78%22%20cy%3D%22261.99%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22383.23%22%20cy%3D%22342.22%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22293.51%22%20cy%3D%22312.13%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22382.59%22%20cy%3D%22272.59%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22342.49%22%20cy%3D%22364.43%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22309.18%22%20cy%3D%22267.08%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22401.77%22%20cy%3D%22317.63%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22296.88%22%20cy%3D%22343.49%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22358.15%22%20cy%3D%22251.51%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22375.45%22%20cy%3D%22363.13%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22285.46%22%20cy%3D%22291.01%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22402.86%22%20cy%3D%22283.26%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22319.93%22%20cy%3D%22369.92%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22322.61%22%20cy%3D%22247.76%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22404.59%22%20cy%3D%22341.31%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22278.80%22%20cy%3D%22327.46%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22382.63%22%20cy%3D%22251.46%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22356.98%22%20cy%3D%22379.69%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22288.22%22%20cy%3D%22266.04%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22417.64%22%20cy%3D%22303.97%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Cellipse%20cx%3D%22294.79%22%20cy%3D%22364.29%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23b94d65%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ECITRUS%20AND%20POMEGRANATE%3C%2Ftext%3E%3C%2Fsvg%3E" alt="grapefruits, lemons, and pomegranates. ">Donec Eget</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e9dac3%22%2F%3E%3Cg%20transform%3D%22translate(250%20280)%20scale(1.5)%22%3E%3Cellipse%20rx%3D%2287%22%20ry%3D%22120%22%20fill%3D%22%23467650%22%2F%3E%3Cellipse%20rx%3D%2272%22%20ry%3D%22104%22%20fill%3D%22%23bed68c%22%2F%3E%3Cellipse%20cy%3D%228%22%20rx%3D%2258%22%20ry%3D%2284%22%20fill%3D%22%23e0e5a1%22%2F%3E%3Ccircle%20cy%3D%2234%22%20r%3D%2237%22%20fill%3D%22%238c6546%22%2F%3E%3Ccircle%20cx%3D%22-10%22%20cy%3D%2223%22%20r%3D%2220%22%20fill%3D%22%23aa8157%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EAVOCADO%20HALF%3C%2Ftext%3E%3C%2Fsvg%3E" alt="half of an avocado. ">Maecenas et Justo</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e5e7ee%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22270%22%20r%3D%22175%22%20fill%3D%22%237fa767%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22270%22%20r%3D%22152.25%22%20fill%3D%22%23e3e8b1%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L384.64%2C275.39%20A134.75%2C134.75%200%200%201%20362.10%2C344.78Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L355.76%2C353.50%20A134.75%2C134.75%200%200%201%20296.73%2C396.39Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L286.48%2C399.72%20A134.75%2C134.75%200%200%201%20213.52%2C399.72Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L203.27%2C396.39%20A134.75%2C134.75%200%200%201%20144.24%2C353.50Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L137.90%2C344.78%20A134.75%2C134.75%200%200%201%20115.36%2C275.39Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L115.36%2C264.61%20A134.75%2C134.75%200%200%201%20137.90%2C195.22Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L144.24%2C186.50%20A134.75%2C134.75%200%200%201%20203.27%2C143.61Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L213.52%2C140.28%20A134.75%2C134.75%200%200%201%20286.48%2C140.28Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L296.73%2C143.61%20A134.75%2C134.75%200%200%201%20355.76%2C186.50Z%22%20fill%3D%22%237fa767%22%2F%3E%3Cpath%20d%3D%22M250%2C270%20L362.10%2C195.22%20A134.75%2C134.75%200%200%201%20384.64%2C264.61Z%22%20fill%3D%22%237fa767%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ELIME%20HALF%3C%2Ftext%3E%3C%2Fsvg%3E" alt="half of a lime. ">Malesuada Quam</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23ecdfc4%22%2F%3E%3Cpath%20d%3D%22M255%20250Q222%20103%20354%2074%22%20fill%3D%22none%22%20stroke%3D%22%23638063%22%20stroke-width%3D%2213%22%2F%3E%3Cpath%20d%3D%22M306%20100q60-57%20119-5q-39%2048-119%205%22%20fill%3D%22%237e9e69%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22335%22%20r%3D%22112%22%20fill%3D%22%23bd5366%22%2F%3E%3Cpath%20d%3D%22M180%20277q-35%2043-17%2082%22%20fill%3D%22none%22%20stroke%3D%22%23efa5a6%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ECHERRY%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a single cherry with stem. ">Ultricies Sollicitudin</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23f0e6d9%22%2F%3E%3Cg%20transform%3D%22rotate(-8%20250%20270)%20translate(0%200)%22%3E%3Cpath%20d%3D%22M115%20160Q65%20350%20325%20420Q448%20432%20453%20304Q335%20379%20205%20278Q144%20231%20115%20160Z%22%20fill%3D%22%23d9bb59%22%20stroke%3D%22%23b99b48%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M119%20172Q131%20304%20332%20386%22%20fill%3D%22none%22%20stroke%3D%22%23f5e49d%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22m111%20160%2010-14%2013%2017-11%2017Z%22%20fill%3D%22%23776243%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(0%20250%20270)%20translate(5%20-27)%22%3E%3Cpath%20d%3D%22M115%20160Q65%20350%20325%20420Q448%20432%20453%20304Q335%20379%20205%20278Q144%20231%20115%20160Z%22%20fill%3D%22%23e6ca67%22%20stroke%3D%22%23b99b48%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M119%20172Q131%20304%20332%20386%22%20fill%3D%22none%22%20stroke%3D%22%23f5e49d%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22m111%20160%2010-14%2013%2017-11%2017Z%22%20fill%3D%22%23776243%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(8%20250%20270)%20translate(10%20-54)%22%3E%3Cpath%20d%3D%22M115%20160Q65%20350%20325%20420Q448%20432%20453%20304Q335%20379%20205%20278Q144%20231%20115%20160Z%22%20fill%3D%22%23efdb80%22%20stroke%3D%22%23b99b48%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M119%20172Q131%20304%20332%20386%22%20fill%3D%22none%22%20stroke%3D%22%23f5e49d%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22m111%20160%2010-14%2013%2017-11%2017Z%22%20fill%3D%22%23776243%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EBANANA%20BUNCH%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a bunch of bananas. ">Gravida Nibh</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e9dac3%22%2F%3E%3Cg%20transform%3D%22translate(55%20185)%20scale(0.8)%22%3E%3Cpath%20d%3D%22M70%2010C40%200%2040%2040%2045%2060C-10%20110%200%20190%2070%20205C140%20190%20150%20110%2095%2060C100%2040%2090%200%2070%2010Z%22%20fill%3D%22%23bfca83%22%2F%3E%3Cpath%20d%3D%22M70%2013q-2-31%2018-40%22%20fill%3D%22none%22%20stroke%3D%22%23715b3f%22%20stroke-width%3D%229%22%2F%3E%3Cpath%20d%3D%22M73-9q60-25%2058%2010q-37%2016-58-10%22%20fill%3D%22%236e9664%22%2F%3E%3Cpath%20d%3D%22M36%2098q-25%2064%2013%2083%22%20fill%3D%22none%22%20stroke%3D%22%23f4e7ab%22%20stroke-width%3D%2210%22%20opacity%3D%22.45%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(200%20148)%20scale(0.85)%22%3E%3Cpath%20d%3D%22M70%2010C40%200%2040%2040%2045%2060C-10%20110%200%20190%2070%20205C140%20190%20150%20110%2095%2060C100%2040%2090%200%2070%2010Z%22%20fill%3D%22%23d6cf8c%22%2F%3E%3Cpath%20d%3D%22M70%2013q-2-31%2018-40%22%20fill%3D%22none%22%20stroke%3D%22%23715b3f%22%20stroke-width%3D%229%22%2F%3E%3Cpath%20d%3D%22M73-9q60-25%2058%2010q-37%2016-58-10%22%20fill%3D%22%236e9664%22%2F%3E%3Cpath%20d%3D%22M36%2098q-25%2064%2013%2083%22%20fill%3D%22none%22%20stroke%3D%22%23f4e7ab%22%20stroke-width%3D%2210%22%20opacity%3D%22.45%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(345%20190)%20scale(0.8)%22%3E%3Cpath%20d%3D%22M70%2010C40%200%2040%2040%2045%2060C-10%20110%200%20190%2070%20205C140%20190%20150%20110%2095%2060C100%2040%2090%200%2070%2010Z%22%20fill%3D%22%23a9c287%22%2F%3E%3Cpath%20d%3D%22M70%2013q-2-31%2018-40%22%20fill%3D%22none%22%20stroke%3D%22%23715b3f%22%20stroke-width%3D%229%22%2F%3E%3Cpath%20d%3D%22M73-9q60-25%2058%2010q-37%2016-58-10%22%20fill%3D%22%236e9664%22%2F%3E%3Cpath%20d%3D%22M36%2098q-25%2064%2013%2083%22%20fill%3D%22none%22%20stroke%3D%22%23f4e7ab%22%20stroke-width%3D%2210%22%20opacity%3D%22.45%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3ETHREE%20PEARS%3C%2Ftext%3E%3C%2Fsvg%3E" alt="three pears. ">Pellentesque Sapien</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23e5e7ee%22%2F%3E%3Cpath%20d%3D%22M45%20200Q250%20112%20455%20200L419%20389Q250%20455%2081%20389Z%22%20fill%3D%22%23ac855d%22%2F%3E%3Cg%3E%3Ccircle%20cx%3D%22114.4%22%20cy%3D%22193%22%20r%3D%2251.35%22%20fill%3D%22%23e5a272%22%2F%3E%3Ccircle%20cx%3D%22145.6%22%20cy%3D%22193%22%20r%3D%2251.35%22%20fill%3D%22%23ebad7d%22%2F%3E%3Cpath%20d%3D%22M130%20147.5q26%2052%200%2091%22%20fill%3D%22none%22%20stroke%3D%22%23ce8665%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M130%20154q65%20-45.5%2058.5%20-6.5q-19.5%2019.5%20-58.5%206.5%22%20fill%3D%22%2371966a%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Ccircle%20cx%3D%22243.44%22%20cy%3D%22170%22%20r%3D%2254.510000000000005%22%20fill%3D%22%23e5a272%22%2F%3E%3Ccircle%20cx%3D%22276.56%22%20cy%3D%22170%22%20r%3D%2254.510000000000005%22%20fill%3D%22%23ebad7d%22%2F%3E%3Cpath%20d%3D%22M260%20121.7q27.6%2055.2%200%2096.6%22%20fill%3D%22none%22%20stroke%3D%22%23ce8665%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M260%20128.6q69%20-48.3%2062.1%20-6.9q-20.7%2020.7%20-62.1%206.9%22%20fill%3D%22%2371966a%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Ccircle%20cx%3D%22347.12%22%20cy%3D%22218%22%20r%3D%2248.980000000000004%22%20fill%3D%22%23e5a272%22%2F%3E%3Ccircle%20cx%3D%22376.88%22%20cy%3D%22218%22%20r%3D%2248.980000000000004%22%20fill%3D%22%23ebad7d%22%2F%3E%3Cpath%20d%3D%22M362%20174.6q24.8%2049.6%200%2086.8%22%20fill%3D%22none%22%20stroke%3D%22%23ce8665%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M362%20180.8q62%20-43.4%2055.800000000000004%20-6.2q-18.599999999999998%2018.599999999999998%20-55.800000000000004%206.2%22%20fill%3D%22%2371966a%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Ccircle%20cx%3D%22199.4%22%20cy%3D%22270%22%20r%3D%2251.35%22%20fill%3D%22%23e5a272%22%2F%3E%3Ccircle%20cx%3D%22230.6%22%20cy%3D%22270%22%20r%3D%2251.35%22%20fill%3D%22%23ebad7d%22%2F%3E%3Cpath%20d%3D%22M215%20224.5q26%2052%200%2091%22%20fill%3D%22none%22%20stroke%3D%22%23ce8665%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M215%20231q65%20-45.5%2058.5%20-6.5q-19.5%2019.5%20-58.5%206.5%22%20fill%3D%22%2371966a%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m72%20285%2013%20103q165%2058%20330%200l18-103q-175%2070-361%200%22%20fill%3D%22%23b99168%22%2F%3E%3Cpath%20d%3D%22M100%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M135%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M170%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M205%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M240%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M275%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M310%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M345%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M380%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M415%20302v89%22%20stroke%3D%22%238e6c4e%22%20stroke-width%3D%226%22%2F%3E%3Cellipse%20cx%3D%22345%22%20cy%3D%22432%22%20rx%3D%22135%22%20ry%3D%2243%22%20fill%3D%22%23f4eee1%22%20stroke%3D%22%23d5cbb8%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M270%20425q52-65%2095-3q-40%2030-95%203m50%2024q47-70%20100-10q-53%2030-100%2010%22%20fill%3D%22%23e7a776%22%20stroke%3D%22%23ca8766%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EPEACH%20BASKET%20AND%20SLICES%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a basket full of peaches next to a plate with sliced peaches. ">Suspendisse Vel</li>
+  <li> <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22500%22%20viewBox%3D%220%200%20500%20500%22%3E%3Crect%20width%3D%22500%22%20height%3D%22500%22%20fill%3D%22%23ecdfc4%22%2F%3E%3Cellipse%20cx%3D%22250%22%20cy%3D%22360%22%20rx%3D%22216%22%20ry%3D%2277%22%20fill%3D%22%23d9ddce%22%2F%3E%3Cg%20transform%3D%22translate(130%20290)%20scale(0.72)%22%3E%3Cellipse%20rx%3D%2287%22%20ry%3D%22120%22%20fill%3D%22%23467650%22%2F%3E%3Cellipse%20rx%3D%2272%22%20ry%3D%22104%22%20fill%3D%22%23bed68c%22%2F%3E%3Cellipse%20cy%3D%228%22%20rx%3D%2258%22%20ry%3D%2284%22%20fill%3D%22%23e0e5a1%22%2F%3E%3Ccircle%20cy%3D%2234%22%20r%3D%2237%22%20fill%3D%22%238c6546%22%2F%3E%3Ccircle%20cx%3D%22-10%22%20cy%3D%2223%22%20r%3D%2220%22%20fill%3D%22%23aa8157%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3Cellipse%20cx%3D%22270%22%20cy%3D%22240%22%20rx%3D%2272%22%20ry%3D%22103%22%20fill%3D%22%23608659%22%2F%3E%3Cellipse%20cx%3D%22385%22%20cy%3D%22300%22%20rx%3D%2260%22%20ry%3D%2281%22%20fill%3D%22%23698e5e%22%2F%3E%3Cg%20transform%3D%22translate(250%20315)%20scale(0.7)%22%3E%3Cellipse%20rx%3D%2287%22%20ry%3D%22120%22%20fill%3D%22%23467650%22%2F%3E%3Cellipse%20rx%3D%2272%22%20ry%3D%22104%22%20fill%3D%22%23bed68c%22%2F%3E%3Cellipse%20cy%3D%228%22%20rx%3D%2258%22%20ry%3D%2284%22%20fill%3D%22%23e0e5a1%22%2F%3E%3Ccircle%20cy%3D%2234%22%20r%3D%2237%22%20fill%3D%22%238c6546%22%2F%3E%3Ccircle%20cx%3D%22-10%22%20cy%3D%2223%22%20r%3D%2220%22%20fill%3D%22%23aa8157%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M34%20357q216%20105%20432%200l-48%2072q-164%2079-338%200Z%22%20fill%3D%22%23f7f1e5%22%20stroke%3D%22%23ded8ca%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2261%22%20font-family%3D%22sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%2352614f%22%3EAVOCADO%20BOWL%3C%2Ftext%3E%3C%2Fsvg%3E" alt="a bowl of avocados. ">Mauris Consectetur</li>
+</ul>
+  
+  
+  
+
+
+
+<p id="motion-sticky-fruit-notice">아래로 스크롤해 원래 sticky 겹침을 확인하세요 · 재구성 · 원본 사진 대신 해당 과일의 자체 SVG 샘플</p></body></html>

@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-12-09T01:16:31.430Z",
+  "complete": true,
+  "decision": "D-080",
+  "packager": {
+    "path": "apps/lab/scripts/package-responsive-v3.mjs",
+    "sha256": "c7241fc5f397e9f873bd89d9b087bf73907b6790767698569f4b98260f0229c7",
+    "hashNormalization": "utf8-lf",
+    "recipe": "prototype-packaging-v1"
+  },
+  "eligibleForRootPackaging": true,
+  "items": [
+    {
+      "slug": "bulk-01m4xdjwz0vd1ntt0vyk10j1wp",
+      "title": "포인터 입자 생성 데모 · 재구성",
+      "kind": "adapted-original",
+      "sourceSignature": "e40b13d0357ddf240eaa9dbc0a391f0d9fa606ad08948e572a7d2e79c14a42f5",
+      "canonicalUrl": "https://codepen.io/soulwire/pen/foktm",
+      "baseVersion": "73554a4a21945e387f48",
+      "baseArtifactSha256": "fab1be50c4a2c58ff854d262d8ce41b965aa7551b4c3506b799c21d62e0f0873",
+      "strategy": "fit-root-canvas-v3",
+      "moduleSha256": "41dd1f8dfdaa99a12fc785bd7f3987685af54d4a0507da9cb82a86e72add9713",
+      "moduleHashFormat": "utf8-lf",
+      "patches": [
+        {
+          "file": "/index.html",
+          "before": "<!DOCTYPE html><html lang=\"en\"><head>",
+          "after": "<!DOCTYPE html><html lang=\"en\"><head><style data-motion-local-baseline=\"before-source\">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "<script src=\"https://rawgithub.com/soulwire/sketch.js/v1.0/js/sketch.min.js\"></script>",
+          "after": "<script>(function installResponsivePointerParticlesV1() {\r\n  const parent = document.querySelector('#container'),\r\n    canvas = document.createElement('canvas'),\r\n    ctx = canvas.getContext('2d'),\r\n    particles = [],\r\n    colors = ['#ff6584', '#ffc857', '#80d9c3', '#a4b3ff']\r\n  let width = 0,\r\n    height = 0,\r\n    last = 0,\r\n    lastSpawn = -Infinity,\r\n    emitted = 0,\r\n    raf = 0,\r\n    frames = 0,\r\n    active = true\r\n  parent.append(canvas)\r\n  canvas.setAttribute('aria-label', '포인터를 움직여 입자 생성 · 새로 제작한 CC0 프로그램')\r\n  canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'\r\n  function resize() {\r\n    const r = parent.getBoundingClientRect()\r\n    width = r.width\r\n    height = r.height\r\n    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)\r\n    canvas.width = Math.round(width * dpr)\r\n    canvas.height = Math.round(height * dpr)\r\n    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)\r\n  }\r\n  function paint(t) {\r\n    if (!active) return\r\n    const dt = Math.min(0.05, last ? (t - last) / 1000 : 0)\r\n    last = t\r\n    ctx.clearRect(0, 0, width, height)\r\n    for (let i = particles.length - 1; i >= 0; i--) {\r\n      const p = particles[i]\r\n      p.life -= dt\r\n      if (p.life <= 0) {\r\n        particles.splice(i, 1)\r\n        continue\r\n      }\r\n      p.vy += 35 * dt\r\n      p.x += p.vx * dt\r\n      p.y += p.vy * dt\r\n      ctx.globalAlpha = Math.min(1, p.life / 0.4)\r\n      ctx.fillStyle = p.color\r\n      ctx.beginPath()\r\n      ctx.arc(p.x, p.y, p.radius * (0.6 + p.life / 3), 0, Math.PI * 2)\r\n      ctx.fill()\r\n    }\r\n    ctx.globalAlpha = 1\r\n    frames++\r\n    raf = requestAnimationFrame(paint)\r\n  }\r\n  canvas.addEventListener(\r\n    'pointermove',\r\n    (e) => {\r\n      if (e.timeStamp - lastSpawn < 12) return\r\n      lastSpawn = e.timeStamp\r\n      const r = canvas.getBoundingClientRect(),\r\n        x = ((e.clientX - r.left) * width) / r.width,\r\n        y = ((e.clientY - r.top) * height) / r.height\r\n      for (let i = 0; i < 7; i++) {\r\n        const angle = Math.random() * Math.PI * 2,\r\n          speed = 30 + Math.random() * 100\r\n        particles.push({\r\n          x,\r\n          y,\r\n          vx: Math.cos(angle) * speed,\r\n          vy: Math.sin(angle) * speed,\r\n          radius: 3 + Math.random() * 8,\r\n          life: 1.8 + Math.random() * 0.5,\r\n          color: colors[emitted++ % colors.length],\r\n        })\r\n      }\r\n      if (particles.length > 224) particles.splice(0, particles.length - 224)\r\n    },\r\n    { passive: true },\r\n  )\r\n  window.addEventListener('resize', resize)\r\n  window.addEventListener(\r\n    'pagehide',\r\n    () => {\r\n      active = false\r\n      window.cancelAnimationFrame(raf)\r\n      particles.length = 0\r\n    },\r\n    { once: true },\r\n  )\r\n  Object.defineProperty(window, '__motionPointerParticleReadV1', {\r\n    value: () => ({\r\n      count: particles.length,\r\n      maxCount: 224,\r\n      emitted,\r\n      frames,\r\n      canvasWidth: canvas.width,\r\n      canvasHeight: canvas.height,\r\n      width,\r\n      height,\r\n      points: particles.slice(0, 8).map((p) => ({ x: p.x, y: p.y, life: p.life })),\r\n      originalMainRecovered: false,\r\n    }),\r\n  })\r\n  resize()\r\n  raf = requestAnimationFrame(paint)\r\n})();</script>",
+          "expectedCount": 1
+        },
+        {
+          "file": "/index.html",
+          "before": "</header>",
+          "after": "<p id=\"motion-particle-notice\">재구성 · 원본 입자 프로그램 미확보. 확인 가능한 포인터 입자 데모 설명을 바탕으로 새 CC0 프로그램을 만들었습니다.</p></header>",
+          "expectedCount": 1
+        }
+      ],
+      "baselineCss": "html,body{width:100%;height:100%;font-family:system-ui}#container{width:100vw;height:100vh;position:relative}#info{z-index:2;pointer-events:none;max-width:calc(100% - 40px)}#info a{pointer-events:auto}#motion-particle-notice{font:12px/1.5 system-ui;margin-top:8px;max-width:38em}",
+      "probe": {
+        "selector": "canvas",
+        "action": "native-authored-pointer-particles",
+        "initialWaitMs": 1500,
+        "settleMs": 20
+      },
+      "notice": "확보한 원본 DOM·CSS 그림·입력 코드를 유지하며 외부 글꼴/reset을 시스템 글꼴과 로컬 baseline으로 바꾸고 콘텐츠 루트만 화면에 맞춰 축소한 재구성 예제입니다. 원본 화면 동일성은 확인하지 못했으며 overflow 숨김이나 콘텐츠 삭제로 통과하지 않습니다. 로컬 기본 margin/padding baseline은 원문 CSS 앞에 배치해 원문에서 선언한 실제 여백과 레이아웃을 보존했습니다. 확보한문서에는sketch.js제목/포인터로입자생성안내와container만있고원래실행프로그램이없었습니다. 끊긴rawgithub sketch.min.js를다시요청하지않고원문제목/CSS/참고링크/설명을보존한채확인가능한포인터입자기능을독립CC0Canvas프로그램으로새로제작했습니다. 원래Sketch.js전체/원래particle수학/시각동일성복구가아닙니다. 네이티브포인터가실제로입자를생성하고실제시간속도/중력/수명으로이동·소멸하며최대224개와DPR1.5로부하를제한하고pagehide정리합니다. 새기능의움직임을원본애니메이션검증으로집계하지않으며실제그림과소멸/포인터반복/경계를검증합니다.",
+      "authoredSupport": {
+        "kind": "independent-bounded-pointer-particle-program-from-confirmed-source-demo-description",
+        "moduleSha256": "8a151a8875442cd91762c8e3d364a99cef219c3d52f1e7e274500dd0c467f3b5",
+        "originalMainProgramRecovered": false,
+        "originalSketchLibraryRecovered": false,
+        "sourceTitlePreserved": true,
+        "sourcePointerDescriptionPreserved": true,
+        "maximumParticles": 224,
+        "maximumCanvasDpr": 1.5,
+        "maximumLifetimeSeconds": 2.3,
+        "sampleLicense": "CC0-1.0"
+      },
+      "runtimeOrigins": [],
+      "referenceStatus": "not-verified",
+      "label": "재구성 예제",
+      "reason": [
+        "INDEPENDENT_RECONSTRUCTION_CONFIRMED_POINTER_PARTICLE_DESCRIPTION_NO_ORIGINAL_MAIN_RECOVERY"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "decision": "D-080",
+  "kind": "adapted-original",
+  "referenceStatus": "not-verified",
+  "sourceCanonicalUrl": "https://codepen.io/PointC/pen/RzxYmb",
+  "sourceSignature": "b613ed20e302837edbe2ee35514843e12e9bc22797cdebae2befea96755da316",
+  "baseVersion": "acefdf816ec3fd9b60da",
+  "baseArtifactSha256": "18a5db945f222034321305d0db0070a7e308998e75c445039bfd06ea671b52f9",
+  "existingVisualRepair": {
+    "method": "sample-dead-images-v1",
+    "removeScriptUrls": [],
+    "removeAssetPaths": [
+      "/__codepen_assets__/88160773c2bd0a2f12eac581.js"
+    ],
+    "textReplacements": [
+      {
+        "path": "/index.html",
+        "before": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css?family=Roboto:400,700&amp;#39;\">",
+        "after": "",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "\nconsole.clear();\nvar controller = new ScrollMagic.Controller();\nvar sections = document.querySelectorAll(\"section\");\nvar tl = new TimelineMax();\nvar offset = window.innerHeight;\n\nfor (let i = 1; i < sections.length; i++) {if (window.CP.shouldStopExecution(0)) break;\n  tl.from(sections[i], 1, { xPercent: 100, ease: Linear.easeNone }, \"+=1\");\n}window.CP.exitedLoop(0);\n\nnew ScrollMagic.Scene({\n  triggerElement: \"#pinMaster\",\n  triggerHook: \"onLeave\",\n  duration: \"500%\" }).\n\nsetPin(\"#pinMaster\").\nsetTween(tl).\naddIndicators({\n  colorTrigger: \"white\",\n  colorStart: \"white\",\n  colorEnd: \"white\",\n  indent: 40 }).\n\naddTo(controller);\n\n$(\"section\").each(function (i) {\n  let target1 = $(this).find(\"h1\");\n  let split = new SplitText(target1, { type: \"chars\" });\n  var tl = new TimelineMax();\n  tl.staggerFrom(\n  split.chars,\n  0.5,\n  { opacity: 0, scale: 0.5, y: -100, ease: Bounce.easeOut },\n  0.05);\n\n\n  new ScrollMagic.Scene({\n    triggerElement: \"#pinMaster\",\n    triggerHook: 0,\n    offset: i * offset }).\n\n  setTween(tl).\n  addTo(controller).\n  addIndicators({\n    colorTrigger: \"white\",\n    colorStart: \"white\",\n    colorEnd: \"white\",\n    indent: 40 });\n\n});\n//# sourceURL=pen.js\n  ",
+        "after": "gsap.registerPlugin(ScrollTrigger,SplitText);const sections=[...document.querySelectorAll('section')],pinMaster=document.querySelector('#pinMaster'),horizontal=gsap.timeline({paused:true});for(let i=1;i<sections.length;i++)horizontal.from(sections[i],{duration:1,xPercent:100,ease:'none'},'+=1');const pinTrigger=ScrollTrigger.create({trigger:pinMaster,start:'top top',end:()=>'+='+innerHeight*5,pin:true,scrub:true,invalidateOnRefresh:true,animation:horizontal});const characterTimelines=sections.map((section,i)=>{const split=new SplitText(section.querySelector('h1'),{type:'chars'}),animation=gsap.timeline({paused:true}).from(split.chars,{duration:.5,opacity:0,scale:.5,y:-100,ease:'bounce.out',stagger:.05});return animation;});function updateCharacterThresholds(){const offset=scrollY-pinTrigger.start;characterTimelines.forEach((animation,i)=>{if(offset>=i*innerHeight)animation.play();else animation.reverse();});}window.addEventListener('scroll',updateCharacterThresholds,{passive:true});window.addEventListener('resize',updateCharacterThresholds);ScrollTrigger.refresh();updateCharacterThresholds();",
+        "expectedCount": 1
+      },
+      {
+        "path": "/index.html",
+        "before": "<body translate=\"no\">",
+        "after": "<body translate=\"no\"><p class=\"motion-scroll-note\">재구성 · 스크롤을 위아래로 움직여보세요. 원래 6개 화면과 글자 순서를 정식 ScrollTrigger로 실행합니다.</p>",
+        "expectedCount": 1
+      }
+    ],
+    "gsapVendor": {
+      "name": "gsap",
+      "version": "3.15.0",
+      "licenseCode": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "evidenceUrl": "https://gsap.com/standard-license/",
+      "files": [
+        {
+          "filename": "gsap.min.js",
+          "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+        },
+        {
+          "filename": "ScrollTrigger.min.js",
+          "sha256": "b0b14d67b55b0c43c756ac0b106cfcb09d0879945f6ead64451065b0672916a2"
+        },
+        {
+          "filename": "SplitText.min.js",
+          "sha256": "419f7027a5f086a12cb7988736d8fdd3a6ed2200229661de25b6628ca7ced344"
+        }
+      ],
+      "managedScriptUrls": [
+        "https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.3/TweenMax.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/ScrollMagic/2.0.7/ScrollMagic.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/ScrollMagic/2.0.7/plugins/animation.gsap.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/ScrollMagic/2.0.7/plugins/debug.addIndicators.min.js"
+      ],
+      "managedAssetPaths": [
+        "/__codepen_assets__/88160773c2bd0a2f12eac581.js"
+      ]
+    },
+    "sampleImageGenerator": "semantic-role-svg-v1",
+    "sampleImageAuthor": "Kwak Motion Lab",
+    "sampleImageLicense": "CC0-1.0",
+    "sampleImages": [],
+    "localExecution": {
+      "strategy": "source-visual-local-dependencies-v3",
+      "transformerSha256": "60fa6226e4f66d98aab32b4e42f727d3a54fbae96ade050afaada24df9c68d40",
+      "stylesheetUrls": [],
+      "vendors": [],
+      "noiseImages": [],
+      "prependCss": "html,body{margin:0;font-family:Arial,sans-serif}",
+      "baselineCss": ".line{font-family:Arial,sans-serif;font-stretch:100%}.motion-scroll-note{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;padding:5px;background:#222b;color:white;text-align:center;font:11px/1.5 Arial,sans-serif;pointer-events:none}"
+    }
+  }
+}
