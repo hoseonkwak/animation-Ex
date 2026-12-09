@@ -1,0 +1,1385 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/"><!-- Source and license: /runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Free Solo WebGL Displacement Slider </title>
+
+    <link rel="canonical" href="https://codepen.io/kdbkapsere/pen/rNBGqMK">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+
+
+
+html {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  font-family: "Antonio";
+  margin: 0;
+  overflow: hidden;
+  color: white;
+}
+
+nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 35px;
+  height: 75px;
+  z-index: 1;
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+button {
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+button:focus {
+  outline: none;
+}
+
+ul {
+  padding-left: 0px;
+}
+
+ul {
+  display: inline-block;
+  list-style-type: none;
+}
+
+main {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+canvas {
+  position: absolute;
+  height: 100vh;
+  width: 100vw;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.preloader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #646264;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#preloader-logo {
+  width: 75px;
+}
+
+svg {
+  visibility: hidden;
+}
+
+.bot {
+  z-index: 0;
+}
+
+.top {
+  z-index: 2;
+}
+
+.menu {
+  position: absolute;
+  width: 300px;
+  background: #646264;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  min-height: 100vh;
+  transform: translateX(-100%);
+  z-index: -1;
+}
+
+.menu-links {
+  margin: 80px 30px 0;
+}
+
+.menu-links > li > a {
+  text-decoration: none;
+  color: white;
+  display: block;
+  margin: 15px 5px;
+}
+
+.page-title {
+  display: inline-block;
+  margin: 16px 0px;
+  width: 40%;
+  text-align: center;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%);
+  font-size: 28px;
+}
+
+.menu-btn, .search-btn {
+  display: inline-block;
+  height: 40px;
+  width: 40px;
+  background: white;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.search-container {
+  position: relative;
+  max-width: 100%;
+}
+
+.search-input {
+  border: none;
+  border-radius: 20px;
+  height: 40px;
+  width: 40px;
+  font-size: 0px;
+  background: #ffffff;
+  padding: 0;
+  max-width: 100%;
+  text-indent: 15px;
+}
+
+.search-input:focus {
+  outline: none;
+}
+
+::-moz-placeholder {
+  color: rgba(100, 98, 100, 0.85);
+  font-family: "Antonio";
+  transform: translate3d(0, 2px, 0px);
+}
+
+::placeholder {
+  color: rgba(100, 98, 100, 0.85);
+  font-family: "Antonio";
+  transform: translate3d(0, 2px, 0px);
+}
+
+::-webkit-input-placeholder {
+  transform: translate3d(0, 2px, 0px);
+}
+
+.search-btn {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  margin: 0;
+}
+
+.menu-btn:before, .menu-btn:after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  background: black;
+  top: calc(50% - 3.5px);
+  left: calc(50% - 10px);
+  width: 20px;
+}
+
+.menu-btn:after {
+  top: calc(50% + 2px);
+}
+
+.search-btn:before, .search-btn:after {
+  position: absolute;
+  content: "";
+  background: black;
+}
+
+.search-btn:before {
+  width: 10px;
+  height: 10px;
+  border: 2px solid black;
+  background: white;
+  z-index: 1;
+  border-radius: 50%;
+  top: 12px;
+  right: 14px;
+}
+
+.search-btn:after {
+  height: 2px;
+  width: 15px;
+  transform: rotate(45deg);
+  top: 22px;
+  right: 11px;
+  z-index: 0;
+}
+
+.align-left, .align-right {
+  display: flex;
+  align-items: center;
+  width: 30%;
+}
+
+.align-right {
+  justify-content: flex-end;
+}
+
+/* SLIDER */
+.slide-title {
+  display: inline-block;
+  font-size: 160px;
+  margin: 0px;
+  letter-spacing: -2px;
+  color: transparent;
+  -webkit-text-stroke-width: 2px;
+  -webkit-text-stroke-color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide-title:before {
+  position: absolute;
+  content: attr(data-text);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  color: white;
+  clip-path: inset(80% 0 0 0);
+  transition: 0.55s clip-path cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+.slide-title.active:before {
+  clip-path: inset(10% 0 0 0);
+  transition: 0.425s clip-path cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.425s;
+}
+
+.slider-controls {
+  width: 40%;
+  text-align: center;
+  position: absolute;
+  transform: translate(-50%);
+  left: 50%;
+}
+
+.slider-next-btn, .slider-prev-btn {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.35);
+  background: rgba(100, 98, 100, 0.85);
+  border: none;
+  margin: 0 25px;
+  position: relative;
+  padding: 0;
+}
+
+.slider-prev-btn {
+  margin-left: 0px;
+}
+
+.slider-next-btn {
+  margin-right: 0px;
+}
+
+.slider-next-btn:before, .slider-prev-btn:before,
+.slider-next-btn:after, .slider-prev-btn:after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  background: white;
+  width: 12px;
+  border-radius: 2px;
+  left: calc(50% - 5px);
+}
+
+.slider-next-btn:before {
+  transform: rotate(45deg);
+  top: calc(50% - 4px);
+}
+
+.slider-next-btn:after {
+  transform: rotate(-45deg);
+  top: calc(50% + 3px);
+}
+
+.slider-prev-btn:before {
+  transform: rotate(45deg);
+  top: calc(50% + 3px);
+  left: calc(50% - 7px);
+}
+
+.slider-prev-btn:after {
+  transform: rotate(135deg);
+  top: calc(50% - 4px);
+  left: calc(50% - 7px);
+}
+
+.slide-progress-bar {
+  height: 2px;
+  width: 150px;
+  background: rgba(255, 255, 255, 0.5);
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide-progress-bar:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: white;
+  transform: translateX(-100%);
+}
+
+.slide-indicator {
+  font-size: 24px;
+  margin-left: 15px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.slide-indicator-container {
+  height: 24px;
+  overflow: hidden;
+  line-height: 24px;
+}
+
+.slide-indicator:nth-child(1) {
+  margin: 0px 0px 0px 0px;
+  margin-right: 15px;
+  color: white;
+  display: block;
+}
+
+.slide-indicator > li {
+  display: block;
+  margin: 0;
+}
+
+.bottom-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.align-left.bot {
+  padding-left: 35px;
+}
+
+.btn-container {
+  display: flex;
+  align-items: center;
+  background: white;
+  color: black;
+  padding: 15px 35px;
+}
+
+.route-text {
+  margin-right: 100px;
+  font-weight: lighter;
+  letter-spacing: -1.5px;
+}
+
+.route-btn {
+  width: 40px;
+  height: 40px;
+  background: white;
+  border: 1px solid lightgrey;
+  position: relative;
+}
+
+.route-btn:before {
+  position: absolute;
+  content: "";
+  width: 100px;
+  height: 2px;
+  background: black;
+  top: 50%;
+  right: 28px;
+}
+
+.route-btn:after {
+  position: absolute;
+  content: "";
+  top: calc(50% - 4px);
+  border-style: solid;
+  border-color: transparent transparent transparent black;
+  border-width: 5px 5px 5px 6px;
+  left: calc(50% - 2px);
+}
+
+.slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.slide:first-child {
+  transform: translateX(0%);
+}
+
+.slide:nth-child(2) {
+  transform: translateX(100%);
+}
+
+.slide:nth-child(3) {
+  transform: translateX(200%);
+}
+
+.slide:nth-child(4) {
+  transform: translateX(300%);
+}
+
+.slide-description-list {
+  position: absolute;
+  overflow-y: hidden;
+  height: 23px;
+  line-height: 23px;
+  left: 50%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.slide-description {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 16px;
+}
+
+.slide-description:before {
+  position: absolute;
+  content: "";
+  top: 1px;
+  left: -25px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50% 50% 50% 0;
+  border: 2px solid white;
+  transform: rotate(-45deg);
+}
+
+.slide-description:after {
+  position: absolute;
+  content: "";
+  top: 6px;
+  left: -20px;
+  width: 2px;
+  height: 2px;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.slide-description:before {
+  left: 13px;
+}
+
+.slide-description:after {
+  left: 18px;
+}
+
+li.slide-description:nth-child(3):before {
+  left: 0px;
+}
+
+li.slide-description:nth-child(3):after {
+  left: 5px;
+}
+
+li.slide-description:nth-child(4):before {
+  left: 42px;
+}
+
+li.slide-description:nth-child(4):after {
+  left: 47px;
+}
+
+.slider {
+  height: 100vh;
+  text-align: center;
+  position: relative;
+  z-index: -1;
+  will-change: transform;
+}
+
+.slider-inner {
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+
+.slider img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -10;
+  opacity: 0;
+}
+
+/* MEDIA QUERIES */
+@media screen and (max-width: 1600px) {
+  .slide-title {
+    font-size: 120px;
+  }
+
+  .slide-description-list {
+    margin: 0;
+  }
+}
+@media screen and (max-width: 1190px) {
+  .route-text {
+    margin-right: 15px;
+  }
+
+  .route-btn:before {
+    display: none;
+  }
+
+  .slide-title {
+    font-size: 100px;
+  }
+
+  .slide-description-list {
+    top: 58%;
+  }
+}
+@media screen and (max-width: 990px) {
+  .slide-title {
+    font-size: 80px;
+  }
+
+  .slide-description-list {
+    top: 57%;
+  }
+}
+@media screen and (max-width: 800px) {
+  .nav-links, .social-links {
+    display: none;
+  }
+
+  .slide-title {
+    font-size: 60px;
+  }
+
+  .route-text {
+    font-size: 20px;
+  }
+}
+@media screen and (max-width: 768px) {
+  .route-text {
+    font-size: 18px;
+  }
+
+  .slider-prev-btn {
+    margin-right: 15px;
+  }
+
+  .slider-next-btn {
+    margin-left: 15px;
+  }
+
+  .slide-description-list {
+    top: 56%;
+  }
+}
+@media screen and (max-width: 560px) {
+  .btn-container {
+    padding: 5px 20px;
+  }
+
+  .route-text {
+    font-size: 16px;
+  }
+
+  .slide-progress-bar {
+    width: 50px;
+  }
+
+  .slide-title {
+    font-size: 40px;
+    letter-spacing: 0px;
+    -webkit-text-stroke-width: 1px;
+  }
+}
+@media screen and (max-width: 420px) {
+  .slide-progress-bar {
+    display: none;
+  }
+
+  .slide-indicator {
+    display: none;
+  }
+
+  .route-text {
+    display: none;
+  }
+
+  .slide-description-list {
+    top: 55%;
+  }
+
+  .slide-description {
+    font-size: 14px;
+  }
+
+  .search-container {
+    max-width: none;
+  }
+
+  li.slide-description:nth-child(4):before {
+    left: 37px;
+  }
+
+  li.slide-description:nth-child(4):after {
+    left: 42px;
+  }
+}
+@media screen and (max-width: 360px) {
+  .slide-description-list {
+    top: 55%;
+  }
+
+  .slide-description {
+    display: none;
+  }
+}
+/* media query for cp iframe preview */
+@media screen and (max-height: 456px) {
+  .slide-description-list {
+    top: 62%;
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">body,h1,h2,p,button,input{font-family:Arial,system-ui,sans-serif}#motion-climb-auto{position:fixed;top:78px;left:12px;right:12px;font:12px/1.5 system-ui;color:#fff;background:#17232a99;padding:5px;z-index:50}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <!-- best viewed in fullscreen/debug mode -->
+<nav class="navbar">
+  <div class="align-left top">
+    <button class="menu-btn"></button>
+    <div class="menu">
+      <ul class="menu-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Places</a></li>
+        <li><a href="#">Media</a></li>
+      </ul>
+    </div>
+  </div>
+  <h1 class="page-title">CLIMB LAB</h1>
+  <div class="align-right top">
+    <div class="search-container">
+      <button class="search-btn"></button>
+      <input class="search-input" type="text" placeholder="Search...">
+    </div>
+  </div>
+</nav>
+<main>
+  <div class="slider">
+    <div class="slider-inner">
+      <div class="slide">
+        <h1 data-text="RIDGE ONE" class="slide-title active">RIDGE ONE</h1>
+      </div>
+      <div class="slide">
+        <h1 data-text="RIDGE TWO" class="slide-title">RIDGE TWO</h1>
+      </div>
+      <div class="slide">
+        <h1 data-text="RIDGE THREE" class="slide-title">RIDGE THREE</h1>
+      </div>
+      <div class="slide">
+        <h1 data-text="RIDGE FOUR" class="slide-title">RIDGE FOUR</h1>
+      </div>
+    </div>
+    <img class="slide-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%20viewBox%3D%220%200%20600%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b7d4d7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6d9be%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22rock%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%238d6f52%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ccad82%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22420%22%20cy%3D%2260%22%20r%3D%2223%22%20fill%3D%22%23fae7b0%22%2F%3E%3Cpath%20d%3D%22m300%20300%20128-133%2090%2046%2082-95v182%22%20fill%3D%22%2382908a%22%2F%3E%3Cpath%20d%3D%22M0%200h270l25%2065-15%2065%2015%2070-38%20100H0Z%22%20fill%3D%22url(%23rock)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238d6f52%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22m40%200%2025%20300M133%200l-32%20300M205%200l35%20300M5%2085l260-20M0%20163l280-29M0%20239l280-30%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m150%2056%2095%2031-47%2035%2066%2037-83%2032%2077%2047%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(300%20142)%20rotate(5)%22%3E%3Cpath%20d%3D%22m-20%209-20-24-16%204m30%2027%2028-15%207-20m-24%2055-22%2023-12-4m40-13%208%2026-12%2015%22%20fill%3D%22none%22%20stroke%3D%22%232c3b43%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M-22%205q20-11%2026%2013l-10%2027-25-5Z%22%20fill%3D%22%23d86549%22%2F%3E%3Ccircle%20cx%3D%22-13%22%20cy%3D%22-8%22%20r%3D%2211%22%20fill%3D%22%23b4886b%22%2F%3E%3Cpath%20d%3D%22M-25-9q3-22%2024-10l3%2012Z%22%20fill%3D%22%23eed481%22%2F%3E%3Cpath%20d%3D%22M-11%2041q20%2055%2027%20122%22%20fill%3D%22none%22%20stroke%3D%22%23dfc679%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m0%20288%2090-12%20110%2024%22%20fill%3D%22%235b695f%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E">
+    <img class="slide-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%20viewBox%3D%220%200%20600%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23a8c3d3%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6d9be%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22rock%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%2379746a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b6a68e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22385%22%20cy%3D%2260%22%20r%3D%2223%22%20fill%3D%22%23fae7b0%22%2F%3E%3Cpath%20d%3D%22m300%20300%20128-133%2090%2046%2082-95v182%22%20fill%3D%22%2382908a%22%2F%3E%3Cpath%20d%3D%22M0%200h278l25%2065-15%2065%2015%2070-38%20100H0Z%22%20fill%3D%22url(%23rock)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2379746a%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22m40%200%2025%20300M133%200l-32%20300M205%200l35%20300M5%2085l260-20M0%20163l280-29M0%20239l280-30%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m150%2056%2095%2031-47%2035%2066%2037-83%2032%2077%2047%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(295%20152)%20rotate(-8)%22%3E%3Cpath%20d%3D%22m-20%209-20-24-16%204m30%2027%2028-15%207-20m-24%2055-22%2023-12-4m40-13%208%2026-12%2015%22%20fill%3D%22none%22%20stroke%3D%22%232c3b43%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M-22%205q20-11%2026%2013l-10%2027-25-5Z%22%20fill%3D%22%23d7b253%22%2F%3E%3Ccircle%20cx%3D%22-13%22%20cy%3D%22-8%22%20r%3D%2211%22%20fill%3D%22%23b4886b%22%2F%3E%3Cpath%20d%3D%22M-25-9q3-22%2024-10l3%2012Z%22%20fill%3D%22%23eed481%22%2F%3E%3Cpath%20d%3D%22M-11%2041q20%2055%2027%20122%22%20fill%3D%22none%22%20stroke%3D%22%23dfc679%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m0%20288%2090-12%20110%2024%22%20fill%3D%22%235b695f%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E">
+    <img class="slide-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%20viewBox%3D%220%200%20600%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23cfbfc5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6d9be%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22rock%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%23825f50%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bd926f%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%2260%22%20r%3D%2223%22%20fill%3D%22%23fae7b0%22%2F%3E%3Cpath%20d%3D%22m300%20300%20128-133%2090%2046%2082-95v182%22%20fill%3D%22%2382908a%22%2F%3E%3Cpath%20d%3D%22M0%200h286l25%2065-15%2065%2015%2070-38%20100H0Z%22%20fill%3D%22url(%23rock)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23825f50%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22m40%200%2025%20300M133%200l-32%20300M205%200l35%20300M5%2085l260-20M0%20163l280-29M0%20239l280-30%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m150%2056%2095%2031-47%2035%2066%2037-83%2032%2077%2047%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(290%20162)%20rotate(5)%22%3E%3Cpath%20d%3D%22m-20%209-20-24-16%204m30%2027%2028-15%207-20m-24%2055-22%2023-12-4m40-13%208%2026-12%2015%22%20fill%3D%22none%22%20stroke%3D%22%232c3b43%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M-22%205q20-11%2026%2013l-10%2027-25-5Z%22%20fill%3D%22%236a9f9d%22%2F%3E%3Ccircle%20cx%3D%22-13%22%20cy%3D%22-8%22%20r%3D%2211%22%20fill%3D%22%23b4886b%22%2F%3E%3Cpath%20d%3D%22M-25-9q3-22%2024-10l3%2012Z%22%20fill%3D%22%23eed481%22%2F%3E%3Cpath%20d%3D%22M-11%2041q20%2055%2027%20122%22%20fill%3D%22none%22%20stroke%3D%22%23dfc679%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m0%20288%2090-12%20110%2024%22%20fill%3D%22%235b695f%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E">
+    <img class="slide-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%20viewBox%3D%220%200%20600%20300%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23c5d5b6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6d9be%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22rock%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%2387785c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d0b787%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22315%22%20cy%3D%2260%22%20r%3D%2223%22%20fill%3D%22%23fae7b0%22%2F%3E%3Cpath%20d%3D%22m300%20300%20128-133%2090%2046%2082-95v182%22%20fill%3D%22%2382908a%22%2F%3E%3Cpath%20d%3D%22M0%200h294l25%2065-15%2065%2015%2070-38%20100H0Z%22%20fill%3D%22url(%23rock)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2387785c%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22m40%200%2025%20300M133%200l-32%20300M205%200l35%20300M5%2085l260-20M0%20163l280-29M0%20239l280-30%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m150%2056%2095%2031-47%2035%2066%2037-83%2032%2077%2047%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(285%20172)%20rotate(-8)%22%3E%3Cpath%20d%3D%22m-20%209-20-24-16%204m30%2027%2028-15%207-20m-24%2055-22%2023-12-4m40-13%208%2026-12%2015%22%20fill%3D%22none%22%20stroke%3D%22%232c3b43%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M-22%205q20-11%2026%2013l-10%2027-25-5Z%22%20fill%3D%22%239d6686%22%2F%3E%3Ccircle%20cx%3D%22-13%22%20cy%3D%22-8%22%20r%3D%2211%22%20fill%3D%22%23b4886b%22%2F%3E%3Cpath%20d%3D%22M-25-9q3-22%2024-10l3%2012Z%22%20fill%3D%22%23eed481%22%2F%3E%3Cpath%20d%3D%22M-11%2041q20%2055%2027%20122%22%20fill%3D%22none%22%20stroke%3D%22%23dfc679%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22m0%20288%2090-12%20110%2024%22%20fill%3D%22%235b695f%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E">
+  </div>
+  <div class="slider-static">
+    <ul class="slide-description-list">
+      <li class="slide-description">
+        Independent cliff sample
+      </li>
+      <li class="slide-description">
+        Independent cliff sample
+      </li>
+      <li class="slide-description">
+        Independent mountain sample
+      </li>
+      <li class="slide-description">
+        Independent ridge sample
+      </li>
+    </ul>
+  </div>
+  <div class="bottom-bar">
+    <div class="align-left bot">
+      <div class="slide-indicator-container">
+        <ul class="slide-indicator">
+          <li>01</li>
+          <li>02</li>
+          <li>03</li>
+          <li>04</li>
+        </ul>
+      </div>
+      <span class="slide-progress-bar"></span>
+      <span class="slide-indicator">04</span>
+    </div>
+    <div class="slider-controls">
+      <button class="slider-prev-btn"></button>
+      <button class="slider-next-btn"></button>
+    </div>
+    <div class="align-right bot">
+      <div class="btn-container">
+        <h2 class="route-text">EXPLORE THE ROUTE</h2>
+        <button class="route-btn"></button>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="preloader">
+  <svg id="preloader-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 65"><path id="preloader-outline" d="m5 53 34-43 22 25 16-17 38 35Z" fill="none" stroke="white" stroke-width="2"/><path id="preloader-bot" d="M9 59h102" fill="none" stroke="white" stroke-width="2"/><g id="snowGroup" fill="none" stroke="white" stroke-width="2"><path d="m29 23 10 7 10-8"/><path d="m68 28 9 8 9-9"/><path d="M17 48h24m16 0h15m11 0h18"/></g></svg>
+</div>
+  <script src="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__responsive_vendors__/gsap-standard-3.15.0/gsap.min.js"></script>
+<script src="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__responsive_vendors__/three-0.108.0/three.min.js"></script>
+<script src="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__responsive_vendors__/gsap-standard-3.15.0/CustomEase.min.js"></script>
+<script src="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__responsive_vendors__/gsap-standard-3.15.0/CSSRulePlugin.min.js"></script>
+<script src="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__responsive_vendors__/gsap-standard-3.15.0/DrawSVGPlugin.min.js"></script>
+<script src="/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__responsive_vendors__/imagesloaded-4.1.4/imagesloaded.pkgd.min.js"></script><script>gsap.registerPlugin(CustomEase,CSSRulePlugin,DrawSVGPlugin);</script>
+    <script id="rendered-js">
+const sliderContainer = document.querySelector('.slider');
+var vertex = `
+    uniform mat4 projectionMatrix;
+    uniform mat4 viewMatrix;
+    uniform mat4 modelMatrix;
+    attribute vec3 position;
+    attribute vec2 uv;
+    varying vec2 vUv;
+    
+    void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4( position, 1.0 );
+    }
+`;
+
+var fragment = `
+    precision mediump float;
+    varying vec2 vUv;
+
+    uniform sampler2D currentImage;
+    uniform sampler2D nextImage;
+    uniform sampler2D disp;
+
+    uniform float dispFactor;
+    float intensity = 0.25;
+    void main() {
+
+        vec2 uv = vUv;
+
+        vec4 disp = texture2D(disp, uv);
+
+        vec2 distortedPosition = vec2(uv.x + dispFactor * (disp.r*intensity), uv.y);
+        vec2 distortedPosition2 = vec2(uv.x - (1.0 - dispFactor) * (disp.r*intensity), uv.y);
+
+        vec4 _currentImage = texture2D(currentImage, distortedPosition);
+        vec4 _nextImage = texture2D(nextImage, distortedPosition2);
+
+        vec4 finalTexture = mix(_currentImage, _nextImage, dispFactor);
+
+        gl_FragColor = finalTexture;
+    }
+`;
+
+// Scene
+let scene = new THREE.Scene();
+const imgs = Array.from(document.querySelectorAll('.slide-img'));
+const sliderImages = [];
+let renderWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+let renderHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+
+const camera = new THREE.PerspectiveCamera(
+60,
+renderWidth / renderHeight,
+1,
+100);
+
+camera.position.z = 1;
+
+// Renderer
+let renderer = new THREE.WebGLRenderer({
+  antialias: true });
+
+// Renderer opts
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x23272A, 1.0);
+renderer.setSize(renderWidth, renderHeight);
+
+
+// add the renderer to the dom
+sliderContainer.appendChild(renderer.domElement);
+
+
+let textureLoader = new THREE.TextureLoader();
+textureLoader.crossOrigin = "anonymous";
+
+imgs.forEach(img => {
+  let image = textureLoader.load(img.getAttribute('src'));
+  image.magFilter = image.minFilter = THREE.LinearFilter;
+  image.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  sliderImages.push(image);
+});
+
+let dispImg = textureLoader.load('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%22128%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cfilter%20id%3D%22grain%22%3E%3CfeTurbulence%20baseFrequency%3D%22.035%20.06%22%20numOctaves%3D%223%22%20seed%3D%2221%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20filter%3D%22url(%23grain)%22%2F%3E%3C%2Fsvg%3E');
+
+// let dispImg = textureLoader.load('/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__codepen_assets__/5fa127ddabd374af083bbed8.jpg');
+// let dispImg = textureLoader.load('/runtime/bulk-01m36egf1g1r41ycajcxe10hyx/7effbb74ad492956d2fd/__codepen_assets__/99e99d9169fdba1fcbcf9f8c.jpg');
+
+
+dispImg.wrapS = dispImg.wrapT = THREE.RepeatWrapping;
+
+let mat = new THREE.RawShaderMaterial({
+  uniforms: {
+    dispFactor: { value: 0.0 },
+    currentImage: { value: sliderImages[0] },
+    nextImage: { value: sliderImages[1] },
+    disp: { value: dispImg } },
+
+  vertexShader: vertex,
+  fragmentShader: fragment,
+  transparent: true,
+  opacity: 1.0 });
+
+
+let geometry = new THREE.PlaneBufferGeometry(
+2.4, 1.16);
+
+
+let object = new THREE.Mesh(geometry, mat);
+object.position.set(0, 0, 0);
+scene.add(object);
+
+window.addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+let animate = () => {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+};
+
+animate();
+
+let index = 0;
+const slider = document.querySelector('.slider-inner');
+const slide = document.querySelectorAll('.slide');
+const slideImg = document.querySelector('.slide-background-img');
+const next = document.querySelector(".slider-next-btn");
+const prev = document.querySelector(".slider-prev-btn");
+const slideNum = document.querySelector('.slide-indicator');
+const description = document.querySelectorAll('.slide-description');
+const title = document.querySelectorAll('.slide-title');
+const descriptionArray = Array.from(description);
+
+// Position all description elements 
+TweenMax.set(descriptionArray[2], { y: "-100%" });
+TweenMax.set(descriptionArray[3], { y: "-200%" });
+// Slide to the right 
+let autoPlay = true;
+
+let isSliding = false;
+
+let slideTl = (transformVal, transformVal2, elIndex) => {
+  const tl = new TimelineMax({
+    onStart: () => {
+      isSliding = true;
+    },
+    onComplete: () => {
+      isSliding = false;
+    } });
+
+  tl.to(slider, 0.85, { x: transformVal, ease: Sine.easeInOut }, 'slide').
+  to(slideNum, 0.85, { y: transformVal2, ease: Sine.easeInOut }, 'slide').
+  fromTo(descriptionArray[elIndex], 0.25, { y: 0 }, { y: "+=100%", ease: Circ.easeIn }, 'slide').
+  fromTo(descriptionArray[index], 0.3, { y: 0 }, { y: "-=100%" }, 'slide+=0.75').
+  call((el)=>el.classList.remove("active"), [title[elIndex]], 'slide').
+  call((el)=>el.classList.add("active"), [title[index]], 'slide');
+  return tl;
+};
+const animateDisplace = () => {
+  mat.uniforms.nextImage.value = sliderImages[index];
+  mat.uniforms.nextImage.needsUpdate = true;
+
+  TweenLite.to(mat.uniforms.dispFactor, 1, {
+    value: 1,
+    ease: 'Sine.easeInOut',
+    onComplete: () => {
+      mat.uniforms.currentImage.value = sliderImages[index];
+      mat.uniforms.currentImage.needsUpdate = true;
+      mat.uniforms.dispFactor.value = 0.0;
+    } });
+
+};
+const nextSlide = () => {
+  if (isSliding == false) {
+    index++;
+    slideTl("-=100%", "-=25%", index - 1);
+    animateDisplace();
+  }
+};
+
+const prevSlide = () => {
+  if (isSliding == false) {
+    index--;
+    slideTl("+=100%", "+=25%", index + 1);
+    animateDisplace();
+  }
+};
+
+// ANIMATE SLIDE INDICATOR
+const progressEase = "M0,0 C0.092,0.01 0.162,0.108 0.212,0.21 0.328,0.448 0.458,1 1,1";
+const progressBar = CSSRulePlugin.getRule('.slide-progress-bar:after');
+const progressTl = delay => {
+  const tl = new TimelineMax({
+    repeat: -1,
+    repeatDelay: 1.5,
+    paused: true,
+    delay: delay });
+
+  tl.fromTo(progressBar, 2, { cssRule: { x: "-100%" } }, { cssRule: { x: "0%" }, ease: CustomEase.create("custom", progressEase) }).
+  add(() => {
+    if (index <= 2 && autoPlay === true) {
+      nextSlide();
+      TweenMax.to(progressBar, 1, { cssRule: { x: "100%" }, ease: CustomEase.create("custom", progressEase) });
+    }
+    if (index === 3 && autoPlay === true) {
+      tl.pause();
+    }
+  });
+  return tl;
+};
+const animateProgress = progressTl(0.4);
+
+// Reset progress bar on hover
+const resetProgress = () => {
+  if (index < 3 && autoPlay === true) {
+    TweenMax.to(animateProgress,
+    1 * animateProgress.progress(), {
+      progress: 0,
+      onComplete: () => {
+        animateProgress.progress(0);
+        animateProgress.pause();
+      } });
+
+
+  }
+};
+// Change Timeline state 
+const changeState = timeline => {
+  if (timeline.progress() == 1) {
+    timeline.reverse();
+  } else
+  {
+    timeline.play();
+  }
+};
+
+// ANIMATE SEARCH ICON
+const searchBtn = document.querySelector('.search-btn');
+const searchInput = document.querySelector('.search-input');
+const searchTl = () => {
+  const tl = new TimelineLite({ paused: true });
+  tl.to(searchInput, 0.15, { width: "225px", fontSize: "16px" }, 'in');
+
+  return tl;
+};
+const animateSearch = searchTl();
+
+// ANIMATE MENU ICON
+const menuBtn = document.querySelector('.menu-btn');
+const menu = document.querySelector('.menu');
+const menuTl = () => {
+  const tl = new TimelineLite({ paused: true });
+  tl.to(menu, 0.2, { x: 0, ease: Sine.easeInOut }, 'in');
+  return tl;
+};
+const animateMenu = menuTl();
+
+// Click Event listener slider buttons
+next.addEventListener('click', () => {
+  if (index < 3) {
+    nextSlide();
+  }
+});
+prev.addEventListener('click', () => {
+  if (index > 0) {
+    prevSlide();
+  }
+});
+// Hover Event listeners for buttons
+// reset or restart progress bar animation on enter/leave
+next.addEventListener('mouseenter', () => {
+  resetProgress();
+});
+prev.addEventListener('mouseenter', () => {
+  resetProgress();
+});
+
+next.addEventListener('mouseleave', () => {
+  animateProgress.progress(0);
+  animateProgress.restart();
+});
+prev.addEventListener('mouseleave', () => {
+  animateProgress.progress(0);
+  animateProgress.restart();
+});
+
+// Search event listener
+// toggle search
+searchBtn.addEventListener('click', () => {
+  changeState(animateSearch);
+});
+// Menu event Listener
+// toggle menu
+menuBtn.addEventListener('click', () => {
+  changeState(animateMenu);
+});
+
+// IMAGESLOADED
+const loader = document.querySelector('.preloader'),
+loaderOutline = document.querySelector('#preloader-outline'),
+loaderBot = document.querySelector('#preloader-bot'),
+snow = document.querySelectorAll('#snowGroup path');
+
+TweenMax.set('svg', { visibility: "visible" });
+TweenMax.set(loaderOutline, { drawSVG: "0% 0%" });
+TweenMax.set(snow, { drawSVG: "0% 0%" });
+TweenMax.set(loaderBot, { drawSVG: "50% 50%" });
+
+imgToLoad = document.querySelectorAll('img , canvas');
+imgLoad = imagesLoaded(imgToLoad);
+
+let loadedCount = 0;
+let loadingProgress = 0;
+
+const imgLoadTl = new TimelineMax({
+  onComplete: () => {
+    TweenLite.to(loader, 0.4, { opacity: 0 });
+    TweenLite.set(loader, { visibility: "hidden", delay: 0.4 });
+    // Start sliding -- animate the progress bar 
+    animateProgress.play();
+  } });
+
+// Animate the logo 
+imgLoadTl.
+to(loaderOutline, 1, { drawSVG: "0% 100%" }, 'in').
+to(loaderBot, 1.5, { drawSVG: "0% 100%" }, 'in').
+staggerTo(snow, 0.4, { drawSVG: "0% 100%" }, 0.35, 'in+=0.45');
+
+imgLoad.on('progress', () => {
+  loadedCount++;
+  let loadingProgress = loadedCount / imgToLoad.length;
+  // Animate the progress of the logo animation
+  TweenLite.to(imgLoadTl, 0.5, { progress: loadingProgress, ease: Linear.easeNone });
+});
+window.__motionClimbRead=()=>({index,isSliding,autoPlay,dispFactor:mat.uniforms.dispFactor.value,currentTexture:sliderImages.indexOf(mat.uniforms.currentImage.value),nextTexture:sliderImages.indexOf(mat.uniforms.nextImage.value),imageSizes:sliderImages.map(t=>[t.image?.naturalWidth,t.image?.naturalHeight]),textureSize:[dispImg.image?.naturalWidth,dispImg.image?.naturalHeight],renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textureCount:renderer.info.memory.textures,geometryCount:renderer.info.memory.geometries,vertexShader:mat.vertexShader,fragmentShader:mat.fragmentShader,preloaderVisibility:getComputedStyle(loader).visibility});
+(function installResponsiveClimbAutoV1(onChange) {
+  const label = document.createElement('label'),
+    input = document.createElement('input')
+  label.id = 'motion-climb-auto'
+  label.dataset.motionPracticeControls = ''
+  input.type = 'checkbox'
+  input.checked = true
+  input.setAttribute('aria-label', '클라이밍 슬라이드 자동 넘김')
+  input.addEventListener('change', () => onChange(input.checked))
+  label.append(input, ' 자동 넘김 · 새 정지 입력 / 재구성 · 자체 클라이밍 SVG')
+  document.body.append(label)
+})((enabled)=>{autoPlay=enabled;if(enabled)animateProgress.restart();else animateProgress.pause()});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+</body></html>

@@ -1,0 +1,314 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #17252c;
+  color: #eff5ef;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+.poster {
+  height: 100dvh;
+  min-height: 620px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  margin: 0 0 8px;
+  color: #b1c6c3;
+}
+h1 {
+  font-size: clamp(20px, 3.2vw, 39px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  margin: 0;
+}
+.guide {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0;
+  color: #b1c6c3;
+}
+.deck {
+  display: flex;
+  position: relative;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+.character {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  color: #203538;
+  transition:
+    flex-grow 0.65s cubic-bezier(0.25, 0.7, 0.2, 1),
+    filter 0.4s;
+  background: #b5d9ce;
+  font-family: inherit;
+  padding: 0;
+}
+.brim {
+  background: #d1dfac;
+  color: #183d39;
+}
+.quill {
+  background: #c8b3ef;
+  color: #352e57;
+}
+.character:focus-visible {
+  outline: 3px solid #fff6b9;
+  outline-offset: -5px;
+}
+.number {
+  position: absolute;
+  left: 22px;
+  top: 23px;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  z-index: 2;
+}
+.name {
+  position: absolute;
+  left: 19px;
+  top: 53px;
+  font-size: clamp(32px, 5vw, 78px);
+  font-weight: 900;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  z-index: 2;
+  transition: letter-spacing 0.65s;
+}
+.description {
+  position: absolute;
+  left: 23px;
+  right: 23px;
+  top: 137px;
+  font-size: 12px;
+  line-height: 1.6;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.robot {
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 380px);
+  height: 73%;
+  transition:
+    width 0.65s,
+    height 0.65s;
+  overflow: visible;
+}
+.arm {
+  transform-origin: 180px 260px;
+  transition: transform 0.65s;
+}
+.antenna {
+  transform-origin: 180px 90px;
+  transition: transform 0.65s;
+}
+.hint {
+  position: absolute;
+  left: 23px;
+  bottom: 17px;
+  z-index: 3;
+  font-size: 11px;
+  background: #ffffffaf;
+  border-radius: 20px;
+  padding: 7px 11px;
+}
+.deck[data-hover='aster'] .aster,
+.deck[data-hover='brim'] .brim,
+.deck[data-hover='quill'] .quill {
+  flex-grow: 1.7;
+}
+.deck[data-hover='aster'] .aster .arm,
+.deck[data-hover='brim'] .brim .arm,
+.deck[data-hover='quill'] .quill .arm {
+  transform: rotate(-6deg);
+}
+.deck[data-hover='aster'] .aster .antenna,
+.deck[data-hover='quill'] .quill .antenna {
+  transform: rotate(12deg);
+}
+.deck[data-focused]:not([data-focused='']) .character {
+  flex-grow: 1;
+}
+.deck[data-focused]:not([data-focused='']) .description {
+  opacity: 1;
+  transform: none;
+}
+.deck[data-focused]:not([data-focused='']) .robot {
+  height: 82%;
+  width: min(70%, 500px);
+}
+.deck[data-focused]:not([data-focused='']) .name {
+  letter-spacing: 0.015em;
+}
+.deck[data-focused]:not([data-focused='']) .hint {
+  display: none;
+}
+#close-focus {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  padding: 10px 16px;
+  border: 1px solid #223b3c;
+  background: #ffffffdd;
+  color: #17252c;
+  border-radius: 30px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+}
+footer p {
+  font-size: 10px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 700px;
+  color: #a7bcb9;
+}
+output {
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: right;
+  white-space: nowrap;
+  color: #d8e8d4;
+}
+@media (max-width: 600px) {
+  .poster {
+    padding: 16px;
+    gap: 12px;
+    min-height: 700px;
+  }
+  header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .eyebrow {
+    font-size: 8px;
+    letter-spacing: 0.07em;
+  }
+  h1 {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .guide {
+    font-size: 9px;
+    line-height: 1.5;
+    max-width: 100px;
+  }
+  .deck {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .character {
+    min-height: 0;
+    flex-basis: 0;
+  }
+  .number {
+    top: 14px;
+    left: 16px;
+    font-size: 8px;
+  }
+  .name {
+    top: 40px;
+    left: 14px;
+    font-size: 38px;
+    max-width: 50%;
+  }
+  .robot {
+    height: 100%;
+    width: 50%;
+    left: 74%;
+    bottom: 0;
+  }
+  .hint {
+    left: 16px;
+    bottom: 14px;
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+  .description {
+    left: 17px;
+    right: 17px;
+    top: 105px;
+    max-width: 65%;
+    font-size: 11px;
+  }
+  .deck[data-focused]:not([data-focused='']) .robot {
+    height: 72%;
+    width: 95%;
+    left: 50%;
+    bottom: 0;
+  }
+  .deck[data-focused]:not([data-focused='']) .name {
+    top: 55px;
+    font-size: 55px;
+  }
+  .deck[data-focused]:not([data-focused='']) .description {
+    top: 126px;
+  }
+  #close-focus {
+    top: 11px;
+    right: 10px;
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+  footer {
+    display: block;
+  }
+  footer p {
+    font-size: 9px;
+  }
+  output {
+    display: block;
+    margin-top: 5px;
+    text-align: left;
+    font-size: 10px;
+  }
+}
+
+.guide,
+footer p,
+.description {
+  word-break: keep-all;
+}

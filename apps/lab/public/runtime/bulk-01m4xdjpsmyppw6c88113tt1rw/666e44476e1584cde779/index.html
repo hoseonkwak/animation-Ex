@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en"><head><!-- Source and license: /runtime/bulk-01m4xdjpsmyppw6c88113tt1rw/666e44476e1584cde779/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>HyperSpace Jump</title>
+
+    <link rel="canonical" href="https://codepen.io/mendieta/pen/Ydpwwd">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+
+  
+  
+<style>
+body {
+  font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711}body>canvas{display:block;position:fixed;inset:0}body>canvas:focus-visible{outline:3px solid #fff;outline-offset:-5px}body>.dg.ac{z-index:10}.dg .c input[type=text]{font-size:12px}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  
+  <script src="/runtime/bulk-01m4xdjpsmyppw6c88113tt1rw/666e44476e1584cde779/__offline_controls_v4__/dat.gui-0.7.3/dat.gui.min.js"></script>
+<script src="/runtime/bulk-01m4xdjpsmyppw6c88113tt1rw/666e44476e1584cde779/__offline_controls_v4__/stats.js-0.17.0/stats.min.js"></script>
+<script src="/runtime/bulk-01m4xdjpsmyppw6c88113tt1rw/666e44476e1584cde779/__gsap_vendor__/gsap.min.js"></script>
+<script src="/runtime/bulk-01m4xdjpsmyppw6c88113tt1rw/666e44476e1584cde779/__offline_controls_v4__/controls-ismobilejs-0.4.1/isMobile.min.js"></script>
+    <script id="rendered-js">
+const ColorPalettes = [
+['#d1e751', '#ffffff', '#000000', '#4dbce9', '#26ade4'],
+['#a1dbb2', '#fee5ad', '#faca66', '#f7a541', '#f45d4c'],
+['#ff4e50', '#fc913a', '#f9d423', '#ede574', '#e1f5c4'],
+['#fad089', '#ff9c5b', '#f5634a', '#ed303c', '#3b8183'],
+['#d1313d', '#e5625c', '#f9bf76', '#8eb2c5', '#615375'],
+['#F5F2E1', '#F5D549', '#F2B338', '#F5732A', '#D92B29']];
+
+const eases = [
+Elastic.easeOut,
+Back.easeOut,
+Power0.easeOut,
+Power1.easeOut,
+Power2.easeOut,
+Power3.easeOut,
+Power4.easeOut,
+Sine.easeOut];
+
+const settings = {
+  particleCount: isMobile.phone ? 2000 : 3000,
+  lineLength: isMobile.phone ? 5 : 10,
+  lineGrowth: isMobile.phone ? 25 : 50,
+  lineWidth: 1,
+  ColorPaletteId: 0,
+  minDistance: 0,
+  maxDistance: isMobile.phone ? 150 : 200,
+  distanceGrowth: 0,
+  mouseDownGrowth: isMobile.phone ? 50 : 150,
+  mouseDownTiming: 1,
+  mouseDownEase: 0,
+  glow: true,
+  motionBlur: false,
+  lookAtMouse: false,
+  stats: false };
+
+const particlePropCount = 6;
+const padding = 100;
+const gui = new dat.GUI();
+let particlePropsLength = settings.particleCount * particlePropCount;
+let particleProps;
+let canvas;
+let screen;
+let screenCtx;
+let ctx;
+let center = [];
+let mouse = [window.innerWidth * 0.5, window.innerHeight * 0.5];
+let stats = new Stats();
+
+function init() {
+  window.addEventListener("resize", resize);
+  window.addEventListener("mousemove", mouseMove);
+  window.addEventListener("touchmove", touchMove);
+  window.addEventListener("mousedown", mouseDown);
+  window.addEventListener("mouseup", mouseUp);
+  window.addEventListener("touchstart", mouseDown);
+  window.addEventListener("touchend", mouseUp);
+  buildCanvas();
+  buildGui();
+  resize();
+  render();
+}
+
+function buildCanvas() {
+  canvas = document.createElement("canvas");
+  screen = document.createElement("canvas");
+  ctx = canvas.getContext("2d");
+  screenCtx = screen.getContext("2d");
+  screen.tabIndex=0; screen.setAttribute("role","img"); screen.setAttribute("aria-label","입자 광선. 포인터를 이동하고 누르거나 Space로 확장하세요"); screen.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(!e.repeat)mouseDown(e)}}); screen.addEventListener("keyup",e=>{if(e.code==="Space"){e.preventDefault();mouseUp()}}); screen.addEventListener("blur",mouseUp);
+  document.body.appendChild(screen);
+  if (settings.stats) document.body.appendChild(stats.dom);
+}
+
+function buildGui() {
+  gui.closed = true;
+  gui.add(settings, "lineWidth", 1, 10);
+  gui.add(settings, "lineLength", 1, 100);
+  gui.add(settings, "lineGrowth", 1, 100);
+  const particleController = gui.add(settings, "particleCount", 100, 10000);
+  gui.add(settings, "ColorPaletteId", 0, 5).step(1);
+  gui.add(settings, "minDistance", 0, 200);
+  gui.add(settings, "maxDistance", 10, window.innerWidth);
+  gui.add(settings, "mouseDownGrowth", 0, 500);
+  gui.add(settings, "mouseDownTiming", 0.1, 3).listen();
+  const easeController = gui.add(settings, "mouseDownEase", {
+    Elastic: 0,
+    Back: 1,
+    Power0: 2,
+    Power1: 3,
+    Power2: 4,
+    Power3: 5,
+    Power4: 6,
+    Sine: 7 });
+
+  gui.add(settings, "lookAtMouse");
+  gui.add(settings, "glow");
+  gui.add(settings, "motionBlur");
+  const statsController = gui.add(settings, "stats");
+  particleController.onFinishChange(function (value) {
+    particlePropsLength = value * particlePropCount;
+    initLines();
+  });
+  statsController.onChange(function (value) {
+    if (value) {
+      document.body.appendChild(stats.dom);
+    } else {
+      stats.dom.remove();
+    }
+  });
+  easeController.onChange(function (value) {
+    if (value == 0) {
+      settings.mouseDownTiming = 1.0;
+    } else {
+      settings.mouseDownTiming = 0.35;
+    }
+  });
+}
+
+function initLines() {
+  particleProps = new Float32Array(particlePropsLength);
+  let i;
+  for (i = 0; i < particlePropsLength; i += particlePropCount) {
+    initLine(i);
+  }
+}
+
+function initLine(i) {
+  let x = randomFloat(-padding, canvas.width + padding);
+  let y = randomFloat(-padding, canvas.height + padding);
+  let x2 = x;
+  let y2 = y;
+  let rotation = 0;
+  let color = randomInt(0, 4);
+  particleProps.set([x, y, rotation, color, x2, y2], i);
+}
+
+function mouseMove(event) {
+  if(event.target.closest?.(".dg")) return;
+  mouse[0] = event.clientX;
+  mouse[1] = event.clientY;
+}
+
+function touchMove(event) {
+  if(event.target.closest?.(".dg")) return;
+  mouse[0] = event.touches[0].clientX;
+  mouse[1] = event.touches[0].clientY;
+}
+
+function mouseDown(event) {
+  if(event?.target?.closest?.(".dg")) return;
+  if(event?.touches?.length){ mouse[0]=event.touches[0].clientX; mouse[1]=event.touches[0].clientY; }
+  TweenMax.to(settings, settings.mouseDownTiming, {
+    distanceGrowth: settings.mouseDownGrowth,
+    ease: eases[settings.mouseDownEase] });
+
+}
+
+function mouseUp() {
+  TweenMax.to(settings, settings.mouseDownTiming, {
+    distanceGrowth: 0,
+    ease: eases[settings.mouseDownEase] });
+
+}
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  screen.width = window.innerWidth;
+  screen.height = window.innerHeight;
+  center[0] = 0.5 * canvas.width;
+  center[1] = 0.5 * canvas.height;
+  initLines();
+}
+
+function drawLines() {
+  let i;
+  for (i = 0; i < particlePropsLength; i += particlePropCount) {
+    updateLine(i);
+  }
+}
+
+function updateLine(i) {
+  let i2 = 1 + i;
+  let i3 = 2 + i;
+  let i4 = 3 + i;
+  let i5 = 4 + i;
+  let i6 = 5 + i;
+  let x, y, rotation, color, x2, y2, distance;
+  x = particleProps[i];
+  y = particleProps[i2];
+  rotation = anglePoints(x, y, mouse[0], mouse[1]);
+  color = particleProps[i4];
+  distance = map(distanceTo(x, y, mouse[0], mouse[1]), settings.minDistance, settings.maxDistance + settings.distanceGrowth, settings.lineGrowth, 0);
+  const l = settings.lineLength + distance;
+  const vx = settings.lookAtMouse ? Math.cos(rotation) : -Math.cos(rotation);
+  const vy = settings.lookAtMouse ? Math.sin(rotation) : -Math.sin(rotation);
+  x2 = x + l * vx;
+  y2 = y + l * vy;
+  particleProps[i3] = rotation;
+  particleProps[i5] = x2;
+  particleProps[i6] = y2;
+  drawLine(x, y, x2, y2, rotation, color);
+}
+
+function drawLine(x, y, x2, y2, rotation, color) {
+  ctx.lineWidth = settings.lineWidth;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = ColorPalettes[settings.ColorPaletteId][color];
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.closePath();
+}
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  screenCtx.fillStyle = `hsla(220,60%,3%,${settings.motionBlur ? 0.1 : 1})`;
+  screenCtx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function renderGlow() {
+  screenCtx.save();
+  screenCtx.filter = 'blur(8px) brightness(200%)';
+  screenCtx.globalCompositeOperation = 'lighter';
+  screenCtx.drawImage(canvas, 0, 0);
+  screenCtx.restore();
+
+  screenCtx.save();
+  screenCtx.filter = 'blur(4px) brightness(200%)';
+  screenCtx.globalCompositeOperation = 'lighter';
+  screenCtx.drawImage(canvas, 0, 0);
+  screenCtx.restore();
+}
+
+function renderToScreen() {
+  screenCtx.save();
+  if (settings.glow) screenCtx.globalCompositeOperation = "lighter";
+  screenCtx.drawImage(canvas, 0, 0);
+  screenCtx.restore();
+}
+
+function render() {
+  stats.begin();
+  drawCanvas();
+  drawLines();
+  if (settings.glow) renderGlow();
+  renderToScreen();
+  stats.end();
+  requestAnimationFrame(render);
+}
+
+
+//HELPERS
+const rand = n => n * Math.random();
+
+function randomInt(min, max) {
+  min = Math.ceil(min);
+  max = Math.floor(max);
+  return min + Math.floor(Math.random() * (max + 1 - min));
+}
+
+function anglePoints(x1, y1, x2, y2) {
+  return Math.atan2(y2 - y1, x2 - x1);
+}
+
+function normalize(value, min, max) {
+  return (value - min) / (max - min);
+}
+
+function interpolate(value, min, max) {
+  return min + (max - min) * value;
+}
+
+function map(value, min1, max1, min2, max2) {
+  return interpolate(normalize(value, min1, max1), min2, max2);
+}
+
+function distanceTo(x1, y1, x2, y2) {
+  return Math.sqrt(distanceToSquared(x1, y1, x2, y2));
+}
+
+function distanceToSquared(x1, y1, x2, y2) {
+  const dx = x1 - x2;
+  const dy = y1 - y2;
+  return dx * dx + dy * dy;
+}
+
+function randomFloat(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+window.addEventListener("load", init);
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

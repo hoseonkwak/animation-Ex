@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="en"><head><!-- Source and license: /runtime/bulk-01m4wq11x5jcmvbyftetaqftr3/c245ff2f9da0560679dc/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Car animation model-viewer &amp; GSAP</title>
+
+    <link rel="canonical" href="https://codepen.io/jorgecheevers/pen/qByVJyB">
+  
+
+
+
+
+
+
+  
+  
+  
+<style>
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+}
+
+model-viewer {
+  --poster-color: #e2e8f0;
+  --progress-bar-color: rgba(30, 41, 59, .5);
+  --progress-bar-height: 10px;
+}
+
+[data-color]::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: -5px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+[data-color].active::before,
+[data-color]:focus::before {  
+  border-color: white;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style>/**
+ * Swiper 8.4.7
+ * Most modern mobile touch slider and framework with hardware accelerated transitions
+ * https://swiperjs.com
+ *
+ * Copyright 2014-2023 Vladimir Kharlampidi
+ *
+ * Released under the MIT License
+ *
+ * Released on: January 30, 2023
+ */
+
+:root{--swiper-theme-color:#007aff}.swiper{margin-left:auto;margin-right:auto;position:relative;overflow:hidden;list-style:none;padding:0;z-index:1}.swiper-vertical>.swiper-wrapper{flex-direction:column}.swiper-wrapper{position:relative;width:100%;height:100%;z-index:1;display:flex;transition-property:transform;box-sizing:content-box}.swiper-android .swiper-slide,.swiper-wrapper{transform:translate3d(0px,0,0)}.swiper-pointer-events{touch-action:pan-y}.swiper-pointer-events.swiper-vertical{touch-action:pan-x}.swiper-slide{flex-shrink:0;width:100%;height:100%;position:relative;transition-property:transform}.swiper-slide-invisible-blank{visibility:hidden}.swiper-autoheight,.swiper-autoheight .swiper-slide{height:auto}.swiper-autoheight .swiper-wrapper{align-items:flex-start;transition-property:transform,height}.swiper-backface-hidden .swiper-slide{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-3d,.swiper-3d.swiper-css-mode .swiper-wrapper{perspective:1200px}.swiper-3d .swiper-cube-shadow,.swiper-3d .swiper-slide,.swiper-3d .swiper-slide-shadow,.swiper-3d .swiper-slide-shadow-bottom,.swiper-3d .swiper-slide-shadow-left,.swiper-3d .swiper-slide-shadow-right,.swiper-3d .swiper-slide-shadow-top,.swiper-3d .swiper-wrapper{transform-style:preserve-3d}.swiper-3d .swiper-slide-shadow,.swiper-3d .swiper-slide-shadow-bottom,.swiper-3d .swiper-slide-shadow-left,.swiper-3d .swiper-slide-shadow-right,.swiper-3d .swiper-slide-shadow-top{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:10}.swiper-3d .swiper-slide-shadow{background:rgba(0,0,0,.15)}.swiper-3d .swiper-slide-shadow-left{background-image:linear-gradient(to left,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-3d .swiper-slide-shadow-right{background-image:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-3d .swiper-slide-shadow-top{background-image:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-3d .swiper-slide-shadow-bottom{background-image:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0))}.swiper-css-mode>.swiper-wrapper{overflow:auto;scrollbar-width:none;-ms-overflow-style:none}.swiper-css-mode>.swiper-wrapper::-webkit-scrollbar{display:none}.swiper-css-mode>.swiper-wrapper>.swiper-slide{scroll-snap-align:start start}.swiper-horizontal.swiper-css-mode>.swiper-wrapper{scroll-snap-type:x mandatory}.swiper-vertical.swiper-css-mode>.swiper-wrapper{scroll-snap-type:y mandatory}.swiper-centered>.swiper-wrapper::before{content:'';flex-shrink:0;order:9999}.swiper-centered.swiper-horizontal>.swiper-wrapper>.swiper-slide:first-child{margin-inline-start:var(--swiper-centered-offset-before)}.swiper-centered.swiper-horizontal>.swiper-wrapper::before{height:100%;min-height:1px;width:var(--swiper-centered-offset-after)}.swiper-centered.swiper-vertical>.swiper-wrapper>.swiper-slide:first-child{margin-block-start:var(--swiper-centered-offset-before)}.swiper-centered.swiper-vertical>.swiper-wrapper::before{width:100%;min-width:1px;height:var(--swiper-centered-offset-after)}.swiper-centered>.swiper-wrapper>.swiper-slide{scroll-snap-align:center center;scroll-snap-stop:always}.swiper-virtual .swiper-slide{-webkit-backface-visibility:hidden;transform:translateZ(0)}.swiper-virtual.swiper-css-mode .swiper-wrapper::after{content:'';position:absolute;left:0;top:0;pointer-events:none}.swiper-virtual.swiper-css-mode.swiper-horizontal .swiper-wrapper::after{height:1px;width:var(--swiper-virtual-size)}.swiper-virtual.swiper-css-mode.swiper-vertical .swiper-wrapper::after{width:1px;height:var(--swiper-virtual-size)}:root{--swiper-navigation-size:44px}.swiper-button-next,.swiper-button-prev{position:absolute;top:50%;width:calc(var(--swiper-navigation-size)/ 44 * 27);height:var(--swiper-navigation-size);margin-top:calc(0px - (var(--swiper-navigation-size)/ 2));z-index:10;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--swiper-navigation-color,var(--swiper-theme-color))}.swiper-button-next.swiper-button-disabled,.swiper-button-prev.swiper-button-disabled{opacity:.35;cursor:auto;pointer-events:none}.swiper-button-next.swiper-button-hidden,.swiper-button-prev.swiper-button-hidden{opacity:0;cursor:auto;pointer-events:none}.swiper-navigation-disabled .swiper-button-next,.swiper-navigation-disabled .swiper-button-prev{display:none!important}.swiper-button-next:after,.swiper-button-prev:after{font-family:swiper-icons;font-size:var(--swiper-navigation-size);text-transform:none!important;letter-spacing:0;font-variant:initial;line-height:1}.swiper-button-prev,.swiper-rtl .swiper-button-next{left:10px;right:auto}.swiper-button-prev:after,.swiper-rtl .swiper-button-next:after{content:'prev'}.swiper-button-next,.swiper-rtl .swiper-button-prev{right:10px;left:auto}.swiper-button-next:after,.swiper-rtl .swiper-button-prev:after{content:'next'}.swiper-button-lock{display:none}.swiper-pagination{position:absolute;text-align:center;transition:.3s opacity;transform:translate3d(0,0,0);z-index:10}.swiper-pagination.swiper-pagination-hidden{opacity:0}.swiper-pagination-disabled>.swiper-pagination,.swiper-pagination.swiper-pagination-disabled{display:none!important}.swiper-horizontal>.swiper-pagination-bullets,.swiper-pagination-bullets.swiper-pagination-horizontal,.swiper-pagination-custom,.swiper-pagination-fraction{bottom:10px;left:0;width:100%}.swiper-pagination-bullets-dynamic{overflow:hidden;font-size:0}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transform:scale(.33);position:relative}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active{transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-main{transform:scale(1)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev{transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-prev-prev{transform:scale(.33)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next{transform:scale(.66)}.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active-next-next{transform:scale(.33)}.swiper-pagination-bullet{width:var(--swiper-pagination-bullet-width,var(--swiper-pagination-bullet-size,8px));height:var(--swiper-pagination-bullet-height,var(--swiper-pagination-bullet-size,8px));display:inline-block;border-radius:50%;background:var(--swiper-pagination-bullet-inactive-color,#000);opacity:var(--swiper-pagination-bullet-inactive-opacity, .2)}button.swiper-pagination-bullet{border:none;margin:0;padding:0;box-shadow:none;-webkit-appearance:none;appearance:none}.swiper-pagination-clickable .swiper-pagination-bullet{cursor:pointer}.swiper-pagination-bullet:only-child{display:none!important}.swiper-pagination-bullet-active{opacity:var(--swiper-pagination-bullet-opacity, 1);background:var(--swiper-pagination-color,var(--swiper-theme-color))}.swiper-pagination-vertical.swiper-pagination-bullets,.swiper-vertical>.swiper-pagination-bullets{right:10px;top:50%;transform:translate3d(0px,-50%,0)}.swiper-pagination-vertical.swiper-pagination-bullets .swiper-pagination-bullet,.swiper-vertical>.swiper-pagination-bullets .swiper-pagination-bullet{margin:var(--swiper-pagination-bullet-vertical-gap,6px) 0;display:block}.swiper-pagination-vertical.swiper-pagination-bullets.swiper-pagination-bullets-dynamic,.swiper-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{top:50%;transform:translateY(-50%);width:8px}.swiper-pagination-vertical.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,.swiper-vertical>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{display:inline-block;transition:.2s transform,.2s top}.swiper-horizontal>.swiper-pagination-bullets .swiper-pagination-bullet,.swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet{margin:0 var(--swiper-pagination-bullet-horizontal-gap,4px)}.swiper-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic,.swiper-pagination-horizontal.swiper-pagination-bullets.swiper-pagination-bullets-dynamic{left:50%;transform:translateX(-50%);white-space:nowrap}.swiper-horizontal>.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,.swiper-pagination-horizontal.swiper-pagination-bullets.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transition:.2s transform,.2s left}.swiper-horizontal.swiper-rtl>.swiper-pagination-bullets-dynamic .swiper-pagination-bullet{transition:.2s transform,.2s right}.swiper-pagination-progressbar{background:rgba(0,0,0,.25);position:absolute}.swiper-pagination-progressbar .swiper-pagination-progressbar-fill{background:var(--swiper-pagination-color,var(--swiper-theme-color));position:absolute;left:0;top:0;width:100%;height:100%;transform:scale(0);transform-origin:left top}.swiper-rtl .swiper-pagination-progressbar .swiper-pagination-progressbar-fill{transform-origin:right top}.swiper-horizontal>.swiper-pagination-progressbar,.swiper-pagination-progressbar.swiper-pagination-horizontal,.swiper-pagination-progressbar.swiper-pagination-vertical.swiper-pagination-progressbar-opposite,.swiper-vertical>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite{width:100%;height:4px;left:0;top:0}.swiper-horizontal>.swiper-pagination-progressbar.swiper-pagination-progressbar-opposite,.swiper-pagination-progressbar.swiper-pagination-horizontal.swiper-pagination-progressbar-opposite,.swiper-pagination-progressbar.swiper-pagination-vertical,.swiper-vertical>.swiper-pagination-progressbar{width:4px;height:100%;left:0;top:0}.swiper-pagination-lock{display:none}.swiper-scrollbar{border-radius:10px;position:relative;-ms-touch-action:none;background:rgba(0,0,0,.1)}.swiper-scrollbar-disabled>.swiper-scrollbar,.swiper-scrollbar.swiper-scrollbar-disabled{display:none!important}.swiper-horizontal>.swiper-scrollbar,.swiper-scrollbar.swiper-scrollbar-horizontal{position:absolute;left:1%;bottom:3px;z-index:50;height:5px;width:98%}.swiper-scrollbar.swiper-scrollbar-vertical,.swiper-vertical>.swiper-scrollbar{position:absolute;right:3px;top:1%;z-index:50;width:5px;height:98%}.swiper-scrollbar-drag{height:100%;width:100%;position:relative;background:rgba(0,0,0,.5);border-radius:10px;left:0;top:0}.swiper-scrollbar-cursor-drag{cursor:move}.swiper-scrollbar-lock{display:none}.swiper-zoom-container{width:100%;height:100%;display:flex;justify-content:center;align-items:center;text-align:center}.swiper-zoom-container>canvas,.swiper-zoom-container>img,.swiper-zoom-container>svg{max-width:100%;max-height:100%;object-fit:contain}.swiper-slide-zoomed{cursor:move}.swiper-lazy-preloader{width:42px;height:42px;position:absolute;left:50%;top:50%;margin-left:-21px;margin-top:-21px;z-index:10;transform-origin:50%;box-sizing:border-box;border:4px solid var(--swiper-preloader-color,var(--swiper-theme-color));border-radius:50%;border-top-color:transparent}.swiper-watch-progress .swiper-slide-visible .swiper-lazy-preloader,.swiper:not(.swiper-watch-progress) .swiper-lazy-preloader{animation:swiper-preloader-spin 1s infinite linear}.swiper-lazy-preloader-white{--swiper-preloader-color:#fff}.swiper-lazy-preloader-black{--swiper-preloader-color:#000}@keyframes swiper-preloader-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}.swiper .swiper-notification{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:-1000}.swiper-free-mode>.swiper-wrapper{transition-timing-function:ease-out;margin:0 auto}.swiper-grid>.swiper-wrapper{flex-wrap:wrap}.swiper-grid-column>.swiper-wrapper{flex-wrap:wrap;flex-direction:column}.swiper-fade.swiper-free-mode .swiper-slide{transition-timing-function:ease-out}.swiper-fade .swiper-slide{pointer-events:none;transition-property:opacity}.swiper-fade .swiper-slide .swiper-slide{pointer-events:none}.swiper-fade .swiper-slide-active,.swiper-fade .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-cube{overflow:visible}.swiper-cube .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1;visibility:hidden;transform-origin:0 0;width:100%;height:100%}.swiper-cube .swiper-slide .swiper-slide{pointer-events:none}.swiper-cube.swiper-rtl .swiper-slide{transform-origin:100% 0}.swiper-cube .swiper-slide-active,.swiper-cube .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-cube .swiper-slide-active,.swiper-cube .swiper-slide-next,.swiper-cube .swiper-slide-next+.swiper-slide,.swiper-cube .swiper-slide-prev{pointer-events:auto;visibility:visible}.swiper-cube .swiper-slide-shadow-bottom,.swiper-cube .swiper-slide-shadow-left,.swiper-cube .swiper-slide-shadow-right,.swiper-cube .swiper-slide-shadow-top{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-cube .swiper-cube-shadow{position:absolute;left:0;bottom:0px;width:100%;height:100%;opacity:.6;z-index:0}.swiper-cube .swiper-cube-shadow:before{content:'';background:#000;position:absolute;left:0;top:0;bottom:0;right:0;filter:blur(50px)}.swiper-flip{overflow:visible}.swiper-flip .swiper-slide{pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:1}.swiper-flip .swiper-slide .swiper-slide{pointer-events:none}.swiper-flip .swiper-slide-active,.swiper-flip .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-flip .swiper-slide-shadow-bottom,.swiper-flip .swiper-slide-shadow-left,.swiper-flip .swiper-slide-shadow-right,.swiper-flip .swiper-slide-shadow-top{z-index:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.swiper-creative .swiper-slide{-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;transition-property:transform,opacity,height}.swiper-cards{overflow:visible}.swiper-cards .swiper-slide{transform-origin:center bottom;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}</style><style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,sans-serif}#page{height:100%;position:relative;overflow:hidden;background:#e2e8f0;color:#0f172a;transition:background-color 2s,color 2s}#page.bg-zinc-900{background:#18181b;color:#fff}own-car-scene{position:absolute;inset:0;display:block;z-index:3;pointer-events:none}own-car-scene canvas{width:100%;height:100%;display:block}#loading{position:absolute;inset:0;z-index:50;background:#e2e8f0cc;display:flex;align-items:center;justify-content:center}#loading svg{width:40px;height:40px;animation:loading-spin 1s linear infinite}@keyframes loading-spin{to{transform:rotate(360deg)}}.title{position:absolute;top:12%;left:0;display:flex;white-space:nowrap;font-size:clamp(130px,28vw,320px);font-weight:800;color:#0f172a0c;pointer-events:none;opacity:0}.title>span{margin:0 50px}.swiper{position:absolute;inset:0;width:100%;height:100%;z-index:4;opacity:0}.swiper-slide{height:100%;width:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:5vw 5vw 42px}.swiper-slide:nth-child(2){align-items:flex-end;justify-content:center}.swiper-slide:nth-child(3){align-items:center;justify-content:flex-start;padding-top:5vh}#inner-1,#inner-2,#inner-3{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:min(380px,35vw)}#inner-1 h1{font-size:clamp(26px,4vw,60px);font-weight:300;line-height:1;margin:0}h1 span{font-weight:800}p{margin:0;line-height:1.5}h2{font-size:clamp(22px,3vw,36px);line-height:1.1;margin:0}#inner-1>div{display:flex;gap:8px;flex-wrap:wrap}a{display:inline-block;padding:12px 20px;border-radius:30px;background:#1d4ed8;color:#fff;font-size:13px;text-decoration:none}a:focus-visible,button:focus-visible{outline:3px solid #f9ba65;outline-offset:4px}#inner-2{padding:24px;border-radius:18px;background:#18181b55;color:white;backdrop-filter:blur(8px)}#inner-3{width:auto;align-items:center;color:#fff;text-shadow:0 2px 4px #000}#inner-3 h4{font-size:28px;margin:0}#inner-3>div{display:flex;gap:24px}[data-color]{position:relative;width:40px;height:30px;border:0;border-radius:20px;background:#cbd5e1}[data-color="#355F99"]{background:#355f99}[data-color="#923939"]{background:#923939}picture{position:absolute;left:0;top:50%;width:100%;height:100%;opacity:0;z-index:0}picture img{width:100%;height:100%;object-fit:cover}.asset-notice{position:fixed;left:12px;right:12px;bottom:10px;margin:0;z-index:10;font:11px/1.4 system-ui;text-align:center;pointer-events:none;color:#526475}#page.bg-zinc-900~.asset-notice{color:white}@media(max-width:900px){#inner-1,#inner-2{width:min(100%,420px);gap:10px;font-size:13px}#inner-1 strong{display:none}.swiper-slide:nth-child(2){justify-content:flex-end}#inner-2{padding:16px}#inner-2 h2{font-size:22px}#inner-3{padding-top:12px}a{padding:10px 16px}.swiper-slide{padding:5vw 5vw 45px}}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="page" class="h-full bg-gradient-to-r from-transparent to-slate-200/30 bg-slate-200 text-slate-900 transition-colors duration-[2000ms] antialiased relative overflow-hidden select-none">
+  
+  <div id="loading" class="absolute inset-0 z-50 bg-slate-200/80 flex items-center justify-center">
+    <svg class="animate-spin h-10 w-10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="2">
+        <circle class="opacity-20" cx="12" cy="12" r="11"></circle>
+        <path d="m23 12c0 6.1-4.9 11-11 11"></path>
+      </g>
+    </svg>
+  </div>
+  
+  <own-car-scene exposure="1" camera-orbit="0deg 10deg 20%" camera-target="-9.5m -8m 5m"></own-car-scene>
+        
+  <div class="absolute left-0 top-1/2 -translate-y-1/2 z-0 pointer-events-none">
+    <div class="title opacity-0 text-[clamp(200px,40vh,500px)] font-bold text-slate-900/5 opacity-0 pointer-events-none flex whitespace-nowrap will-change-transform">
+      <span class="mx-20">MOTION CAR</span>
+      <span class="mx-20">MOTION CAR</span>
+      <span class="mx-20">MOTION CAR</span>
+      <span class="mx-20">MOTION CAR</span>
+      <span class="mx-20">MOTION CAR</span>
+      <span class="mx-20">MOTION CAR</span>
+    </div>
+  </div>
+  
+  <div class="swiper w-full h-full absolute left-0 top-0 z-40 opacity-0">
+    
+    <div class="swiper-wrapper">
+
+      <section class="swiper-slide w-full h-full flex flex-col justify-end relative p-[5vw]">
+
+        <div id="inner-1" class="flex flex-col items-start gap-4 lg:gap-8 w-full sm:w-2/3 lg:w-1/3 3xl:w-1/4 md:text-lg">
+          <h1 class="text-[clamp(26px,4vw,60px)] leading-none font-light uppercase">
+            PROCEDURAL
+            <br class="hidden lg:block">
+            <span class="font-bold">MOTION CAR</span>
+          </h1>
+
+          <p>
+            Introducing a Masterpiece, the combination of all PROCEDURAL’s great automotive innovations.
+          </p>
+
+          <strong class="hidden lg:block">
+            From 30,500 €
+          </strong>
+
+          <div class="flex flex-wrap gap-2">
+            <a href="#section-2" data-slide-to="1" class="uppercase px-6 py-3 md:px-12 md:py-4 rounded-full text-xs md:text-base tracking-wider text-slate-50 bg-blue-700 hover:bg-blue-600 active:bg-blue-900 transition-colors grow text-center">
+              Learn more
+            </a>
+            <a href="#" class="sample-contact" class="uppercase px-6 py-3 md:px-12 md:py-4 rounded-full text-xs md:text-base tracking-wider bg-transparent hover:bg-slate-50/50 active:bg-white transition-colors grow text-center">Contact us</a>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="swiper-slide w-full h-full flex flex-col items-end justify-end lg:justify-center relative z-50 px-[5vw] py-[5vh]">
+
+        <div id="inner-2" class="flex flex-col items-start gap-5 lg:gap-8 w-full sm:w-2/3 lg:w-1/3 2xl:w-1/4 p-[2.5vw] mb-8 lg:mb-0 sm:box-content rounded-xl sm:rounded-[2vw] md:text-lg text-slate-50 bg-zinc-900/20 backdrop-blur-lg">
+          <h2 class="text-[clamp(22px,3vw,36px)] leading-[110%]">
+            A compact car with an exceptional power-to-weight ratio
+          </h2>
+
+          <p class="mb-10 lg:mb-7">
+            In addition to all the usual PROCEDURAL free extra, the 240K gives you ultimate refinements like electric rear window defroster; adjustable tilt steering wheel.
+          </p>
+
+          <a href="#section-3" data-slide-to="2" class="uppercase px-12 py-4 rounded-full text-xs md:text-base tracking-wider text-slate-50 bg-blue-700 hover:bg-blue-600 active:bg-blue-900 transition-colors absolute bottom-0 translate-y-1/2">
+            Personalise
+          </a>
+        </div>
+
+      </section>
+
+      <section class="swiper-slide w-full h-full flex flex-col items-center relative px-[5vw] py-[5vh]">
+
+        <div id="inner-3" class="relative z-50 flex flex-col items-center gap-4 text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)]">
+          <h4 class="text-[clamp(22px,3vw,36px)]">
+            Paint
+          </h4>
+          <div class="flex gap-8">
+            <button aria-label="White" data-color="#CBD5E1" class="active relative rounded-full w-[40px] h-[30px] bg-gradient-to-r from-slate-50 to-slate-500 bg-slate-200 outline-0 hover:scale-110 focus:scale-110 transition-all"></button>
+            <button aria-label="Blue" data-color="#355F99" class="relative rounded-full w-[40px] h-[30px] bg-gradient-to-r from-blue-500 to-blue-900 bg-blue-700 outline-0 hover:scale-110 focus:scale-110 transition-all"></button>
+            <button aria-label="Red" data-color="#923939" class="relative rounded-full w-[40px] h-[30px] bg-gradient-to-r from-red-400 to-red-800 bg-red-600 outline-0 hover:scale-110 focus:scale-110 transition-all"></button>
+          </div>
+        </div>
+
+      </section>
+      
+    </div>
+    
+    <div class="swiper-pagination"></div>
+    
+  </div>
+
+  <picture><img alt="코드로 제작한 샘플 도로" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjEwMDAiPjxyZWN0IHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjEwMDAiIGZpbGw9IiM3MjhhOTYiLz48cGF0aCBkPSJNMCA0NTBMMzUwIDIzMEw3ODAgNDMwTDEyNTAgMTYwTDE2MDAgNDUwVjEwMDBIMFoiIGZpbGw9IiMzNDRiNTUiLz48cGF0aCBkPSJNMjAwIDEwMDBMNzMwIDQ1MEg4NzBMMTQwMCAxMDAwIiBmaWxsPSIjMjcyZDM2Ii8+PHBhdGggZD0iTTgwMCA0ODBWMTAwMCIgc3Ryb2tlPSIjZWVlNWJjIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtZGFzaGFycmF5PSI0MCAzMCIvPjwvc3ZnPg=="></picture>
+  
+</div>
+  <script src="/runtime/bulk-01m4wq11x5jcmvbyftetaqftr3/c245ff2f9da0560679dc/__offline_controls_v4__/controls-swiper-8.4.7/swiper-bundle.min.js"></script>
+<script src="/runtime/bulk-01m4wq11x5jcmvbyftetaqftr3/c245ff2f9da0560679dc/__gsap_vendor__/gsap.min.js"></script>
+
+    <script id="rendered-js">
+(function mountOwnCarSceneV151() {
+  class OwnCarScene extends HTMLElement {
+    static get observedAttributes() {
+      return ['camera-orbit', 'camera-target', 'exposure']
+    }
+    connectedCallback() {
+      if (this.gl) return
+      this.canvas = document.createElement('canvas')
+      this.canvas.setAttribute('aria-label', '코드로 제작한 브랜드 없는 3D 자동차')
+      this.appendChild(this.canvas)
+      const gl = this.canvas.getContext('webgl', {
+        alpha: true,
+        antialias: true,
+        preserveDrawingBuffer: true,
+      })
+      if (!gl) throw Error('OWN_CAR_WEBGL_REQUIRED')
+      this.gl = gl
+      const shader = (type, source) => {
+        const s = gl.createShader(type)
+        gl.shaderSource(s, source)
+        gl.compileShader(s)
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s))
+        return s
+      }
+      this.program = gl.createProgram()
+      gl.attachShader(
+        this.program,
+        shader(
+          gl.VERTEX_SHADER,
+          'attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uVP;varying vec3 vNormal;void main(){vNormal=aNormal;gl_Position=uVP*vec4(aPosition,1.0);}',
+        ),
+      )
+      gl.attachShader(
+        this.program,
+        shader(
+          gl.FRAGMENT_SHADER,
+          'precision mediump float;varying vec3 vNormal;uniform vec3 uColor;uniform float uExposure;void main(){float light=0.38+0.62*max(dot(normalize(vNormal),normalize(vec3(-0.3,0.8,0.7))),0.0);gl_FragColor=vec4(uColor*light*(0.55+uExposure*0.45),1.0);}',
+        ),
+      )
+      gl.linkProgram(this.program)
+      if (!gl.getProgramParameter(this.program, gl.LINK_STATUS))
+        throw Error(gl.getProgramInfoLog(this.program))
+      gl.useProgram(this.program)
+      this.locations = {
+        position: gl.getAttribLocation(this.program, 'aPosition'),
+        normal: gl.getAttribLocation(this.program, 'aNormal'),
+        vp: gl.getUniformLocation(this.program, 'uVP'),
+        color: gl.getUniformLocation(this.program, 'uColor'),
+        exposure: gl.getUniformLocation(this.program, 'uExposure'),
+      }
+      this.meshes = []
+      this.paint = [203 / 255, 213 / 255, 225 / 255]
+      this.paintHex = '#CBD5E1'
+      this.draws = 0
+      const mesh = (vertices, normals, color, paint = false) => {
+        const b = gl.createBuffer()
+        gl.bindBuffer(gl.ARRAY_BUFFER, b)
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW)
+        const n = gl.createBuffer()
+        gl.bindBuffer(gl.ARRAY_BUFFER, n)
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW)
+        this.meshes.push({ buffer: b, normal: n, count: vertices.length / 3, color, paint })
+      }
+      const triangle = (a, b, c, normal, vertices, normals) => {
+        vertices.push(...a, ...b, ...c)
+        normals.push(...normal, ...normal, ...normal)
+      }
+      const box = (x, y, z, w, h, d, color, paint = false) => {
+        const v = [],
+          n = [],
+          p = [
+            [-1, -1, -1],
+            [1, -1, -1],
+            [1, 1, -1],
+            [-1, 1, -1],
+            [-1, -1, 1],
+            [1, -1, 1],
+            [1, 1, 1],
+            [-1, 1, 1],
+          ].map((q) => [
+            -9.5 + x + (q[0] * w) / 2,
+            -12 + y + (q[1] * h) / 2,
+            3 + z + (q[2] * d) / 2,
+          ])
+        for (const [a, b, c, e, normal] of [
+          [0, 3, 2, 1, [0, 0, -1]],
+          [4, 5, 6, 7, [0, 0, 1]],
+          [0, 4, 7, 3, [-1, 0, 0]],
+          [1, 2, 6, 5, [1, 0, 0]],
+          [3, 7, 6, 2, [0, 1, 0]],
+          [0, 1, 5, 4, [0, -1, 0]],
+        ]) {
+          triangle(p[a], p[b], p[c], normal, v, n)
+          triangle(p[a], p[c], p[e], normal, v, n)
+        }
+        mesh(v, n, color, paint)
+      }
+      box(0, 1.1, 0, 7.6, 1.2, 3.1, [1, 1, 1], true)
+      box(-0.65, 2.05, 0, 3.4, 1.3, 2.7, [1, 1, 1], true)
+      box(-0.65, 2.1, 1.37, 2.8, 0.85, 0.03, [0.12, 0.22, 0.3])
+      box(-0.65, 2.1, -1.37, 2.8, 0.85, 0.03, [0.12, 0.22, 0.3])
+      box(1.07, 2.1, 0, 0.04, 0.85, 2.5, [0.12, 0.22, 0.3])
+      box(-2.38, 2.1, 0, 0.04, 0.85, 2.5, [0.12, 0.22, 0.3])
+      box(3.84, 0.85, 0, 0.12, 0.25, 3.2, [0.2, 0.23, 0.25])
+      box(-3.84, 0.85, 0, 0.12, 0.25, 3.2, [0.2, 0.23, 0.25])
+      for (const z of [-1, 1]) {
+        box(3.87, 1.3, z, 0.06, 0.35, 0.6, [1, 0.86, 0.53])
+        box(-3.87, 1.3, z, 0.06, 0.3, 0.6, [0.7, 0.12, 0.1])
+      }
+      const wheel = (x, z, r, half, color) => {
+        const v = [],
+          n = [],
+          cx = -9.5 + x,
+          cy = -12 + 0.65,
+          cz = 3 + z
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2,
+            b = ((i + 1) / 24) * Math.PI * 2,
+            p = [cx + r * Math.cos(a), cy + r * Math.sin(a), cz - half],
+            q = [cx + r * Math.cos(b), cy + r * Math.sin(b), cz - half],
+            s = [p[0], p[1], cz + half],
+            t = [q[0], q[1], cz + half],
+            normal = [Math.cos((a + b) / 2), Math.sin((a + b) / 2), 0]
+          triangle(p, q, t, normal, v, n)
+          triangle(p, t, s, normal, v, n)
+          triangle([cx, cy, cz - half], q, p, [0, 0, -1], v, n)
+          triangle([cx, cy, cz + half], s, t, [0, 0, 1], v, n)
+        }
+        mesh(v, n, color)
+      }
+      for (const x of [-2.5, 2.5])
+        for (const z of [-1.65, 1.65]) {
+          wheel(x, z, 0.77, 0.25, [0.08, 0.09, 0.1])
+          wheel(x, z + Math.sign(z) * 0.27, 0.4, 0.025, [0.62, 0.65, 0.67])
+        }
+      box(0, -0.17, 0, 13, 0.08, 7, [0.36, 0.39, 0.4])
+      this.ownPaint = {
+        pbrMetallicRoughness: {
+          setBaseColorFactor: (hex) => {
+            if (!/^#[0-9a-f]{6}$/i.test(hex)) throw Error('OWN_CAR_PAINT_HEX')
+            this.paintHex = hex.toUpperCase()
+            this.paint = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+            this.render()
+          },
+        },
+      }
+      Object.defineProperty(this, 'ownSceneSnapshot', {
+        get: () =>
+          Object.freeze({
+            independentlyAuthored: true,
+            originalGLTFRecovered: false,
+            originalModelViewerUsed: false,
+            paint: this.paintHex,
+            paintRGB: Object.freeze([...this.paint]),
+            orbit: this.getAttribute('camera-orbit'),
+            target: this.getAttribute('camera-target'),
+            exposure: Number(this.getAttribute('exposure')),
+            width: this.canvas.width,
+            height: this.canvas.height,
+            meshes: this.meshes.length,
+            paintMeshes: this.meshes.filter((m) => m.paint).length,
+            vertices: this.meshes.reduce((s, m) => s + m.count, 0),
+            draws: this.draws,
+            linked: gl.getProgramParameter(this.program, gl.LINK_STATUS),
+            glError: gl.getError(),
+            viewProjection: Object.freeze([...(this.vp || [])]),
+            camera: Object.freeze([...(this.camera || [])]),
+            actualTarget: Object.freeze([...(this.target || [])]),
+            radius: this.radius,
+          }),
+      })
+      this.resize = () => this.render()
+      window.addEventListener('resize', this.resize)
+      requestAnimationFrame(() => {
+        this.render()
+        this.dispatchEvent(new Event('load'))
+      })
+    }
+    attributeChangedCallback() {
+      if (this.gl) this.render()
+    }
+    render() {
+      const gl = this.gl
+      if (!gl) return
+      const w = this.clientWidth,
+        h = this.clientHeight
+      if (!w || !h) return
+      if (this.canvas.width !== w || this.canvas.height !== h) {
+        this.canvas.width = w
+        this.canvas.height = h
+      }
+      gl.viewport(0, 0, w, h)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.enable(gl.DEPTH_TEST)
+      gl.useProgram(this.program)
+      const parse = (s) => String(s).trim().split(/\s+/).map(parseFloat),
+        orbit = parse(this.getAttribute('camera-orbit') || '0deg 50deg 50%'),
+        target = parse(this.getAttribute('camera-target') || '-9.5m -12m 3m'),
+        theta = (orbit[0] * Math.PI) / 180,
+        phi = (orbit[1] * Math.PI) / 180,
+        r = ((24 * orbit[2]) / 100) * (w <= 900 ? 1.65 : 1)
+      this.radius = r
+      this.target = target
+      const eye = [
+        target[0] + r * Math.sin(phi) * Math.sin(theta),
+        target[1] + r * Math.cos(phi),
+        target[2] + r * Math.sin(phi) * Math.cos(theta),
+      ]
+      this.camera = eye
+      const norm = (a) => {
+          const l = Math.hypot(...a)
+          return a.map((v) => v / l)
+        },
+        cross = (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0),
+        z = norm(eye.map((v, i) => v - target[i])),
+        x = norm(cross([0, 1, 0], z)),
+        y = cross(z, x),
+        view = [
+          x[0],
+          y[0],
+          z[0],
+          0,
+          x[1],
+          y[1],
+          z[1],
+          0,
+          x[2],
+          y[2],
+          z[2],
+          0,
+          -dot(x, eye),
+          -dot(y, eye),
+          -dot(z, eye),
+          1,
+        ],
+        f = 1 / Math.tan(Math.PI / 8),
+        near = 0.1,
+        far = 100,
+        proj = [
+          f / (w / h),
+          0,
+          0,
+          0,
+          0,
+          f,
+          0,
+          0,
+          0,
+          0,
+          (far + near) / (near - far),
+          -1,
+          0,
+          0,
+          (2 * far * near) / (near - far),
+          0,
+        ],
+        vp = new Float32Array(16)
+      for (let c = 0; c < 4; c++)
+        for (let row = 0; row < 4; row++)
+          for (let k = 0; k < 4; k++) vp[c * 4 + row] += proj[k * 4 + row] * view[c * 4 + k]
+      this.vp = vp
+      gl.uniformMatrix4fv(this.locations.vp, false, vp)
+      gl.uniform1f(this.locations.exposure, Number(this.getAttribute('exposure') || 1))
+      for (const m of this.meshes) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.buffer)
+        gl.enableVertexAttribArray(this.locations.position)
+        gl.vertexAttribPointer(this.locations.position, 3, gl.FLOAT, false, 0, 0)
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.normal)
+        gl.enableVertexAttribArray(this.locations.normal)
+        gl.vertexAttribPointer(this.locations.normal, 3, gl.FLOAT, false, 0, 0)
+        gl.uniform3fv(this.locations.color, m.paint ? this.paint : m.color)
+        gl.drawArrays(gl.TRIANGLES, 0, m.count)
+      }
+      this.draws++
+    }
+    disconnectedCallback() {
+      window.removeEventListener('resize', this.resize)
+      for (const m of this.meshes || []) {
+        this.gl.deleteBuffer(m.buffer)
+        this.gl.deleteBuffer(m.normal)
+      }
+      this.gl?.deleteProgram(this.program)
+    }
+  }
+  customElements.define('own-car-scene', OwnCarScene)
+})();
+/* VARIABLES */
+const page = document.getElementById('page'),
+loading = document.getElementById('loading'),
+slider = document.querySelector('.swiper'),
+inner1 = document.getElementById('inner-1'),
+inner2 = document.getElementById('inner-2'),
+inner3 = document.getElementById('inner-3'),
+car = document.querySelector('own-car-scene'),
+slideToButtons = document.querySelectorAll('[data-slide-to]'),
+colorButtons = document.querySelectorAll('[data-color]'),
+title = document.querySelectorAll('.title'),
+bgImage = document.querySelector('picture');
+
+const innerAnimationActive = {
+  duration: 1,
+  delay: 0.5,
+  ease: Power4.easeOut,
+  autoAlpha: 1,
+  yPercent: 0 };
+
+const innerAnimationHidden = {
+  duration: 1,
+  ease: Power4.easeOut,
+  autoAlpha: 0,
+  yPercent: -20 };
+
+
+/* VERTICAL SLIDER */
+const swiper = new Swiper(slider, {
+  direction: 'vertical',
+  speed: 1500,
+  grabCursor: true,
+  touchRatio: 2,
+  threshold: 1,
+  preventInteractionOnTransition: true,
+  mousewheel: {
+    forceToAxis: true },
+
+  keyboard: {
+    enabled: true },
+
+  on: {
+    init: () => {
+      /* SLIDER & TITLE FADE IN */
+      gsap.to(slider, {
+        duration: 1,
+        ease: Power4.easeOut,
+        autoAlpha: 1 });
+
+      gsap.to(title, innerAnimationActive);
+
+      /* TITLE INFINITE LOOP */
+      title.forEach(function (e, i) {
+        let row_width = e.getBoundingClientRect().width;
+        let row_item_width = e.children[0].getBoundingClientRect().width;
+        let offset = 2 * row_item_width / row_width * 100 * -1;
+        let duration = 30 * (i + 1);
+
+        gsap.set(e, {
+          xPercent: 0 });
+
+
+        gsap.to(e, {
+          duration: duration,
+          ease: "none",
+          xPercent: offset,
+          repeat: -1 });
+
+      });
+    } } });
+
+
+
+/* ON LOAD */
+car.addEventListener('load', event => {
+  /* FADE OUT LOADING SCREEN */
+  gsap.to(loading, {
+    duration: 1,
+    ease: Power4.easeOut,
+    autoAlpha: 0 });
+
+
+  /* 3D CHARACTERISTICS */
+  const paint = car.ownPaint;
+
+  /* CHANGE CAR PAINT */
+  paint.pbrMetallicRoughness.setBaseColorFactor('#CBD5E1');
+
+  /* CAR POSITION */
+  const exposure1 = '1',
+  orbit1 = '0deg 50deg 50%',
+  exposure2 = '0.4',
+  orbit2 = '-60deg 60deg 50%',
+  exposure3 = '1',
+  orbit3 = '44deg 83deg 50%';
+  let target1,
+  target2,
+  target3;
+
+  const setCarPosition = () => {
+    if (window.innerWidth <= 900) {
+      target1 = '-9.5m -11.9m 4.2m';
+      target2 = '-8.8m -12.7m 4.8m';
+      target3 = '-9.8m -10m 3.8m';
+    } else {
+      target1 = '-9.5m -12.9m 2.2m';
+      target2 = '-5.8m -12.5m 3.8m';
+      target3 = '-12m -10.7m 1.7m';
+    }
+  };
+  setCarPosition();
+
+  const carPosition = (exposure, orbit, target) => {
+    return (
+      {
+        duration: 1.5,
+        ease: Power4.easeOut,
+        attr: {
+          ['exposure']: exposure,
+          ['camera-orbit']: orbit,
+          ['camera-target']: target } });
+
+
+
+  };
+
+  /* ANIMATION ON LOAD */
+  gsap.to(car, carPosition(exposure1, orbit1, target1));
+
+  /* SLIDE CHANGE */
+  swiper.on('slideChange', function () {
+    if (swiper.activeIndex === 0) {
+      gsap.to(car, carPosition(exposure1, orbit1, target1));
+      page.classList.remove('bg-zinc-900');
+      page.classList.add('bg-slate-200');
+    } else if (swiper.activeIndex === 1) {
+      gsap.to(car, carPosition(exposure2, orbit2, target2));
+      page.classList.remove('bg-slate-200');
+      page.classList.add('bg-zinc-900');
+    } else if (swiper.activeIndex === 2) {
+      gsap.to(car, carPosition(exposure3, orbit3, target3));
+      page.classList.remove('bg-zinc-900');
+      page.classList.add('bg-slate-200');
+    }
+
+    if (swiper.activeIndex === 0) {
+      gsap.to(inner1, innerAnimationActive);
+      gsap.to(title, innerAnimationActive);
+    } else {
+      gsap.to(inner1, innerAnimationHidden);
+      gsap.to(title, innerAnimationHidden);
+    }
+
+    if (swiper.activeIndex === 1) {
+      gsap.to(inner2, innerAnimationActive);
+    } else {
+      gsap.to(inner2, innerAnimationHidden);
+    }
+
+    if (swiper.activeIndex === 2) {
+      gsap.to(inner3, innerAnimationActive);
+      gsap.to(bgImage, {
+        duration: 1,
+        delay: 1,
+        ease: Power4.easeOut,
+        autoAlpha: 1,
+        yPercent: -50 });
+
+    } else {
+      gsap.to(inner3, innerAnimationHidden);
+      gsap.to(bgImage, {
+        duration: 0.5,
+        ease: Power4.easeOut,
+        autoAlpha: 0,
+        yPercent: 0 });
+
+    }
+  });
+
+  /* WINDOW RESIZE CAR POSITION */
+  swiper.on('resize', function () {
+    setCarPosition();
+
+    if (swiper.activeIndex === 0) {
+      gsap.to(car, carPosition(exposure1, orbit1, target1));
+    } else if (swiper.activeIndex === 1) {
+      gsap.to(car, carPosition(exposure2, orbit2, target2));
+    } else if (swiper.activeIndex === 2) {
+      gsap.to(car, carPosition(exposure3, orbit3, target3));
+    }
+  });
+
+  /* SLIDE TO */
+  slideToButtons.forEach(button => {
+    button.addEventListener('click', e => {
+      const index = e.currentTarget.dataset.slideTo;
+      if (index !== undefined) {
+        swiper.slideTo(index);
+      }
+      e.preventDefault();
+    });
+  });
+
+  /* PAINT */
+  colorButtons.forEach(button => {
+    button.addEventListener('click', e => {
+      /* CHANGE COLOR */
+      const color = e.currentTarget.dataset.color;
+      if (color !== undefined) {
+        paint.pbrMetallicRoughness.setBaseColorFactor(color);
+      }
+
+      /* BUTTON ACTIVE */
+      colorButtons.forEach(otherButton => {
+        otherButton.classList.remove('active');
+      });
+      e.currentTarget.classList.add('active');colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===e.currentTarget)));
+
+      e.preventDefault();
+    });
+  });
+});
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<p class="asset-notice">자체 코드로 만든 3D 샘플 · 원본 GLTF 아님</p><script>document.querySelector(".sample-contact").addEventListener("click",e=>{e.preventDefault();document.querySelector(".asset-notice").textContent="외부 연락 대신 자체 WebGL 차량을 연습하는 샘플입니다."});</script><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

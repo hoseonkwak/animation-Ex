@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head><style data-reconstruction="local-library-layout-v3">html,body{margin:0;min-height:100vh;font-family:Arial,sans-serif}</style><base href="/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/"><!-- Source and license: /runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Parallax swipe (React)</title>
+
+    <link rel="canonical" href="https://codepen.io/pizza3/pen/jObRRmE">
+  
+  
+  
+  
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-drag: none;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+body {
+  background-color: rgb(247, 247, 247);
+}
+
+#root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#app {
+  position: relative;
+  width: 400px;
+  height: 100vh;
+  background-color: rgb(255, 255, 255);
+  display: flex;
+  flex-direction: column;
+  font-family: Roboto-Regular, HelveticaNeue, Arial, sans-serif;
+  /* align-items: center;
+  justify-content: space-between; */
+	box-shadow: 0px 0px 25px -8px rgba(0,0,0,0.25);
+  padding-left: 0px;
+  overflow: hidden;
+}
+
+#card {
+  position: absolute;
+  width: 240px;
+  height: 400px;
+  background-color: rgb(255, 255, 255);
+  border-radius: 20px;
+  overflow: none;
+  padding: 12px;
+  box-shadow: 0px 27px 63px -24px rgba(0, 0, 0, 0.5);
+}
+
+#nav {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+}
+
+#profile {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  right: 40px;
+  bottom: -18px;
+  box-shadow: 0px 0px 49px -16px rgba(0, 0, 0, 1);
+}
+
+#imgContainer {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background-color: rgb(235, 235, 235);
+  overflow: hidden;
+}
+
+h1 {
+  font-size: 40px;
+  margin-left: 30px;
+  margin-top: 45px;
+}
+
+#nav {
+  margin-left: 30px;
+  width: auto;
+  margin-top: 45px;
+}
+
+#el {
+  color: rgb(153, 153, 153);
+  margin-right: 28px;
+}
+
+#user {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgb(255, 255, 255);
+  border-radius: 50%;
+  background-image: url(/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/ec7c0bffebc33e06767c.svg);
+  margin-right: 22px;
+  background-size: cover;
+  margin-top: 43px;
+  box-shadow: 0px 0px 30px 2px rgba(0, 0, 0, 0.115);
+}
+
+#infocontainer {
+  background-color: rgb(255, 255, 255);
+  width: 100%;
+  height: 40vh;
+  border-radius: 30px 30px 0px 0px;
+  position: absolute;
+  padding: 26px;
+  z-index: 10;
+}
+
+#detailName {
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+#follow {
+  font-size: 15px;
+  padding: 9px 44px;
+  color: #fff;
+  border: none;
+  background: #000;
+  border-radius: 3px;
+  margin-top: 30px;
+  margin-right: 10px;
+}
+
+#message {
+  font-size: 15px;
+  padding: 9px 44px;
+  color: #fff;
+  background: rgb(33, 111, 255);
+  border: none;
+  border-radius: 3px;
+  margin-top: 30px;
+  margin-right: 10px;
+}
+
+#detailImage {
+  float: left;
+  position: relative;
+  border-radius: 6px;
+  margin-top: 30px;
+  margin-right: 4%;
+  width: 46%;
+}
+
+#detailPro {
+  color: #9a9a9a;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+#cross {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgb(255, 255, 255);
+  border-radius: 50%;
+  position: absolute;
+  top: 43px;
+  right: 22px;
+  background: #fff;
+  z-index: 10;
+}
+
+.close {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  width: 32px;
+  height: 32px;
+}
+.close:hover {
+  opacity: 1;
+}
+.close:before,
+.close:after {
+  position: absolute;
+  left: 15px;
+  content: " ";
+  height: 33px;
+  width: 2px;
+  background-color: #333;
+}
+.close:before {
+  transform: rotate(45deg);
+}
+.close:after {
+  transform: rotate(-45deg);
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="local-visual-baseline-v3">#app{width:min(400px,100vw);touch-action:none}.motion-card{position:absolute;width:240px;height:400px;border-radius:20px;padding:12px;background:white;box-shadow:0 27px 63px -24px #0008}.motion-img{width:100%;height:100%;border-radius:12px;overflow:hidden;background:#ebebeb}.motion-main-image{width:300%;height:100%;object-fit:cover;user-select:none;pointer-events:none}.motion-shade{position:absolute;inset:0;border-radius:12px;pointer-events:none}.motion-profile{position:absolute;width:50px;height:50px;right:40px;bottom:-18px;border-radius:50%;object-fit:cover;box-shadow:0 0 49px -16px #000;cursor:pointer}.motion-profile:focus-visible{outline:3px solid #316fff}#nav{gap:20px}#infocontainer{overflow:auto}#cross{cursor:pointer}.detail-image{float:left;width:46%;margin:25px 4% 0 0;border-radius:6px}#follow:disabled,#message:disabled{opacity:.6;cursor:default}.motion-parallax-note{position:absolute;bottom:8px;left:10px;right:10px;z-index:15;pointer-events:none;font:10px/1.5 Arial;text-align:center;color:#555;background:#ffffffb8}</style></head>
+
+<body translate="no">
+  <div id="root"></div>
+  
+
+
+    <script id="rendered-js" type="module">const data=[{"url":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/a830cdbd6e8818179c59.svg","profile":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/0c26279d95329a883bab.svg","details":["/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/002aba54ff02d577881c.svg","/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/4b6e3a95a7585f8c0426.svg"]},{"url":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/798053f84767c92a5410.svg","profile":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/82d8f39c34a2138bcda5.svg","details":["/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/82f8d700f9936c9b9806.svg","/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/80631f2373a113a4228b.svg"]},{"url":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/45c66a51fa8e7e523781.svg","profile":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/1bc24d47eee331fbbeb5.svg","details":["/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/37f8d349d0b141263230.svg","/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/af954b6bc714014e870b.svg"]},{"url":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/326d068373cc52b20f21.svg","profile":"/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/09e4a94ca5a268b39e74.svg","details":["/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/5d332d458053f4b838d9.svg","/runtime/bulk-01m7a55xak1g4aekdxv7k35e20/6208f2e3d81eeb751ee8/__sample_visual_images__/ae93a2b80def4d470f1a.svg"]}],root=document.querySelector('#root');root.innerHTML='<main id="app"><header style="display:flex;justify-content:space-between"><h1>Home</h1><div id="user"></div></header><nav id="nav"><span>Top picks</span><span>Recent</span><span>Collections</span></nav><div class="motion-cards"></div><button id="cross" aria-label="프로필 닫기"><span class="close"></span></button><section id="infocontainer"><h2 id="detailName"></h2><p id="detailPro">독립 제작한 이미지와 프로필로 움직임을 연습합니다.</p><button id="follow" disabled title="원래 동작이 없는 학습용 버튼">Follow</button><button id="message" disabled title="원래 동작이 없는 학습용 버튼">Message</button><img class="detail-image" alt="학습용 풍경"><img class="detail-image" alt="학습용 풍경"></section><p class="motion-parallax-note">재구성 · 좌우로 드래그하거나 방향키로 탐색하고 프로필을 눌러보세요. 원본 엔진 대신 새 스프링을 사용합니다.</p></main>';const app=document.querySelector('#app'),layer=document.querySelector('.motion-cards'),info=document.querySelector('#infocontainer'),close=document.querySelector('#cross');let index=0,active=false,drag=0,pointer=null,lastTime=performance.now(),request,frames=0,lastSteps=[];const spring=(x,m=1)=>({x,v:0,target:x,m}),states=data.map((d,i)=>({x:spring(i*276+80),scale:spring(1),px:spring(0,2),py:spring(0,2),ps:spring(1,2),blur:spring(0,2)})),infoY=spring(-40),cards=data.map((d,i)=>{const el=document.createElement('article');el.className='motion-card';el.innerHTML='<div class="motion-img"><img class="motion-main-image" alt="학습용 풍경"><div class="motion-shade"></div></div><img class="motion-profile" alt="학습용 프로필" role="button" tabindex="0" aria-label="프로필 '+(i+1)+' 열기">';el.querySelector('.motion-main-image').src=d.url;el.querySelector('.motion-profile').src=d.profile;layer.append(el);const open=()=>{if(i!==index||active)return;active=true;targets();close.focus();};el.querySelector('.motion-profile').addEventListener('click',open);el.querySelector('.motion-profile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});return el;});function targets(){states.forEach((p,i)=>{p.x.target=drag+(i-index)*276+80;const selected=active&&i===index;p.scale.target=selected?2.2:1;p.px.target=selected?-53:0;p.py.target=selected?-337:0;p.ps.target=selected?2.5:1;p.blur.target=selected?4:0;cards[i].style.zIndex=i===index?10:1;cards[i].dataset.selected=i===index;cards[i].querySelector('.motion-profile').tabIndex=i===index?0:-1;});infoY.target=active?0:-40;info.inert=!active;close.inert=!active;app.dataset.index=index;app.dataset.active=active;document.querySelector('#detailName').textContent='Studio '+String(index+1).padStart(2,'0');info.querySelectorAll('.detail-image').forEach((el,i)=>el.src=data[index].details[i]);}function shut(){active=false;targets();cards[index].querySelector('.motion-profile').focus();}close.addEventListener('click',shut);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();shut();}if(!active&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();index=Math.max(0,Math.min(3,index+(e.key==='ArrowRight'?1:-1)));targets();}});app.addEventListener('pointerdown',e=>{if(active||e.target.closest('.motion-profile,button'))return;pointer={id:e.pointerId,x:e.clientX,time:performance.now()};app.setPointerCapture(e.pointerId);});app.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;drag=e.clientX-pointer.x;targets();});function release(e){if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,speed=Math.abs(dx)/Math.max(1,performance.now()-pointer.time);if(speed>.2&&Math.abs(dx)>20)index=Math.max(0,Math.min(3,index+(dx<0?1:-1)));pointer=null;drag=0;targets();}app.addEventListener('pointerup',release);app.addEventListener('pointercancel',()=>{pointer=null;drag=0;targets();});const integrate=(p,dt)=>{const a=(170*(p.target-p.x)-26*p.v)/p.m;p.v+=a*dt;p.x+=p.v*dt;};function frame(now){lastSteps=[];let remaining=Math.min(.035,Math.max(.001,(now-lastTime)/1000));lastTime=now;while(remaining>0){const dt=Math.min(.008,remaining);lastSteps.push(dt);for(const p of states)for(const s of Object.values(p))integrate(s,dt);integrate(infoY,dt);remaining-=dt;}frames++;states.forEach((p,i)=>{const c=cards[i];c.style.transform='translate('+p.x.x+'px,200px)';c.querySelector('.motion-img').style.transform='scale('+p.scale.x+')';c.querySelector('.motion-main-image').style.transform='translate3d('+(-380+(p.x.x+196)*360/552)+'px,0,0)';const pro=c.querySelector('.motion-profile');pro.style.transform='translate('+p.px.x+'px,'+p.py.x+'px) scale('+p.ps.x+')';pro.style.border=(6+(p.ps.x-1)*(-2/1.5))+'px solid white';const shade=c.querySelector('.motion-shade');shade.style.backdropFilter='blur('+Math.max(0,p.blur.x)+'px)';shade.style.background='rgba(0,0,0,'+Math.max(0,p.blur.x*.3/4)+')';});info.style.bottom=infoY.x+'vh';close.style.transform='scale('+Math.max(0,(infoY.x+40)/40)+')';request=requestAnimationFrame(frame);}Object.defineProperty(app,'motionParallaxSnapshot',{get(){return Object.freeze({frames,steps:Object.freeze(lastSteps.slice()),index,active,states:Object.freeze(states.map(p=>Object.freeze(Object.fromEntries(Object.entries(p).map(([k,s])=>[k,Object.freeze({x:s.x,v:s.v,target:s.target,m:s.m})])))))})}});targets();request=requestAnimationFrame(frame);window.addEventListener('pagehide',()=>cancelAnimationFrame(request),{once:true});</script>
+
+  
+
+
+
+</body></html>

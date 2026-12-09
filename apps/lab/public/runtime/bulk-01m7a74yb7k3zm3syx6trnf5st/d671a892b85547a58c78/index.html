@@ -1,0 +1,798 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m7a74yb7k3zm3syx6trnf5st/d671a892b85547a58c78/"><!-- Source and license: /runtime/bulk-01m7a74yb7k3zm3syx6trnf5st/d671a892b85547a58c78/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>THREE Text Animation #1</title>
+
+    <link rel="canonical" href="https://codepen.io/zadvorsky/pen/GZmKYX">
+  
+  
+  
+  
+<style>
+body {
+	margin: 0;
+	overflow: hidden;
+}
+
+#instructions {
+	position: absolute;
+	color: #666;
+	bottom: 0;
+	padding-bottom: 6px;
+	font-family: sans-serif;
+	width: 100%;
+	text-align: center;
+	pointer-events: none;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">html,body{width:100%;height:100%;background:white}#three-container{position:relative;width:100vw;height:100vh;touch-action:none}#three-container canvas{display:block}#instructions{box-sizing:border-box;padding:12px 16px;font:14px/1.45 system-ui}#instructions small{font-size:11px}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <script type="text/plain" data-preserved-unavailable-source="triangulator">
+	THREE.ShapeUtils.triangulateShape = (function () {
+	        var pnlTriangulator = new PNLTRI.Triangulator();
+	        return function triangulateShape(contour, holes) {
+	            return pnlTriangulator.triangulate_polygon([contour].concat(holes));
+	        };
+	    })();
+</script>
+
+<div id="three-container"></div>
+
+<div id="instructions">
+	click and drag to control the animation<br><small>재구성 · 원문 Bezier/지연/스크럽 수학 · 자체 시스템 글꼴 삼각조각 Canvas2D. 원래 BAS/PNLTRI/Droid/3D 렌더러 미복구.</small>
+</div>
+  
+
+
+
+
+
+
+    <script type="text/plain" id="preserved-source-rendered-js">
+window.onload = init;
+
+function init() {
+  var root = new THREERoot({
+    createCameraControls: false,
+    fov: 10 });
+
+  root.renderer.setClearColor(0xffffff);
+  root.renderer.setPixelRatio(window.devicePixelRatio || 1);
+  root.camera.position.set(0, 0, 1400);
+
+  var textAnimation = createTextAnimation();
+  root.scene.add(textAnimation);
+
+  var tween = TweenMax.fromTo(textAnimation, 4,
+  { animationProgress: 0 },
+  { animationProgress: 1, ease: Power1.easeInOut, repeat: -1, yoyo: true });
+
+  createTweenScrubber(tween);
+}
+
+function createTweenScrubber(tween, seekSpeed) {
+  seekSpeed = seekSpeed || 0.001;
+
+  function stop() {
+    TweenMax.to(tween, 2, { timeScale: 0 });
+  }
+
+  function resume() {
+    TweenMax.to(tween, 2, { timeScale: 1 });
+  }
+
+  function seek(dx) {
+    var progress = tween.progress();
+    var p = THREE.Math.clamp(progress + dx * seekSpeed, 0, 1);
+
+    tween.progress(p);
+  }
+
+  var _cx = 0;
+
+  // desktop
+  var mouseDown = false;
+  document.body.style.cursor = 'pointer';
+
+  window.addEventListener('mousedown', function (e) {
+    mouseDown = true;
+    document.body.style.cursor = 'ew-resize';
+    _cx = e.clientX;
+    stop();
+  });
+  window.addEventListener('mouseup', function (e) {
+    mouseDown = false;
+    document.body.style.cursor = 'pointer';
+    resume();
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (mouseDown === true) {
+      var cx = e.clientX;
+      var dx = cx - _cx;
+      _cx = cx;
+
+      seek(dx);
+    }
+  });
+  // mobile
+  window.addEventListener('touchstart', function (e) {
+    _cx = e.touches[0].clientX;
+    stop();
+    e.preventDefault();
+  });
+  window.addEventListener('touchend', function (e) {
+    resume();
+    e.preventDefault();
+  });
+  window.addEventListener('touchmove', function (e) {
+    var cx = e.touches[0].clientX;
+    var dx = cx - _cx;
+    _cx = cx;
+
+    seek(dx);
+    e.preventDefault();
+  });
+}
+
+function createTextAnimation() {
+  var geometry = generateTextGeometry('PIECE BY PIECE', {
+    size: 14,
+    height: 0,
+    font: 'droid sans',
+    weight: 'bold',
+    style: 'normal',
+    bevelSize: 0.75,
+    bevelThickness: 0.50,
+    bevelEnabled: true,
+    anchor: { x: 0.5, y: 0.5, z: 0.5 } });
+
+
+  THREE.BAS.Utils.separateFaces(geometry);
+
+  return new TextAnimation(geometry);
+}
+
+function generateTextGeometry(text, params) {
+  var geometry = new THREE.TextGeometry(text, params);
+
+  geometry.computeBoundingBox();
+
+  geometry.userData = {};
+  geometry.userData.size = {
+    width: geometry.boundingBox.max.x - geometry.boundingBox.min.x,
+    height: geometry.boundingBox.max.y - geometry.boundingBox.min.y,
+    depth: geometry.boundingBox.max.z - geometry.boundingBox.min.z };
+
+
+  var anchorX = geometry.userData.size.width * -params.anchor.x;
+  var anchorY = geometry.userData.size.height * -params.anchor.y;
+  var anchorZ = geometry.userData.size.depth * -params.anchor.z;
+  var matrix = new THREE.Matrix4().makeTranslation(anchorX, anchorY, anchorZ);
+
+  geometry.applyMatrix(matrix);
+
+  return geometry;
+}
+
+////////////////////
+// CLASSES
+////////////////////
+
+function TextAnimation(textGeometry) {
+  var bufferGeometry = new THREE.BAS.ModelBufferGeometry(textGeometry);
+
+  var aAnimation = bufferGeometry.createAttribute('aAnimation', 2);
+  var aControl0 = bufferGeometry.createAttribute('aControl0', 3);
+  var aControl1 = bufferGeometry.createAttribute('aControl1', 3);
+  var aEndPosition = bufferGeometry.createAttribute('aEndPosition', 3);
+
+  var faceCount = bufferGeometry.faceCount;
+  var i, i2, i3, i4, v;
+
+  var size = textGeometry.userData.size;
+  var length = new THREE.Vector3(size.width, size.height, size.depth).multiplyScalar(0.5).length();
+  var maxDelay = length * 0.06;
+
+  this.animationDuration = maxDelay + 4 + 1;
+  this._animationProgress = 0;
+
+  for (i = 0, i2 = 0, i3 = 0, i4 = 0; i < faceCount; i++, i2 += 6, i3 += 9, i4 += 12) {
+    var face = textGeometry.faces[i];
+    var centroid = THREE.BAS.Utils.computeCentroid(textGeometry, face);
+    var dirX = centroid.x > 0 ? 1 : -1;
+    var dirY = centroid.y > 0 ? 1 : -1;
+
+    // animation
+    var delay = centroid.length() * THREE.Math.randFloat(0.03, 0.06);
+    var duration = THREE.Math.randFloat(2, 4);
+
+    for (v = 0; v < 6; v += 2) {
+      aAnimation.array[i2 + v] = delay + Math.random();
+      aAnimation.array[i2 + v + 1] = duration;
+    }
+
+    // ctrl
+    var c0x = THREE.Math.randFloat(0, 30) * dirX;
+    var c0y = THREE.Math.randFloat(60, 120) * dirY;
+    var c0z = THREE.Math.randFloat(-20, 20);
+
+    var c1x = THREE.Math.randFloat(30, 60) * dirX;
+    var c1y = THREE.Math.randFloat(0, 60) * dirY;
+    var c1z = THREE.Math.randFloat(-20, 20);
+
+    for (v = 0; v < 9; v += 3) {
+      aControl0.array[i3 + v] = c0x;
+      aControl0.array[i3 + v + 1] = c0y;
+      aControl0.array[i3 + v + 2] = c0z;
+
+      aControl1.array[i3 + v] = c1x;
+      aControl1.array[i3 + v + 1] = c1y;
+      aControl1.array[i3 + v + 2] = c1z;
+    }
+  }
+
+  var material = new THREE.BAS.BasicAnimationMaterial({
+    shading: THREE.FlatShading,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uTime: { type: 'f', value: 0 } },
+
+    shaderFunctions: [
+    THREE.BAS.ShaderChunk['cubic_bezier']],
+
+    shaderParameters: [
+    'uniform float uTime;',
+    'attribute vec2 aAnimation;',
+    'attribute vec3 aControl0;',
+    'attribute vec3 aControl1;',
+    'attribute vec3 aEndPosition;'],
+
+    shaderVertexInit: [
+    'float tDelay = aAnimation.x;',
+    'float tDuration = aAnimation.y;',
+    'float tTime = clamp(uTime - tDelay, 0.0, tDuration);',
+    'float tProgress = tTime / tDuration;'],
+
+    shaderTransformPosition: [
+    'vec3 tPosition = transformed;',
+    'tPosition *= 1.0 - tProgress;',
+    'tPosition += cubicBezier(transformed, aControl0, aControl1, aEndPosition, tProgress);',
+    'transformed = tPosition;'] },
+
+
+  {
+    diffuse: 0x000000 });
+
+
+
+  THREE.Mesh.call(this, bufferGeometry, material);
+
+  this.frustumCulled = false;
+}
+TextAnimation.prototype = Object.create(THREE.Mesh.prototype);
+TextAnimation.prototype.constructor = TextAnimation;
+
+Object.defineProperty(TextAnimation.prototype, 'animationProgress', {
+  get: function () {
+    return this._animationProgress;
+  },
+  set: function (v) {
+    this._animationProgress = v;
+    this.material.uniforms['uTime'].value = this.animationDuration * v;
+  } });
+
+
+function THREERoot(params) {
+  params = utils.extend({
+    antialias: false,
+
+    fov: 60,
+    zNear: 1,
+    zFar: 10000,
+
+    createCameraControls: true },
+  params);
+
+  this.renderer = new THREE.WebGLRenderer({
+    antialias: params.antialias });
+
+  document.getElementById('three-container').appendChild(this.renderer.domElement);
+
+  this.camera = new THREE.PerspectiveCamera(
+  params.fov,
+  window.innerWidth / window.innerHeight,
+  params.zNear,
+  params.zfar);
+
+
+  this.scene = new THREE.Scene();
+
+  if (params.createCameraControls) {
+    this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+  }
+
+  this.resize = this.resize.bind(this);
+  this.tick = this.tick.bind(this);
+
+  this.resize();
+  this.tick();
+
+  window.addEventListener('resize', this.resize, false);
+}
+THREERoot.prototype = {
+  tick: function () {
+    this.update();
+    this.render();
+    requestAnimationFrame(this.tick);
+  },
+  update: function () {
+    this.controls && this.controls.update();
+  },
+  render: function () {
+    this.renderer.render(this.scene, this.camera);
+  },
+  resize: function () {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  } };
+
+
+////////////////////
+// UTILS
+////////////////////
+
+var utils = {
+  extend: function (dst, src) {
+    for (var key in src) {
+      dst[key] = src[key];
+    }
+
+    return dst;
+  } };
+//# sourceURL=pen.js
+  </script><script src="/runtime/bulk-01m7a74yb7k3zm3syx6trnf5st/d671a892b85547a58c78/__responsive_vendors__/gsap-standard-3.15.0/gsap.min.js"></script><script>(function installResponsivePieceTextV1() {
+  const host = document.getElementById('three-container'),
+    canvas = document.createElement('canvas'),
+    ctx = canvas.getContext('2d')
+  host.append(canvas)
+  const mask = document.createElement('canvas')
+  mask.width = 840
+  mask.height = 110
+  const m = mask.getContext('2d')
+  m.font = 'bold 74px system-ui'
+  m.textAlign = 'center'
+  m.textBaseline = 'middle'
+  m.fillText('PIECE BY PIECE', 420, 55)
+  const pixels = m.getImageData(0, 0, 840, 110).data
+  const worldWidth = 150,
+    scale = worldWidth / 840,
+    faces = [],
+    rand = (a, b) => a + Math.random() * (b - a)
+  for (let y = 0; y < 110; y += 6)
+    for (let x = 0; x < 840; x += 6)
+      for (let side = 0; side < 2; side++) {
+        const tri = side
+            ? [
+                [x + 6, y],
+                [x + 6, y + 6],
+                [x, y + 6],
+              ]
+            : [
+                [x, y],
+                [x + 6, y],
+                [x, y + 6],
+              ],
+          cx = tri.reduce((s, p) => s + p[0], 0) / 3,
+          cy = tri.reduce((s, p) => s + p[1], 0) / 3
+        if (
+          pixels[(Math.min(109, Math.round(cy)) * 840 + Math.min(839, Math.round(cx))) * 4 + 3] < 64
+        )
+          continue
+        const centroid = [(cx - 420) * scale, (55 - cy) * scale],
+          dirX = centroid[0] > 0 ? 1 : -1,
+          dirY = centroid[1] > 0 ? 1 : -1,
+          delay = Math.hypot(...centroid) * rand(0.03, 0.06),
+          duration = rand(2, 4),
+          c0 = [rand(0, 30) * dirX, rand(60, 120) * dirY, rand(-20, 20)],
+          c1 = [rand(30, 60) * dirX, rand(0, 60) * dirY, rand(-20, 20)]
+        faces.push({
+          points: tri.map((p) => [(p[0] - 420) * scale, (55 - p[1]) * scale, 0]),
+          delays: tri.map(() => delay + Math.random()),
+          duration,
+          c0,
+          c1,
+        })
+      }
+  const state = { animationProgress: 0 },
+    animationDuration = Math.hypot(worldWidth, 110 * scale) * 0.5 * 0.06 + 5,
+    tween = globalThis.gsap.fromTo(
+      state,
+      { animationProgress: 0 },
+      { animationProgress: 1, duration: 4, ease: 'power1.inOut', repeat: -1, yoyo: true },
+    )
+  let frames = 0,
+    down = false,
+    lastX = 0,
+    raf = 0,
+    drawn = 0,
+    bounds = null
+  function size() {
+    canvas.width = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5))
+    canvas.height = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5))
+    canvas.style.width = innerWidth + 'px'
+    canvas.style.height = innerHeight + 'px'
+  }
+  size()
+  addEventListener('resize', size)
+  function render() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5),
+      fit = Math.min((innerWidth - 28) / 310, (innerHeight - 150) / 300)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, innerWidth, innerHeight)
+    ctx.fillStyle = '#141a23'
+    const time = state.animationProgress * animationDuration
+    drawn = 0
+    bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
+    for (const f of faces) {
+      const pts = f.points.map((v, i) => {
+        const p = Math.max(0, Math.min(1, (time - f.delays[i]) / f.duration)),
+          q = 1 - p,
+          z = v[2] * q + q * q * q * v[2] + 3 * q * q * p * f.c0[2] + 3 * q * p * p * f.c1[2],
+          projection = 1400 / (1400 - z),
+          x =
+            (v[0] * q + q * q * q * v[0] + 3 * q * q * p * f.c0[0] + 3 * q * p * p * f.c1[0]) *
+            projection,
+          y =
+            (v[1] * q + q * q * q * v[1] + 3 * q * q * p * f.c0[1] + 3 * q * p * p * f.c1[1]) *
+            projection
+        return [innerWidth / 2 + x * fit, innerHeight / 2 - y * fit]
+      })
+      const area = Math.abs(
+        (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) -
+          (pts[2][0] - pts[0][0]) * (pts[1][1] - pts[0][1]),
+      )
+      if (area < 0.01) continue
+      drawn++
+      ctx.beginPath()
+      pts.forEach((p, i) => {
+        if (i) ctx.lineTo(...p)
+        else ctx.moveTo(...p)
+        bounds.left = Math.min(bounds.left, p[0])
+        bounds.right = Math.max(bounds.right, p[0])
+        bounds.top = Math.min(bounds.top, p[1])
+        bounds.bottom = Math.max(bounds.bottom, p[1])
+      })
+      ctx.closePath()
+      ctx.fill()
+    }
+    frames++
+    raf = requestAnimationFrame(render)
+  }
+  render()
+  function start(x) {
+    down = true
+    lastX = x
+    globalThis.gsap.to(tween, { timeScale: 0, duration: 2, overwrite: true })
+    document.body.style.cursor = 'ew-resize'
+  }
+  function move(x) {
+    if (!down) return
+    const dx = x - lastX
+    lastX = x
+    tween.progress(Math.max(0, Math.min(1, tween.progress() + dx * 0.001)))
+  }
+  function end() {
+    down = false
+    globalThis.gsap.to(tween, { timeScale: 1, duration: 2, overwrite: true })
+    document.body.style.cursor = 'pointer'
+  }
+  addEventListener('mousedown', (e) => start(e.clientX))
+  addEventListener('mousemove', (e) => move(e.clientX))
+  addEventListener('mouseup', end)
+  addEventListener(
+    'touchstart',
+    (e) => {
+      start(e.touches[0].clientX)
+      e.preventDefault()
+    },
+    { passive: false },
+  )
+  addEventListener(
+    'touchmove',
+    (e) => {
+      move(e.touches[0].clientX)
+      e.preventDefault()
+    },
+    { passive: false },
+  )
+  addEventListener(
+    'touchend',
+    (e) => {
+      end()
+      e.preventDefault()
+    },
+    { passive: false },
+  )
+  globalThis.__motionPieceTextRead = () => ({
+    frames,
+    faces: faces.length,
+    drawn,
+    bounds,
+    down,
+    progress: tween.progress(),
+    animationProgress: state.animationProgress,
+    timeScale: tween.timeScale(),
+    animationDuration,
+    canvas: { width: canvas.width, height: canvas.height },
+    sourceText: 'PIECE BY PIECE',
+    backend: 'independent-mask-triangles-projected-canvas2d',
+  })
+  addEventListener(
+    'pagehide',
+    () => {
+      cancelAnimationFrame(raf)
+      tween.kill()
+      globalThis.gsap.killTweensOf(tween)
+    },
+    { once: true },
+  )
+})();</script>
+
+  
+
+
+
+</body></html>

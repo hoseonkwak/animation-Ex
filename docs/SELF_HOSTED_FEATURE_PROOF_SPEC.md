@@ -45,3 +45,9 @@ V134는 동결 V65 SHA를 대조한 별도 포장기이며 임베드 폰트 제�
 ## 명시적 출처 제한과 일반 라이선스 추정 충돌
 
 알려진 제한 출처는 원문 포장을 제외하고 상태를 SELF_HOSTED_SOURCE_RESTRICTION_HOLDS.json에 기록한다. plan은 sourceCodeCopied:false인 기존 독립 저작 3파일 계약만 통과하며 copier 전략을 섞을 수 없다. 실행 HTML의 명시적 비상업 header와 알려진 원문·에셋 SHA 재유입을 추가로 거절한다. 작성자의 독립 제작 판단과 결정적 경로·바이트 검사는 별개다. 기존 원문과 발견 증거는 보존하며 독립 제작을 원본 복구 성공으로 집계하지 않는다.
+
+## 확보한 원본을 사용하지 않은 독립 제작
+
+원본 코드를 확보했지만 사용하지 않고 새로 만든 예제는 `prepare-independent-authored-v2.mjs`의 별도 계약을 적용한다. `sourceCodeAvailability: available-not-used`, `sourceCodeCopied: false`, 작성자·참고 출처·독립 제작 근거와 `referenceStatus: not-verified`를 기록한다. 기존 v1의 ‘원본 미확보’ 고지와 섞지 않는다.
+
+v2는 정확한 모듈 SHA, 확보 목록의 slug·canonical, 독립 저작 3파일의 바이트·SHA와 sourceSignature를 검증한다. 두 경로에 동시에 넣지 않으며 잘못된 marker나 availability는 실패한다. 이후의 실제 입력 4회, 공통 실행 검사와 운영 파일 대조는 동일하게 수행한다. 기존 v1 생성기와 과거 증거는 변경하지 않는다.

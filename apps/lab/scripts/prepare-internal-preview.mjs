@@ -65,6 +65,7 @@ import {
 } from './gsap-standard-vendor.mjs'
 import { injectReconstructionLayout } from './reconstruction-layout.mjs'
 import { prepareAuthoredReconstructions } from './prepare-authored-reconstructions.mjs'
+import { prepareIndependentAuthoredReconstructionsV2 } from './prepare-independent-authored-v2.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
 import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
 import { atomicJson } from './atomic-json.mjs'
@@ -630,7 +631,15 @@ for (const item of manifest.items.filter(
 }
 Object.assign(
   candidates,
-  await prepareAuthoredReconstructions({ root, stage, plans: reconstructions }),
+  await prepareAuthoredReconstructions({
+    root,
+    stage,
+    plans: reconstructions.filter((p) => !p.authoredIndependentV2 && !p.sourceCodeAvailability),
+  }),
+)
+Object.assign(
+  candidates,
+  await prepareIndependentAuthoredReconstructionsV2({ root, stage, plans: reconstructions }),
 )
 if (reconstructionMode) {
   Object.assign(
@@ -1122,6 +1131,13 @@ if (reconstructionMode) {
     'SELF_HOSTED_RESPONSIVE_MODERN_THREE1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_JQUERY_IMAGES2_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_VUE_IMAGES2_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_MOVIE_OWL1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_SHOE_GEOMETRY1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_PIECE_TEXT1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_AGENCY_PORTFOLIO1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_CURTAINS_ISLANDS1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_CLIMB_SLIDER1_REPAIRS.json',
+    'SELF_HOSTED_RESPONSIVE_MOBILE_SLIDER1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_THREE21_1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_SAND_DISINTEGRATION1_REPAIRS.json',
     'SELF_HOSTED_RESPONSIVE_NETFLIX_CARDS1_REPAIRS.json',

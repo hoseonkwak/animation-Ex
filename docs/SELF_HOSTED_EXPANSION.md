@@ -397,3 +397,11 @@ master와 작업 브랜치에 푸시한 e4ac4459의 [CI·운영 배포](https://
 - [44e65b7 운영 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48198745886) 및 [8개 API·76개 파일·4개 실제 UI 대조](evidence/SELF_HOSTED_RECONSTRUCTION_PRODUCTION_DELTA_44E6_2026-12-09.json)를 완료했다. 이 운영 버전의 자체 실행은 2,945개다.
 - 다음 7개가 개별 입력 반복·공통 검사에 통과해 로컬 자체 실행은 2,952개, 미전환 57개다. 재구성 985개는 독립 제작 106개와 확보 코드 조정 879개이며, 원본 비교 활성 1,967개와 구분한다. 아직 이 증가분의 운영 성공을 주장하지 않는다.
 - A Shuffle Story는 미복구 plot·JSON·캐릭터·음원 대신 별도 3파일의 새로운 SVG 여행과 자체 WebAudio로 제작했다. 원본 복구 성공으로 세지 않는다. 작가 포인터 예제는 새 CC0 몸통/머리/눈/팔/손/브러시·작업실 레이어 9개를 제작하고 원래 다섯 행렬 수식·0좌표·터치·입자 수명을 실제로 검사했다.
+
+### 전체 자체 실행 전환 후보 완성 · 2026-12-09
+
+최종 로컬 발행은 **3,009개 / 미전환 0개**다. 원본 비교 활성 1,967개와 재구성 1,042개(독립 제작 110개, 확보 코드 조정 932개)를 구분한다. 재구성은 원본 동일성 검증 성공으로 집계하지 않는다. [전환 상태](evidence/SELF_HOSTED_CONVERSION_STATUS.json), [재구성 release](evidence/SELF_HOSTED_RECONSTRUCTION_RELEASE.json), [실제 입력 증거](evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json)가 버전·파일 해시로 연결된다.
+
+마지막 묶음에는 WebGL·GSAP·Swiper·Vue/Embla·React 갤러리와 독립 캐릭터/포스터를 포함한다. PC/모바일 크기 Chromium의 독립 반복 입력, 오류·정책·경계 검사와 공통 재결합을 통과했다. 원래 키·API·미확보 사진·브랜드 에셋을 제거하거나 새 코드/에셋으로 대체한 범위는 개별 계획에 명시한다. 확보했지만 사용하지 않은 원문은 새 v2 계약의 `available-not-used`로 정확히 표시한다.
+
+운영 배포와 전체 API 연결 대조는 후속 closeout 증거로 별도 기록한다. 이번 완료 범위는 공개 목록의 실행 미리보기와 상세 실행이다. 연습의 **원본 코드/원본 실행 참고 패널은 CodePen embed를 유지**하며, 연습자가 작성한 코드는 자체 sandbox에서 실행한다. 외부 허용 origin이나 원본 동일성, 모든 실기기·브라우저에서의 성공을 추가로 주장하지 않는다.

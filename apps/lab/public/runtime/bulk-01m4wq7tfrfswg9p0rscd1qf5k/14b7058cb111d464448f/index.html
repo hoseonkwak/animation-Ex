@@ -1,0 +1,1437 @@
+<!DOCTYPE html><html lang="en"><head><base href="/runtime/bulk-01m4wq7tfrfswg9p0rscd1qf5k/14b7058cb111d464448f/"><!-- Source and license: /runtime/bulk-01m4wq7tfrfswg9p0rscd1qf5k/14b7058cb111d464448f/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>Image Gallery | Unsplash API</title>
+
+    <link rel="canonical" href="https://codepen.io/dev_loop/pen/XWmKzzz">
+  
+  
+
+  
+  
+<style>
+:root {
+  --padding-offset: 2rem;
+  --transition-duration-300: 300ms;
+  --transition-duration-100: 100ms;
+  --transition-delay: 80ms;
+  --body-background: rgb(225, 225, 225);
+  --white: #fff;
+  --black: #000;
+  --gray-light: #6d6d6d;
+  --gray-dark: #494949;
+  --blue-tint-light: hsl(216, 100%, 50%);
+  --blue-tint-dark: hsl(216, 100%, 35%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--body-background);
+  font-family: Ubuntu, "Montserrat", sans-serif;
+  overflow-x: hidden;
+}
+
+input,
+button {
+  border: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus {
+  outline: none;
+}
+
+header {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  margin-bottom: 2rem;
+}
+header .btn.home {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+header .btn.home .icon {
+  --size: 30px;
+  width: var(--size);
+  height: var(--size);
+}
+header .btn.home .icon svg {
+  fill: var(--blue-tint-light);
+  width: 100%;
+  height: 100%;
+  animation: hue-rotation 5000ms linear alternate-reverse infinite;
+  animation-play-state: paused;
+}
+header .btn.home span {
+  color: var(--gray-dark);
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-left: 0.5rem;
+}
+header .btn.home:hover .icon svg {
+  animation-play-state: running;
+}
+header form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+header form input[type=text] {
+  width: 100%;
+  height: 100%;
+  padding: 10px 15px;
+  padding-right: 35%;
+  border-top-left-radius: var(--border-radius);
+  border-bottom-left-radius: var(--border-radius);
+}
+header form input[type=text]::-moz-placeholder {
+  color: rgba(0, 0, 0, 0.45);
+}
+header form input[type=text]::placeholder {
+  color: rgba(0, 0, 0, 0.45);
+}
+header form button.search {
+  background: var(--blue-tint-light);
+  color: var(--white);
+  transition: background var(--transition-duration-100) ease, filter var(--transition-duration-100) ease;
+}
+header form button.search:not(:disabled) {
+  filter: grayscale(0);
+}
+header form button.search:not(:disabled):hover, header form button.search:not(:disabled):focus {
+  background: var(--blue-tint-dark);
+}
+header form button.search:disabled {
+  filter: grayscale(0.98);
+}
+header form .form-group {
+  --border-radius: 0.5em;
+  position: relative;
+  width: 300px;
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+header form .form-group .icon {
+  --size: 12px;
+  width: var(--size);
+  height: var(--size);
+  transition: margin var(--transition-duration-100) ease;
+}
+header form .form-group .icon svg {
+  fill: var(--white);
+  width: 100%;
+  height: 100%;
+}
+header form .form-group.g-1 input[type=text]:focus ~ button:not(:disabled) {
+  transform: translateX(-55%);
+}
+header form .form-group.g-1 input[type=text]:focus ~ button:not(:disabled) .icon {
+  margin-right: 4px;
+}
+header form .form-group.g-1 .btn.search {
+  position: absolute;
+  top: 0;
+  right: -20%;
+  transform: translateX(-50%);
+  width: 32%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-top-right-radius: var(--border-radius);
+  border-bottom-right-radius: var(--border-radius);
+  transition: transform var(--transition-duration-100) ease;
+  padding-right: 15px;
+  padding-left: 0;
+}
+header form .form-group.g-1 .btn.search span {
+  margin-left: 5px;
+}
+header form .form-group.g-2 {
+  width: auto;
+}
+header form .form-group.g-2 button.search {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+header form .form-group.g-2 button.search .icon {
+  --size: 20px;
+}
+header form .form-group.g-2 button.search .icon svg {
+  fill: var(--gray-light);
+}
+header form .floating--container {
+  position: absolute;
+  left: 0%;
+  top: 0%;
+  width: 100%;
+  height: 130%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--gray-dark);
+  transition: transform var(--transition-duration-300) ease;
+}
+header form .floating--container .input--container {
+  width: 80%;
+  height: 40%;
+  display: grid;
+  grid-template-columns: 0.75fr 0.25fr;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  margin-top: 0.8rem;
+}
+header form .floating--container .input--container input[type=text] {
+  padding-right: 1rem;
+}
+header form .floating--container .input--container input[type=text]:focus ~ button:not(:disabled):hover {
+  background: var(--blue-tint-dark);
+}
+header form .floating--container .input--container button.search {
+  width: 100%;
+  height: 100%;
+}
+header form .floating--container button.close {
+  --size: 30px;
+  width: var(--size);
+  height: var(--size);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+header form .floating--container button.close .icon {
+  width: calc(var(--size) / 1.6);
+  height: calc(var(--size) / 1.6);
+}
+header form .floating--container button.close .icon svg {
+  width: 100%;
+  height: 100%;
+  fill: #fb3958;
+}
+header form .floating--container.hide {
+  transform: translateY(-100%);
+}
+
+.masonry {
+  width: 100%;
+  height: auto;
+  padding: 0 1rem 1rem 1rem;
+  display: grid;
+  grid-gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-auto-rows: 0;
+}
+.masonry .masonry-brick .image-card {
+  --card-options-height: 60px;
+  position: relative;
+  display: flex;
+  background: var(--white);
+  box-shadow: 0 6.7px 5.3px rgba(0, 0, 0, 0.016), 0 22.3px 17.9px rgba(0, 0, 0, 0.024), 0 100px 80px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+.masonry .masonry-brick .image-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity var(--transition-duration-300) ease;
+  transition-delay: var(--transition-delay);
+  z-index: 1;
+}
+.masonry .masonry-brick .image-card:hover::after {
+  opacity: 1;
+}
+.masonry .masonry-brick .image-card:hover img.image {
+  --image-transform-offset: -30px;
+}
+.masonry .masonry-brick .image-card:hover .image-card--options {
+  --tranform-y: 0;
+}
+.masonry .masonry-brick .image-card img.image {
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  transition: transform var(--transition-duration-300) ease;
+  transform: translateY(var(--image-transform-offset, 0%));
+  transition-delay: var(--transition-delay);
+}
+.masonry .masonry-brick .image-card--clickable-area {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% - var(--card-options-height));
+  z-index: 20;
+  cursor: pointer;
+}
+.masonry .masonry-brick .image-card--options {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--card-options-height);
+  display: grid;
+  grid-template-columns: 1fr 0.35fr;
+  align-items: center;
+  background: var(--white);
+  transition: transform var(--transition-duration-300) ease;
+  transform: translateY(var(--tranform-y, 100%));
+  transition-delay: var(--transition-delay);
+  z-index: 5;
+  cursor: default;
+}
+.masonry .masonry-brick .image-card--options .user-info {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 0.5em;
+}
+.masonry .masonry-brick .image-card--options .user-info a {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.masonry .masonry-brick .image-card--options .user-info a img {
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+.masonry .masonry-brick .image-card--options .user-info h3 {
+  margin-left: 6px;
+  font-size: 0.8em;
+}
+.masonry .masonry-brick .image-card--options .links {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 0.8em;
+}
+.masonry .masonry-brick .image-card--options .links .link .icon {
+  --size: 20px;
+  width: var(--size);
+  height: var(--size);
+  margin-left: 12px;
+}
+.masonry .masonry-brick .image-card--options .links .link .icon svg {
+  fill: var(--fill, rgba(0, 0, 0, 0.6));
+  width: 100%;
+  height: 100%;
+  transition: fill var(--transition-duration-100) ease;
+}
+.masonry .masonry-brick .image-card--options .links .link:hover .icon.instagram {
+  --fill: #fb3958;
+}
+.masonry .masonry-brick .image-card--options .links .link:hover .icon.twitter {
+  --fill: #00acee;
+}
+.masonry .masonry-brick .image-card--options .links .link:hover .icon.download {
+  --fill: var(--black);
+}
+.masonry .masonry-brick .image-card .image-card-fg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform var(--transition-duration-300) ease;
+  pointer-events: none;
+}
+.masonry .masonry-brick .image-card .image-card-fg.hide {
+  transform-origin: right center;
+  transform: scaleX(0);
+}
+
+.modal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 35;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modal .image-container {
+  --icon-size: 20px;
+  position: relative;
+  width: auto;
+  margin-top: -2rem;
+}
+.modal .image-container img {
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+.modal .image-container button.close {
+  position: absolute;
+  top: 0;
+  right: calc(-2 * var(--icon-size));
+  transform: translate(-50%, -50%);
+  width: calc(var(--icon-size) * 2);
+  height: calc(var(--icon-size) * 2);
+  background: #ff4f4f;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modal .image-container .icon {
+  width: calc(var(--icon-size));
+  height: calc(var(--icon-size));
+}
+.modal .image-container .icon svg {
+  fill: var(--white);
+  width: 100%;
+  height: 100%;
+}
+.modal .image-container .options--container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateY(100%);
+  width: 100%;
+  height: 50px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  background: var(--white);
+  border-bottom-left-radius: 0.4rem;
+  border-bottom-right-radius: 0.4rem;
+}
+.modal .image-container .options--container .icon svg {
+  fill: var(--gray-light);
+}
+.modal .image-container .options--container .group {
+  display: flex;
+  height: 32px;
+  margin: 0 10px;
+}
+.modal .image-container .options--container .group a,
+.modal .image-container .options--container .group button {
+  --border-color: rgba(0, 0, 0, 0.25);
+  color: var(--gray-light);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  font-weight: 800;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--white);
+  border-radius: 4px;
+  transition: border var(--transition-duration-100) ease, color var(--transition-duration-100) ease;
+}
+.modal .image-container .options--container .group a:hover,
+.modal .image-container .options--container .group button:hover {
+  --border-color: rgba(0, 0, 0, 1);
+  border: 1px solid var(--border-color);
+  color: var(--black);
+}
+.modal .image-container .options--container .group a:hover .icon svg,
+.modal .image-container .options--container .group button:hover .icon svg {
+  fill: var(--black);
+}
+.modal .image-container .options--container .group.g-1 a {
+  text-decoration: none;
+  padding: 0 15px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container {
+  --size: 32px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container button {
+  width: 100%;
+  height: 100%;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container button .icon {
+  transform: rotate(180deg);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu {
+  position: absolute;
+  right: 5%;
+  bottom: 135%;
+  background: var(--black);
+  width: 240px;
+  border-radius: 0.45rem;
+  transform-origin: 95% 115%;
+  transform: scale(1);
+  transition: transform var(--transition-duration-300) cubic-bezier(0.65, -0.65, 0.25, 1.25), opacity var(--transition-duration-300) cubic-bezier(0.65, -0.65, 0.25, 1.25);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu::after {
+  --size: 12px;
+  content: "";
+  position: absolute;
+  right: calc(0.8 * var(--size));
+  bottom: calc(-0.5 * var(--size));
+  transform: rotate(45deg);
+  width: var(--size);
+  height: var(--size);
+  background: var(--black);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu.hide {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul {
+  padding: 5px 0;
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul li {
+  list-style: none;
+  padding: 10px 0;
+  width: 100%;
+  cursor: pointer;
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul li a {
+  display: block;
+  text-align: right;
+  border-radius: 0;
+  border: 0;
+  background: none;
+  font-weight: normal;
+  font-size: 0.95rem;
+  color: var(--white);
+  transition: color var(--transition-duration-100) ease;
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul li a span {
+  color: var(--gray-light);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul li:last-child {
+  border-top: 1px solid var(----gray-light);
+}
+.modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul li:hover a, .modal .image-container .options--container .group.g-1 .dropdown-btn--container .dropdown--menu ul li:focus a {
+  color: var(--gray-light);
+}
+.modal .image-container .options--container .group.g-2 button {
+  padding: 0 8px;
+}
+.modal .image-container .options--container .group.g-2 button .icon {
+  padding: 2px;
+}
+.modal .image-container .image-info--container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(2px);
+  padding: 0 2rem;
+}
+.modal .image-container .image-info--container .image-info--modal {
+  position: relative;
+  width: 550px;
+  border-radius: 0.35rem;
+  background-position: center;
+  background-size: cover;
+}
+.modal .image-container .image-info--container .image-info--modal .btn.close {
+  background: #999999;
+}
+.modal .image-container .image-info--container .image-info--modal .row {
+  padding: 18px 25px;
+}
+.modal .image-container .image-info--container .image-info--modal .row--1 h1 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+.modal .image-container .image-info--container .image-info--modal .row--1 span {
+  font-size: 0.8rem;
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 {
+  display: flex;
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info {
+  margin-right: 30px;
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info .info {
+  display: flex;
+  align-items: center;
+  padding: 5px 0;
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info .info .icon {
+  --size: 16px;
+  width: var(--size);
+  height: var(--size);
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info .info .icon svg {
+  fill: var(--black);
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info .info--title {
+  font-size: 0.8rem;
+  padding: 0 5px;
+  font-weight: 500;
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info .info--value {
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding-left: 0.4rem;
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info .monthly-stats {
+  font-size: 0.75rem;
+  color: var(--gray-light);
+}
+.modal .image-container .image-info--container .image-info--modal .row--2 .image-info.likes--container .icon svg {
+  stroke: var(--black);
+  stroke-width: 3px;
+  fill: none;
+}
+.modal .image-container .image-info--container .image-info--modal .row--3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 1fr));
+  grid-template-rows: repeat(3, 1fr);
+  grid-gap: 1rem;
+}
+.modal .image-container .image-info--container .image-info--modal .row--3 .camera-info .info--title {
+  font-size: 0.75rem;
+  color: var(--gray-dark);
+  margin-bottom: 6px;
+  display: block;
+}
+.modal .image-container .image-info--container .image-info--modal .row--3 .camera-info .info--value {
+  font-size: 0.85rem;
+}
+.modal .image-container .image-info--container .image-info--modal .hr-line {
+  width: 95%;
+  height: 1px;
+  background: var(--gray-light);
+  opacity: 0.5;
+  margin: auto;
+}
+
+.btn.load-more {
+  border: none;
+  margin: 5rem auto 20px auto;
+  background: #8c8c8c;
+  padding: 10px 20px;
+  border-radius: 0.5em;
+  color: var(--white);
+  text-transform: capitalize;
+  transition: background var(--transition-duration-300) ease;
+  box-shadow: 0 6.7px 5.3px rgba(0, 0, 0, 0.016), 0 22.3px 17.9px rgba(0, 0, 0, 0.024), 0 100px 80px rgba(0, 0, 0, 0.04);
+}
+.btn.load-more:hover {
+  background: #666666;
+}
+.btn.load-more.loading {
+  background: #666666;
+  cursor: not-allowed;
+}
+.btn.load-more #wave {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.btn.load-more #wave .dot {
+  --size: 6px;
+  display: inline-block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  margin-right: 3px;
+  background: var(--white);
+  animation: wave 1.2s ease infinite;
+}
+.btn.load-more #wave .dot:nth-child(2) {
+  animation-delay: -1.1s;
+}
+.btn.load-more #wave .dot:nth-child(3) {
+  animation-delay: -0.9s;
+}
+
+.loading-text {
+  width: 100%;
+  text-align: center;
+  color: var(--gray-dark);
+  font-size: 2rem;
+}
+
+.failed-info-container {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+}
+.failed-info-container .failed-text,
+.failed-info-container p {
+  text-align: center;
+  color: var(--gray-dark);
+}
+.failed-info-container .failed-text {
+  font-size: 4rem;
+  margin-bottom: 0.4rem;
+}
+.failed-info-container p {
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.no-image-found-info {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  text-align: center;
+  color: var(--gray-dark);
+}
+.no-image-found-info h3 {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.text-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.text-info.type-something-info {
+  font-size: 1.5rem;
+  color: var(--gray-light);
+}
+
+@media only screen and (max-width: 900px) {
+  .modal .image-container {
+    width: 90%;
+  }
+  .modal .image-container img {
+    width: 100%;
+  }
+}
+@media only screen and (max-width: 550px) {
+  header {
+    position: sticky;
+    background: var(--body-background);
+    z-index: 30;
+    top: 0;
+    padding: 0 1rem;
+  }
+  header form .form-group.g-1 {
+    display: none;
+  }
+}
+@media only screen and (min-width: 550px) {
+  header form .form-group.g-2 {
+    display: none;
+  }
+  header form .floating--container {
+    display: none;
+  }
+}
+@media only screen and (max-width: 400px) {
+  .modal .image-container .image-info--container .image-info--modal .row--3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@keyframes wave {
+  0%, 60%, 100% {
+    transform: initial;
+  }
+  30% {
+    transform: translateY(-100%);
+  }
+}
+@keyframes hue-rotation {
+  0% {
+    filter: hue-rotate(360deg);
+  }
+  100% {
+    filter: hue-rotate(0deg);
+  }
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-offline-controls="v2">html,body{margin:0}body{font-family:system-ui,sans-serif}i[class],label.fa,.fa,[class^="icon-"]{font-family:system-ui,sans-serif!important;font-style:normal!important}.fa-envelope:before{content:"✉"!important}.fa-asterisk:before{content:"✱"!important}.fa-plus:before{content:"+"!important}.fa-times:before{content:"×"!important}.icon-ok:before,.fa-check:before{content:"✓"!important}.fa-spinner:before{content:"◌"!important}.fa-twitter:before{content:"↗"!important}.fa-chevron-right:before{content:"›"!important}.fa-chevron-left:before{content:"‹"!important}</style><style data-offline-controls="v3">.material-icons{font-family:system-ui,sans-serif!important;font-style:normal}.icon-twitter:before{content:"↗"!important}.icon-instagram:before{content:"◎"!important}.icon-github:before{content:"⌘"!important}.fa-facebook:before{content:"f"!important}.fa-google-plus:before{content:"+"!important}html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}.image-card--options .user-info{display:flex;align-items:center;gap:8px}.image-card--options .user-info>img{border-radius:50%;width:32px;height:32px;object-fit:cover}.image-card--clickable-area:focus-visible{outline:4px solid #7cf;outline-offset:-4px}.floating--container .btn.close{font:30px Arial;color:white}.local-gallery-note{position:fixed;bottom:0;left:0;right:0;z-index:100000;padding:7px;background:#111c;color:white;font:11px/1.4 Arial,sans-serif;text-align:center;pointer-events:none}.masonry{padding-bottom:45px}a[href^="#"]{cursor:default}.image-container img{object-fit:contain}</style><style data-offline-v6>.local-menu-symbol{font-family:system-ui;font-size:24px}.fa-user:before{content:"●"!important}.fa-calendar-o:before{content:"▦"!important}.fa-tachometer:before{content:"◴"!important}.menu-mobile:after{font-family:system-ui!important;content:"☰"!important}.menu-dropdown-icon:before{font-family:system-ui!important;content:"+"!important}</style><style data-offline-v7>.entypo-layout:before{content:"▦"}.entypo-list:before{content:"☰"}.fontawesome-ok:before{content:"✓"}.fontawesome-remove:before{content:"×"}.lnr-menu:before{content:"☰"}.lnr-home:before{content:"⌂"}.lnr-envelope:before{content:"✉"}.lnr-cog:before{content:"⚙"}.fa-apartment:before{content:"▥"}.fa-unicorn:before{content:"✧"}.fa-blender-phone:before{content:"☎"}.fa-person-to-portal:before{content:"↗"}.fa-person-from-portal:before{content:"↙"}.fa-otter:before{content:"≈"}.fa-duotone,[class*=entypo-],[class*=fontawesome-],.lnr{font-family:system-ui,sans-serif!important;font-style:normal}</style><style data-offline-v8>.fa-paper-plane:before{content:"➤"!important;font-family:system-ui!important}</style></head>
+
+<body translate="no">
+  <div id="root"></div>
+  <script src="/runtime/bulk-01m4wq7tfrfswg9p0rscd1qf5k/14b7058cb111d464448f/__offline_controls_v4__/controls-react-16.9.0/react.production.min.js"></script>
+<script src="/runtime/bulk-01m4wq7tfrfswg9p0rscd1qf5k/14b7058cb111d464448f/__offline_controls_v4__/controls-react-dom-16.9.0/react-dom.production.min.js"></script>
+
+<script src="/runtime/bulk-01m4wq7tfrfswg9p0rscd1qf5k/14b7058cb111d464448f/__offline_controls_v4__/imagesloaded-4.1.4/imagesloaded.pkgd.min.js"></script>
+    
+
+  
+
+
+
+<p class="local-gallery-note">재구성 · 자체 SVG 50장/프로필/샘플 통계만 사용합니다. 원본 API·키·사진·SNS·다운로드 연결은 제공하지 않습니다.</p><script>const __gallerySamples=Array.from({length:50},(_,i)=>{const h=360+(i%4)*90,hue=i*47%360,theme=['forest','ocean','city','mountain','desert'][i%5],svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="'+h+'" viewBox="0 0 600 '+h+'"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="hsl('+hue+' 40% 80%)"/><stop offset="1" stop-color="hsl('+hue+' 55% 45%)"/></linearGradient></defs><rect width="600" height="'+h+'" fill="url(#sky)"/><circle cx="455" cy="'+h*.2+'" r="55" fill="#fff2bf"/>'+ (theme==='city'?'<path d="M0 '+h+'V'+h*.5+'h80v'+(-h*.15)+'h90v'+h*.25+'h70v'+(-h*.4)+'h100v'+h*.2+'h80v'+(-h*.1)+'h80V'+h+'Z" fill="hsl('+hue+' 25% 25%)"/>':theme==='ocean'?'<path d="M0 '+h*.55+'q100 -60 200 0t200 0t200 0V'+h+'H0" fill="#367b98"/><path d="M0 '+h*.75+'q100 -55 200 0t200 0t200 0V'+h+'H0" fill="#235a75"/>':theme==='forest'?'<g fill="#245f4d">'+[90,220,350,480].map((x,j)=>'<path d="M'+x+' '+h*.18+'l-75 '+h*.5+'h150Z"/><rect x="'+(x-9)+'" y="'+h*.6+'" width="18" height="'+h*.4+'"/>').join('')+'</g>':'<path d="M0 '+h+' 180 '+h*.22+' 350 '+h*.8+' 510 '+h*.4+' 600 '+h+'Z" fill="hsl('+hue+' 30% 30%)"/>')+'</svg>',avatar='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="hsl('+hue+' 40% 85%)"/><circle cx="60" cy="40" r="24" fill="#d6a77f"/><path d="M15 120v-15q0-60 90 0v15" fill="hsl('+hue+' 35% 40%)"/><circle cx="52" cy="41" r="2"/><circle cx="69" cy="41" r="2"/></svg>',url='data:image/svg+xml,'+encodeURIComponent(svg),pro='data:image/svg+xml,'+encodeURIComponent(avatar);return{id:'sample-'+(i+1),urls:{regular:url,full:url,small:url,thumb:url,raw:url},alt_description:'landscape '+theme+' scene '+String(i+1).padStart(2,'0'),color:'hsl('+hue+' 30% 70%)',user:{name:'Studio '+String(i+1).padStart(2,'0'),profile_image:{medium:pro,small:pro,large:pro},links:{html:'#'},instagram_username:null,twitter_username:null},links:{download:'#',html:'#'},width:600,height:h,created_at:'2026-12-09T00:00:00Z',exif:{make:'샘플',model:'독립 SVG',exposure_time:'—',aperture:'—',focal_length:'—',iso:'—'}};});let __sampleOffset=0;const axios=(url,config={})=>new Promise((resolve,reject)=>setTimeout(()=>{const p=config.params||{};if(url.includes('/statistics')){const item={total:0,historical:{values:Array.from({length:30},()=>({value:0}))}};resolve({data:{views:item,downloads:item,likes:item}});}else if(url.includes('/photos/random')){__sampleOffset=(__sampleOffset+7)%50;resolve({data:Array.from({length:Math.min(50,Math.max(1,Number(p.count)||25))},(_,j)=>__gallerySamples[(__sampleOffset+j)%50])});}else if(url.includes('/search/photos')){const q=String(p.query||'').trim().toLowerCase(),all=__gallerySamples.filter(x=>x.alt_description.includes(q));resolve({data:{results:all.slice(0,Math.min(50,Math.max(1,Number(p.per_page)||25))),total:all.length}});}else reject(new Error('LOCAL_SAMPLE_ROUTE_NOT_SUPPORTED'));},150));
+
+// sorry the code here is real mess. As for now I am a React Beginner.
+// github: https://github.com/devloop01/image-gallery
+// live on github: https://devloop01.github.io/image-gallery/
+
+
+
+const { useEffect, useState, Fragment, useRef } = React;
+
+
+const API = 'motion-lab-sample';
+const CLIENT_ID = '';
+const DEFAULT_IMAGE_COUNT = 25;
+const IMAGE_INCREMENT_COUNT = 10;
+
+function App() {
+  const [images, setImages] = useState([]);
+  const [query, setQuery] = useState("");
+  const [prevQuery, setPrevQuery] = useState("");
+  const [clickedImage, setClickedImage] = useState({});
+  const [isModalActive, setModalActive] = useState(false);
+  const [failedToLoad, setFailedToLoad] = useState(false);
+  const [perPageCount, setPerPageCount] = useState(DEFAULT_IMAGE_COUNT);
+  const [totalResults, setTotalResults] = useState(0);
+  const [state, setState] = useState("loading");
+  const [queryChanged, setqueryChanged] = useState(false);
+  const [page, setPage] = useState("home");
+
+  const loadButtonEl = useRef();
+
+  const getRandomPhotos = ()=>{setPerPageCount(DEFAULT_IMAGE_COUNT);setQuery('');setPrevQuery('');setqueryChanged(false);setTotalResults(0);setState('loading');axios(API+'/photos/random',{params:{count:DEFAULT_IMAGE_COUNT}}).then(res=>{setImages(res.data);setFailedToLoad(false)}).catch(()=>setFailedToLoad(true));};
+
+  useEffect(getRandomPhotos, [failedToLoad]);
+
+  useEffect(waitForImages, [images]);
+
+  const searchQuery = () => {
+    if (query !== "") {
+      setState("loading");
+      setPage("search");
+      axios(`${API}/search/photos/`, {
+        params: {
+          query: query,
+          per_page: perPageCount,
+          client_id: CLIENT_ID } }).
+
+
+      then(res => {
+        setImages(res.data.results);
+        setTotalResults(res.data.total);
+        if (failedToLoad) setFailedToLoad(false);
+      }).
+      catch(() => setFailedToLoad(true));
+    }
+  };
+
+  useEffect(()=>{if(page==='search')searchQuery();},[perPageCount]);
+
+  useEffect(() => {
+    if (page === "home") {
+      setQuery("");
+      setPrevQuery("");
+    }
+  }, [page]);
+
+  useEffect(() => {
+    let loaded = 0;
+    let cards = document.getElementsByClassName("image-card");
+    for (let i = 0; i < cards.length; i++) {if (window.CP.shouldStopExecution(0)) break;
+      // eslint-disable-next-line no-loop-func
+      imagesLoaded(cards[i], instance => {
+        if (instance.isComplete) loaded++;
+        if (loaded === cards.length) setState("loaded");
+      });
+    }window.CP.exitedLoop(0);
+  }, [images, perPageCount]);
+
+  const handleSearch = () => {
+    if (query !== prevQuery && query !== "") {
+      setPerPageCount(DEFAULT_IMAGE_COUNT);
+      setPrevQuery(query);
+      searchQuery();
+    }
+  };
+
+  const handleImageClick = img => {
+    setClickedImage(img);
+    setModalActive(true);
+  };
+
+  return /*#__PURE__*/(
+    React.createElement(Fragment, null, /*#__PURE__*/
+    React.createElement(Header, {
+      onQueryChange: q => {
+        setQuery(q);
+        setqueryChanged(true);
+      },
+      onQuerySearch: handleSearch,
+      onGenarateRandomImages: () => getRandomPhotos(),
+      onPageChange: p => setPage(p) }),
+
+
+    prevQuery !== "" && page !== "home" && /*#__PURE__*/
+    React.createElement("span", { className: "text-info" }, /*#__PURE__*/
+    React.createElement("span", null, "search results for ", /*#__PURE__*/
+    React.createElement("strong", null, "\"", prevQuery, "\"")), /*#__PURE__*/
+
+    React.createElement("span", { className: "total-results" }, "found ", /*#__PURE__*/
+    React.createElement("strong", null, totalResults), " matching results")),
+
+
+
+
+    query === "" && queryChanged && !failedToLoad && /*#__PURE__*/
+    React.createElement("h3", { className: "text-info type-something-info" }, "Type something!"),
+
+
+    prevQuery !== "" && totalResults === 0 && /*#__PURE__*/
+    React.createElement("div", { className: "no-image-found-info" }, /*#__PURE__*/
+    React.createElement("h3", null, "No Images Found"), /*#__PURE__*/
+    React.createElement("span", null, "Try searching ", /*#__PURE__*/
+    React.createElement("strong", null, "forest"), " or ", /*#__PURE__*/React.createElement("strong", null, "ocean"))),
+
+
+
+
+    !failedToLoad && /*#__PURE__*/
+    React.createElement("main", null, /*#__PURE__*/
+    React.createElement(ImageCardList, {
+      images: images,
+      onImageClicked: img => handleImageClick(img) }), /*#__PURE__*/
+
+    React.createElement("h3", {
+      className: "text-info loading-text",
+      style: {
+        display: state === "loading" && !queryChanged ? "block" : "none" } }, "Loading..."), /*#__PURE__*/
+
+
+
+
+    React.createElement("button", {
+      className: `btn load-more ${state === "loading" ? "loading" : ""}`,
+      ref: loadButtonEl,
+      onClick: () => {
+        setPerPageCount(perPageCount + IMAGE_INCREMENT_COUNT);
+        setState("loading");
+      },
+      style: {
+        display:
+        perPageCount >= totalResults || page === "home" ? "none" : "block",
+        pointerEvents: state === "loading" ? "none" : "all" } },
+
+
+    state !== "loading" && "load more" || /*#__PURE__*/
+    React.createElement("div", { id: "wave" }, /*#__PURE__*/
+    React.createElement("span", { className: "dot" }), /*#__PURE__*/
+    React.createElement("span", { className: "dot" }), /*#__PURE__*/
+    React.createElement("span", { className: "dot" })))) ||
+
+
+
+
+
+    failedToLoad && /*#__PURE__*/
+    React.createElement("div", { className: "failed-info-container" }, /*#__PURE__*/
+    React.createElement("h1", { className: "failed-text" }, "Failed To Load"), /*#__PURE__*/
+    React.createElement("p", null, "check your connection")),
+
+
+
+    isModalActive && /*#__PURE__*/
+    React.createElement(Modal, {
+      imageData: clickedImage,
+      onModalActive: isActive => setModalActive(isActive) })));
+
+
+
+
+}
+
+function resizeMasonryItem(item) {
+  let grid = document.getElementsByClassName("masonry")[0],
+  rowGap = parseInt(window.getComputedStyle(grid).getPropertyValue("grid-row-gap")),
+  rowHeight = parseInt(window.getComputedStyle(grid).getPropertyValue("grid-auto-rows"));
+  let rowSpan = Math.ceil(
+  (item.querySelector(".masonry-content").getBoundingClientRect().height + rowGap) / (
+  rowHeight + rowGap));
+
+  item.style.gridRowEnd = "span " + rowSpan;
+}
+
+function resizeAllMasonryItems() {
+  let allItems = document.getElementsByClassName("masonry-brick");
+  for (let i = 0; i < allItems.length; i++) {if (window.CP.shouldStopExecution(1)) break;
+    resizeMasonryItem(allItems[i]);
+  }window.CP.exitedLoop(1);
+}
+
+function waitForImages() {
+  let allItems = document.getElementsByClassName("masonry-brick");
+  for (let i = 0; i < allItems.length; i++) {if (window.CP.shouldStopExecution(2)) break;
+    imagesLoaded(allItems[i], instance => {
+      const item = instance.elements[0];
+      const cardForegroundEl = instance.images[0].img.parentElement.parentElement.querySelector(
+      ".image-card-fg");
+
+      item.style.display = "block";
+      let t = setTimeout(() => {
+        cardForegroundEl.classList.add("hide");
+        clearTimeout(t);
+      }, 200 + +cardForegroundEl.parentElement.getAttribute("data-card-index") * 120);
+      resizeMasonryItem(item);
+    });
+  }window.CP.exitedLoop(2);
+}
+
+const events = ["load", "resize"];
+events.forEach(event => {
+  window.addEventListener(event, resizeAllMasonryItems);
+});
+
+
+const Header = ({onQueryChange,onQuerySearch,onGenarateRandomImages,onPageChange})=>{const[open,setOpen]=useState(false),one=useRef(),two=useRef();useEffect(()=>{if(open)two.current.focus()},[open]);const home=()=>{onPageChange('home');onGenarateRandomImages();one.current.value='';two.current.value='';setOpen(false)},search=e=>{e.preventDefault();onQuerySearch();setOpen(false)},icon=React.createElement('div',{className:'icon gallery'},React.createElement('svg',{viewBox:'0 0 24 24','aria-hidden':true},React.createElement('rect',{x:2,y:3,width:20,height:18,rx:2,fill:'none',stroke:'currentColor',strokeWidth:2}),React.createElement('path',{d:'M3 18 9 10l5 5 3-4 5 7',fill:'none',stroke:'currentColor',strokeWidth:2}),React.createElement('circle',{cx:17,cy:7,r:2,fill:'currentColor'})));return React.createElement('header',null,React.createElement('button',{className:'btn home',onClick:home,'aria-label':'샘플 갤러리 홈'},icon,React.createElement('span',{className:'title'},'Gallery')),React.createElement('form',{onSubmit:search},React.createElement('div',{className:'form-group g-1'},React.createElement('input',{ref:one,type:'text',placeholder:'landscape, forest, ocean','aria-label':'샘플 검색',onChange:e=>onQueryChange(e.target.value),onKeyDown:e=>{if(e.key==='Enter')search(e)}}),React.createElement('button',{type:'button',className:'btn search',onClick:search},'search')),React.createElement('div',{className:'form-group g-2'},React.createElement('button',{type:'button',className:'btn search','aria-label':'검색 창 열기',onClick:()=>setOpen(true)},'⌕'))),React.createElement('div',{className:'floating--container '+(open?'':'hide')},React.createElement('div',{className:'input--container'},React.createElement('input',{ref:two,type:'text',placeholder:'landscape, forest, ocean','aria-label':'모바일 샘플 검색',onChange:e=>onQueryChange(e.target.value),onKeyDown:e=>{if(e.key==='Enter')search(e)}}),React.createElement('button',{className:'btn search',onClick:search},'search')),React.createElement('button',{className:'btn close','aria-label':'검색 창 닫기',onClick:()=>setOpen(false)},'×')));};
+
+
+
+const ImageCard = ({imageData:d,imageIndex:i,onImageClicked})=>React.createElement('div',{className:'masonry-brick',style:{display:'none'}},React.createElement('div',{className:'image-card masonry-content',style:{background:d.color},'data-card-index':i},React.createElement('img',{className:'image',src:d.urls.regular,alt:d.alt_description}),React.createElement('button',{className:'image-card--clickable-area',style:{background:'transparent',border:0},'aria-label':'샘플 이미지 '+(i+1)+' 크게 보기',onClick:()=>onImageClicked(d)}),React.createElement('div',{className:'image-card--options'},React.createElement('div',{className:'user-info'},React.createElement('img',{src:d.user.profile_image.medium,alt:'직접 제작한 프로필',width:32,height:32}),React.createElement('h3',null,d.user.name))),React.createElement('div',{className:'image-card-fg',style:{background:d.color}})));
+
+
+const ImageCardList = ({ images, onImageClicked }) => {
+  return /*#__PURE__*/(
+    React.createElement("div", { className: "masonry" },
+    images.map((image, index) => /*#__PURE__*/
+    React.createElement(ImageCard, {
+      imageData: image,
+      key: image.id,
+      imageIndex: index,
+      onImageClicked: img => onImageClicked(img) }))));
+
+
+
+
+};
+
+
+
+const months = [
+"January",
+"February",
+"March",
+"April",
+"May",
+"June",
+"July",
+"August",
+"September",
+"October",
+"November",
+"December"];
+
+
+const Modal = ({ imageData, onModalActive }) => {
+  const { urls, alt_description, color, links, height, width, created_at, exif } = imageData;
+
+  const date = new Date(created_at);
+
+  const [dropdownActive, setDropdownActive] = useState(false);
+  const [infoActive, setInfoActive] = useState(false);
+  const [views, setViews] = useState(0);
+  const [downloads, setDownloads] = useState(0);
+  const [likes, setLikes] = useState(0);
+  const [viewsLastMonth, setViewsLastMonth] = useState(0);
+  const [downloadsLastMonth, setDownloadsLastMonth] = useState(0);
+  const [likesLastMonth, setLikesLastMonth] = useState(0);
+
+  const modalEl = useRef();
+  const imageEl = useRef();
+
+  const handleClose = () => {
+    modalEl.current.style.display = "none";
+    onModalActive(false);
+    document.title = "샘플 이미지 갤러리 | Kwak Motion Lab";
+  };
+
+  const handleDropdown = () => {
+    setDropdownActive(!dropdownActive);
+  };
+
+  const fetchStats = () => {
+    axios(`${API}/photos/${imageData.id}/statistics`, {
+      params: {
+        client_id: CLIENT_ID } }).
+
+    then(res => {
+      // get all the values in an array
+      const lastMonthViewValues = res.data.views.historical.values.map(e => e.value);
+      const lastMonthDownloadValues = res.data.downloads.historical.values.map(
+      e => e.value);
+
+      const lastMonthLikeValues = res.data.likes.historical.values.map(e => e.value);
+
+      // add up the array
+      const lastMonthTotalViews = numberFormatter(returnTotal(lastMonthViewValues), 1);
+      const lastMonthTotalDownloads = numberFormatter(
+      returnTotal(lastMonthDownloadValues),
+      1);
+
+      const lastMonthTotalLikes = numberFormatter(returnTotal(lastMonthLikeValues), 1);
+
+      // set all the values
+      setViews(res.data.views.total);
+      setDownloads(res.data.downloads.total);
+      setLikes(res.data.likes.total);
+      setViewsLastMonth(lastMonthTotalViews);
+      setDownloadsLastMonth(lastMonthTotalDownloads);
+      setLikesLastMonth(lastMonthTotalLikes);
+    });
+  };
+
+  useEffect(fetchStats, []);
+
+  return /*#__PURE__*/(
+    React.createElement("div", { className: "modal", ref: modalEl }, /*#__PURE__*/
+    React.createElement("div", {
+      className: "image-container",
+      style: {
+        background: color,
+        height: width / height > 2 ? "50%" : "80%" } }, /*#__PURE__*/
+
+
+    React.createElement("img", { src: urls.full, alt: alt_description, ref: imageEl }), /*#__PURE__*/
+    React.createElement("button", { className: "btn close", onClick: handleClose }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", {
+      viewBox: "0 0 512 512",
+      xmlns: "http://www.w3.org/2000/svg",
+      "aria-hidden": "false" }, /*#__PURE__*/
+
+    React.createElement("path", { d: "M443.6,387.1L312.4,255.4l131.5-130c5.4-5.4,5.4-14.2,0-19.6l-37.4-37.6c-2.6-2.6-6.1-4-9.8-4c-3.7,0-7.2,1.5-9.8,4  L256,197.8L124.9,68.3c-2.6-2.6-6.1-4-9.8-4c-3.7,0-7.2,1.5-9.8,4L68,105.9c-5.4,5.4-5.4,14.2,0,19.6l131.5,130L68.4,387.1  c-2.6,2.6-4.1,6.1-4.1,9.8c0,3.7,1.4,7.2,4.1,9.8l37.4,37.6c2.7,2.7,6.2,4.1,9.8,4.1c3.5,0,7.1-1.3,9.8-4.1L256,313.1l130.7,131.1  c2.7,2.7,6.2,4.1,9.8,4.1c3.5,0,7.1-1.3,9.8-4.1l37.4-37.6c2.6-2.6,4.1-6.1,4.1-9.8C447.7,393.2,446.2,389.7,443.6,387.1z" })))), /*#__PURE__*/
+
+
+
+
+    React.createElement("div", { className: "options--container" }, /*#__PURE__*/
+    React.createElement("div", { className: "group g-1" }, /*#__PURE__*/
+    React.createElement("a", { href: `${links.download}?force=true`, className: "download" }, "download"), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "dropdown-btn--container" }, /*#__PURE__*/
+    React.createElement("button", { className: "btn dropdown", onClick: handleDropdown }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", { viewBox: "0 0 32 32", "aria-hidden": "false" }, /*#__PURE__*/
+    React.createElement("path", { d: "M9.9 11.5l6.1 6.1 6.1-6.1 1.9 1.9-8 8-8-8 1.9-1.9z" })))), /*#__PURE__*/
+
+
+
+
+    React.createElement("div", { className: `dropdown--menu ${dropdownActive ? "" : "hide"}`, tabIndex: "-1" }, /*#__PURE__*/
+    React.createElement("ul", null, /*#__PURE__*/
+    React.createElement("li", null, /*#__PURE__*/
+    React.createElement("a", { href: `${links.download}?force=true&w=640` }, "Small ", /*#__PURE__*/
+    React.createElement("span", null, "(640x960)"))), /*#__PURE__*/
+
+
+    React.createElement("li", null, /*#__PURE__*/
+    React.createElement("a", { href: `${links.download}?force=true&w=1920` }, "Medium ", /*#__PURE__*/
+    React.createElement("span", null, "(1920x2880)"))), /*#__PURE__*/
+
+
+    React.createElement("li", null, /*#__PURE__*/
+    React.createElement("a", { href: `${links.download}?force=true&w=2400` }, "Large ", /*#__PURE__*/
+    React.createElement("span", null, "(2400x3600)"))), /*#__PURE__*/
+
+
+    React.createElement("li", null, /*#__PURE__*/
+    React.createElement("a", { href: `${links.download}?force=true` }, "Original Size",
+    " ", /*#__PURE__*/
+    React.createElement("span", null, "(",
+    height, "x", width, ")"))))))), /*#__PURE__*/
+
+
+
+
+
+
+
+
+    React.createElement("div", { className: "group g-2" }, /*#__PURE__*/
+    React.createElement("button", { className: "btn info", onClick: () => setInfoActive(true) }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", {
+      viewBox: "0 0 512 512",
+      xmlns: "http://www.w3.org/2000/svg",
+      "aria-hidden": "true" }, /*#__PURE__*/
+
+    React.createElement("path", { d: "M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z" })))))), /*#__PURE__*/
+
+
+
+
+
+
+    React.createElement("div", {
+      className: "image-info--container",
+      style: {
+        display: infoActive ? "flex" : "none" } }, /*#__PURE__*/
+
+
+    React.createElement("div", {
+      className: "image-info--modal",
+      style: {
+        backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.8), white 150px), url("${urls.thumb}&auto=format&fit=crop&w=200&q=60&blur=20")` } }, /*#__PURE__*/
+
+
+    React.createElement("button", { className: "btn close", onClick: () => setInfoActive(false) }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", {
+      viewBox: "0 0 512 512",
+      xmlns: "http://www.w3.org/2000/svg",
+      "aria-hidden": "false" }, /*#__PURE__*/
+
+    React.createElement("path", { d: "M443.6,387.1L312.4,255.4l131.5-130c5.4-5.4,5.4-14.2,0-19.6l-37.4-37.6c-2.6-2.6-6.1-4-9.8-4c-3.7,0-7.2,1.5-9.8,4  L256,197.8L124.9,68.3c-2.6-2.6-6.1-4-9.8-4c-3.7,0-7.2,1.5-9.8,4L68,105.9c-5.4,5.4-5.4,14.2,0,19.6l131.5,130L68.4,387.1  c-2.6,2.6-4.1,6.1-4.1,9.8c0,3.7,1.4,7.2,4.1,9.8l37.4,37.6c2.7,2.7,6.2,4.1,9.8,4.1c3.5,0,7.1-1.3,9.8-4.1L256,313.1l130.7,131.1  c2.7,2.7,6.2,4.1,9.8,4.1c3.5,0,7.1-1.3,9.8-4.1l37.4-37.6c2.6-2.6,4.1-6.1,4.1-9.8C447.7,393.2,446.2,389.7,443.6,387.1z" })))), /*#__PURE__*/
+
+
+
+
+    React.createElement("div", { className: "row row--1" }, /*#__PURE__*/
+    React.createElement("h1", null, "Info"), /*#__PURE__*/
+    React.createElement("span", null, "Published on ",
+    months[date.getMonth()], " ", date.getDate(), ",", " ",
+    date.getFullYear())), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "row row--2" }, /*#__PURE__*/
+    React.createElement("div", { className: "image-info views--container" }, /*#__PURE__*/
+    React.createElement("div", { className: "info" }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", {
+      version: "1.1",
+      viewBox: "0 0 32 32",
+      width: "32",
+      height: "32",
+      "aria-hidden": "false" }, /*#__PURE__*/
+
+    React.createElement("path", { d: "M31.8 15.1l-.2-.4c-3.5-6.9-9.7-11.5-15.6-11.5-6.3 0-12.3 4.5-15.7 11.7l-.2.4c-.2.5-.2 1.1 0 1.6l.2.4c3.6 7 9.7 11.5 15.6 11.5 6.3 0 12.3-4.5 15.6-11.6l.2-.4c.4-.5.4-1.2.1-1.7zm-2 1.2c-3 6.5-8.3 10.5-13.8 10.5-5.2 0-10.6-4.1-13.8-10.4l-.2-.4.1-.3c3.1-6.5 8.4-10.5 13.9-10.5 5.2 0 10.6 4.1 13.8 10.4l.2.4-.2.3zm-13.8-6.6c-3.5 0-6.3 2.8-6.3 6.3s2.8 6.3 6.3 6.3 6.3-2.8 6.3-6.3-2.8-6.3-6.3-6.3zm0 10.6c-2.4 0-4.3-1.9-4.3-4.3s1.9-4.3 4.3-4.3 4.3 1.9 4.3 4.3-1.9 4.3-4.3 4.3z" }))), /*#__PURE__*/
+
+
+    React.createElement("span", { className: "info--title" }, "Views")), /*#__PURE__*/
+
+    React.createElement("div", { className: "info info--value" }, /*#__PURE__*/
+    React.createElement("span", { className: "total-views" }, beautifyNumber(views))), /*#__PURE__*/
+
+    React.createElement("div", { className: "monthly-stats" }, /*#__PURE__*/
+    React.createElement("span", { className: "views-stat" }, "+", viewsLastMonth), " since last month")), /*#__PURE__*/
+
+
+
+    React.createElement("div", { className: "image-info downloads--container" }, /*#__PURE__*/
+    React.createElement("div", { className: "info" }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", {
+      version: "1.1",
+      viewBox: "0 0 32 32",
+      width: "32",
+      height: "32",
+      "aria-hidden": "false" }, /*#__PURE__*/
+
+    React.createElement("path", { d: "M27.5 18.08a1 1 0 0 0-1.42 0l-9.08 8.59v-23.67a1 1 0 0 0-2 0v23.67l-9.08-8.62a1 1 0 1 0-1.38 1.45l10.77 10.23a1.19 1.19 0 0 0 .15.09.54.54 0 0 0 .16.1.94.94 0 0 0 .76 0 .54.54 0 0 0 .16-.1l.15-.09 10.77-10.23a1 1 0 0 0 .04-1.42z" }))), /*#__PURE__*/
+
+
+    React.createElement("span", { className: "info info--title" }, "Downloads")), /*#__PURE__*/
+
+    React.createElement("div", { className: "info info--value" }, /*#__PURE__*/
+    React.createElement("span", { className: "total-views" }, beautifyNumber(downloads))), /*#__PURE__*/
+
+    React.createElement("div", { className: "monthly-stats" }, /*#__PURE__*/
+    React.createElement("span", { className: "downloads-stat" }, "+", downloadsLastMonth), " ", "since last month")), /*#__PURE__*/
+
+
+
+    React.createElement("div", { className: "image-info likes--container" }, /*#__PURE__*/
+    React.createElement("div", { className: "info" }, /*#__PURE__*/
+    React.createElement("div", { className: "icon" }, /*#__PURE__*/
+    React.createElement("svg", {
+      version: "1.1",
+      viewBox: "0 -4 32 40",
+      width: "32",
+      height: "32",
+      "aria-hidden": "false" }, /*#__PURE__*/
+
+    React.createElement("path", { d: "M17.4 29c-.8.8-2 .8-2.8 0l-12.3-12.8c-3.1-3.1-3.1-8.2 0-11.4 3.1-3.1 8.2-3.1 11.3 0l2.4 2.8 2.3-2.8c3.1-3.1 8.2-3.1 11.3 0 3.1 3.1 3.1 8.2 0 11.4l-12.2 12.8z" }))), /*#__PURE__*/
+
+
+    React.createElement("span", { className: "info info--title" }, "Likes")), /*#__PURE__*/
+
+    React.createElement("div", { className: "info info--value" }, /*#__PURE__*/
+    React.createElement("span", { className: "total-views" }, beautifyNumber(likes))), /*#__PURE__*/
+
+    React.createElement("div", { className: "monthly-stats" }, /*#__PURE__*/
+    React.createElement("span", { className: "likes-stat" }, "+", likesLastMonth), " since last month"))), /*#__PURE__*/
+
+
+
+
+    React.createElement("div", { className: "hr-line" }), /*#__PURE__*/
+    React.createElement("div", { className: "row row--3" }, /*#__PURE__*/
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "Camera Make"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    exif !== undefined ? exif.make : "--")), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "Camera Model"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    exif !== undefined ? exif.model : "--")), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "Focal Length"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    exif !== undefined ? `${exif.focal_length}mm` : "--")), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "Aperture"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    exif !== undefined ? `ƒ/${exif.aperture}` : "--")), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "Shutter Speed"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    exif !== undefined ? `${exif.exposure_time}s` : "--")), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "ISO"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    exif !== undefined ? exif.iso : "--")), /*#__PURE__*/
+
+
+    React.createElement("div", { className: "camera-info" }, /*#__PURE__*/
+    React.createElement("span", { className: "info--title" }, "Dimensions"), /*#__PURE__*/
+    React.createElement("span", { className: "info--value" },
+    `${width} × ${height}` || "--"))))))));
+
+
+
+
+
+
+
+
+};
+
+function numberFormatter(num, digits) {
+  let si = [
+  { value: 1, symbol: "" },
+  { value: 1e3, symbol: "k" },
+  { value: 1e6, symbol: "M" },
+  { value: 1e9, symbol: "G" },
+  { value: 1e12, symbol: "T" },
+  { value: 1e15, symbol: "P" },
+  { value: 1e18, symbol: "E" }];
+
+  let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
+  let i;
+  for (i = si.length - 1; i > 0; i--) {if (window.CP.shouldStopExecution(3)) break;
+    if (num >= si[i].value) {
+      break;
+    }
+  }window.CP.exitedLoop(3);
+  return (num / si[i].value).toFixed(digits).replace(rx, "$1") + si[i].symbol;
+}
+
+function beautifyNumber(num) {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function returnTotal(arrOfValues) {
+  return arrOfValues.reduce((a, c) => a += c);
+}
+
+
+ReactDOM.render( /*#__PURE__*/
+React.createElement(App, null),
+document.getElementById('root'));
+//# sourceURL=pen.js
+  
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const close=document.querySelector('.modal .btn.close');if(close){e.preventDefault();close.click();}}});</script><script>(function keepLocalExampleLinks() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"],a[href=""]')
+    if (!link || event.defaultPrevented) return
+    const fragment = link.getAttribute('href').slice(1)
+    event.preventDefault()
+    const target = fragment ? document.getElementById(fragment) : null
+    if (target) target.scrollIntoView({ block: 'start' })
+  })
+})();</script></body></html>

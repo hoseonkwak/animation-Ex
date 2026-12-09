@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="en"><head><style data-motion-local-baseline="before-source">html,body,p,h1,h2,h3,h4,ul,ol{margin:0;padding:0}</style><base href="/runtime/bulk-01m4wq124d1x5y0pxtrs292hy3/7dee3e33065bc57bec82/"><!-- Source and license: /runtime/bulk-01m4wq124d1x5y0pxtrs292hy3/7dee3e33065bc57bec82/LICENSE.txt --><script>(()=>{const loops=new Map();globalThis.CP={shouldStopExecution(id){const now=performance.now();let state=loops.get(id);if(!state){state={start:now,count:0};loops.set(id,state)}if(++state.count>1000000||now-state.start>250)throw new Error('LOOP_TIME_LIMIT_EXCEEDED');return false},exitedLoop(id){loops.delete(id)}}})();</script>
+  
+  <meta charset="UTF-8">
+  
+
+    
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    
+
+    
+
+
+
+  
+    
+
+
+  <title>3D Ecommerce Experience with Spline</title>
+
+    <link rel="canonical" href="https://codepen.io/jorgecheevers/pen/QWBPzmJ">
+  
+
+
+
+
+
+
+  
+  
+  
+<style>
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+<style data-reconstruction="responsive-v3">*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#eeeaf8;color:#202334}header{position:fixed;top:0;left:0;right:0;z-index:5;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:24px}header>div:last-child{display:flex;align-items:center;gap:40px;padding:18px 24px;background:#ffffffc9;border-radius:12px}header ul{list-style:none;display:flex;gap:22px;margin:0;padding:0;align-items:center}header a{color:inherit;text-decoration:none}header button{background:none;border:0;padding:4px;cursor:pointer}header svg{width:24px;height:24px}.motion-shoe-wordmark{font-size:22px;letter-spacing:.06em}#canvas3d{position:absolute;inset:0;cursor:grab}#canvas3d+div{display:none}#rotate{position:fixed;z-index:4;bottom:70px;left:calc(37% - 30px);background:#5846bf;border:0;border-radius:50%;padding:0;width:60px;height:60px;cursor:pointer;color:white}#rotate.bg-lime-500{background:#439f91}#rotate svg{width:60px;height:60px}#rotate span{position:absolute;top:20px;left:72px;white-space:nowrap;color:#202334}aside{position:fixed;z-index:4;right:30px;bottom:140px;width:330px;background:#ffffffd9;padding:24px;border-radius:18px}aside h1{font-size:32px;margin:0 0 10px}aside h2{font-size:15px;font-weight:400;margin:0}aside p{font-size:13px;color:#626275;margin:18px 0}.motion-shoe-colors{display:flex;gap:5px;flex-wrap:wrap}aside button{font:inherit;padding:10px;border:1px solid #c9c4da;border-radius:8px;background:white;cursor:pointer}aside [aria-pressed=true]{background:#3b315f;color:white}#motion-shoe-more{display:block;margin-top:14px;width:100%;background:#202334;color:white}#motion-shoe-notice{position:fixed;bottom:5px;left:12px;right:12px;margin:0;font:11px/1.4 system-ui;text-align:center;pointer-events:none;z-index:10}dialog{max-width:min(500px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px}dialog::backdrop{background:#26213870}@media(max-width:700px){header{padding:18px 16px;gap:10px}header>div:last-child{padding:12px;gap:8px}header>div:last-child>ul:first-child{display:none}header ul{gap:10px}.motion-shoe-wordmark{font-size:18px}aside{left:20px;right:20px;width:auto;bottom:128px;padding:18px}aside h1{font-size:25px}aside p{margin:12px 0}#rotate{left:calc(50% - 25px);bottom:62px;width:50px;height:50px}#rotate svg{width:50px;height:50px}#rotate span{left:60px;top:16px;font-size:12px}}</style><script data-motion-layout="fit-root-canvas-v3">(function fitRootCanvasV3(configuration = {}) {
+  if (!document.body) {
+    addEventListener('DOMContentLoaded', () => fitRootCanvasV3(configuration), { once: true })
+    return
+  }
+  const body = document.body,
+    html = document.documentElement
+  const roots = [...body.children].filter(
+    (e) =>
+      !['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE'].includes(e.tagName) &&
+      !e.hasAttribute('data-motion-practice-controls'),
+  )
+  const properties = [
+    'width',
+    'min-width',
+    'max-width',
+    'height',
+    'min-height',
+    'zoom',
+    'translate',
+    'transform',
+    'transform-origin',
+    'margin-left',
+    'margin-right',
+    'box-sizing',
+  ]
+  const tracked = new Map(
+    [html, body, ...roots].map((e) => [
+      e,
+      new Map(
+        properties.map((p) => [
+          p,
+          {
+            original: e.style.getPropertyValue(p),
+            priority: e.style.getPropertyPriority(p),
+            applied: null,
+          },
+        ]),
+      ),
+    ]),
+  )
+  function put(e, p, value, priority = 'important') {
+    e.style.setProperty(p, value, priority)
+    tracked.get(e).get(p).applied = {
+      value: e.style.getPropertyValue(p),
+      priority: e.style.getPropertyPriority(p),
+    }
+  }
+  function restore() {
+    for (const [e, props] of tracked)
+      for (const [p, v] of props) {
+        if (v.applied && e.style.getPropertyValue(p) !== v.applied.value) {
+          v.original = e.style.getPropertyValue(p)
+          v.priority = e.style.getPropertyPriority(p)
+        }
+        if (v.original) e.style.setProperty(p, v.original, v.priority)
+        else e.style.removeProperty(p)
+        v.applied = null
+      }
+  }
+  function bounds() {
+    let left = 0,
+      right = 0
+    for (const e of body.querySelectorAll('*')) {
+      if (
+        ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(e.tagName) ||
+        e.closest('[data-motion-practice-controls]')
+      )
+        continue
+      const s = getComputedStyle(e),
+        r = e.getBoundingClientRect()
+      if (
+        !r.width ||
+        !r.height ||
+        s.display === 'none' ||
+        s.visibility === 'hidden' ||
+        +s.opacity === 0
+      )
+        continue
+      let a = r.left,
+        b = r.right
+      for (let p = e.parentElement; p && p !== html; p = p.parentElement) {
+        const q = getComputedStyle(p)
+        if (q.visibility === 'hidden' || +q.opacity === 0) {
+          b = a
+          break
+        }
+        if (['hidden', 'clip'].includes(q.overflowX)) {
+          const c = p.getBoundingClientRect()
+          a = Math.max(a, c.left)
+          b = Math.min(b, c.right)
+        }
+      }
+      if (b > a) {
+        left = Math.min(left, a)
+        right = Math.max(right, b)
+      }
+    }
+    return { left, right }
+  }
+  let pending = false
+  function fit() {
+    pending = false
+    restore()
+    const initial = bounds(),
+      design = Math.max(
+        innerWidth,
+        configuration.designWidth ?? 0,
+        innerWidth * (configuration.designWidthRatio ?? 0),
+        html.scrollWidth,
+        body.scrollWidth,
+        initial.right - initial.left,
+      )
+    if (design > 8192 || !Number.isFinite(design)) return
+    if (design <= innerWidth + 2 && initial.left >= -2 && initial.right <= innerWidth + 2) return
+    const width = Math.ceil(design),
+      ratio = Math.min(1, (innerWidth - 8) / width)
+    for (const e of [html, body]) {
+      put(e, 'width', '100%')
+      put(e, 'min-width', '0')
+      put(e, 'max-width', '100%')
+      put(e, 'box-sizing', 'border-box')
+      put(e, 'margin-left', '0')
+      put(e, 'margin-right', '0')
+    }
+    for (const root of roots) {
+      const style = getComputedStyle(root),
+        rect = root.getBoundingClientRect()
+      if (
+        style.display === 'none' ||
+        (!rect.width && !rect.height && !root.scrollWidth && !root.scrollHeight)
+      )
+        continue
+      put(root, 'zoom', String(ratio))
+      put(root, 'min-width', '0')
+      put(root, 'max-width', 'none')
+      put(root, 'box-sizing', 'border-box')
+      if (rect.width >= innerWidth * 0.94) put(root, 'width', width + 'px')
+      if (rect.height >= innerHeight * 0.9) {
+        put(root, 'height', innerHeight / ratio + 'px')
+        put(root, 'min-height', innerHeight / ratio + 'px')
+      }
+      if (['fixed', 'absolute'].includes(style.position) && ['auto', '0px'].includes(style.left))
+        put(root, 'margin-left', '0')
+      if (getComputedStyle(root).transform === 'none') put(root, 'transform', 'translateZ(0)')
+    }
+    for (let n = 0; n < 6; n++) {
+      for (const root of roots) {
+        const rect = root.getBoundingClientRect(),
+          current = Number.parseFloat(root.style.zoom),
+          translated = root.style.translate
+        if (
+          !Number.isFinite(current) ||
+          rect.width > innerWidth - 2 ||
+          (!translated && getComputedStyle(root).translate !== 'none')
+        )
+          continue
+        const correction =
+          rect.left < 0 ? -rect.left : rect.right > innerWidth ? innerWidth - rect.right : 0
+        if (correction)
+          put(
+            root,
+            'translate',
+            (Number.parseFloat(translated) || 0) + correction / current + 'px 0',
+          )
+      }
+      const after = bounds()
+      if (
+        after.left >= -1 &&
+        after.right <= innerWidth + 1 &&
+        body.scrollWidth <= innerWidth + 2 &&
+        html.scrollWidth <= innerWidth + 2
+      )
+        break
+      const extent = Math.max(
+        innerWidth,
+        after.right - Math.min(0, after.left),
+        body.scrollWidth,
+        html.scrollWidth,
+      )
+      for (const root of roots) {
+        const current = Number.parseFloat(root.style.zoom)
+        if (!Number.isFinite(current)) continue
+        const next = current * Math.min(1, (innerWidth - 8) / extent)
+        if (next < 0.04) continue
+        put(root, 'zoom', String(next))
+        if (after.left < 0) {
+          const shift = Number.parseFloat(root.style.translate) || 0
+          put(root, 'translate', shift - after.left / next + 'px 0')
+        }
+      }
+    }
+    html.dataset.motionRootCanvasV3 = JSON.stringify({
+      strategy: 'fit-root-canvas-v3',
+      width,
+      roots: roots.length,
+    })
+  }
+  const schedule = () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => requestAnimationFrame(fit))
+  }
+  if (document.readyState === 'complete') schedule()
+  else
+    addEventListener(
+      'load',
+      () => {
+        schedule()
+        setTimeout(schedule, 500)
+        setTimeout(schedule, 1500)
+      },
+      { once: true },
+    )
+  void document.fonts?.ready.then(schedule)
+  addEventListener('resize', schedule)
+  for (const type of ['click', 'input', 'change'])
+    addEventListener(
+      type,
+      () => {
+        schedule()
+        setTimeout(schedule, 600)
+        setTimeout(schedule, 1600)
+      },
+      true,
+    )
+})({})</script></head>
+
+<body translate="no">
+  <header class="block fixed inset-x-0 z-50 p-5 md:p-10 flex items-start justify-between gap-10">
+  <div class="pl-5 md:pr-10 flex items-center">
+    <strong class="motion-shoe-wordmark">STEPFORM</strong>
+  </div>
+  
+  <div class="px-6 md:px-10 py-4 md:py-6 flex items-center justify-between gap-10 bg-white/70 backdrop-blur-sm rounded-md sm:w-full lg:w-2/3 leading-none">
+    <ul class="hidden sm:flex items-center gap-6 md:gap-8">
+      <li>
+        <a href="#" class="block relative after:block after:absolute after:-bottom-[5px] after:w-full after:h-px after:bg-current after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:origin-right hover:after:origin-left">Shop</a>
+      </li>
+      <li>
+        <a href="#" class="block relative after:block after:absolute after:-bottom-[5px] after:w-full after:h-px after:bg-current after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:origin-right hover:after:origin-left">Outlet</a>
+      </li>
+      <li>
+        <a href="#" class="block relative after:block after:absolute after:-bottom-[5px] after:w-full after:h-px after:bg-current after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:origin-right hover:after:origin-left">Explore</a>
+      </li>
+    </ul>
+    <ul class="flex items-center gap-6 md:gap-8">
+      <li>
+        <button type="button" aria-label="Search" class="p-3 -m-3 rounded-full transition-colors hover:bg-violet-50">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM4 11.5a7.5 7.5 0 1 1 13.145 4.938l4.209 4.208-.708.708-4.208-4.209A7.5 7.5 0 0 1 4 11.5Z"></path></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" aria-label="Cart" class="p-3 -m-3 rounded-full transition-colors hover:bg-violet-50">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.525 3.525A3.5 3.5 0 0 1 15.5 6v1.5H21V17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7.5h5.5V6a3.5 3.5 0 0 1 1.025-2.475ZM8.5 8.5v3h1v-3h5v3h1v-3H20V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8.5h4.5Zm6-1h-5V6a2.5 2.5 0 0 1 5 0v1.5Z"></path></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" aria-label="Account" class="p-3 -m-3 rounded-full transition-colors hover:bg-violet-50">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM7.5 7.5a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0Zm0 7.5A3.5 3.5 0 0 0 4 18.5V21H3v-2.5A4.5 4.5 0 0 1 7.5 14h9a4.5 4.5 0 0 1 4.5 4.5V21h-1v-2.5a3.5 3.5 0 0 0-3.5-3.5h-9Z"></path></svg>
+        </button>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<div class="absolute inset-0 z-0 group cursor-pointer bg-violet-50">
+  <canvas id="canvas3d" class="block w-full h-full relative z-10"></canvas>
+  
+  <div class="absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2">
+    <svg class="animate-spin h-10 w-10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="2">
+        <circle class="opacity-20" cx="12" cy="12" r="11"></circle>
+        <path d="m23 12c0 6.1-4.9 11-11 11"></path>
+      </g>
+    </svg>
+  </div>
+
+  <button type="button" id="rotate" class="absolute left-1/2 bottom-10 -translate-x-1/2 z-20 bg-indigo-600 rounded-full pointer-events-none group-hover:scale-110 transition">
+    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" class="w-[50px] h-[50px] md:w-[80px] md:h-[80px]">
+      <path d="m23.7 23.7c4.3-4.3 10.2-6.8 16.3-6.8s12 2.4 16.3 6.8c3.2 3.2 5.4 7.3 6.3 11.7l3.8-5.1 2.8 2-7.4 10.1-10.1-7.4 2-2.8 5.6 4.1c-.7-3.4-2.2-6.6-4.5-9.3-3.1-3.6-7.5-5.9-12.2-6.5s-9.5.5-13.5 3.1-6.8 6.6-8.1 11.3c-1.2 4.6-.7 9.5 1.4 13.8s5.7 7.6 10.1 9.5c4.4 1.8 9.3 2 13.8.4s8.3-4.6 10.7-8.8l3 1.7c-2 3.5-5 6.5-8.5 8.5s-7.5 3.1-11.5 3.1c-6.1 0-12-2.4-16.3-6.8-4.3-4.3-6.8-10.2-6.8-16.3s2.5-12 6.8-16.3z" fill="#fff"></path></svg>
+    
+    <span class="block absolute left-full top-1/2 -translate-y-1/2 whitespace-nowrap ml-4 opacity-0 group-hover:opacity-100 transition-opacity">Toggle view</span>
+  </button>
+</div>
+
+<aside class="hidden lg:block fixed right-0 bottom-0 z-50 px-10 pb-[72px] w-[38%] max-w-[500px]">
+  <div class="px-10 pt-10 rounded-md bg-white/70 backdrop-blur-sm">
+    <h1 class="text-3xl">StepForm 01</h1>
+    <h2>Independent running-shoe geometry study</h2>
+    <p class="mt-3">Sample product · no purchase</p>
+    <div class="motion-shoe-colors"><button type="button" data-shoe-color aria-pressed="true">Violet</button><button type="button" data-shoe-color aria-pressed="false">Teal</button><button type="button" data-shoe-color aria-pressed="false">Clay</button></div><button id="motion-shoe-more" type="button">Sample details</button>
+  </div>
+</aside>
+  
+    <script id="rendered-js">
+document.getElementById('canvas3d').addEventListener('click', () => {
+  document.getElementById('rotate').classList.toggle('bg-indigo-600');
+  document.getElementById('rotate').classList.toggle('bg-lime-500');
+});
+addEventListener("DOMContentLoaded",(function installResponsiveShoeGeometryV1() {
+  const canvas = document.getElementById('canvas3d'),
+    ctx = canvas.getContext('2d'),
+    button = document.getElementById('rotate'),
+    colors = ['#7462c7', '#439f91', '#d36a43']
+  let yaw = -0.45,
+    pitch = -0.23,
+    view = 0,
+    color = 0,
+    frames = 0,
+    down = false,
+    lastX = 0,
+    lastY = 0,
+    raf = 0,
+    paintBounds = null
+  const sole = [
+      [-148, 7],
+      [-148, 26],
+      [-105, 35],
+      [65, 35],
+      [148, 22],
+      [156, 5],
+      [138, -6],
+      [52, -13],
+      [-45, -14],
+      [-126, -7],
+    ],
+    upper = [
+      [-142, 5],
+      [-137, -64],
+      [-118, -90],
+      [-82, -84],
+      [-62, -48],
+      [8, -24],
+      [93, -18],
+      [138, -4],
+      [142, 6],
+      [50, 16],
+      [-72, 16],
+    ]
+  const vertices = (outline, z) => outline.map(([x, y]) => [x, y, z])
+  function mesh(outline, depth, front, side) {
+    const a = vertices(outline, -depth),
+      b = vertices(outline, depth)
+    return [
+      { v: a, c: front },
+      { v: [...b].reverse(), c: front },
+      ...a.map((p, i) => ({ v: [p, a[(i + 1) % a.length], b[(i + 1) % a.length], b[i]], c: side })),
+    ]
+  }
+  function project([x, y, z]) {
+    const a = x * Math.cos(yaw) + z * Math.sin(yaw),
+      b = -x * Math.sin(yaw) + z * Math.cos(yaw),
+      c = y * Math.cos(pitch) - b * Math.sin(pitch),
+      d = y * Math.sin(pitch) + b * Math.cos(pitch),
+      s = (Math.min((innerWidth * 0.88) / 400, (innerHeight * 0.4) / 240, 1.7) * 850) / (850 + d),
+      cx = innerWidth < 700 ? innerWidth * 0.5 : innerWidth * 0.37,
+      cy = innerWidth < 700 ? innerHeight * 0.37 : innerHeight * 0.49
+    return { x: cx + a * s, y: cy + c * s, z: d }
+  }
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 1.5)
+    canvas.width = Math.round(innerWidth * d)
+    canvas.height = Math.round(innerHeight * d)
+    canvas.style.width = innerWidth + 'px'
+    canvas.style.height = innerHeight + 'px'
+  }
+  size()
+  addEventListener('resize', size)
+  function draw() {
+    const d = Math.min(devicePixelRatio || 1, 1.5)
+    ctx.setTransform(d, 0, 0, d, 0, 0)
+    ctx.clearRect(0, 0, innerWidth, innerHeight)
+    ctx.fillStyle = '#c6c1d650'
+    ctx.beginPath()
+    ctx.ellipse(
+      innerWidth < 700 ? innerWidth * 0.5 : innerWidth * 0.37,
+      innerWidth < 700 ? innerHeight * 0.37 + 90 : innerHeight * 0.49 + 110,
+      Math.min(165, innerWidth * 0.36),
+      25,
+      0,
+      0,
+      Math.PI * 2,
+    )
+    ctx.fill()
+    paintBounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
+    const faces = [
+      ...mesh(sole, 37, '#e9e9ed', '#bbc1cc'),
+      ...mesh(upper, 29, colors[color], colors[color]),
+      ...mesh(
+        [
+          [-133, -72],
+          [-117, -88],
+          [-94, -82],
+          [-100, -50],
+          [-127, -42],
+        ],
+        30,
+        '#242c42',
+        '#242c42',
+      ),
+    ]
+      .map((f) => ({ ...f, p: f.v.map(project) }))
+      .sort(
+        (a, b) =>
+          b.p.reduce((s, p) => s + p.z, 0) / b.p.length -
+          a.p.reduce((s, p) => s + p.z, 0) / a.p.length,
+      )
+    for (const f of faces) {
+      ctx.beginPath()
+      f.p.forEach((p, i) => {
+        if (i) ctx.lineTo(p.x, p.y)
+        else ctx.moveTo(p.x, p.y)
+        paintBounds.left = Math.min(paintBounds.left, p.x)
+        paintBounds.right = Math.max(paintBounds.right, p.x)
+        paintBounds.top = Math.min(paintBounds.top, p.y)
+        paintBounds.bottom = Math.max(paintBounds.bottom, p.y)
+      })
+      ctx.closePath()
+      ctx.fillStyle = f.c
+      ctx.fill()
+      ctx.strokeStyle = '#26324730'
+      ctx.lineWidth = 0.7
+      ctx.stroke()
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = -61 + i * 15,
+        y = -48 + i * 3.5,
+        a = project([x, y, -24]),
+        b = project([x + 6, y, 24])
+      ctx.strokeStyle = '#f8f5eb'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.stroke()
+    }
+    frames++
+    raf = requestAnimationFrame(draw)
+  }
+  draw()
+  canvas.style.touchAction = 'none'
+  canvas.addEventListener('pointerdown', (e) => {
+    down = true
+    lastX = e.clientX
+    lastY = e.clientY
+    canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('pointermove', (e) => {
+    if (!down) return
+    yaw += (e.clientX - lastX) * 0.008
+    pitch = Math.max(-1.2, Math.min(0.8, pitch + (e.clientY - lastY) * 0.005))
+    lastX = e.clientX
+    lastY = e.clientY
+  })
+  canvas.addEventListener('pointerup', () => {
+    down = false
+  })
+  canvas.addEventListener('pointercancel', () => {
+    down = false
+  })
+  button.addEventListener('click', () => {
+    view = 1 - view
+    yaw = view ? 1.02 : -0.45
+    pitch = view ? -0.88 : -0.23
+    button.setAttribute('aria-pressed', String(!!view))
+  })
+  for (const [i, e] of [...document.querySelectorAll('[data-shoe-color]')].entries())
+    e.addEventListener('click', () => {
+      color = i
+      document
+        .querySelectorAll('[data-shoe-color]')
+        .forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+    })
+  const dialog = document.getElementById('motion-shoe-details')
+  document.getElementById('motion-shoe-more').addEventListener('click', () => dialog.showModal())
+  dialog.querySelector('button').addEventListener('click', () => dialog.close())
+  globalThis.__motionShoeRead = () => ({
+    yaw,
+    pitch,
+    view,
+    color,
+    frames,
+    down,
+    paintBounds,
+    geometryFaces: facesCount(),
+    newGeometry: true,
+    sourceSplineRecovered: false,
+    dialogOpen: dialog.open,
+  })
+  function facesCount() {
+    return sole.length + 2 + upper.length + 2 + 7
+  }
+  addEventListener('pagehide', () => cancelAnimationFrame(raf), { once: true })
+}));
+//# sourceURL=pen.js
+  </script>
+
+  
+
+
+
+<dialog id="motion-shoe-details"><h2>StepForm 01</h2><p>독립 제작한 면/깊이/끈 구조의 샘플 신발입니다. 원래 브랜드 모델·Spline 장면은 복구되지 않았습니다. 드래그·보기 전환·색상으로 실제 투영 기하를 살펴보세요.</p><button type="button">닫기</button></dialog><p id="motion-shoe-notice">재구성 · 브랜드/원래 Spline 장면 미복구. 자체 CC0 신발 기하와 Canvas3D 투영. 드래그로 회전 · Toggle view로 시점 전환.</p></body></html>
