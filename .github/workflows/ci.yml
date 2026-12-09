@@ -150,3 +150,50 @@ jobs:
       - name: Deploy automatic review Worker
         if: steps.current.outputs.deploy == 'true'
         run: npm run deploy:auto --prefix tools/browser-run-probe
+
+  publish-self-hosted:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master' && needs['deploy-production'].result == 'success'
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: automatic-self-hosted-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check current deployed revision
+        id: current
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          remote="$(git ls-remote origin refs/heads/master | cut -f1)"
+          if [ -n "$remote" ] && [ "$actual" = "$remote" ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Superseded revision; waiting for latest successful deployment.'
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          fi
+      - run: npm ci
+        if: steps.current.outputs.publish == 'true'
+      - name: Publish deployed self-hosted examples
+        if: steps.current.outputs.publish == 'true'
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+          SELF_HOSTING_DEPLOYMENT_COMMIT: ${{ github.sha }}
+        run: node --experimental-transform-types scripts/automatic-self-hosting.mjs publish
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.current.outputs.publish == 'true'
+        with:
+          name: self-hosted-publication-${{ github.run_id }}
+          path: apps/lab/.wrangler/automatic-self-hosting/report.json
+          if-no-files-found: ignore
+          retention-days: 14

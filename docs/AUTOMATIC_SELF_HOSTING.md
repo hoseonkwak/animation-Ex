@@ -9,7 +9,7 @@
 3. 공식 공개 컴파일 문서와 실제 선언된 같은 출처 파일을 확보하고 파일별 SHA·제작자·MIT 근거를 보관한다. 공개 문서가 유료 안내로 redirect되거나 403/429를 반환하면 보류한다. 다른 경로·인증·실행 위치로 우회하지 않는다. 현재 자동 포장기는 패키지 전체 40파일·10MiB를 상한으로 하고 외부 실행 의존성, 구형 ID와 지원하지 않는 구문을 이유별로 보류한다. 미사용 importmap은 실제 코드 그래프가 사용하지 않음을 확인한 경우에만 제거한다.
 4. 원본 파일과 변환 구간을 결합한 패키지를 `sandbox=allow-scripts`, 외부 실행 요청 0인 환경에서 검사한다. PC 1280×800·모바일 390×844를 각각 새로 2회 실행한다. 원본 응답 SHA, 실제 자동 움직임, 비어 있지 않은 화면, 오류·불필요한 overflow 0, 3개 시점 원본 화면 차이 5% 이하를 모두 요구한다. 정적/입력 전용 예제는 임의 클릭의 변화만으로 통과시키지 않는다. 화면 비교 원본은 확보용 Raw File이 아니라 프로젝트가 확인한 공식 codepen.dev 실행 문서다. 동일 Pen UUID와 원문 파일 SHA를 결합하고 계정·앱 데이터가 없는 새 context에서 직접 확인한다. 공식 공식 iframe 실행은 head의 SDK 1노드, 독립 문서는 SDK·OG 2개·Twitter 카드·favicon의 정확한 5노드만 각각 별도 신원 비교 정책으로 제외할 수 있다. 두 형식을 임의의 부분 집합으로 혼합하지 않는다. 그 외 HTML 전체는 확보 원문 SHA와 일치해야 하며 실제 응답 SHA, 정규화 SHA, 삽입 노드와 SDK 응답 SHA를 따로 기록한다. CSS/JS는 실제 응답 SHA의 완전 일치를 요구한다. 실제 원본 응답·헤더를 바꾸거나 로컬 사본을 원본으로 대신하지 않는다. 내부 실행의 opaque iframe 정책은 유지한다.
 5. 준비 작업이 실제 24개 비교 PNG의 SHA·크기·CRC와 원본/내부 실행 결과를 검사한다. 비교 PNG는 Git 무시 stage에만 두고 업로드하지 않는다. 통과 실행 파일·제품용 자체 썸네일·캡처 해시/크기/격리/비교 결과를 담은 증거 JSON만 Git에 넣는다. 원문 작업 폴더·lease·토큰도 업로드하지 않는다. CI 정적 감사는 코드/증거/제품 썸네일의 실제 바이트와 24개 비교 캡처의 메타데이터·출처 결합을 대조하며, CI가 비공개 비교 PNG 바이트를 다시 검사한 것으로 주장하지 않는다. bot push는 CI를 자동 유발하지 않으므로 `ci.yml`을 명시적으로 dispatch한다.
-6. 보고 `ready`는 배포 준비 상태일 뿐 공개가 아니다. CI가 Preview와 Production을 배포하고, `Publish self-hosted examples`가 같은 commit 계보·배포 카탈로그·모든 ASSETS 바이트 SHA를 확인한 뒤에만 공개한다. 새 Entry는 `published/runtime_verified=1`, 기존 Entry는 공개 시각을 유지한다.
+6. 보고 `ready`는 배포 준비 상태일 뿐 공개가 아니다. CI가 Preview와 Production을 배포하고, CI 내부 `publish-self-hosted` job이 같은 commit 계보·배포 카탈로그·모든 ASSETS 바이트 SHA를 확인한 뒤에만 공개한다. 새 Entry는 `published/runtime_verified=1`, 기존 Entry는 공개 시각을 유지한다.
 7. 공개 API와 `/runtime/`은 DB의 `state=published`와 정확한 버전이 맞아야 자동 카탈로그를 선택한다. 파일만 먼저 배포되거나 ready가 남았어도 노출하지 않는다. 삭제/공개 중지·원본 변경·관리자 편집은 오래된 증거를 무효화한다. CodePen 원본 링크는 계속 제공한다.
 
 ## 상태와 실패
@@ -38,4 +38,6 @@ npm run test:ingestion
 node --experimental-transform-types scripts/automatic-self-hosting.mjs run --limit 20
 ```
 
-Actions 결과 artifact는 안전한 `report.json`만 14일 보관한다. `ready` 뒤 CI dispatch가 실패하면 다음 실행이 재dispatch하고, publisher는 매일 12:17 KST에도 복구한다. 보류를 성공으로 세거나 runtime 배포 성공만으로 신규 공개 성공을 보고하지 않는다.
+Actions 결과 artifact는 안전한 `report.json`만 14일 보관한다. `ready` 뒤 CI dispatch가 실패하면 다음 실행이 재dispatch하고, 별도 `Publish self-hosted examples`는 수동 또는 매일 12:17 KST에 복구한다. 보류를 성공으로 세거나 runtime 배포 성공만으로 신규 공개 성공을 보고하지 않는다.
+
+배포 후 공개는 CI 내부 job이 직접 실행한다. 봇의 `GITHUB_TOKEN`으로 dispatch한 CI 뒤에 `workflow_run`이 이어지지 않은 운영 사례를 확인했기 때문이다. 별도 workflow 간 완료 이벤트를 필수 연결로 삼지 않는다. [GitHub의 토큰 이벤트 제한](https://docs.github.com/en/actions/concepts/security/github_token)을 참고한다.
