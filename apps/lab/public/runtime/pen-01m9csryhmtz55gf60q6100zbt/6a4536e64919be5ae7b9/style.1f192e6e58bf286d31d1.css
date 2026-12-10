@@ -1,0 +1,43 @@
+.zig-zag {
+  --n: 14;  /* if you change this, you need to add more points .. we don't have loops in CSS */
+  --d: 80px; /* control the depth, can be percentage */
+  
+  height: 300px;
+  background: linear-gradient(45deg in hsl, #2a9d8f, #a7c957);
+
+  --_r1: random(0px,var(--d)/2);
+  --_r2: random(var(--d)/2,var(--d));
+  
+  clip-path: polygon(100% 100%,0 100%,
+    calc(000%/var(--n))  var(--_r2),
+    calc(100%/var(--n))  var(--_r1),
+    calc(200%/var(--n))  var(--_r2),
+    calc(300%/var(--n))  var(--_r1),
+    calc(400%/var(--n))  var(--_r2),
+    calc(500%/var(--n))  var(--_r1),
+    calc(600%/var(--n))  var(--_r2),
+    calc(700%/var(--n))  var(--_r1),
+    calc(800%/var(--n))  var(--_r2),
+    calc(900%/var(--n))  var(--_r1),
+    calc(1000%/var(--n)) var(--_r2),
+    calc(1100%/var(--n)) var(--_r1),
+    calc(1200%/var(--n)) var(--_r2),
+    calc(1300%/var(--n)) var(--_r1),
+    calc(1400%/var(--n)) var(--_r2)
+    /* and so on */
+  )
+}
+
+body {
+  margin: 0;
+  display: grid;
+  min-height: 100vh;
+  place-items: end stretch;
+}
+
+/* A static version until better support */
+@supports not (opacity: random(0,1)) {
+.zig-zag {
+  clip-path: polygon(0 100%,0 40px,5.36% 55px,8.93% 13px,12.5% 71px,16.07% 32px,19.64% 51px,23.21% 32px,26.79% 71px,30.36% 6px,33.93% 45px,37.5% 29px,41.07% 60px,44.64% 7px,48.21% 57px,51.79% 10px,55.36% 70px,58.93% 36px,62.5% 76px,66.07% 1px,69.64% 55px,73.21% 28px,76.79% 53px,80.36% 27px,83.93% 45px,87.5% 24px,91.07% 76px,94.64% 21px,100% 40px,100% 100%)
+}
+}
