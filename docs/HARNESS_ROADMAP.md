@@ -183,3 +183,5 @@ Skill은 이름만 먼저 만들지 않는다. 다음 중 하나가 충족되면
 
 - 신규 발견 → 자체 코드 확보 → 실행 검증 → 배포 → 공개 상태·운영 복구: [AUTOMATIC_SELF_HOSTING.md](AUTOMATIC_SELF_HOSTING.md), D-085.
 - 코드 이전 시 분류·기술 필터·기본 제목 보강과 기존 공개분 재처리: [CODE_CLASSIFICATION.md](CODE_CLASSIFICATION.md), D-086.
+- 정적·입력형의 출처 결합 의미 검수와 제한된 보류 복구: [AUTOMATIC_SELF_HOSTING.md](AUTOMATIC_SELF_HOSTING.md), D-087.
+- 미분류 74개 전환의 검수·발행 증거와 남은 범위: [2026-12-10 전환 기록](evidence/UNCLASSIFIED_74_CONVERSION_2026-12-10.md).

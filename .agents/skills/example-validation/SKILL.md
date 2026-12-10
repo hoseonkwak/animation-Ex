@@ -34,3 +34,10 @@ npm run test:legacy-previews --workspace @kwak-motion/lab
 ```
 
 결과는 `docs/evidence/WP3_PREVIEW_VALIDATION.json`에 기록한다.
+
+## 정적·입력형의 자체 실행 검수 · D-087
+
+- 소유자가 승인한 정적 예제는 `정적 예제`로 표시한다. 실제 렌더링과 사례별 의미 검사·원본 비교를 요구하며 자동 움직임을 통과한 것으로 기록하지 않는다.
+- 입력형은 canonical·sourceSignature·동결 프로필 모듈 SHA에 맞는 핵심 기능을 원본과 내부에서 같은 입력 순서로 검증한다. 추가 체크포인트 PNG도 실제 SHA/CRC/viewport를 검사하고 원본 차이 5% 이하를 유지한다.
+- 기존 PC/모바일 각 2회·오류/외부 실행 요청 0·opaque sandbox·원본 응답 SHA 조건을 유지한다. 잘못된 0px 도형, 빈 템플릿, 원본 변경과 접근 제한은 보류한다.
+- 상세 게이트와 허용한 플랫폼 삽입 형식은 `docs/QUALITY_GATES.md`, 운영 흐름은 `docs/AUTOMATIC_SELF_HOSTING.md`를 따른다. 프로필 확장은 기존 검증 모듈·증거를 보존하는 별도 버전으로 수행한다.

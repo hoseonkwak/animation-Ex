@@ -860,3 +860,30 @@ describe('공식 index head envelope만 identity 비교에서 제외', () => {
     }
   })
 })
+
+it('rejects unbound static/native display claims and extra native captures on legacy motion proof', async () => {
+  const root = await fixture()
+  try {
+    const cleanTarget = { ...target }
+    Reflect.deleteProperty(cleanTarget, 'leaseToken')
+    const { artifact: a } = await acquire(cleanTarget, { directory: root })
+    const r = await validate(a, { outputDirectory: path.join(root, 'validation') })
+    for (const mutation of ['static', 'interactive', 'row-kind', 'extra-native']) {
+      const bad = structuredClone(r.proof) as typeof r.proof & {
+        displayKind?: string
+        interactionProfile?: unknown
+      }
+      if (mutation === 'static' || mutation === 'interactive') bad.displayKind = mutation
+      if (mutation === 'row-kind') Object.assign(bad.rows[0], { displayKind: 'static' })
+      if (mutation === 'extra-native')
+        Object.assign(bad.rows[0].local, {
+          native: { captures: [{ path: 'extra.png', sha256: 'a'.repeat(64) }] },
+        })
+      expect(() => assertAutomaticProof(a, bad, target), mutation).toThrow(
+        'UNBOUND_NATIVE_OR_STATIC_PROFILE',
+      )
+    }
+  } finally {
+    await cleanup(root)
+  }
+})

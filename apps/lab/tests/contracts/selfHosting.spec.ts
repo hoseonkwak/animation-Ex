@@ -2,6 +2,7 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
 import { createHash } from 'node:crypto'
 import { createMigratedDatabase } from './database'
+import { readSelfHostingSummary } from '../../server/selfHostingStatus'
 const catalogs = vi.hoisted(() => ({
   automated: {} as Record<string, unknown>,
   original: { 'fixture-internal': { canonicalUrl: 'https://codepen.io/fixture/pen/INT123' } },
@@ -538,6 +539,111 @@ describe('자체실행 공개 재시도와 민감한 실패문구', () => {
 })
 
 describe('배포된 index canonical redirect 회귀', () => {
+  it('검증된 재구성으로 공개된 예제를 원본 확보 보류와 구분하되 DB 원본 실패는 보존한다', async () => {
+    const t = seed({ status: 'published' }),
+      original = state(t.id).metadata
+    original.selfHosting = {
+      required: true,
+      state: 'blocked',
+      attempts: 1,
+      failureCode: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
+    }
+    migrated.sqlite
+      .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+      .run(JSON.stringify(original), t.id)
+    Reflect.set(catalogs.reconstructed, t.slug, {
+      canonicalUrl: t.canonical,
+      version: 'verified-reconstruction',
+    })
+    try {
+      const result = await readSelfHostingSummary(migrated.d1)
+      expect(result.counts).toMatchObject({ reconstructed: 1, blocked: 0 })
+      expect(result.items.find((x) => x.id === t.id)).toMatchObject({
+        state: 'reconstructed',
+        originalConversionState: 'blocked',
+        failureCode: null,
+      })
+      expect(state(t.id).metadata).toEqual(original)
+      Reflect.set(catalogs.reconstructed, t.slug, {
+        canonicalUrl: 'https://codepen.io/other/pen/wrong',
+      })
+      expect((await readSelfHostingSummary(migrated.d1)).counts.blocked).toBe(1)
+    } finally {
+      Reflect.deleteProperty(catalogs.reconstructed, t.slug)
+    }
+  })
+  it('공개 중지 항목은 변환 실패와 별도로 제외 표시한다', async () => {
+    seed({ status: 'unpublished' })
+    expect((await readSelfHostingSummary(migrated.d1)).counts.unpublished).toBe(1)
+  })
+  it.each(['SNAPSHOT_NATIVE_PROOF_REQUIRED', 'SNAPSHOT_EMPTY_RENDER', 'SNAPSHOT_UNSAFE_HTML'])(
+    '명시적으로 검토한 canonical의 수선된 의미 검사만 한 정책당 한 번 재시도한다 (%s)',
+    async (failureCode) => {
+      const slug = 'pen-01m9csrz5c5mwr0vp6hbynz57y',
+        canonical = 'https://codepen.io/anon/pen/01a115c6-2235-71a3-bc94-f3382c71065e',
+        t = seed({ slug })
+      migrated.sqlite
+        .prepare(
+          'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+        )
+        .run(canonical, t.id)
+      migrated.sqlite
+        .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+        .run(canonical, t.entry)
+      const initial = state(t.id).metadata
+      initial.selfHosting = { required: true, state: 'blocked', attempts: 1, failureCode }
+      migrated.sqlite
+        .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+        .run(JSON.stringify(initial), t.id)
+      const c = await claimed(t)
+      expect(state(t.id).metadata.selfHosting).toMatchObject({
+        state: 'leased',
+        reviewedPolicyRevision: 'D087-native-static-v1',
+        reviewedPreviousFailure: failureCode,
+      })
+      await reportSelfHosting(
+        JSON.stringify({
+          candidateId: t.id,
+          candidateVersion: c.candidateVersion,
+          leaseToken: c.leaseToken,
+          state: 'blocked',
+          failureCode,
+          failureDetail: 'still held',
+        }),
+        env(),
+      )
+      expect(
+        (await claimSelfHosting(JSON.stringify({ runId: crypto.randomUUID() }), env())).targets,
+      ).toEqual([])
+    },
+  )
+  it.each([
+    'PUBLIC_RAW_ACCESS_REQUIRED',
+    'SOURCE_ACCESS_BLOCKED',
+    'SOURCE_RATE_LIMITED',
+    'UNAPPROVED_REDIRECT_ORIGIN',
+  ])('수선 정책에 등록된 예제도 접근 제한을 재시도하지 않는다 (%s)', async (failureCode) => {
+    const slug = 'pen-01m9csrz5c5mwr0vp6hbynz57y',
+      canonical = 'https://codepen.io/anon/pen/01a115c6-2235-71a3-bc94-f3382c71065e',
+      t = seed({ slug })
+    migrated.sqlite
+      .prepare(
+        'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+      )
+      .run(canonical, t.id)
+    migrated.sqlite
+      .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+      .run(canonical, t.entry)
+    const initial = state(t.id).metadata
+    initial.selfHosting = { required: true, state: 'blocked', attempts: 1, failureCode }
+    migrated.sqlite
+      .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+      .run(JSON.stringify(initial), t.id)
+    expect(
+      (await claimSelfHosting(JSON.stringify({ runId: crypto.randomUUID() }), env())).targets,
+    ).toEqual([])
+    expect(state(t.id).metadata.selfHosting.attempts).toBe(1)
+  })
   it.each([false, true])(
     'ASSETS canonical index 이후에도 최종SHA를필수대조한다(tampered=%s)',
     async (tampered) => {

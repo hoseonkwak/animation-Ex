@@ -8,6 +8,12 @@ import { createHash } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { parse as parseHtml } from 'parse5'
 import { parse as parseJavaScript } from '@babel/parser'
+import {
+  verifyAutomaticExternalPackage,
+  verifyAutomaticExternalFonts,
+  loadApprovedAutomaticVendorPackets,
+  prepareAutomaticExternalResources,
+} from './automatic-external-resources.mjs'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
 import { restrictedSourceFor } from './source-restriction-guards.mjs'
 
@@ -103,7 +109,24 @@ function safePath(value) {
     hold('UNSAFE_RESOURCE_PATH')
   return value
 }
-function resource(raw, base, rawOrigin) {
+function resource(raw, base, rawOrigin, vendorContext) {
+  if (vendorContext && typeof raw === 'string') {
+    let normalized
+    try {
+      normalized = new URL(raw, base).href
+    } catch {
+      // Unmatched input continues through the unchanged strict resource checks below.
+    }
+    const vendor = vendorContext.resources.get(normalized)
+    if (vendor)
+      return {
+        path: vendor.path,
+        url: vendor.url,
+        fragment: '',
+        extension: path.posix.extname(vendor.path).toLowerCase(),
+        thirdParty: true,
+      }
+  }
   if (typeof raw !== 'string' || !raw || raw.length > 2000000) hold('INVALID_RESOURCE_REFERENCE')
   if (raw.startsWith('#')) {
     if (/[\x00-\x20\x7f]/.test(raw)) hold('UNSAFE_RESOURCE_FRAGMENT')
@@ -174,7 +197,7 @@ function resource(raw, base, rawOrigin) {
     hold('UNSUPPORTED_RESOURCE_TYPE')
   return { path: url.pathname, url: url.href.replace(/#.*$/, ''), fragment: url.hash, extension }
 }
-function literalEdits(text, base, rawOrigin, offset = 0) {
+function literalEdits(text, base, rawOrigin, offset = 0, vendorContext) {
   const references = [],
     code = new Uint8Array(text.length)
   let quote = null,
@@ -216,7 +239,7 @@ function literalEdits(text, base, rawOrigin, offset = 0) {
   if (quote || comment) hold('UNSUPPORTED_CSS_SYNTAX')
   for (const m of text.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi)) {
     if (!code[m.index]) continue
-    const ref = resource((m[1] ?? m[2] ?? m[3] ?? '').trim(), base, rawOrigin)
+    const ref = resource((m[1] ?? m[2] ?? m[3] ?? '').trim(), base, rawOrigin, vendorContext)
     if (ref)
       references.push({
         ...ref,
@@ -228,7 +251,7 @@ function literalEdits(text, base, rawOrigin, offset = 0) {
   }
   for (const m of text.matchAll(/@import\s+("([^"]+)"|'([^']+)')/gi)) {
     if (!code[m.index]) continue
-    const ref = resource(m[2] ?? m[3], base, rawOrigin)
+    const ref = resource(m[2] ?? m[3], base, rawOrigin, vendorContext)
     if (ref)
       references.push({
         ...ref,
@@ -245,7 +268,38 @@ function literalEdits(text, base, rawOrigin, offset = 0) {
   if (starts.length !== parsed.length) hold('UNSUPPORTED_CSS_URL_SYNTAX')
   return references
 }
-function scriptEdits(text, base, rawOrigin, offset = 0) {
+/** Exact source-bound non-resource attribute operation. No script rewrite,
+ * general setAttribute permission or network attribute exception is introduced. */
+export function approvedAutomaticLocalAttributeOperation({ text, node, sourceUrl, offset = 0 }) {
+  if (
+    offset !== 0 ||
+    sourceUrl !==
+      'https://019c824b-dc8e-715f-8263-4fbc4a7ca47d.codepenusercontent.com/pinch-zoom.d861f6a11d567fbc7ae8.js' ||
+    hash(Buffer.from(text)) !==
+      '4ebc9409d33b08b6bda056923d398154cadcbb33dd2bb65873f496903ab34f31' ||
+    node?.type !== 'CallExpression' ||
+    node.start !== 3655 ||
+    node.end !== 3701 ||
+    node.callee?.object?.type !== 'ThisExpression' ||
+    node.callee?.property?.name !== 'setAttribute' ||
+    node.arguments?.[0]?.type !== 'Identifier' ||
+    node.arguments[0].name !== 'minScaleAttr' ||
+    node.arguments?.[1]?.type !== 'CallExpression' ||
+    node.arguments[1].callee?.name !== 'String'
+  )
+    return false
+  const ast = parseJavaScript(text, { sourceType: 'module' }),
+    definitions = ast.program.body
+      .filter((n) => n.type === 'VariableDeclaration' && n.kind === 'const')
+      .flatMap((n) => n.declarations)
+      .filter((n) => n.id?.name === 'minScaleAttr')
+  return (
+    definitions.length === 1 &&
+    definitions[0].init?.type === 'StringLiteral' &&
+    definitions[0].init.value === 'min-scale'
+  )
+}
+function scriptEdits(text, base, rawOrigin, offset = 0, vendorContext) {
   let ast
   try {
     ast = parseJavaScript(text, {
@@ -260,8 +314,18 @@ function scriptEdits(text, base, rawOrigin, offset = 0) {
     handled = new Set()
   const add = (node, dynamicImport = false) => {
     if (!node || node.type !== 'StringLiteral') hold('DYNAMIC_IMPORT_NOT_STATIC')
-    if (!/^(?:\.?\.?\/|https:\/\/)/.test(node.value)) hold('BARE_MODULE_SPECIFIER_UNSUPPORTED')
-    const ref = resource(node.value, base, rawOrigin)
+    let specifier = node.value
+    if (!/^(?:\.?\.?\/|https:\/\/)/.test(specifier)) {
+      const key =
+        vendorContext &&
+        [...vendorContext.imports.keys()]
+          .filter((k) => k === specifier || (k.endsWith('/') && specifier.startsWith(k)))
+          .sort((a, b) => b.length - a.length)[0]
+      if (!key) hold('BARE_MODULE_SPECIFIER_UNSUPPORTED')
+      specifier =
+        vendorContext.imports.get(key) + (key.endsWith('/') ? specifier.slice(key.length) : '')
+    }
+    const ref = resource(specifier, base, rawOrigin, vendorContext)
     if (!ref) hold('INVALID_MODULE_REFERENCE')
     references.push({
       ...ref,
@@ -318,7 +382,12 @@ function scriptEdits(text, base, rawOrigin, offset = 0) {
         node.arguments?.[0]?.type === 'StringLiteral'
       )
         hold('UNSAFE_DYNAMIC_CODE')
-      if (['fetch', 'load', 'setAttribute', 'URL', 'Audio'].includes(name))
+      if (
+        name === 'setAttribute' &&
+        approvedAutomaticLocalAttributeOperation({ text, node, sourceUrl: base, offset })
+      ) {
+        // Proven non-resource min-scale setter in this exact original file.
+      } else if (['fetch', 'load', 'setAttribute', 'URL', 'Audio'].includes(name))
         hold('DYNAMIC_RESOURCE_NOT_SUPPORTED')
     }
     if (node.type === 'StringLiteral' && !handled.has(node)) {
@@ -340,7 +409,7 @@ function scriptEdits(text, base, rawOrigin, offset = 0) {
   walk(ast.program)
   return references
 }
-function htmlEdits(text, base, rawOrigin, svg = false) {
+function htmlEdits(text, base, rawOrigin, svg = false, vendorContext) {
   const tree = parseHtml(text, { sourceCodeLocationInfo: true }),
     references = [],
     edits = [],
@@ -379,6 +448,19 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
     if (['iframe', 'object', 'embed'].includes(node.tagName) || attr('srcdoc'))
       hold('NESTED_DOCUMENT_NOT_SUPPORTED')
     if (attr('srcset')) hold('SRCSET_NOT_SUPPORTED')
+    if (
+      vendorContext &&
+      node.tagName === 'link' &&
+      /^(?:preconnect|dns-prefetch)$/i.test(attr('rel') || '')
+    ) {
+      edits.push({
+        start: location.startOffset,
+        end: location.endOffset,
+        replacement: '',
+        reason: 'html-external-resource-hint-remove',
+      })
+      return
+    }
     const names = []
     if (
       ['script', 'img', 'source', 'input', 'video', 'audio', 'track', 'image'].includes(
@@ -413,7 +495,7 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
       if (attr('xlink:href')) names.push('xlink:href')
     }
     for (const name of names) {
-      const ref = resource(attr(name), base, rawOrigin)
+      const ref = resource(attr(name), base, rawOrigin, vendorContext)
       if (!ref) continue
       const span = location?.attrs?.[name]
       if (!span) hold('SOURCE_LOCATION_MISSING')
@@ -428,13 +510,13 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
     }
     for (const a of attrs) {
       if (/^on[a-z]+$/i.test(a.name)) {
-        const refs = scriptEdits(a.value, base, rawOrigin)
+        const refs = scriptEdits(a.value, base, rawOrigin, 0, vendorContext)
         if (refs.length) hold('INLINE_HANDLER_RESOURCE_NOT_SUPPORTED')
       }
     }
     const style = attr('style')
     if (style && /url\(|@import/i.test(style)) {
-      const refs = literalEdits(style, base, rawOrigin),
+      const refs = literalEdits(style, base, rawOrigin, 0, vendorContext),
         span = location?.attrs?.style
       if (refs.length) {
         if (!span) hold('SOURCE_LOCATION_MISSING')
@@ -454,6 +536,7 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
           base,
           rawOrigin,
           location.startTag.endOffset,
+          vendorContext,
         ),
       )
     if (node.tagName === 'script') {
@@ -478,6 +561,16 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
           )
         )
           hold('IMPORT_MAP_INVALID')
+        if (vendorContext) {
+          if (map.scopes && Object.keys(map.scopes).length)
+            hold('EXTERNAL_IMPORT_MAP_SCOPES_UNSUPPORTED')
+          for (const [key, value] of Object.entries(map.imports ?? {})) {
+            if (typeof value !== 'string') hold('EXTERNAL_IMPORT_MAP_INVALID')
+            if (vendorContext.imports.has(key) && vendorContext.imports.get(key) !== value)
+              hold('EXTERNAL_IMPORT_MAP_CONFLICT')
+            vendorContext.imports.set(key, value)
+          }
+        }
         edits.push({
           start: location.startOffset,
           end: location.endOffset,
@@ -497,6 +590,7 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
             base,
             rawOrigin,
             location.startTag.endOffset,
+            vendorContext,
           ),
         )
     }
@@ -510,7 +604,7 @@ function htmlEdits(text, base, rawOrigin, svg = false) {
   }
   return { references, edits, styleAttributes }
 }
-function analyze(file, rawOrigin) {
+function analyze(file, rawOrigin, vendorContext) {
   const extension = path.posix.extname(file.path).toLowerCase()
   if (file.contentType.includes('text/html') && extension !== '.html')
     hold('RESOURCE_HTML_MASQUERADE')
@@ -560,12 +654,12 @@ function analyze(file, rawOrigin) {
   )
     hold('INVALID_SVG_RESOURCE')
   if (extension === '.html' || extension === '.svg')
-    return { ...htmlEdits(text, file.url, rawOrigin, extension === '.svg'), text }
+    return { ...htmlEdits(text, file.url, rawOrigin, extension === '.svg', vendorContext), text }
   return {
     references:
       extension === '.css'
-        ? literalEdits(text, file.url, rawOrigin)
-        : scriptEdits(text, file.url, rawOrigin),
+        ? literalEdits(text, file.url, rawOrigin, 0, vendorContext)
+        : scriptEdits(text, file.url, rawOrigin, 0, vendorContext),
     edits: [],
     text,
   }
@@ -712,6 +806,59 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
   let rawOrigin, referenceUrl, root
   try {
     if (
+      options.vendorPackages !== undefined &&
+      (!Array.isArray(options.vendorPackages) || options.vendorPackages.length > 5)
+    )
+      hold('EXTERNAL_VENDOR_PACKAGES_INVALID')
+    if (
+      options.vendorFonts !== undefined &&
+      (!Array.isArray(options.vendorFonts) || options.vendorFonts.length > 5)
+    )
+      hold('EXTERNAL_VENDOR_FONTS_INVALID')
+    const verifyFontPacket = (packet, index) => {
+      const p = verifyAutomaticExternalFonts(packet)
+      if (
+        p.licenses.length !== 1 ||
+        p.stylesheetRecords.some((r) => new URL(r.url).origin !== 'https://fonts.googleapis.com')
+      )
+        hold('EXTERNAL_FONT_PACKET_REQUIRES_SEPARATE_APPROVAL')
+      return {
+        ...p,
+        kind: 'google-fonts',
+        fontPacketIndex: index,
+        fontPacketSha256: hash(Buffer.from(JSON.stringify(packet))),
+      }
+    }
+    const verifiedFonts = (options.vendorFonts ?? []).map(verifyFontPacket)
+    let registryBinding
+    const verifiedVendors = [
+      ...(options.vendorPackages ?? []).map(verifyAutomaticExternalPackage),
+      ...verifiedFonts,
+    ]
+    let vendorContext = verifiedVendors.length
+      ? { resources: new Map(), imports: new Map() }
+      : undefined
+    const registerVendors = () => {
+      for (const pkg of verifiedVendors)
+        for (const r of pkg.resources) {
+          if (vendorContext.resources.has(r.url)) hold('EXTERNAL_DUPLICATE_RESOURCE')
+          vendorContext.resources.set(r.url, {
+            ...r,
+            packageName: pkg.name,
+            packageVersion: pkg.version,
+            licenseCode: pkg.licenseCode,
+            licenseSha256: (pkg.license ?? pkg.licenses[0]).sha256,
+            ...(pkg.kind === 'google-fonts'
+              ? {
+                  kind: pkg.kind,
+                  format: r.contentType.startsWith('text/css') ? 'stylesheet' : 'font',
+                }
+              : {}),
+          })
+        }
+    }
+    registerVendors()
+    if (
       !target ||
       typeof target.slug !== 'string' ||
       typeof target.canonicalUrl !== 'string' ||
@@ -767,7 +914,14 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
     while (queue.length) {
       const ref = queue.shift()
       if (rawFiles.size >= MAX_FILES) hold('SOURCE_FILE_COUNT_LIMIT')
-      let got = await getSource(ref.url, state),
+      const offlineVendor = vendorContext?.resources.get(ref.url)
+      let got = offlineVendor
+          ? {
+              bytes: offlineVendor.data,
+              url: offlineVendor.url,
+              response: { status: 200, headers: { get: () => offlineVendor.contentType } },
+            }
+          : await getSource(ref.url, state),
         compiledFallback = false
       if (got.response.status === 404 && ['.css', '.js', '.mjs'].includes(ref.extension)) {
         const compiled = new URL(ref.url)
@@ -781,6 +935,32 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
           '원문 리소스가 정상 200 응답이 아닙니다.',
         )
       const bytes = got.bytes
+      if (
+        ref.path === '/index.html' &&
+        options.vendorPackages === undefined &&
+        options.vendorFonts === undefined
+      ) {
+        const approved = await loadApprovedAutomaticVendorPackets({
+          canonicalUrl: target.canonicalUrl,
+          entrySha256: hash(bytes),
+        })
+        if (approved) {
+          registryBinding = approved.binding
+          options = {
+            ...options,
+            vendorPackages: approved.vendorPackages,
+            vendorFonts: approved.vendorFonts,
+          }
+          const nextFonts = approved.vendorFonts.map(verifyFontPacket)
+          verifiedFonts.push(...nextFonts)
+          verifiedVendors.push(
+            ...approved.vendorPackages.map(verifyAutomaticExternalPackage),
+            ...nextFonts,
+          )
+          vendorContext = { resources: new Map(), imports: new Map() }
+          registerVendors()
+        }
+      }
       if (!bytes.length && !['.js', '.mjs', '.css'].includes(ref.extension))
         hold('EMPTY_SOURCE_FILE')
       const contentType = (got.response.headers.get('content-type') || '').toLowerCase()
@@ -797,9 +977,10 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         requestedUrl: ref.url,
         contentType,
         compiledFallback,
+        ...(offlineVendor ? { thirdParty: offlineVendor } : {}),
       }
       rawFiles.set(ref.path, file)
-      const analysis = analyze(file, rawOrigin)
+      const analysis = analyze(file, rawOrigin, vendorContext)
       analyses.set(ref.path, analysis)
       for (const dependency of analysis.references) {
         const old = queued.get(dependency.path)
@@ -818,7 +999,65 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       [...analyses.values()].some((a) => a.references.some((r) => r.dynamicImport))
     )
       hold('IMPORT_MAP_USAGE_UNCERTAIN')
-    const sourceFiles = [...rawFiles.values()]
+    const externalPlan = verifiedVendors.length
+      ? await prepareAutomaticExternalResources({
+          sourceFiles: [...rawFiles.values()]
+            .filter((f) => !f.thirdParty)
+            .map((f) => ({ path: f.path, url: f.url, data: f.bytes })),
+          sourceOrigin: rawOrigin,
+          packages: options.vendorPackages,
+          fonts: options.vendorFonts,
+        })
+      : undefined
+    if (externalPlan && externalPlan.status !== 'planned') hold('EXTERNAL_VENDOR_GRAPH_INCOMPLETE')
+    const thirdPartySources = [...rawFiles.values()]
+        .filter((f) => f.thirdParty)
+        .sort((a, b) => comparePath(a.path, b.path))
+        .map((f) => ({
+          path: f.path,
+          url: f.url,
+          sha256: hash(f.bytes),
+          bytes: f.bytes.length,
+          packageName: f.thirdParty.packageName,
+          packageVersion: f.thirdParty.packageVersion,
+          licenseCode: f.thirdParty.licenseCode,
+          licenseSha256: f.thirdParty.licenseSha256,
+          ...(f.thirdParty.kind ? { kind: f.thirdParty.kind, format: f.thirdParty.format } : {}),
+        })),
+      thirdPartySignature = hash(JSON.stringify(thirdPartySources)),
+      thirdPartyPackages = (externalPlan?.packages ?? []).map((p) =>
+        p.kind === 'google-fonts'
+          ? {
+              ...p,
+              fontPacketSha256: verifiedFonts.find(
+                (f) => f.name === p.name && f.version === p.version,
+              ).fontPacketSha256,
+            }
+          : p,
+      ),
+      thirdPartyLicenses = verifiedVendors.map((p) => {
+        const license = p.license ?? p.licenses[0]
+        return {
+          path: license.path,
+          sha256: license.sha256,
+          bytes: license.bytes,
+          packageName: p.name,
+          licenseCode: p.licenseCode,
+          ...(p.kind === 'google-fonts'
+            ? {
+                sourceKind: 'official-font-license',
+                sourceUrl: options.vendorFonts[p.fontPacketIndex].licenses[0].url,
+                family: license.family,
+              }
+            : {
+                archivePath: options.vendorPackages.find(
+                  (o) => JSON.parse(Buffer.from(o.metadata.data)).name === p.name,
+                ).license.archivePath,
+              }),
+        }
+      }),
+      sourceFiles = [...rawFiles.values()]
+        .filter((f) => !f.thirdParty)
         .sort((a, b) => comparePath(a.path, b.path))
         .map((f) => ({
           path: f.path,
@@ -833,6 +1072,7 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       ),
       policy = {
         name: 'automatic-source-static-opaque-v1',
+        ...(externalPlan ? { externalResourceHelperSha256: externalPlan.transformerSha256 } : {}),
         moduleSha256: hash(await readFile(modulePath)),
         deployableHelperSha256: hash(
           await readFile(new URL('./deployable-assets.mjs', import.meta.url)),
@@ -850,6 +1090,8 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         creatorName: target.creatorName,
         licenseCode: target.licenseCode,
         sourceFiles,
+        ...(registryBinding ? { approvedVendorRegistry: registryBinding } : {}),
+        ...(externalPlan ? { thirdPartySignature, thirdPartyPackages, thirdPartyLicenses } : {}),
       },
       version = hash(JSON.stringify({ sourceSignature, transformerPolicySha256, binding })).slice(
         0,
@@ -863,11 +1105,16 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         '/' +
         sourceSignature +
         '-' +
-        hash(JSON.stringify(sourceFiles)).slice(0, 12),
+        hash(JSON.stringify(sourceFiles)).slice(0, 12) +
+        (externalPlan
+          ? '-' + hash(JSON.stringify({ thirdPartySignature, thirdPartyPackages })).slice(0, 12)
+          : ''),
       sourceDirectory = path.join(root, sourceRelative),
       runtimeDirectory = path.join(root, runtimeRelative),
       outputs = new Map(),
       fileTransforms = []
+    if (registryBinding && sourceSignature !== registryBinding.sourceSignature)
+      hold('EXTERNAL_REGISTRY_FULL_SOURCE_CHANGED')
     for (const file of rawFiles.values()) {
       const analysis = analyses.get(file.path),
         edits = [
@@ -926,6 +1173,7 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       fileTransforms.push({
         path: file.path,
         sourceSha256: hash(file.bytes),
+        ...(file.thirdParty ? { sourceKind: 'third-party-vendored' } : {}),
         transformedSha256: hash(bytes),
         offsetUnit: 'utf16-code-units',
         edits: edits.sort((a, b) => a.start - b.start || a.end - b.end),
@@ -943,6 +1191,10 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       referenceUrl,
       sourceSignature,
       sourceFiles,
+      ...(registryBinding ? { approvedVendorRegistry: registryBinding } : {}),
+      ...(externalPlan
+        ? { thirdPartySources, thirdPartySignature, thirdPartyPackages, thirdPartyLicenses }
+        : {}),
       fileTransforms,
       transformerPolicySha256,
       transformerPolicy: policy,
@@ -954,6 +1206,10 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       executionValidation: 'not-performed',
       sandbox: 'allow-scripts',
       origins: [],
+    }
+    for (const pkg of verifiedVendors) {
+      const l = pkg.license ?? pkg.licenses[0]
+      outputs.set(l.path, l.data)
     }
     outputs.set(
       '/LICENSE.txt',
@@ -969,15 +1225,55 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       ),
     )
     outputs.set('/SOURCE_MANIFEST.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
+    if (outputs.size > 40) hold('PACKAGED_FILE_COUNT_LIMIT')
     if ([...outputs.values()].some((b) => b.length > MAX_FILE_BYTES)) hold('PACKAGED_FILE_LIMIT')
     if ([...outputs.values()].reduce((n, b) => n + b.length, 0) > MAX_BYTES)
       hold('PACKAGED_TOTAL_LIMIT')
     for (const f of rawFiles.values())
-      await safeWrite(root, sourceRelative + '/files' + f.path, f.bytes)
+      await safeWrite(
+        root,
+        sourceRelative + (f.thirdParty ? '/third-party/files' : '/files') + f.path,
+        f.bytes,
+      )
+    for (let i = 0; i < verifiedVendors.length; i++) {
+      const pkg = verifiedVendors[i],
+        base =
+          sourceRelative +
+          '/third-party/packages/' +
+          pkg.name.replaceAll('/', '-').replace('@', '') +
+          '-' +
+          pkg.version,
+        license = pkg.license ?? pkg.licenses[0]
+      if (pkg.kind === 'google-fonts')
+        await safeWrite(
+          root,
+          base + '/font-packet.json',
+          Buffer.from(JSON.stringify(options.vendorFonts[pkg.fontPacketIndex])),
+        )
+      else {
+        const packet = options.vendorPackages[i]
+        await safeWrite(root, base + '/metadata.json', Buffer.from(packet.metadata.data))
+        await safeWrite(root, base + '/archive.tgz', Buffer.from(packet.archive.data))
+      }
+      await safeWrite(root, base + '/LICENSE.txt', license.data)
+    }
+
     await safeWrite(
       root,
       sourceRelative + '/SOURCE_MANIFEST.json',
-      Buffer.from(JSON.stringify({ sourceSignature, sourceFiles }, null, 2) + '\n'),
+      Buffer.from(
+        JSON.stringify(
+          {
+            sourceSignature,
+            sourceFiles,
+            ...(externalPlan
+              ? { thirdPartySources, thirdPartySignature, thirdPartyPackages, thirdPartyLicenses }
+              : {}),
+          },
+          null,
+          2,
+        ) + '\n',
+      ),
     )
     for (const [p, b] of outputs) await safeWrite(root, runtimeRelative + p, b)
     const files = [...outputs]
@@ -1003,7 +1299,7 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
     )
     return { status: 'acquired', artifact }
   } catch (error) {
-    if (!(error instanceof Hold)) throw error
+    if (!(error instanceof Hold) && !/^EXTERNAL_[A-Z_]+$/.test(error.code ?? '')) throw error
     return {
       status: 'held',
       code: error.code,

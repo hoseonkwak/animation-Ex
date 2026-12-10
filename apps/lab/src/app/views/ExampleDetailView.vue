@@ -142,6 +142,13 @@ function openFullscreen(): void {
           </div>
         </div>
         <p
+          v-if="item.preview.kind === 'internal' && item.preview.displayKind === 'static'"
+          class="status-message"
+          role="note"
+        >
+          정적 예제 · CSS와 레이아웃을 확인하는 예제입니다.
+        </p>
+        <p
           v-if="item.preview.kind === 'internal' && item.preview.reconstruction"
           class="status-message"
           role="note"

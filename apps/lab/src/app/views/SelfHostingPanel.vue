@@ -19,6 +19,8 @@ const labels: Record<string, string> = {
   leased: '코드 확보·검증 중',
   ready: '배포 대기',
   published: '자체 실행 공개',
+  reconstructed: '재구성 공개',
+  unpublished: '비공개 제외',
   blocked: '보류',
   retryable: '재시도 대기',
 }

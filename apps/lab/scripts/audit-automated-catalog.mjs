@@ -67,6 +67,7 @@ export async function auditAutomatedCatalog(root = path.resolve(import.meta.dirn
     check(hash(proofBytes) === p.proofSha256, 'AUTOMATIC_AUDIT_PROOF_HASH_CHANGED')
     const proof = JSON.parse(proofBytes),
       prefix = `apps/lab/public/runtime/${slug}/${s.version}`
+    check(s.displayKind === proof.displayKind, 'AUTOMATIC_AUDIT_DISPLAY_KIND_MISMATCH')
     check(
       Array.isArray(s.files) &&
         Array.isArray(p.files) &&

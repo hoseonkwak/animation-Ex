@@ -25,7 +25,13 @@ interface PreviewSource {
 export type CodePenPreview = PreviewSource &
   (
     | { kind: 'codepen' }
-    | { kind: 'internal'; runtimeUrl: string; version: string; reconstruction?: ReconstructionInfo }
+    | {
+        kind: 'internal'
+        runtimeUrl: string
+        version: string
+        displayKind?: 'static' | 'interactive'
+        reconstruction?: ReconstructionInfo
+      }
   )
 
 export interface ExampleCard {

@@ -15,6 +15,7 @@ export default tseslint.config(
       'public/runtime/**',
       'scripts/vendor/**',
       'content/reconstruction-dependencies/**',
+      'content/automatic-vendors/**',
       'server/vendors/gsap-extra/**',
       '*.config.js',
       '*.config.d.ts',

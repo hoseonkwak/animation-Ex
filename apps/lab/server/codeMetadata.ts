@@ -8,6 +8,7 @@ import {
 import { internalCodeFiles } from './internalPreview'
 import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import { IngestionApiError } from './ingestion'
+import { applyReviewedReconstructionMetadata } from './reviewedCodeMetadata'
 
 export interface ClassifiedSource {
   path: string
@@ -202,7 +203,11 @@ export async function enrichPublishedCodeMetadata(
     const source = classificationSource(file, await response.text())
     if (source) files.push(source)
   }
-  const classification = classifyCode(files)
+  const classification = applyReviewedReconstructionMetadata(classifyCode(files), {
+    slug: row.slug,
+    canonicalUrl: row.canonical_url,
+    version: snapshot.version,
+  })
   const title =
     isGenericExampleTitle(row.title) && classification.suggestedTitle
       ? classification.suggestedTitle

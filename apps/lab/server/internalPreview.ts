@@ -10,6 +10,7 @@ import type { ReconstructionInfo } from '../src/shared/examples'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
 
 interface Snapshot {
+  displayKind?: 'static' | 'interactive'
   entryDocument?: RuntimeEntryDocument
   reconstruction?: ReconstructionInfo
   version: string
@@ -42,6 +43,7 @@ export function internalPreview(
     ? {
         runtimeUrl: runtimeDocumentPath(slug, snapshot.version, snapshot.entryDocument),
         version: snapshot.version,
+        ...(snapshot.displayKind ? { displayKind: snapshot.displayKind } : {}),
         ...(snapshot.reconstruction ? { reconstruction: snapshot.reconstruction } : {}),
       }
     : null

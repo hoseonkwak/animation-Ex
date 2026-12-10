@@ -5,6 +5,7 @@ import {
   bootstrapSelfHosting,
 } from './selfHosting'
 import { listReadySelfHosting, readSelfHostingSummary } from './selfHostingStatus'
+import { applyReviewedTemplateDisposition } from './reviewedTemplate'
 import { actorIdentityHash, AdminApiError, AdminRepository } from './admin'
 import {
   authenticateAdminRequest,
@@ -365,6 +366,11 @@ export default {
             return json({ data: await bootstrapSelfHosting(rawBody, env), meta: { requestId } })
           if (action === 'ready')
             return json({ data: await listReadySelfHosting(env.DB), meta: { requestId } })
+          if (action === 'approved-disposition')
+            return json({
+              data: await applyReviewedTemplateDisposition(rawBody, env.DB),
+              meta: { requestId },
+            })
           throw new IngestionApiError(
             404,
             'SELF_HOSTING_ROUTE_NOT_FOUND',

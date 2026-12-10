@@ -1,13 +1,20 @@
 /* global fetch, structuredClone */
 import { readFile, writeFile, mkdir, lstat, realpath, rename } from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, URL } from 'node:url'
 import { createHash, randomUUID } from 'node:crypto'
 import { Buffer } from 'node:buffer'
 import { spawn } from 'node:child_process'
 import process from 'node:process'
 import console from 'node:console'
 import { PNG } from 'pngjs'
+import {
+  resolveAutomaticInteractionProfile,
+  assertAutomaticInteractionObservations,
+  assertAutomaticStaticObservation,
+  automaticInteractionProfileModuleSha256,
+  automaticInteractionCheckpointNames,
+} from './automatic-interaction-profiles.mjs'
 import { sendSignedJson } from '../ingestion/client.ts'
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..')
 const appRelative = 'apps/lab',
@@ -143,9 +150,13 @@ function officialHeadEnvelopeBinding(binding, source, reference) {
   if (
     binding.path !== '/index.html' ||
     !n ||
-    !['official-codepen-head-envelope-v1', 'official-codepen-iframe-head-envelope-v1'].includes(
-      n.policy,
-    ) ||
+    ![
+      'official-codepen-head-envelope-v1',
+      'official-codepen-iframe-head-envelope-v1',
+      'official-codepen-title-head-envelope-v1',
+      'official-codepen-iframe-body-envelope-v1',
+      'official-codepen-split-body-envelope-v1',
+    ].includes(n.policy) ||
     !hex64.test(binding.sha256) ||
     binding.expectedSha256 !== source.sha256 ||
     binding.normalizedSha256 !== source.sha256 ||
@@ -155,28 +166,53 @@ function officialHeadEnvelopeBinding(binding, source, reference) {
     n.exactAuthorBytes !== true
   )
     return false
-  const insertion = n.insertion
+  const split = n.policy === 'official-codepen-split-body-envelope-v1'
+  const spans = split ? n.insertions : [n.insertion]
   if (
-    !insertion ||
-    insertion.offsetUnit !== 'utf16-code-units' ||
-    !Number.isSafeInteger(insertion.start) ||
-    insertion.start < 0 ||
-    !Number.isSafeInteger(insertion.end) ||
-    insertion.end <= insertion.start ||
-    !Number.isSafeInteger(insertion.bytes) ||
-    insertion.bytes <= 0
+    !Array.isArray(spans) ||
+    spans.length !== (split ? 2 : 1) ||
+    (split && n.insertion !== undefined) ||
+    (!split && n.insertions !== undefined)
   )
     return false
-  const kinds =
-    n.policy === 'official-codepen-iframe-head-envelope-v1'
-      ? { 'codepen-helper': 'script' }
-      : {
-          'codepen-helper': 'script',
-          'og-description': 'meta',
-          'og-image': 'meta',
-          'twitter-card': 'meta',
-          favicon: 'link',
-        }
+  for (const insertion of spans) {
+    if (
+      !insertion ||
+      insertion.offsetUnit !== 'utf16-code-units' ||
+      !Number.isSafeInteger(insertion.start) ||
+      insertion.start < 0 ||
+      !Number.isSafeInteger(insertion.end) ||
+      insertion.end <= insertion.start ||
+      !Number.isSafeInteger(insertion.bytes) ||
+      insertion.bytes <= 0
+    )
+      return false
+  }
+  if (
+    split &&
+    (spans[0].end > spans[1].start ||
+      !n.removedNodes?.every((x) => x.insertionIndex === (x.kind === 'codepen-helper' ? 1 : 0)))
+  )
+    return false
+  const insertion = { bytes: spans.reduce((sum, s) => sum + s.bytes, 0) }
+  const kinds = [
+    'official-codepen-iframe-head-envelope-v1',
+    'official-codepen-iframe-body-envelope-v1',
+  ].includes(n.policy)
+    ? { 'codepen-helper': 'script' }
+    : {
+        'codepen-helper': 'script',
+        ...([
+          'official-codepen-title-head-envelope-v1',
+          'official-codepen-split-body-envelope-v1',
+        ].includes(n.policy)
+          ? { 'og-title': 'meta' }
+          : {}),
+        'og-description': 'meta',
+        'og-image': 'meta',
+        'twitter-card': 'meta',
+        favicon: 'link',
+      }
   if (
     !Array.isArray(n.removedNodes) ||
     n.removedNodes.length !== Object.keys(kinds).length ||
@@ -203,7 +239,7 @@ function officialHeadEnvelopeBinding(binding, source, reference) {
     !Number.isSafeInteger(sdk.bytes) ||
     sdk.bytes <= 0 ||
     helper.resourceUrl !== sdk.url ||
-    (n.policy === 'official-codepen-head-envelope-v1' &&
+    (!n.policy.includes('iframe-') &&
       favicon?.resourceUrl !== 'https://public.codepenassets.com/favicon/favicon.ico')
   )
     return false
@@ -265,9 +301,30 @@ export function assertAutomaticProof(artifact, proof, target) {
       artifact.sourceSignature,
     'SOURCE_SIGNATURE_MISMATCH',
   )
+  const thirdParty = p.thirdPartySources ?? [],
+    thirdLicenses = p.thirdPartyLicenses ?? []
+  if (thirdParty.length) {
+    assert(
+      Array.isArray(thirdParty) &&
+        Array.isArray(p.thirdPartyPackages) &&
+        Array.isArray(thirdLicenses) &&
+        hash(JSON.stringify(thirdParty)) === p.thirdPartySignature &&
+        thirdParty.every((f, i) => i === 0 || thirdParty[i - 1].path < f.path),
+      'THIRD_PARTY_SIGNATURE_MISMATCH',
+    )
+    assert(
+      JSON.stringify(proof.sourceBinding?.thirdPartySources) === JSON.stringify(thirdParty) &&
+        proof.sourceBinding.thirdPartySignature === p.thirdPartySignature &&
+        JSON.stringify(proof.sourceBinding.thirdPartyPackages) ===
+          JSON.stringify(p.thirdPartyPackages) &&
+        JSON.stringify(proof.sourceBinding.thirdPartyLicenses) === JSON.stringify(thirdLicenses),
+      'THIRD_PARTY_PROOF_BINDING_MISMATCH',
+    )
+  }
+  const boundSources = [...source, ...thirdParty]
   const outputs = new Map(artifact.files.map((f) => [f.path, f])),
     transforms = new Map((p.fileTransforms ?? []).map((f) => [f.path, f]))
-  for (const f of source) {
+  for (const f of boundSources) {
     assert(
       hex64.test(f.sha256) &&
         transforms.get(f.path)?.sourceSha256 === f.sha256 &&
@@ -277,7 +334,12 @@ export function assertAutomaticProof(artifact, proof, target) {
   }
   assert(
     artifact.files.every(
-      (f) => ['/LICENSE.txt', '/SOURCE_MANIFEST.json'].includes(f.path) || transforms.has(f.path),
+      (f) =>
+        ['/LICENSE.txt', '/SOURCE_MANIFEST.json'].includes(f.path) ||
+        thirdLicenses.some(
+          (l) => l.path === f.path && l.sha256 === f.sha256 && l.bytes === f.bytes,
+        ) ||
+        transforms.has(f.path),
     ),
     'UNBOUND_AUTHORED_OR_TEMPLATE_FILE',
   )
@@ -292,6 +354,24 @@ export function assertAutomaticProof(artifact, proof, target) {
       proof.rows.length === 4,
     'PROOF_ARTIFACT_IDENTITY_MISMATCH',
   )
+  const resolved = resolveAutomaticInteractionProfile(artifact),
+    hasProfile = proof.interactionProfile !== undefined || proof.displayKind !== undefined
+  if (hasProfile) {
+    const p = resolved?.profile
+    assert(
+      resolved?.status === 'available' &&
+        proof.displayKind === (p.mode === 'static' ? 'static' : 'interactive') &&
+        JSON.stringify(proof.interactionProfile) ===
+          JSON.stringify({
+            id: p.id,
+            slug: p.slug,
+            canonicalUrl: p.canonicalUrl,
+            sourceSignature: p.sourceSignature,
+            moduleSha256: automaticInteractionProfileModuleSha256(),
+          }),
+      'UNBOUND_NATIVE_OR_STATIC_PROFILE',
+    )
+  }
   const views = new Set()
   for (const row of proof.rows) {
     const key = row.width + 'x' + row.height + 'x' + row.run
@@ -313,7 +393,7 @@ export function assertAutomaticProof(artifact, proof, target) {
         Array.isArray(row.blockedRequests) &&
         !row.blockedRequests.length &&
         row.overflow === false &&
-        row.local?.automaticMotion === true,
+        (hasProfile || row.local?.automaticMotion === true),
       'ORIGINAL_COMPARISON_OR_RUNTIME_GATE_FAILED',
     )
     assert(
@@ -333,14 +413,82 @@ export function assertAutomaticProof(artifact, proof, target) {
         'ORIGINAL_VISUAL_COMPARISON_REQUIRED',
       )
     }
+    if (hasProfile) {
+      assert(
+        row.displayKind === proof.displayKind &&
+          JSON.stringify(row.interactionProfile) === JSON.stringify(proof.interactionProfile),
+        'ROW_NATIVE_PROFILE_MISMATCH',
+      )
+      const expectedNames = automaticInteractionCheckpointNames(proof.interactionProfile.id)
+      for (const side of ['local', 'reference']) {
+        const native = row[side].native
+        assert(
+          native?.status === 'observed' &&
+            native.approvalBasis === false &&
+            native.displayKind === proof.displayKind &&
+            native.sourceSignature === artifact.sourceSignature &&
+            native.canonicalUrl === artifact.canonicalUrl &&
+            native.profileId === proof.interactionProfile.id,
+          'NATIVE_SEMANTIC_PROOF_REQUIRED',
+        )
+        assertAutomaticInteractionObservations(native.profileId, native.observations)
+        if (proof.displayKind === 'static') {
+          assert(
+            native.observations[0]?.viewport?.width === row.width &&
+              native.observations[0]?.viewport?.height === row.height,
+            'STATIC_VIEWPORT_MISMATCH',
+          )
+          assertAutomaticStaticObservation(artifact, native.observations[0])
+        }
+        assert(
+          JSON.stringify(native.captures?.map((c) => c.name)) === JSON.stringify(expectedNames),
+          'NATIVE_CHECKPOINT_SEQUENCE_MISMATCH',
+        )
+        for (const c of native.captures)
+          assert(
+            hex64.test(c.sha256) &&
+              Number.isSafeInteger(c.bytes) &&
+              c.bytes >= 33 &&
+              typeof c.path === 'string',
+            'NATIVE_CAPTURE_METADATA_INVALID',
+          )
+      }
+      assert(row.nativeComparisons?.length === expectedNames.length, 'NATIVE_COMPARISON_MISSING')
+      for (let i = 0; i < expectedNames.length; i++) {
+        const c = row.nativeComparisons[i]
+        assert(
+          c.name === expectedNames[i] &&
+            Number.isFinite(c.fraction) &&
+            c.fraction >= 0 &&
+            c.fraction <= 0.05 &&
+            c.localCaptureSha256 === row.local.native.captures[i].sha256 &&
+            c.referenceCaptureSha256 === row.reference.native.captures[i].sha256,
+          'NATIVE_ORIGINAL_VISUAL_COMPARISON_REQUIRED',
+        )
+      }
+      if (proof.displayKind === 'interactive')
+        assert(
+          row.nativeActivity?.some((c) => Number.isFinite(c.pixels) && c.pixels >= 32),
+          'NATIVE_VISIBLE_CHANGE_REQUIRED',
+        )
+    } else
+      assert(
+        row.displayKind === undefined &&
+          row.interactionProfile === undefined &&
+          row.nativeComparisons === undefined &&
+          row.local?.native === undefined &&
+          row.reference?.native === undefined,
+        'UNBOUND_NATIVE_OR_STATIC_PROFILE',
+      )
     const bindings = row.reference.responseBindings
     assert(
       Array.isArray(bindings) &&
         bindings.some((b) => b.path === '/index.html') &&
         bindings.every((b) =>
-          source.some(
+          boundSources.some(
             (f) =>
               f.path === b.path &&
+              (!thirdParty.some((t) => t.path === f.path) || b.url === new URL(f.url).href) &&
               b.status === 200 &&
               b.expectedSha256 === f.sha256 &&
               (b.normalization
@@ -392,15 +540,13 @@ export function assertPrivateCaptureMetadata(proof) {
     'PRIVATE_CAPTURE_POLICY_REQUIRED',
   )
   const distinct = new Set()
+  let expected = 24
   for (const row of proof.rows)
-    for (const side of ['local', 'reference'])
-      for (let i = 0; i < row[side].samples.length; i++) {
-        const c = row[side].samples[i].capture
-        assert(
-          c.path === side + '-' + row.width + '-' + row.height + '-' + row.run + '-' + i + '.png' &&
-            !distinct.has(c.path),
-          'PRIVATE_CAPTURE_OUTSIDE_OR_REUSED',
-        )
+    for (const side of ['local', 'reference']) {
+      const records = proofCaptureRecords(row, side)
+      expected += row[side].native?.captures?.length ?? 0
+      for (const { capture: c, name } of records) {
+        assert(c.path === name && !distinct.has(c.path), 'PRIVATE_CAPTURE_OUTSIDE_OR_REUSED')
         assert(
           c.storage === 'ephemeral-ci-private' &&
             hex64.test(c.sha256) &&
@@ -412,9 +558,24 @@ export function assertPrivateCaptureMetadata(proof) {
         )
         distinct.add(c.path)
       }
-  assert(distinct.size === 24, 'PRIVATE_24_CAPTURES_REQUIRED')
+    }
+  assert(distinct.size === expected && expected >= 24, 'PRIVATE_CAPTURE_COUNT_MISMATCH')
   return distinct.size
 }
+function proofCaptureRecords(row, side) {
+  const prefix = side + '-' + row.width + '-' + row.height + '-' + row.run + '-'
+  return [
+    ...row[side].samples.map((sample, i) => ({
+      capture: sample.capture,
+      name: prefix + i + '.png',
+    })),
+    ...(row[side].native?.captures ?? []).map((capture, i) => ({
+      capture,
+      name: prefix + 'native-' + i + '.png',
+    })),
+  ]
+}
+
 async function makePacket(target, artifact, result, configuration) {
   const { packetRoot, validationDirectory, secrets } = configuration
   assert(result.status === 'passed' && result.proofPath, 'VALIDATOR_PASSED_PROOF_REQUIRED')
@@ -432,9 +593,8 @@ async function makePacket(target, artifact, result, configuration) {
   let thumbnail = null
   for (const row of proof.rows)
     for (const side of ['local', 'reference'])
-      for (let i = 0; i < row[side].samples.length; i++) {
-        const capture = row[side].samples[i].capture,
-          bytes = await contained(validationDirectory, capture.path)
+      for (const { capture, name } of proofCaptureRecords(row, side)) {
+        const bytes = await contained(validationDirectory, capture.path)
         assert(
           bytes.length === capture.bytes &&
             hash(bytes) === capture.sha256 &&
@@ -451,7 +611,7 @@ async function makePacket(target, artifact, result, configuration) {
           decoded.width === row.width && decoded.height === row.height,
           'NATIVE_CAPTURE_VIEWPORT_MISMATCH',
         )
-        capture.path = side + '-' + row.width + '-' + row.height + '-' + row.run + '-' + i + '.png'
+        capture.path = name
         capture.storage = 'ephemeral-ci-private'
         capture.dimensions = { width: decoded.width, height: decoded.height }
         if (!thumbnail && side === 'local') thumbnail = { bytes, sha256: capture.sha256 }
@@ -503,6 +663,7 @@ async function makePacket(target, artifact, result, configuration) {
     paths,
     record: {
       version: artifact.version,
+      ...(proof.displayKind ? { displayKind: proof.displayKind } : {}),
       canonicalUrl: artifact.canonicalUrl,
       origins: [],
       entryDocument: artifact.entryDocument,
@@ -1036,6 +1197,7 @@ export async function publishAutomaticSelfHosting(overrides = {}) {
             candidateVersion: p.sourceCandidateVersion,
           }
         assertAutomaticProof(artifact, proof, target)
+        assert(snapshot.displayKind === proof.displayKind, 'PUBLIC_DISPLAY_KIND_MISMATCH')
         await verifyPackage(artifact, d.root, knownSecrets(d.env), false)
         assertPrivateCaptureMetadata(proof)
         const thumbnail = await contained(

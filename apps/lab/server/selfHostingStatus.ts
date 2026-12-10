@@ -1,3 +1,4 @@
+import reconstructions from './reconstructedPreviewCatalog.json'
 const metadata = "CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END"
 const required = `json_extract(${metadata}, '$.selfHosting.required') = 1`
 export async function listReadySelfHosting(db: D1Database) {
@@ -42,8 +43,49 @@ export async function readSelfHostingSummary(db: D1Database) {
       version: string | null
       updatedAt: string
     }>()
+  const entries = await db
+    .prepare(
+      `SELECT c.id,e.slug,e.status,s.canonical_url,
+    json_extract(${metadata}, '$.selfHosting.state') AS state
+    FROM candidates c JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id
+    JOIN sources s ON s.id=e.source_id WHERE ${required}`,
+    )
+    .all<{
+      id: string
+      slug: string
+      status: string
+      canonical_url: string
+      state: string
+    }>()
+  const counts: Record<string, number> = Object.fromEntries(
+    states.results.map((row) => [row.state, row.count]),
+  )
+  const effective = new Map<string, string>()
+  for (const row of entries.results) {
+    const snapshot = (reconstructions as Record<string, { canonicalUrl: string }>)[row.slug]
+    const state =
+      row.status === 'unpublished'
+        ? 'unpublished'
+        : row.status === 'published' && snapshot?.canonicalUrl === row.canonical_url
+          ? 'reconstructed'
+          : row.state
+    if (state === row.state) continue
+    effective.set(row.id, state)
+    counts[row.state] = Math.max(0, (counts[row.state] ?? 0) - 1)
+    counts[state] = (counts[state] ?? 0) + 1
+  }
   return {
-    counts: Object.fromEntries(states.results.map((row) => [row.state, row.count])),
-    items: latest.results,
+    counts,
+    items: latest.results.map((row) =>
+      effective.has(row.id)
+        ? {
+            ...row,
+            state: effective.get(row.id)!,
+            originalConversionState: row.state,
+            originalFailureCode: row.failureCode,
+            failureCode: null,
+          }
+        : row,
+    ),
   }
 }

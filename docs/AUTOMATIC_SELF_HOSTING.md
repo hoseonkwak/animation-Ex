@@ -14,6 +14,22 @@
 
 D-086부터 6번 공개 transaction에 [코드 기반 분류·기본 제목 보강](CODE_CLASSIFICATION.md)을 함께 저장한다. 실제 배포 바이트를 검사한 코드만 분석하며 구조 추론과 원본 화면 비교를 별도 근거로 기록한다.
 
+## 정적·입력형 예제 검수 · D-087
+
+자동 움직임 검사는 애니메이션 예제의 기본 기준이다. 2026-12-10 검수한 정적 CSS 7개와 입력형 예제에는 canonical·원본 sourceSignature가 모두 일치하는 개별 프로필을 적용한다. 프로필의 관찰만으로 공개하지 않는다. 기존 원본 응답 신원 검사·격리·PC/모바일 각 2회·오류/외부 실행 요청/불필요한 넘침 0과 timed 캡처 24개 검사는 유지한다. 입력형은 같은 행위 체크포인트의 추가 PNG 전체를 원본과 대조하며 실제 출력·이동·복귀 검사를 요구한다. 추가 캡처도 SHA·CRC·viewport를 확인하고 비교 이미지는 private stage에만 보관한다.
+
+정적 통과는 `displayKind: static`, 입력형은 `interactive`로 기록한다. 정적 예제를 자동 움직임 통과 수로 집계하지 않는다. 표시 종류는 서명과 일치한 검증 프로필에서만 결정하며 카드·모달·상세·연습에 `정적 예제` 표시를 전달한다. 기존 동결 증거는 수정하지 않는다.
+
+`reviewedSelfHostingPolicies.json`은 실제 수선한 의미 검사 대상의 slug/canonical allowlist다. claim은 기존 `SNAPSHOT_NATIVE_PROOF_REQUIRED`, `SNAPSHOT_EMPTY_RENDER`, `SNAPSHOT_UNSAFE_HTML` 보류만 `D087-native-static-v1` 정책당 한 번 재검사한다. 직전 실행·실패 코드를 metadata에 보존하며 CAS와 새 lease를 요구한다. 접근 제한·유료 안내·알 수 없는 redirect·별 0px 렌더 사례는 이 재시도 목록에서 제외한다.
+
+공식 `og:title` 6노드/두 구간 삽입 차이를 실제 응답으로 확인한 large-card와 marquee 두 canonical은 같은 제한된 정책에서 `SNAPSHOT_REFERENCE_BYTES_CHANGED`도 재검사한다. 다른 원문 변경 사례를 재시도하는 일반 예외가 아니다. 실제 원문 전체 SHA가 달라지면 계속 거절한다. 검수한 코드의 분류·제목은 `reviewedCodeMetadata.ts`의 정확한 원문 서명과 canonical이 일치할 때만 추가하며 관리자·확정 분류와 의미 있는 기존 제목은 보존한다.
+
+프로필 모듈은 공개 증거 생성 후 v1으로 동결한다. 새 기능·프로필은 별도 v2 모듈과 검증 경로를 추가하고 기존 v1 모듈·판정·증거 해시를 보존한다. 기존 proof의 모듈 SHA를 현재 값으로 덮어쓰지 않는다.
+
+승인된 빈 템플릿 비공개는 수동 workflow 입력 `apply_reviewed_disposition=true`에서만 수행한다. 서명 요청은 고정 `D087-empty-template-v1`만 지정할 수 있으며 원문 파일 3개를 다시 대조한 뒤 이력과 함께 soft unpublish한다. Entry/Source는 삭제하지 않는다. 원문이 달라지거나 접근이 제한되면 운영 상태를 바꾸지 않는다.
+
+이미 검증한 재구성 묶음은 `SELF_HOSTED_PUBLISH_SLUGS=<쉼표로 구분한 slug>`와 `self-hosted-catalog.mjs reconstruct:publish`로 선택 발행할 수 있다. 요청한 모든 slug의 완료·반복·버전·아티팩트·실제 파일 검사는 그대로 요구하며 기존 카탈로그를 병합 보존한다. launcher가 전체 범위를 설정한다. 하위 prepare 스크립트로 직접 재구성을 발행할 때 전체 범위가 없으면 pilot 목록으로 잘못 재생성하지 않고 시작 전에 중지한다.
+
 ## 상태와 실패
 
 | 상태      | 의미                                   | 공개 여부   |

@@ -65,6 +65,11 @@ import {
 } from './gsap-standard-vendor.mjs'
 import { injectReconstructionLayout } from './reconstruction-layout.mjs'
 import { prepareAuthoredReconstructions } from './prepare-authored-reconstructions.mjs'
+import {
+  prepareLegacy74Controls,
+  mergeLegacy74FeatureProofs,
+} from './prepare-legacy74-controls.mjs'
+import { prepareLegacy74Stars, mergeLegacy74StarsFeatureProofs } from './prepare-legacy74-stars.mjs'
 import { prepareIndependentAuthoredReconstructionsV2 } from './prepare-independent-authored-v2.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
 import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
@@ -91,6 +96,8 @@ const root = path.resolve(import.meta.dirname, '..')
 const outputCatalog = reconstructionMode
   ? 'server/reconstructedPreviewCatalog.json'
   : 'server/internalPreviewCatalog.json'
+if (reconstructionMode && process.argv[2] === 'publish' && !fullCatalog)
+  throw new Error('RECONSTRUCTION_PUBLISH_REQUIRES_ALL_SCOPE_USE_CATALOG_LAUNCHER')
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const policyVersion = 'opaque-snapshot-v1'
@@ -642,6 +649,8 @@ Object.assign(
   await prepareIndependentAuthoredReconstructionsV2({ root, stage, plans: reconstructions }),
 )
 if (reconstructionMode) {
+  Object.assign(candidates, await prepareLegacy74Controls({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74Stars({ root, stage }))
   Object.assign(
     candidates,
     await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage }),
@@ -1318,15 +1327,31 @@ if (process.argv[2] === 'serve') {
 } else if (process.argv[2] === 'publish') {
   const decisions = JSON.parse(await readFile(releaseReportPath, 'utf8'))
   if (!decisions.complete) throw new Error('INCOMPLETE_RELEASE_VERIFICATION')
-  const catalog =
-    fullCatalog && !reconstructionMode
-      ? JSON.parse(await readFile(path.join(root, outputCatalog), 'utf8'))
-      : {}
-  for (const decision of decisions.items.filter(
+  const requested = process.env.SELF_HOSTED_PUBLISH_SLUGS?.split(',')
+  if (
+    requested &&
+    (!requested.length ||
+      new Set(requested).size !== requested.length ||
+      requested.some((slug) => !/^[-a-z0-9]{1,128}$/.test(slug)))
+  )
+    throw new Error('INVALID_SELECTIVE_PUBLISH_SLUGS')
+  const ready = decisions.items.filter(
     (item) =>
+      (!requested || requested.includes(item.slug)) &&
       item.runtime === 'passed' &&
       (reconstructionMode ? item.reconstructionPassed : item.visual === 'passed'),
-  )) {
+  )
+  if (
+    requested &&
+    (ready.length !== requested.length ||
+      requested.some((slug) => !ready.some((item) => item.slug === slug)))
+  )
+    throw new Error('SELECTIVE_PUBLISH_PROOF_MISSING')
+  const catalog =
+    (fullCatalog && !reconstructionMode) || requested
+      ? JSON.parse(await readFile(path.join(root, outputCatalog), 'utf8'))
+      : {}
+  for (const decision of ready) {
     const item = candidates[decision.slug]
     if (
       (decision.mediaValidator || reconstructionMode) &&
@@ -1345,11 +1370,17 @@ if (process.argv[2] === 'serve') {
     )
       throw new Error('RELEASE_GATE_FAILED: ' + decision.slug)
     if (reconstructionMode && item.reconstruction.kind === 'authored') {
-      const behavior = JSON.parse(
-        await readFile(
-          path.join(root, '../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
-          'utf8',
+      const behavior = await mergeLegacy74StarsFeatureProofs(
+        await mergeLegacy74FeatureProofs(
+          JSON.parse(
+            await readFile(
+              path.join(root, '../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
+              'utf8',
+            ),
+          ),
+          root,
         ),
+        root,
       )
       const exact = behavior.items.filter(
         (proof) =>

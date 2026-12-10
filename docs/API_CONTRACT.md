@@ -397,6 +397,14 @@ bootstrap `{items:[{slug,canonicalUrl}]}`는 최대 50개의 기존 공개 CodeP
 
 `GET /api/v1/admin/self-hosting`은 소유자 인증을 요구하며 상태별 counts와 최근 15개 title/state/attempts/failureCode만 반환한다. lease·원문·비밀 값은 노출하지 않는다. 자동 카탈로그의 API/runtime 선택은 D1 `selfHosting.state=published` 및 version 일치가 필수다. 기존 원본·재구성 카탈로그 선택은 유지한다. [상세 절차](AUTOMATIC_SELF_HOSTING.md).
 
+### D-087 정적·입력형 표시와 승인된 빈 템플릿 처리
+
+공개 `preview.kind=internal`의 선택 필드 `displayKind`는 `static|interactive`다. 배포한 검증 프로필과 출처 서명이 결합한 값만 제공한다. `static`은 렌더링 검수 통과를 뜻하며 자동 애니메이션 통과로 집계하지 않는다. 기존 필드와 원본 링크는 유지한다.
+
+HMAC 보호 `POST /api/v1/ingestion/self-hosting/approved-disposition`은 `{policyId:"D087-empty-template-v1"}`만 받는다. 사용자 지정 Entry/URL/다른 정책은 받지 않는다. 명시적으로 승인된 기본 템플릿의 canonical·공개 상태·원문 파일 3개의 SHA/바이트를 다시 확인하고 candidate CAS·감사 이력과 함께 비공개 처리한다. 원문이 바뀌거나 접근이 제한되면 중지한다. 이미 같은 정책으로 처리했으면 idempotent 성공을 반환한다. 일반 삭제/공개 API나 검증 게이트 예외가 아니다.
+
+관리자 자체 실행 요약은 공개 상태·canonical이 맞는 검증된 재구성을 `reconstructed`(재구성 공개), 공개 중지는 `unpublished`(비공개 제외)로 구분해 집계한다. 해당 행에는 원래 `originalConversionState`와 `originalFailureCode`를 함께 반환한다. 이는 읽기 전용 표시이며 DB의 원본 확보 실패나 원본 비교 미확인 상태를 공개 성공으로 덮어쓰지 않는다.
+
 ### 내부 ASSETS의 HTML canonical 처리
 
 Cloudflare ASSETS binding도 HTML canonical 규칙을 적용하므로 runtime의 `index.html`이 같은 폴더로 307/308을 반환할 수 있다. 내부 자산 조회는 정확한 `/runtime/{slug}/{version}/index.html`에 한해 같은 origin·slug·version의 폴더 주소 두 표기만 최대 2회 따라간다. 외부·다른 버전·query·fragment·루프는 거절하며 CSS/JS 등 다른 파일의 조회 방식은 유지한다. publish는 마지막 파일의 SHA/바이트까지 검증하고 공개 serving은 D1/버전/allowlist/CSP를 그대로 적용한다. 브라우저에는 이 내부 이동을 전달하지 않는다.

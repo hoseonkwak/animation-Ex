@@ -13,19 +13,41 @@ import { chromium } from '@playwright/test'
 import { captureRuntimeSurface, runtimeDocumentMatches } from './runtime-surface-capture.mjs'
 import { atomicJson } from './atomic-json.mjs'
 import { verifiedAuthoredFeatureRuns } from './authored-feature-proof.mjs'
+import { mergeLegacy74FeatureProofs } from './prepare-legacy74-controls.mjs'
+import { mergeLegacy74StarsFeatureProofs } from './prepare-legacy74-stars.mjs'
 import {
   evidenceRoot,
   stageDirectory,
   releaseReportPath,
   reconstructionMode,
+  appRoot,
 } from './self-hosted-paths.mjs'
 if (!reconstructionMode) throw new Error('RECONSTRUCTION_MODE_REQUIRED')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const catalog = JSON.parse(await readFile(path.join(stageDirectory, 'catalog.json'), 'utf8'))
 const report = JSON.parse(await readFile(releaseReportPath, 'utf8'))
 if (!report.complete) throw new Error('INCOMPLETE_OTHER_VERIFICATION')
-const semantic = JSON.parse(
-  await readFile(path.join(evidenceRoot, 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'), 'utf8'),
+const semantic = await mergeLegacy74StarsFeatureProofs(
+  await mergeLegacy74FeatureProofs(
+    JSON.parse(
+      await readFile(
+        path.join(evidenceRoot, 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
+        'utf8',
+      ),
+    ),
+    appRoot,
+  ),
+  appRoot,
+)
+const legacy74FeatureSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74StarSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/STAR_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
 )
 const clipReview = JSON.parse(
   await readFile(path.join(evidenceRoot, 'SELF_HOSTED_VISUAL_CLIP_REVIEW_V1.json'), 'utf8'),
@@ -256,7 +278,11 @@ try {
               ?.sourceCheckedAt ??
             semantic.integratedAt ??
             semantic.checkedAt,
-          evidence: 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
+          evidence: legacy74StarSlugs.has(slug)
+            ? 'SELF_HOSTED_LEGACY74_STARS_BEHAVIOR_2026-12-10.json'
+            : legacy74FeatureSlugs.has(slug)
+              ? 'SELF_HOSTED_LEGACY74_CONTROLS_BEHAVIOR_2026-12-10.json'
+              : 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
           independentRuns: [1, 2],
           timestampMeaning:
             'source report timestamp; independent run numbers are recorded separately',

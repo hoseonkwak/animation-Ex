@@ -165,6 +165,9 @@ function difficultyLabel(difficulty: ExampleCard['difficulty']): string {
         <span v-if="example.preview.kind === 'internal'">{{
           example.preview.reconstruction ? '재구성 예제' : '자체 실행'
         }}</span>
+        <span v-if="example.preview.kind === 'internal' && example.preview.displayKind === 'static'"
+          >정적 예제</span
+        >
         <span v-if="!example.runtimeVerified">실행 미확인</span>
       </div>
       <h3>
@@ -206,6 +209,13 @@ function difficultyLabel(difficulty: ExampleCard['difficulty']): string {
               example.preview.kind === 'internal' ? '자체 실행 미리보기' : '실제 코드 미리보기'
             }}</span>
             <h2>{{ example.title }}</h2>
+            <p
+              v-if="example.preview.kind === 'internal' && example.preview.displayKind === 'static'"
+              class="status-message"
+              role="note"
+            >
+              정적 예제 · CSS와 레이아웃을 확인하는 예제입니다.
+            </p>
             <p
               v-if="example.preview.kind === 'internal' && example.preview.reconstruction"
               class="status-message"

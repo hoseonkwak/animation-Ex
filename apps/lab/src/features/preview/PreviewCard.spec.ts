@@ -24,6 +24,29 @@ const example: ExampleCard = {
 }
 
 describe('PreviewCard', () => {
+  it('정적 렌더 예제를 카드와 미리보기에서 구분하고 격리 권한을 유지한다', async () => {
+    const wrapper = mount(PreviewCard, {
+      props: {
+        example: {
+          ...example,
+          preview: {
+            ...example.preview,
+            kind: 'internal',
+            runtimeUrl: '/runtime/example-one/static/index.html',
+            version: 'static',
+            displayKind: 'static',
+          },
+        },
+        active: true,
+      },
+      global: { stubs: { Teleport: true, RouterLink: true } },
+    })
+    await nextTick()
+    expect(wrapper.get('.card-meta').text()).toContain('정적 예제')
+    expect(wrapper.get('dialog [role="note"]').text()).toContain('CSS와 레이아웃')
+    expect(wrapper.get('iframe').attributes('sandbox')).toBe('allow-scripts')
+    wrapper.unmount()
+  })
   it('재구성 표시와 원본 미검증 안내를 모달에 유지하며 실행 권한을 넓히지 않는다', async () => {
     const wrapper = mount(PreviewCard, {
       props: {

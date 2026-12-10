@@ -7,7 +7,10 @@ import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
-import { validateAutomaticSnapshot } from './automatic-snapshot-validation.mjs'
+import {
+  validateAutomaticSnapshot,
+  normalizeAutomaticReferenceHtml,
+} from './automatic-snapshot-validation.mjs'
 const sha = (b) => createHash('sha256').update(b).digest('hex'),
   testRoot = path.resolve(import.meta.dirname, '../.wrangler/automatic-snapshot-validator-tests')
 await mkdir(testRoot, { recursive: true })
@@ -883,4 +886,102 @@ test('mixed-case source identity requires ASCII order rather than locale-depende
   } finally {
     await f.cleanup()
   }
+})
+
+const envelopeOrigin = 'https://11111111-2222-4333-8444-555555555555.codepen.dev',
+  envelopeSdk =
+    '<script id="codepen-helper" src="https://helper.codepen.dev/cpe/helper/' +
+    'a'.repeat(30) +
+    '/index.js"></script>',
+  envelopeMeta =
+    '<meta property="og:title" content="Fixture title">\n<meta property="og:description" content="Fixture description">\n<meta property="og:image" content="' +
+    envelopeOrigin +
+    '/.codepen/screenshots/' +
+    'b'.repeat(64) +
+    '/1280.jpg">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="icon" href="https://public.codepenassets.com/favicon/favicon.ico">\n'
+test('official exact title plus five head nodes retain author bytes under separate policy', () => {
+  const raw = '<html><head>\n<title>Author</title></head><body>Author body</body></html>',
+    actual = raw.replace('<head>', '<head>' + envelopeSdk + '\n' + envelopeMeta)
+  const n = normalizeAutomaticReferenceHtml(
+    Buffer.from(raw),
+    Buffer.from(actual),
+    envelopeOrigin + '/',
+  )
+  assert.equal(n.policy, 'official-codepen-title-head-envelope-v1')
+  assert.equal(n.removedNodes.length, 6)
+  assert.equal(n.normalizedActualSha256, sha(raw))
+})
+test('headless malformed source allows exact platform metadata and SDK split, retaining whole raw bytes', () => {
+  const raw = '<html>\n  <body bgcolor=black>\n    <marquee>Author motion</marquee>',
+    actual = raw
+      .replace('<html>', '<html>\n' + envelopeMeta)
+      .replace('<body bgcolor=black>', '<body bgcolor=black>\n' + envelopeSdk)
+  const n = normalizeAutomaticReferenceHtml(
+    Buffer.from(raw),
+    Buffer.from(actual),
+    envelopeOrigin + '/',
+  )
+  assert.equal(n.policy, 'official-codepen-split-body-envelope-v1')
+  assert.equal(n.insertions.length, 2)
+  assert.equal(n.normalizedActualSha256, sha(raw))
+  const iframe = raw.replace('<body bgcolor=black>', '<body bgcolor=black>\n' + envelopeSdk)
+  assert.equal(
+    normalizeAutomaticReferenceHtml(Buffer.from(raw), Buffer.from(iframe), envelopeOrigin + '/')
+      .policy,
+    'official-codepen-iframe-body-envelope-v1',
+  )
+})
+test('title envelope rejects wrong origin, payload, unknown attributes, partial sets and author mutation', () => {
+  const raw = '<html><head>\n<title>Author</title></head><body>Author body</body></html>',
+    actual = raw.replace('<head>', '<head>' + envelopeSdk + '\n' + envelopeMeta)
+  for (const bad of [
+    actual.replace(envelopeOrigin, 'https://other.invalid'),
+    actual.replace('Fixture title', '&lt;script&gt;payload&lt;/script&gt;'),
+    actual.replace('property="og:title"', 'property="og:title" onclick="alert(1)"'),
+    actual.replace('<meta property="og:description" content="Fixture description">', ''),
+    actual.replace('Author body', 'Changed body'),
+  ])
+    assert.throws(
+      () =>
+        normalizeAutomaticReferenceHtml(Buffer.from(raw), Buffer.from(bad), envelopeOrigin + '/'),
+      /SNAPSHOT_REFERENCE_BYTES_CHANGED/,
+    )
+})
+test('split envelope rejects arbitrary extra nodes, helper relocation and author mutation', () => {
+  const raw = '<html>\n  <body bgcolor=black>\n    <marquee>Author motion</marquee>',
+    actual = raw
+      .replace('<html>', '<html>\n' + envelopeMeta)
+      .replace('<body bgcolor=black>', '<body bgcolor=black>\n' + envelopeSdk)
+  for (const bad of [
+    actual.replace(envelopeMeta, envelopeMeta + '<meta name="unknown" content="bad">'),
+    actual.replace(envelopeSdk, '').replace('<marquee>', envelopeSdk + '<marquee>'),
+    actual.replace('Author motion', 'Different motion'),
+  ])
+    assert.throws(
+      () =>
+        normalizeAutomaticReferenceHtml(Buffer.from(raw), Buffer.from(bad), envelopeOrigin + '/'),
+      /SNAPSHOT_REFERENCE_BYTES_CHANGED/,
+    )
+})
+
+test('platform normalization has a finite insertion-size and search budget', () => {
+  const raw =
+    '<html><head>' + ' '.repeat(700) + '<title>Author</title></head><body>Author</body></html>'
+  const actual = raw.replace('<head>', '<head>' + envelopeSdk)
+  assert.throws(
+    () =>
+      normalizeAutomaticReferenceHtml(Buffer.from(raw), Buffer.from(actual), envelopeOrigin + '/'),
+    /SNAPSHOT_REFERENCE_BYTES_CHANGED/,
+  )
+  const short = '<html><head></head><body>Author</body></html>'
+  const oversized = short.replace('<head>', '<head>' + envelopeSdk + ' '.repeat(17000))
+  assert.throws(
+    () =>
+      normalizeAutomaticReferenceHtml(
+        Buffer.from(short),
+        Buffer.from(oversized),
+        envelopeOrigin + '/',
+      ),
+    /SNAPSHOT_REFERENCE_BYTES_CHANGED/,
+  )
 })

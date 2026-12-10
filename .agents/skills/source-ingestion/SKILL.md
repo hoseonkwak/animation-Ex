@@ -98,3 +98,5 @@ npm run ingest:wsss:fixture --workspace @kwak-motion/lab
 - 공식 raw 문서가 유료 안내로 redirect되거나 403/429이면 held로 끝내고 다른 endpoint/인증/실행 위치로 대체하지 않는다. 원문·source SHA·MIT·변환 구간을 보존한다. 미지원 외부 의존성과 정적/입력 전용 의미 검증 필요는 실패 코드로 남긴다.
 - 자동 패키지는 opaque allow-scripts와 외부 실행 요청 0을 유지한다. 신규 공개는 한 번에 한 항목·전체 40파일 상한으로 배포된 ASSETS 바이트를 확인한다. ready만으로 공개하거나 bot push를 CI 성공으로 취급하지 않는다.
 - 원문 작업 폴더·leaseToken·HMAC·GitHub 토큰은 Git/Actions artifact에 넣지 않는다. 안전한 report.json과 출처 결합된 공개 증거만 남긴다.
+
+D-087부터 검토한 정적·입력형은 정확한 sourceSignature·canonical·동결 행위 프로필에 맞는 실제 의미 검사와 PC/모바일 반복 원본 비교로 전환할 수 있다. 정적을 자동 애니메이션 통과로 기록하거나 입력 변화만으로 공개하지 않는다. `example-validation` Skill과 `QUALITY_GATES.md`의 추가 캡처·표시·출처 결합 기준을 따른다.

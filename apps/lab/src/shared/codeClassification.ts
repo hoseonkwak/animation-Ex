@@ -37,7 +37,7 @@ const sectionLabels: Record<string, string> = {
 
 export interface CodeClassification {
   classifier: typeof codeClassificationVersion
-  basis: 'code-structure-inference'
+  basis: 'code-structure-inference' | 'source-bound-reviewed-code'
   tags: Array<{
     axis: 'section' | 'technology' | 'trigger' | 'motion' | 'technique'
     key: string

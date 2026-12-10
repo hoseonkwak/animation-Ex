@@ -15,6 +15,17 @@ import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
+import {
+  verifyAutomaticExternalPackage,
+  verifyAutomaticExternalFonts,
+  inspectAutomaticExternalResources,
+} from './automatic-external-resources.mjs'
+import {
+  resolveAutomaticInteractionProfile,
+  runAutomaticInteractionProfile,
+  inspectAutomaticStaticSemantics,
+  automaticInteractionProfileModuleSha256,
+} from './automatic-interaction-profiles.mjs'
 
 export const AUTOMATIC_SNAPSHOT_VALIDATOR = 'automatic-snapshot-original-comparison-v1'
 const blockedOrigins = new Set()
@@ -198,11 +209,21 @@ function inspectJs(text, label) {
   }
   walk(source)
 }
-function inspectHtml(text) {
+function inspectHtml(text, inertNumberForm = false) {
   const tree = parse(text, { sourceCodeLocationInfo: true })
   visitHtml(tree, (n) => {
     const attrs = Object.fromEntries((n.attrs ?? []).map((a) => [a.name, a.value]))
-    assert(!['form', 'iframe', 'object', 'embed'].includes(n.tagName), 'SNAPSHOT_UNSAFE_HTML')
+    assert(
+      !['iframe', 'object', 'embed'].includes(n.tagName) &&
+        (n.tagName !== 'form' || inertNumberForm),
+      'SNAPSHOT_UNSAFE_HTML',
+    )
+    assert(
+      !['action', 'formaction', 'target', 'formtarget', 'method', 'formmethod'].some(
+        (a) => a in attrs && n.tagName !== 'a',
+      ),
+      'SNAPSHOT_UNSAFE_FORM_NAVIGATION',
+    )
     assert(
       !(n.tagName === 'meta' && (attrs['http-equiv'] ?? '').toLowerCase() === 'refresh'),
       'SNAPSHOT_UNSAFE_NAVIGATION',
@@ -532,8 +553,27 @@ function expectedReplacement(range, edit, sourceFile, sourceFiles, prefix) {
   }
   fail('SNAPSHOT_SOURCE_EDIT_CONTEXT')
 }
-function applyEdits(source, edits, prefix, sourceFile, sourceFiles, unusedImportMap) {
+function applyEdits(
+  source,
+  edits,
+  prefix,
+  sourceFile,
+  sourceFiles,
+  unusedImportMap,
+  externalGraph,
+) {
   const ranges = permittedResourceRanges(source, sourceFile.path)
+  if (externalGraph)
+    for (const range of ranges) {
+      const dependency = externalGraph.dependencies.find(
+        (d) =>
+          d.file === sourceFile.path &&
+          d.start === range.start &&
+          d.end === range.end &&
+          d.specifier === range.value,
+      )
+      if (dependency) range.value = dependency.url
+    }
   assert(Array.isArray(edits), 'SNAPSHOT_SOURCE_EDITS_MISSING')
   let end = -1,
     result = '',
@@ -632,7 +672,11 @@ async function checkArtifact(artifact) {
     assert(!nonDeployableLibrary(b), 'SNAPSHOT_NON_DEPLOYABLE_ASSET', { file: file.path })
     buffers.set(file.path, b)
     if (/\.m?js$/i.test(file.path)) inspectJs(b.toString(), 'packaged:' + file.path)
-    if (/\.(?:html|svg)$/i.test(file.path)) inspectHtml(b.toString())
+    if (/\.(?:html|svg)$/i.test(file.path))
+      inspectHtml(
+        b.toString(),
+        resolveAutomaticInteractionProfile(artifact)?.profile?.id === 'number-sum',
+      )
   }
   assert(
     buffers.has('/index.html') &&
@@ -761,8 +805,211 @@ async function checkArtifact(artifact) {
     }
     originalSources.set(f.path, b)
   }
-  const unusedImportMap = originalModuleGraphUnused(originalSources)
-  for (const f of p.sourceFiles) {
+  const thirdParty = p.thirdPartySources ?? [],
+    packages = p.thirdPartyPackages ?? [],
+    licenses = p.thirdPartyLicenses ?? []
+  assert(
+    Array.isArray(thirdParty) && Array.isArray(packages) && Array.isArray(licenses),
+    'SNAPSHOT_EXTERNAL_MANIFEST_INVALID',
+  )
+  let externalGraph = null
+  if (thirdParty.length) {
+    assert(
+      thirdParty.length <= 16 &&
+        packages.length > 0 &&
+        packages.length <= 4 &&
+        new Set([...p.sourceFiles, ...thirdParty].map((f) => f.path)).size ===
+          p.sourceFiles.length + thirdParty.length,
+      'SNAPSHOT_EXTERNAL_MANIFEST_INVALID',
+    )
+    assert(
+      sha(JSON.stringify(thirdParty)) === p.thirdPartySignature &&
+        thirdParty.every((f, i) => i === 0 || thirdParty[i - 1].path < f.path),
+      'SNAPSHOT_EXTERNAL_SIGNATURE_MISMATCH',
+    )
+    for (const key of [
+      'thirdPartySources',
+      'thirdPartySignature',
+      'thirdPartyPackages',
+      'thirdPartyLicenses',
+    ])
+      assert(
+        JSON.stringify(metadata[key]) === JSON.stringify(p[key]),
+        'SNAPSHOT_EXTERNAL_MANIFEST_MISMATCH',
+      )
+    const verifiedResources = [],
+      verifiedLicenses = []
+    for (const pkg of packages) {
+      if (pkg.kind === 'google-fonts') {
+        assert(
+          /^fonts-[a-z0-9-]+$/.test(pkg.name) &&
+            /^[a-f0-9]{12}$/.test(pkg.version) &&
+            pkg.licenseCode === 'OFL-1.1',
+          'SNAPSHOT_EXTERNAL_FONT_IDENTITY_INVALID',
+        )
+        const root = path.join(
+            p.sourceDirectory,
+            'third-party/packages',
+            pkg.name + '-' + pkg.version,
+          ),
+          packetBytes = await boundedFile(root, '/font-packet.json')
+        assert(sha(packetBytes) === pkg.fontPacketSha256, 'SNAPSHOT_EXTERNAL_FONT_PACKET_CHANGED')
+        const packet = JSON.parse(packetBytes),
+          verified = verifyAutomaticExternalFonts(packet)
+        assert(
+          verified.name === pkg.name &&
+            verified.version === pkg.version &&
+            JSON.stringify(verified.stylesheetRecords) === JSON.stringify(pkg.stylesheetRecords) &&
+            JSON.stringify(verified.licenses.map((l) => l.sha256)) ===
+              JSON.stringify(pkg.licenseSha256s) &&
+            JSON.stringify(verified.resources.map((r) => r.url).sort()) ===
+              JSON.stringify([...pkg.resourceUrls].sort()),
+          'SNAPSHOT_EXTERNAL_FONT_PACKAGE_MISMATCH',
+        )
+        for (const r of verified.resources) {
+          const f = thirdParty.find(
+            (f) =>
+              f.path === r.path &&
+              f.url === r.url &&
+              f.kind === 'google-fonts' &&
+              f.packageName === pkg.name &&
+              f.packageVersion === pkg.version &&
+              f.licenseCode === 'OFL-1.1' &&
+              pkg.licenseSha256s.includes(f.licenseSha256) &&
+              f.sha256 === r.sha256 &&
+              f.bytes === r.bytes,
+          )
+          assert(
+            f && f.format === (r.contentType.startsWith('text/css') ? 'stylesheet' : 'font'),
+            'SNAPSHOT_EXTERNAL_FONT_RESOURCE_MISMATCH',
+          )
+          const data = await boundedFile(path.join(p.sourceDirectory, 'third-party/files'), f.path)
+          assert(data.equals(r.data), 'SNAPSHOT_EXTERNAL_SOURCE_CHANGED')
+          originalSources.set(f.path, data)
+          verifiedResources.push(f.path)
+        }
+        for (const l of verified.licenses) {
+          const record = licenses.find(
+            (x) =>
+              x.path === l.path &&
+              x.sha256 === l.sha256 &&
+              x.bytes === l.bytes &&
+              x.packageName === pkg.name &&
+              x.sourceKind === 'official-font-license' &&
+              x.family === l.family &&
+              packet.licenses.some((pl) => pl.family === l.family && pl.url === x.sourceUrl),
+          )
+          assert(
+            record &&
+              buffers.get(record.path)?.equals(l.data) &&
+              (await boundedFile(root, '/LICENSE.txt')).equals(l.data),
+            'SNAPSHOT_EXTERNAL_FONT_LICENSE_CHANGED',
+          )
+          verifiedLicenses.push(record.path)
+        }
+        continue
+      }
+      assert(
+        pkg.kind === undefined &&
+          typeof pkg.name === 'string' &&
+          /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/.test(pkg.name) &&
+          /^\d+\.\d+\.\d+$/.test(pkg.version),
+        'SNAPSHOT_EXTERNAL_PACKAGE_UNSUPPORTED',
+      )
+      const directory = pkg.name.replaceAll('/', '-').replace('@', '') + '-' + pkg.version,
+        root = path.join(p.sourceDirectory, 'third-party/packages', directory)
+      const meta = await boundedFile(root, '/metadata.json'),
+        archive = await boundedFile(root, '/archive.tgz'),
+        license = await boundedFile(root, '/LICENSE.txt')
+      const record = licenses.find(
+        (l) =>
+          l.packageName === pkg.name &&
+          l.licenseCode === pkg.licenseCode &&
+          l.sha256 === pkg.licenseSha256,
+      )
+      assert(
+        record && record.bytes === license.length && sha(license) === record.sha256,
+        'SNAPSHOT_EXTERNAL_LICENSE_MISSING',
+      )
+      const resources = []
+      for (const f of thirdParty.filter(
+        (f) => f.packageName === pkg.name && f.packageVersion === pkg.version,
+      )) {
+        const data = await boundedFile(path.join(p.sourceDirectory, 'third-party/files'), f.path)
+        assert(
+          sha(data) === f.sha256 &&
+            data.length === f.bytes &&
+            f.licenseCode === pkg.licenseCode &&
+            f.licenseSha256 === pkg.licenseSha256,
+          'SNAPSHOT_EXTERNAL_SOURCE_CHANGED',
+        )
+        resources.push({ ...f, status: 200, contentType: 'application/javascript', data })
+        originalSources.set(f.path, data)
+      }
+      const verified = verifyAutomaticExternalPackage({
+        metadata: {
+          url: pkg.metadataUrl,
+          sha256: pkg.metadataSha256,
+          data: meta,
+          ...(pkg.metadataProjection ? { projection: pkg.metadataProjection } : {}),
+        },
+        archive: { url: pkg.archiveUrl, sha256: pkg.archiveSha256, data: archive },
+        license: { archivePath: record.archivePath, sha256: record.sha256 },
+        resources,
+      })
+      assert(
+        verified.name === pkg.name &&
+          verified.version === pkg.version &&
+          verified.licenseCode === pkg.licenseCode &&
+          verified.integrity === pkg.integrity &&
+          JSON.stringify(verified.metadataProjection) === JSON.stringify(pkg.metadataProjection) &&
+          JSON.stringify([...pkg.resourceUrls].sort()) ===
+            JSON.stringify(resources.map((r) => r.url).sort()),
+        'SNAPSHOT_EXTERNAL_PACKAGE_BINDING_MISMATCH',
+      )
+      assert(
+        verified.license.path === record.path &&
+          buffers.get(record.path)?.equals(verified.license.data),
+        'SNAPSHOT_EXTERNAL_RUNTIME_LICENSE_CHANGED',
+      )
+      for (const r of verified.resources)
+        assert(
+          thirdParty.some(
+            (f) =>
+              f.path === r.path && f.url === r.url && f.sha256 === r.sha256 && f.bytes === r.bytes,
+          ),
+          'SNAPSHOT_EXTERNAL_RESOURCE_BINDING_MISMATCH',
+        )
+      verifiedResources.push(...verified.resources.map((r) => r.path))
+      verifiedLicenses.push(record.path)
+    }
+    assert(
+      verifiedResources.length === thirdParty.length && verifiedLicenses.length === licenses.length,
+      'SNAPSHOT_EXTERNAL_RESOURCE_UNVERIFIED',
+    )
+    externalGraph = inspectAutomaticExternalResources(
+      p.sourceFiles.map((f) => ({ ...f, data: originalSources.get(f.path) })),
+      { sourceOrigin: new URL(artifact.referenceUrl).origin },
+    )
+    assert(
+      externalGraph.unresolvedBare.length === 0 &&
+        externalGraph.sourceSignature === artifact.sourceSignature,
+      'SNAPSHOT_EXTERNAL_GRAPH_UNRESOLVED',
+    )
+    assert(
+      externalGraph.dependencies.every((d) =>
+        [...p.sourceFiles, ...thirdParty].some((f) => resourceKey(f.url) === resourceKey(d.url)),
+      ),
+      'SNAPSHOT_EXTERNAL_GRAPH_UNBOUND',
+    )
+  } else
+    assert(
+      packages.length === 0 && licenses.length === 0 && p.thirdPartySignature === undefined,
+      'SNAPSHOT_EXTERNAL_MANIFEST_INVALID',
+    )
+  const allSources = [...p.sourceFiles, ...thirdParty]
+  const unusedImportMap = originalModuleGraphUnused(originalSources) || externalGraph !== null
+  for (const f of allSources) {
     const b = originalSources.get(f.path)
     const transform = p.fileTransforms.find((t) => t.path === f.path)
     assert(
@@ -780,8 +1027,9 @@ async function checkArtifact(artifact) {
             transform.edits,
             prefix,
             f,
-            p.sourceFiles,
+            allSources,
             unusedImportMap,
+            externalGraph,
           ),
         )
       : b
@@ -792,14 +1040,15 @@ async function checkArtifact(artifact) {
     )
   }
   assert(
-    p.fileTransforms.length === p.sourceFiles.length &&
+    p.fileTransforms.length === allSources.length &&
       new Set(p.sourceFiles.map((f) => f.path)).size === p.sourceFiles.length,
     'SNAPSHOT_SOURCE_TRANSFORM_DUPLICATE',
   )
   assert(
     artifact.files.every(
       (f) =>
-        p.sourceFiles.some((s) => s.path === f.path) ||
+        allSources.some((s) => s.path === f.path) ||
+        licenses.some((l) => l.path === f.path) ||
         ['/LICENSE.txt', '/SOURCE_MANIFEST.json'].includes(f.path),
     ),
     'SNAPSHOT_UNBOUND_EXECUTABLE_FILE',
@@ -820,123 +1069,201 @@ async function checkArtifact(artifact) {
     },
   }
 }
+function officialPlatformNodes(added, executionUrl) {
+  const nodes = [],
+    origin = new URL(executionUrl).origin
+  for (const n of parseFragment(added, { sourceCodeLocationInfo: true }).childNodes) {
+    if (n.nodeName === '#text' && !n.value.trim()) continue
+    const a = Object.fromEntries((n.attrs ?? []).map((a) => [a.name, a.value])),
+      keys = Object.keys(a).sort().join(','),
+      loc = n.sourceCodeLocation
+    let kind, resourceUrl
+    if (
+      n.tagName === 'script' &&
+      keys === 'id,src' &&
+      a.id === 'codepen-helper' &&
+      /^https:\/\/helper\.codepen\.dev\/cpe\/helper\/[a-f0-9]{30}\/index\.js$/.test(a.src) &&
+      (n.childNodes ?? []).every((c) => !(c.value ?? '').trim())
+    ) {
+      kind = 'codepen-helper'
+      resourceUrl = a.src
+    } else if (
+      n.tagName === 'meta' &&
+      keys === 'content,property' &&
+      ['og:title', 'og:description'].includes(a.property) &&
+      ![...a.content].some((c) => c === '<' || c === '>' || c.charCodeAt(0) < 32)
+    )
+      kind = a.property === 'og:title' ? 'og-title' : 'og-description'
+    else if (
+      n.tagName === 'meta' &&
+      keys === 'content,property' &&
+      a.property === 'og:image' &&
+      new RegExp(
+        '^' +
+          origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+          '/\\.codepen/screenshots/[a-f0-9]{64}/1280\\.jpg$',
+      ).test(a.content)
+    )
+      kind = 'og-image'
+    else if (
+      n.tagName === 'meta' &&
+      keys === 'content,name' &&
+      a.name === 'twitter:card' &&
+      a.content === 'summary_large_image'
+    )
+      kind = 'twitter-card'
+    else if (
+      n.tagName === 'link' &&
+      keys === 'href,rel' &&
+      a.rel === 'icon' &&
+      a.href === 'https://public.codepenassets.com/favicon/favicon.ico'
+    ) {
+      kind = 'favicon'
+      resourceUrl = a.href
+    } else return null
+    if (!loc) return null
+    const b = Buffer.from(added.slice(loc.startOffset, loc.endOffset))
+    nodes.push({
+      kind,
+      tagName: n.tagName,
+      sha256: sha(b),
+      bytes: b.length,
+      ...(resourceUrl ? { resourceUrl } : {}),
+    })
+  }
+  return nodes
+}
+function exactPlatformKinds(nodes, kinds) {
+  return (
+    nodes &&
+    nodes.length === kinds.length &&
+    new Set(nodes.map((n) => n.kind)).size === kinds.length &&
+    kinds.every((k) => nodes.some((n) => n.kind === k))
+  )
+}
 export function normalizeAutomaticReferenceHtml(rawBytes, actualBytes, executionUrl) {
-  const actualSha256 = sha(actualBytes),
-    rawSha256 = sha(rawBytes)
-  if (Buffer.from(rawBytes).equals(Buffer.from(actualBytes))) return null
+  rawBytes = Buffer.from(rawBytes)
+  actualBytes = Buffer.from(actualBytes)
+  if (rawBytes.equals(actualBytes)) return null
   const raw = rawBytes.toString('utf8'),
     actual = actualBytes.toString('utf8'),
-    delta = actual.length - raw.length
+    delta = actual.length - raw.length,
+    rawSha256 = sha(rawBytes),
+    actualSha256 = sha(actualBytes)
   assert(
     delta > 0 && Buffer.from(raw).equals(rawBytes) && Buffer.from(actual).equals(actualBytes),
     'SNAPSHOT_REFERENCE_BYTES_CHANGED',
   )
-  let head
+  assert(delta <= 16384, 'SNAPSHOT_REFERENCE_BYTES_CHANGED')
+  let normalizationAttempts = 0
+  const normalizationBudget = () =>
+    assert(++normalizationAttempts <= 256, 'SNAPSHOT_REFERENCE_BYTES_CHANGED')
+  let head, body, html, actualBody
   visitHtml(parse(raw, { sourceCodeLocationInfo: true }), (n) => {
     if (n.tagName === 'head') head = n.sourceCodeLocation
+    if (n.tagName === 'body') body = n.sourceCodeLocation
+    if (n.tagName === 'html') html = n.sourceCodeLocation
   })
-  assert(head?.startTag && head?.endTag, 'SNAPSHOT_REFERENCE_BYTES_CHANGED')
-  let maximum = head.startTag.endOffset
-  while (maximum < raw.length && /\s/.test(raw[maximum])) maximum++
-  const expectedKinds = ['codepen-helper', 'og-description', 'og-image', 'twitter-card', 'favicon'],
-    origin = new URL(executionUrl).origin
-  for (let start = maximum; start >= head.startTag.endOffset; start--) {
-    const end = start + delta
-    if (actual.slice(0, start) + actual.slice(end) !== raw || end > head.endTag.startOffset + delta)
-      continue
-    const added = actual.slice(start, end),
-      fragment = parseFragment(added, { sourceCodeLocationInfo: true }),
-      removedNodes = []
-    let valid = true
-    for (const n of fragment.childNodes) {
-      if (n.nodeName === '#text' && !n.value.trim()) continue
-      const attrs = Object.fromEntries((n.attrs ?? []).map((a) => [a.name, a.value])),
-        keys = Object.keys(attrs).sort().join(','),
-        loc = n.sourceCodeLocation
-      let kind, resourceUrl
-      if (
-        n.tagName === 'script' &&
-        keys === 'id,src' &&
-        attrs.id === 'codepen-helper' &&
-        /^https:\/\/helper\.codepen\.dev\/cpe\/helper\/[a-f0-9]{30}\/index\.js$/.test(attrs.src) &&
-        (n.childNodes ?? []).every((c) => !(c.value ?? '').trim())
-      ) {
-        kind = 'codepen-helper'
-        resourceUrl = attrs.src
-      } else if (
-        n.tagName === 'meta' &&
-        keys === 'content,property' &&
-        attrs.property === 'og:description'
-      )
-        kind = 'og-description'
-      else if (
-        n.tagName === 'meta' &&
-        keys === 'content,property' &&
-        attrs.property === 'og:image' &&
-        new RegExp(
-          '^' +
-            origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
-            '/\\.codepen/screenshots/[a-f0-9]{64}/1280\\.jpg$',
-        ).test(attrs.content)
-      )
-        kind = 'og-image'
-      else if (
-        n.tagName === 'meta' &&
-        keys === 'content,name' &&
-        attrs.name === 'twitter:card' &&
-        attrs.content === 'summary_large_image'
-      )
-        kind = 'twitter-card'
-      else if (
-        n.tagName === 'link' &&
-        keys === 'href,rel' &&
-        attrs.rel === 'icon' &&
-        attrs.href === 'https://public.codepenassets.com/favicon/favicon.ico'
-      ) {
-        kind = 'favicon'
-        resourceUrl = attrs.href
-      } else {
-        valid = false
-        break
+  visitHtml(parse(actual, { sourceCodeLocationInfo: true }), (n) => {
+    if (n.tagName === 'body') actualBody = n.sourceCodeLocation
+  })
+  const five = ['codepen-helper', 'og-description', 'og-image', 'twitter-card', 'favicon'],
+    six = [...five, 'og-title'],
+    meta = ['og-title', 'og-description', 'og-image', 'twitter-card', 'favicon']
+  const metadata = {
+    actualSha256,
+    normalizedActualSha256: rawSha256,
+    normalizedRawSha256: rawSha256,
+    exactAuthorBytes: true,
+  }
+  const span = (text, start, end) => ({
+    start,
+    end,
+    offsetUnit: 'utf16-code-units',
+    bytes: Buffer.byteLength(text.slice(start, end)),
+  })
+  const single = (loc, mode) => {
+    if (!loc?.startTag) return null
+    let maximum = loc.startTag.endOffset
+    while (maximum < raw.length && /\s/.test(raw[maximum])) maximum++
+    for (let start = maximum; start >= loc.startTag.endOffset; start--) {
+      normalizationBudget()
+      const end = start + delta
+      if (actual.slice(0, start) + actual.slice(end) !== raw) continue
+      const nodes = officialPlatformNodes(actual.slice(start, end), executionUrl)
+      const iframe = exactPlatformKinds(nodes, ['codepen-helper']),
+        legacy = mode === 'head' && exactPlatformKinds(nodes, five),
+        title = mode === 'head' && exactPlatformKinds(nodes, six)
+      if (!iframe && !legacy && !title) continue
+      return {
+        policy: iframe
+          ? 'official-codepen-iframe-' + mode + '-envelope-v1'
+          : title
+            ? 'official-codepen-title-head-envelope-v1'
+            : 'official-codepen-head-envelope-v1',
+        ...metadata,
+        insertion: span(actual, start, end),
+        removedNodes: nodes,
       }
-      if (!loc) {
-        valid = false
-        break
-      }
-      const bytes = Buffer.from(added.slice(loc.startOffset, loc.endOffset))
-      removedNodes.push({
-        kind,
-        tagName: n.tagName,
-        sha256: sha(bytes),
-        bytes: bytes.length,
-        ...(resourceUrl ? { resourceUrl } : {}),
-      })
     }
-    if (
-      !valid ||
-      !(
-        (removedNodes.length === 1 && removedNodes[0].kind === 'codepen-helper') ||
-        (removedNodes.length === 5 &&
-          new Set(removedNodes.map((n) => n.kind)).size === 5 &&
-          expectedKinds.every((k) => removedNodes.some((n) => n.kind === k)))
+    return null
+  }
+  if (head?.startTag && head?.endTag) {
+    const found = single(head, 'head')
+    if (found) return found
+  } else if (body?.startTag && html?.startTag && actualBody?.startTag) {
+    const found = single(body, 'body')
+    if (found) return found
+    // Malformed source without <head>: platform metadata follows <html>; SDK follows <body>.
+    const bodyEnd = actualBody.startTag.endOffset
+    let helperStart = bodyEnd
+    while (/\s/.test(actual[helperStart] ?? '')) helperStart++
+    const match = actual
+      .slice(helperStart)
+      .match(
+        /^<script id="codepen-helper" src="https:\/\/helper\.codepen\.dev\/cpe\/helper\/[a-f0-9]{30}\/index\.js"><\/script>/,
       )
-    )
-      continue
-    return {
-      policy:
-        removedNodes.length === 1
-          ? 'official-codepen-iframe-head-envelope-v1'
-          : 'official-codepen-head-envelope-v1',
-      actualSha256,
-      normalizedActualSha256: rawSha256,
-      normalizedRawSha256: rawSha256,
-      exactAuthorBytes: true,
-      insertion: { start, end, offsetUnit: 'utf16-code-units', bytes: Buffer.byteLength(added) },
-      removedNodes,
+    if (match) {
+      let maxEnd = helperStart + match[0].length
+      while (maxEnd < actual.length && /\s/.test(actual[maxEnd])) maxEnd++
+      for (let secondStart = bodyEnd; secondStart <= helperStart; secondStart++)
+        for (let secondEnd = helperStart + match[0].length; secondEnd <= maxEnd; secondEnd++) {
+          normalizationBudget()
+          const helper = officialPlatformNodes(actual.slice(secondStart, secondEnd), executionUrl)
+          if (!exactPlatformKinds(helper, ['codepen-helper'])) continue
+          const remaining = actual.slice(0, secondStart) + actual.slice(secondEnd),
+            difference = remaining.length - raw.length
+          let firstMaximum = html.startTag.endOffset
+          while (firstMaximum < raw.length && /\s/.test(raw[firstMaximum])) firstMaximum++
+          for (let firstStart = firstMaximum; firstStart >= html.startTag.endOffset; firstStart--) {
+            normalizationBudget()
+            const firstEnd = firstStart + difference
+            if (
+              firstEnd > secondStart ||
+              remaining.slice(0, firstStart) + remaining.slice(firstEnd) !== raw
+            )
+              continue
+            const metas = officialPlatformNodes(remaining.slice(firstStart, firstEnd), executionUrl)
+            if (!exactPlatformKinds(metas, meta)) continue
+            return {
+              policy: 'official-codepen-split-body-envelope-v1',
+              ...metadata,
+              insertions: [
+                span(actual, firstStart, firstEnd),
+                span(actual, secondStart, secondEnd),
+              ],
+              removedNodes: [
+                ...metas.map((n) => ({ ...n, insertionIndex: 0 })),
+                ...helper.map((n) => ({ ...n, insertionIndex: 1 })),
+              ],
+            }
+          }
+        }
     }
   }
   fail('SNAPSHOT_REFERENCE_BYTES_CHANGED')
 }
+
 function executionReference(artifact, options) {
   const sourceUrl = artifact.referenceUrl,
     match = sourceUrl.match(
@@ -1144,7 +1471,14 @@ function contentState() {
         text: e.textContent.trim().slice(0, 120),
         disposition: 'non-core-static-link-sandbox-blocked-no-popup-or-top-navigation-permission',
       })),
-    unsafeChildren: document.querySelectorAll('form,iframe,object,embed,[download]').length,
+    unsafeChildren: document.querySelectorAll('iframe,object,embed,[download]').length,
+    forms: [...document.querySelectorAll('form')].map((e) => ({
+      action: e.getAttribute('action'),
+      target: e.getAttribute('target'),
+      forbidden: !!e.querySelector(
+        '[formaction],[formtarget],[formmethod],button,[type=submit],[type=image]',
+      ),
+    })),
   }
 }
 function pixelDifference(a, b, controls = []) {
@@ -1184,7 +1518,18 @@ function renderedPixels(bytes) {
       count++
   return count
 }
+function sourceBoundStaticPaint(bytes) {
+  const p = PNG.sync.read(bytes)
+  let count = 0
+  for (let i = 0; i < p.data.length; i += 4)
+    if (p.data[i + 3] > 200 && (p.data[i] < 245 || p.data[i + 1] < 245 || p.data[i + 2] < 245)) {
+      if (++count >= 32) return true
+    }
+  return false
+}
 async function capture(browser, artifact, stage, viewport, run, original, options, proof) {
+  const profileResolution = resolveAutomaticInteractionProfile(artifact),
+    nativeProfile = profileResolution?.status === 'available' ? profileResolution.profile : null
   const embeddedReference =
     original && options.referenceMetadata.basis === 'documented-official-embed-execution-contract'
   const { origin, prefix } = stage,
@@ -1200,7 +1545,10 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     bindingErrors = [],
     pending = [],
     referenceUrls = new Map(
-      artifact.provenance.sourceFiles.flatMap((f) =>
+      [
+        ...artifact.provenance.sourceFiles,
+        ...(artifact.provenance.thirdPartySources ?? []),
+      ].flatMap((f) =>
         [f.url, f.requestedUrl].filter(Boolean).map((url) => [new URL(url).href, f]),
       ),
     ),
@@ -1217,6 +1565,10 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       artifact.provenance.sourceFiles.find((f) => f.path === '/index.html'),
     )
   }
+  const networkOrigins = new Set([
+    ...referenceOrigins(artifact),
+    ...(artifact.provenance.thirdPartySources ?? []).map((f) => new URL(f.url).origin),
+  ])
   const side = {
     kind: original ? 'reference' : 'local',
     sandbox: original && !embeddedReference ? 'top-level-isolated-empty-context' : 'allow-scripts',
@@ -1228,6 +1580,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     errors,
     blockedRequests,
     responseBindings,
+    referenceBindingErrors: bindingErrors,
     platformResponses,
     samples: [],
     inputObservations: [],
@@ -1265,8 +1618,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         u = new URL(url)
       if (
         original &&
-        (referenceOrigins(artifact).has(u.origin) ||
-          options.platformResources.some((p) => p.url === url)) &&
+        (networkOrigins.has(u.origin) || options.platformResources.some((p) => p.url === url)) &&
         [403, 429].includes(response.status())
       ) {
         options.blockedReferenceOrigins.add(u.origin)
@@ -1298,7 +1650,9 @@ async function capture(browser, artifact, stage, viewport, run, original, option
             const b = await response.body(),
               f = referenceUrls.get(url)
             const binding = {
-              url: safeUrl(url),
+              url: (artifact.provenance.thirdPartySources ?? []).some((s) => s.path === f.path)
+                ? new URL(url).href
+                : safeUrl(url),
               path: f.path,
               status: response.status(),
               sha256: sha(b),
@@ -1325,7 +1679,19 @@ async function capture(browser, artifact, stage, viewport, run, original, option
                 binding.normalizedSha256 = normalization.normalizedActualSha256
                 binding.normalization = normalization
               }
-            } else assert(sha(b) === f.sha256, 'SNAPSHOT_REFERENCE_BYTES_CHANGED', { file: f.path })
+            } else if (sha(b) !== f.sha256) {
+              const file = path.join(
+                options.outputDirectory,
+                'reference-resource-identity-held-' + sha(b) + path.extname(f.path),
+              )
+              await writeFile(file, b)
+              fail('SNAPSHOT_REFERENCE_BYTES_CHANGED', {
+                file: f.path,
+                actualSha256: sha(b),
+                expectedSha256: f.sha256,
+                diagnosticPath: file,
+              })
+            }
             responseBindings.push(binding)
           })().catch((error) => {
             bindingErrors.push({
@@ -1357,12 +1723,17 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         reference =
           original &&
           referenceUrls.has(u.href) &&
-          referenceOrigins(artifact).has(u.origin) &&
+          networkOrigins.has(u.origin) &&
           !options.blockedReferenceOrigins.has(u.origin)
       if (
         !['GET', 'HEAD'].includes(q.method()) ||
         (!wrapper && !(original ? reference || platform : local)) ||
-        (!original ? u.search : !safeResourceQuery(u)) ||
+        (!original
+          ? u.search
+          : !safeResourceQuery(u) &&
+            !(artifact.provenance.thirdPartySources ?? []).some(
+              (f) => new URL(f.url).href === u.href,
+            )) ||
         u.username ||
         u.password
       ) {
@@ -1436,11 +1807,17 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         state.url === frame.url() && new URL(state.url).pathname === new URL(target).pathname,
         'SNAPSHOT_UNEXPECTED_DOCUMENT',
       )
+      const staticSemantic =
+        nativeProfile?.mode === 'static'
+          ? await inspectAutomaticStaticSemantics(artifact, frame)
+          : null
+      const staticPaint = staticSemantic?.semanticPassed === true && sourceBoundStaticPaint(png)
       assert(
-        state.visibleElements > 0 &&
-          (state.text.length > 0 ||
-            renderedPixels(png) >= 32 ||
-            state.effects.some((e) => e.canvas)),
+        staticPaint ||
+          (state.visibleElements > 0 &&
+            (state.text.length > 0 ||
+              renderedPixels(png) >= 32 ||
+              state.effects.some((e) => e.canvas))),
         'SNAPSHOT_EMPTY_RENDER',
       )
       assert(
@@ -1448,6 +1825,13 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         'SNAPSHOT_HORIZONTAL_OVERFLOW',
       )
       assert(state.unsafeChildren === 0, 'SNAPSHOT_NESTED_FRAME')
+      assert(
+        state.forms.length === 0 ||
+          (nativeProfile?.id === 'number-sum' &&
+            state.forms.length === 1 &&
+            state.forms.every((f) => f.action === null && f.target === null && !f.forbidden)),
+        'SNAPSHOT_UNSAFE_FORM_NAVIGATION',
+      )
       side.samples.push({
         index: i,
         requestedElapsedMs: times[i],
@@ -1482,7 +1866,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
           a.scrollUnchanged &&
           (a.renderedStateChanged || a.canvasPresent),
       )
-      if (!side.automaticMotion) {
+      if (!side.automaticMotion && !nativeProfile) {
         // Diagnostic native probes never qualify a static/control-only example for automatic approval.
         for (const kind of ['hover', 'click', 'key', 'scroll']) {
           const before = await frame.evaluate(contentState),
@@ -1511,6 +1895,43 @@ async function capture(browser, artifact, stage, viewport, run, original, option
           })
         }
       }
+    }
+    if (nativeProfile) {
+      side.native = await runAutomaticInteractionProfile(artifact, {
+        frame,
+        page,
+        capture: async (name) => {
+          assert(
+            await frame.evaluate((identity) => identity === document, documentIdentity),
+            'SNAPSHOT_DOCUMENT_REPLACED',
+          )
+          const state = await frame.evaluate(contentState),
+            png = await page.screenshot()
+          assert(
+            state.documentWidth <= viewport.width && state.bodyWidth <= viewport.width,
+            'SNAPSHOT_HORIZONTAL_OVERFLOW',
+          )
+          assert(
+            state.unsafeChildren === 0 &&
+              (state.forms.length === 0 ||
+                (nativeProfile.id === 'number-sum' &&
+                  state.forms.length === 1 &&
+                  state.forms.every(
+                    (f) => f.action === null && f.target === null && !f.forbidden,
+                  ))),
+            'SNAPSHOT_UNSAFE_FORM_NAVIGATION',
+          )
+          const file = path.join(
+            options.outputDirectory,
+            artifact.slug + '-' + artifact.version + '-' + label + '-native-' + name + '.png',
+          )
+          await writeFile(file, png)
+          return { path: file, sha256: sha(png), bytes: png.length, state, png }
+        },
+      })
+      assert(side.native.status === 'observed', 'SNAPSHOT_NATIVE_SEMANTICS_FAILED', {
+        code: side.native.code,
+      })
     }
     await Promise.all(pending)
     for (const binding of responseBindings.filter((b) => b.normalization)) {
@@ -1542,6 +1963,11 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       )
     return side
   } catch (error) {
+    await Promise.allSettled(pending)
+    if (bindingErrors.length && !side.referenceAccessDenied) {
+      error.code = bindingErrors[0].code
+      error.details = bindingErrors[0].details
+    }
     if (!error.code) error.code = 'SNAPSHOT_BROWSER_FAILURE'
     side.failureCode = error.code
     side.failureDetails = error.details
@@ -1618,10 +2044,30 @@ export async function validateAutomaticSnapshot(artifact, options = {}) {
       ),
       'SNAPSHOT_REFERENCE_ORIGIN_BLOCKED',
     )
+    const profileResolution = resolveAutomaticInteractionProfile(artifact)
+    if (profileResolution?.status === 'available') {
+      const p = profileResolution.profile
+      proof.displayKind = p.mode === 'static' ? 'static' : 'interactive'
+      proof.interactionProfile = {
+        id: p.id,
+        slug: p.slug,
+        canonicalUrl: p.canonicalUrl,
+        sourceSignature: p.sourceSignature,
+        moduleSha256: automaticInteractionProfileModuleSha256(),
+      }
+    }
     proof.validatorSourceSha256 = sha(await readFile(import.meta.filename))
     proof.sourceBinding = {
       sourceFiles: artifact.provenance.sourceFiles,
       fileTransforms: artifact.provenance.fileTransforms,
+      ...(artifact.provenance.thirdPartySources
+        ? {
+            thirdPartySources: artifact.provenance.thirdPartySources,
+            thirdPartySignature: artifact.provenance.thirdPartySignature,
+            thirdPartyPackages: artifact.provenance.thirdPartyPackages,
+            thirdPartyLicenses: artifact.provenance.thirdPartyLicenses,
+          }
+        : {}),
       transformerPolicySha256: artifact.provenance.transformerPolicySha256,
       referenceUrl: artifact.referenceUrl,
       executionReferenceUrl: reference.href,
@@ -1684,13 +2130,44 @@ export async function validateAutomaticSnapshot(artifact, options = {}) {
           row.comparisons.every((c) => c.fraction <= 0.05),
           'SNAPSHOT_ORIGINAL_VISUAL_MISMATCH',
         )
-        assert(local.automaticMotion, 'SNAPSHOT_NATIVE_PROOF_REQUIRED')
+        if (proof.interactionProfile) {
+          assert(
+            local.native?.status === 'observed' && referenceCapture.native?.status === 'observed',
+            'SNAPSHOT_NATIVE_PROOF_REQUIRED',
+          )
+          const a = local.native.captures,
+            b = referenceCapture.native.captures
+          assert(a.length > 0 && a.length === b.length, 'SNAPSHOT_NATIVE_CHECKPOINTS_MISMATCH')
+          row.nativeComparisons = a.map((c, i) => {
+            assert(c.name === b[i].name, 'SNAPSHOT_NATIVE_CHECKPOINTS_MISMATCH')
+            return {
+              ...pixelDifference(c.png, b[i].png),
+              name: c.name,
+              localCaptureSha256: c.sha256,
+              referenceCaptureSha256: b[i].sha256,
+            }
+          })
+          assert(
+            row.nativeComparisons.every((c) => c.fraction <= 0.05),
+            'SNAPSHOT_NATIVE_ORIGINAL_VISUAL_MISMATCH',
+          )
+          row.nativeActivity = a.slice(1).map((c) => pixelDifference(a[0].png, c.png))
+          if (proof.displayKind === 'interactive')
+            assert(
+              row.nativeActivity.some((c) => c.pixels >= 32),
+              'SNAPSHOT_NATIVE_VISIBLE_CHANGE_REQUIRED',
+            )
+          row.displayKind = proof.displayKind
+          row.interactionProfile = { ...proof.interactionProfile }
+        } else assert(local.automaticMotion, 'SNAPSHOT_NATIVE_PROOF_REQUIRED')
         row.sandbox = 'allow-scripts'
         row.errors = [...local.errors, ...referenceCapture.errors]
         row.blockedRequests = [...local.blockedRequests, ...referenceCapture.blockedRequests]
         row.overflow = false
         row.originalComparison = 'passed'
-        row.sourceOwnerCase = 'same-original-timed-motion-not-generic-control-probe'
+        row.sourceOwnerCase = proof.interactionProfile
+          ? 'source-bound-' + proof.displayKind + '-original-native-checkpoints'
+          : 'same-original-timed-motion-not-generic-control-probe'
         row.check =
           'Actual original response/source hashes and unmodified author code bound to packaged artifact; identical seeded real-time observation method, three timed raster/state samples in two intervals, both visual differences<=5%; no generic input/control-only evidence accepted; independent fresh contexts; local opaque allow-scripts sandbox and original direct top-level isolated empty context with headers intact, zero errors/network/empty/overflow.'
         row.passed = true

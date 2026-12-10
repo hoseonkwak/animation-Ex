@@ -411,6 +411,8 @@ candidate version/status 확인
 
 DDL 변경 없이 `candidates.metadata_json.selfHosting`을 사용한다. required, state(queued/leased/ready/published/retryable/blocked), attempts, runId, candidateVersion, leaseToken/leaseExpiresAt, sourceCandidateVersion, readyCandidateVersion, version/artifactSha256/proofSha256/준비 기준 commit을 보관한다. 비밀 lease는 공개 API/관리자 요약/Actions artifact에서 제외한다. candidate.version CAS와 canonical/Entry 상태를 함께 검증한다.
 
+D-087의 제한된 의미 검사 수선은 `reviewedPolicyRevision`, `reviewedPreviousFailure`, `reviewedPreviousRun`을 추가 보관한다. 정책당 한 번 새 lease로 검사하며 접근 제한은 재시도하지 않는다. 승인된 빈 템플릿 비공개는 `reviewedDisposition`, `reviewedSourceSignature`, `reviewedDispositionToken`, `reviewedAt`과 `review_decisions`를 남긴다. Entry/Source 원문 이력은 삭제하지 않으며 비공개 Entry는 수집·자동 전환으로 재공개하지 않는다. 스키마 migration은 추가하지 않는다.
+
 신규 Entry는 draft/runtime_verified=0/published_at=NULL이며 공개 게이트 통과 후 published/runtime_verified=1로 바뀐다. 기존 공개 Entry의 published_at은 보존한다. 기존 102개 bootstrap은 후보/공개 상태를 바꾸지 않는다. 관리자 편집은 leased/ready 증거를 무효화하고 required 조건을 유지한다. [전체 상태 계약](AUTOMATIC_SELF_HOSTING.md).
 
 ## 코드 구조 분류 metadata · D-086

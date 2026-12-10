@@ -398,7 +398,7 @@ describe('현재 저장소의 실제 배포 카탈로그', () => {
   it('CI가 실제 catalog·코드·증거·비교 메타데이터·제품 썸네일을 대조한다', async () => {
     const actual = await auditAutomatedCatalog()
     expect(actual.snapshots).toBeGreaterThanOrEqual(0)
-    expect(actual.captures).toBe(actual.snapshots * 24)
+    expect(actual.captures).toBeGreaterThanOrEqual(actual.snapshots * 24)
     expect(actual.files).toBeGreaterThanOrEqual(actual.snapshots)
   })
 })
@@ -446,6 +446,16 @@ function officialEnvelopeProof(input: unknown, rawSha: string) {
 }
 
 describe('공개 proof의 공식 head envelope 정적 감사', () => {
+  it('카탈로그 표시 종류를 proof와 다르게 바꾸면 거절한다', async () => {
+    const p = await packet()
+    try {
+      p.record.displayKind = 'static'
+      await writeFile(p.catalogPath, JSON.stringify(p.catalog, null, 2) + '\n')
+      await expect(auditAutomatedCatalog(p.root)).rejects.toThrow('DISPLAY_KIND_MISMATCH')
+    } finally {
+      await removeFixture(p.root)
+    }
+  })
   it('SDK·저작HTML hash결합을 검사하며 저작본문 hash 변경은 거절한다', async () => {
     const p = await packet()
     try {

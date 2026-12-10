@@ -848,6 +848,13 @@ async function copyCode(tab: CodeTab): Promise<void> {
           <div class="practice-original-heading">
             <h2>원본 예제</h2>
             <template v-if="reference">
+              <span
+                v-if="
+                  reference.preview.kind === 'internal' &&
+                  reference.preview.displayKind === 'static'
+                "
+                >정적 예제</span
+              >
               <a :href="reference.source.canonicalUrl" target="_blank" rel="noopener noreferrer">
                 CodePen에서 열기
               </a>

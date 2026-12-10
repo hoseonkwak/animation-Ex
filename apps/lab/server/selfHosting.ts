@@ -1,5 +1,7 @@
 import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import automatedData from './automatedPreviewCatalog.json'
+import reviewedPolicies from './reviewedSelfHostingPolicies.json'
+import { applyReviewedCodeMetadata } from './reviewedCodeMetadata'
 import originalData from './internalPreviewCatalog.json'
 import reconstructedData from './reconstructedPreviewCatalog.json'
 import { IngestionApiError } from './ingestion'
@@ -58,12 +60,14 @@ interface Asset {
   bytes: number
 }
 interface Snapshot {
+  displayKind?: 'static' | 'interactive'
   version: string
   canonicalUrl: string
   origins: string[]
   files: string[]
   entryDocument?: 'index' | 'directory'
   publicationProof: {
+    sourceSignature?: string
     artifactSha256: string
     proofSha256: string
     commit: string
@@ -75,6 +79,21 @@ const automated = automatedData as Record<string, unknown>,
   existing = { ...originalData, ...reconstructedData } as Record<string, { canonicalUrl: string }>
 const join = `SELECT c.id candidate_id,e.id entry_id,e.slug,e.title,e.status entry_status,c.status candidate_status,s.canonical_url,s.creator_name,s.license_code,c.metadata_json,c.version,e.runtime_verified FROM candidates c JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE s.type='codepen'`
 const active = "c.status IN ('analyzing','review','approved') AND e.status IN ('draft','published')"
+const reviewedRevision = 'D087-native-static-v1'
+function reviewedRetry(row: Row, h: Hosting): boolean {
+  return (
+    h.state === 'blocked' &&
+    h.reviewedPolicyRevision !== reviewedRevision &&
+    (reviewedPolicies as Record<string, string>)[row.slug] === row.canonical_url &&
+    ((h.failureCode === 'EXTERNAL_RESOURCE_NOT_BUNDLED' &&
+      row.slug === 'pen-01m9csqxknpbxktf9hxhrn443e') ||
+      ['SNAPSHOT_NATIVE_PROOF_REQUIRED', 'SNAPSHOT_EMPTY_RENDER', 'SNAPSHOT_UNSAFE_HTML'].includes(
+        String(h.failureCode),
+      ) ||
+      (h.failureCode === 'SNAPSHOT_REFERENCE_BYTES_CHANGED' &&
+        ['pen-01m9csrps5f6msg4n6tjr0yhyq', 'pen-01m9csr443k2r3armtkgm2mgw6'].includes(row.slug)))
+  )
+}
 function fail(status: number, code: string, message = code): never {
   throw new IngestionApiError(status, code, message)
 }
@@ -170,9 +189,15 @@ export async function claimSelfHosting(raw: string, env: Env) {
   const now = new Date().toISOString(),
     rows = await env.DB.prepare(
       join +
-        ` AND ${active} AND json_valid(c.metadata_json) AND (json_extract(c.metadata_json,'$.selfHosting.state') IN ('queued','retryable') OR (json_extract(c.metadata_json,'$.selfHosting.state')='leased' AND json_extract(c.metadata_json,'$.selfHosting.leaseExpiresAt')<=?)) ORDER BY c.updated_at,c.id LIMIT 50`,
+        ` AND ${active} AND json_valid(c.metadata_json) AND (json_extract(c.metadata_json,'$.selfHosting.state') IN ('queued','retryable') OR (json_extract(c.metadata_json,'$.selfHosting.state')='leased' AND json_extract(c.metadata_json,'$.selfHosting.leaseExpiresAt')<=?) OR (json_extract(c.metadata_json,'$.selfHosting.state')='blocked' AND e.slug IN (${Object.keys(
+          reviewedPolicies,
+        )
+          .map(() => '?')
+          .join(
+            ',',
+          )}) AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?)) ORDER BY c.updated_at,c.id LIMIT 50`,
     )
-      .bind(now)
+      .bind(now, ...Object.keys(reviewedPolicies), reviewedRevision)
       .all<Row>(),
     targets = []
   for (const row of rows.results) {
@@ -181,7 +206,7 @@ export async function claimSelfHosting(raw: string, env: Env) {
     const { root, hosting: h } = metadata(row)
     if (
       !h ||
-      !['queued', 'retryable', 'leased'].includes(h.state) ||
+      (!['queued', 'retryable', 'leased'].includes(h.state) && !reviewedRetry(row, h)) ||
       (h.state === 'retryable' && h.runId === runId)
     )
       continue
@@ -208,6 +233,13 @@ export async function claimSelfHosting(raw: string, env: Env) {
         canonicalUrl: row.canonical_url,
         failureCode: null,
         failureDetail: null,
+        ...(reviewedRetry(row, h)
+          ? {
+              reviewedPolicyRevision: reviewedRevision,
+              reviewedPreviousFailure: h.failureCode,
+              reviewedPreviousRun: h.runId,
+            }
+          : {}),
       }
     if (!(await cas(env, row, { ...root, selfHosting: next }, now))) continue
     targets.push({
@@ -326,7 +358,8 @@ function deployed(row: Row, h: Hosting): Snapshot {
     !Array.isArray(p.files) ||
     p.files.length !== s.files.length ||
     p.files.length > 40 ||
-    (s.entryDocument !== undefined && !['index', 'directory'].includes(String(s.entryDocument)))
+    (s.entryDocument !== undefined && !['index', 'directory'].includes(String(s.entryDocument))) ||
+    (s.displayKind !== undefined && !['static', 'interactive'].includes(String(s.displayKind)))
   )
     fail(409, 'SELF_HOSTING_INVALID_DEPLOYED_MANIFEST')
   const paths = new Set<string>()
@@ -424,7 +457,11 @@ export async function publishSelfHosting(raw: string, env: Env) {
       row,
       root,
       h,
-      classification: classifyCode(sources),
+      classification: applyReviewedCodeMetadata(classifyCode(sources), {
+        slug: row.slug,
+        canonicalUrl: row.canonical_url,
+        sourceSignature: snapshot.publicationProof.sourceSignature,
+      }),
       inspectedFiles: sources.map((s) => s.path),
       alreadyDone: h.state === 'published',
     })

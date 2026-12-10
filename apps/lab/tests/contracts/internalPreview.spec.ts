@@ -6,6 +6,7 @@ import { createMigratedDatabase } from './database'
 vi.mock('../../server/internalPreviewCatalog.json', () => ({
   default: {
     'gsap-basic-tween': {
+      displayKind: 'static',
       version: 'verified-test-version',
       canonicalUrl: 'https://codepen.io/hoseonkwak/pen/LEVeYQO',
       origins: ['https://cdn.jsdelivr.net'],
@@ -146,6 +147,7 @@ describe('검증된 자체 실행 스냅샷', () => {
         kind: 'internal',
         runtimeUrl: '/runtime/gsap-basic-tween/verified-test-version/index.html',
         version: 'verified-test-version',
+        displayKind: 'static',
       })
       expect(data.preview.embedUrl).toContain('codepen.io')
       expect(data.runtimeVerified).toBe(true)
