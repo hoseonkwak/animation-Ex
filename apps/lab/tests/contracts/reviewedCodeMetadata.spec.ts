@@ -22,19 +22,35 @@ describe('개별 코드 검수의 분류·제목 결합', () => {
         'utf8',
       ),
     )
+    const staticRelease = JSON.parse(
+      readFileSync(
+        path.resolve('../../docs/evidence/SELF_HOSTED_ADAPTED_STATIC_RELEASE.json'),
+        'utf8',
+      ),
+    )
     for (const [slug, entry] of Object.entries(reconstructionMetadata)) {
       const snapshot = (
         reconstructedCatalog as Record<string, { canonicalUrl: string; version: string }>
       )[slug]
       expect(snapshot).toBeDefined()
       expect(snapshot).toMatchObject({ canonicalUrl: entry.canonicalUrl, version: entry.version })
-      expect(release.items.find((item: { slug: string }) => item.slug === slug)).toMatchObject({
-        version: entry.version,
-        reconstruction: { sourceSignature: entry.sourceSignature },
-        runtime: 'passed',
-        reconstructionPassed: true,
-        repeatValidation: { passed: true },
-      })
+      const staticProof = staticRelease.items.find((item: { slug: string }) => item.slug === slug)
+      if (staticProof)
+        expect(staticProof).toMatchObject({
+          version: entry.version,
+          sourceSignature: entry.sourceSignature,
+          displayKind: 'static',
+          staticRenderPassed: true,
+          originalComparison: 'not-verified',
+        })
+      else
+        expect(release.items.find((item: { slug: string }) => item.slug === slug)).toMatchObject({
+          version: entry.version,
+          reconstruction: { sourceSignature: entry.sourceSignature },
+          runtime: 'passed',
+          reconstructionPassed: true,
+          repeatValidation: { passed: true },
+        })
       const base = classifyCode([])
       expect(
         applyReviewedReconstructionMetadata(base, {

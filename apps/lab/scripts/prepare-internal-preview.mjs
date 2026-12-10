@@ -86,6 +86,26 @@ import {
   prepareLegacy74ControlsV5,
   mergeLegacy74FifthFeatureProofs,
 } from './prepare-legacy74-controls-v5.mjs'
+import {
+  prepareLegacy74ControlsV6,
+  mergeLegacy74SixthFeatureProofs,
+} from './prepare-legacy74-controls-v6.mjs'
+import {
+  prepareLegacy74ControlsV7,
+  mergeLegacy74SeventhFeatureProofs,
+} from './prepare-legacy74-controls-v7.mjs'
+import {
+  prepareLegacy74ControlsV9,
+  mergeLegacy74NinthFeatureProofs,
+} from './prepare-legacy74-controls-v9.mjs'
+import {
+  prepareLegacy74ControlsV8,
+  mergeLegacy74EighthFeatureProofs,
+} from './prepare-legacy74-controls-v8.mjs'
+import {
+  prepareLegacy74ControlsV10,
+  mergeLegacy74TenthFeatureProofs,
+} from './prepare-legacy74-controls-v10.mjs'
 import { prepareIndependentAuthoredReconstructionsV2 } from './prepare-independent-authored-v2.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
 import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
@@ -671,6 +691,11 @@ if (reconstructionMode) {
   Object.assign(candidates, await prepareLegacy74ControlsV3({ root, stage }))
   Object.assign(candidates, await prepareLegacy74ControlsV4({ root, stage }))
   Object.assign(candidates, await prepareLegacy74ControlsV5({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV6({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV7({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV9({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV8({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV10({ root, stage }))
   Object.assign(
     candidates,
     await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage }),
@@ -1368,7 +1393,7 @@ if (process.argv[2] === 'serve') {
   )
     throw new Error('SELECTIVE_PUBLISH_PROOF_MISSING')
   const catalog =
-    (fullCatalog && !reconstructionMode) || requested
+    fullCatalog || requested
       ? JSON.parse(await readFile(path.join(root, outputCatalog), 'utf8'))
       : {}
   for (const decision of ready) {
@@ -1410,7 +1435,12 @@ if (process.argv[2] === 'serve') {
       )
       const thirdBehavior = await mergeLegacy74ThirdFeatureProofs(priorBehavior, root)
       const fourthBehavior = await mergeLegacy74FourthFeatureProofs(thirdBehavior, root)
-      const behavior = await mergeLegacy74FifthFeatureProofs(fourthBehavior, root)
+      const fifthBehavior = await mergeLegacy74FifthFeatureProofs(fourthBehavior, root)
+      const sixthBehavior = await mergeLegacy74SixthFeatureProofs(fifthBehavior, root)
+      const seventhBehavior = await mergeLegacy74SeventhFeatureProofs(sixthBehavior, root)
+      const eighthBehavior = await mergeLegacy74EighthFeatureProofs(seventhBehavior, root)
+      const ninthBehavior = await mergeLegacy74NinthFeatureProofs(eighthBehavior, root)
+      const behavior = await mergeLegacy74TenthFeatureProofs(ninthBehavior, root)
       const exact = behavior.items.filter(
         (proof) =>
           proof.slug === decision.slug &&

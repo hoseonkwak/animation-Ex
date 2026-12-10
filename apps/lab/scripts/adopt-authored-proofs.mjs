@@ -19,6 +19,11 @@ import { mergeLegacy74SecondFeatureProofs } from './prepare-legacy74-controls-v2
 import { mergeLegacy74ThirdFeatureProofs } from './prepare-legacy74-controls-v3.mjs'
 import { mergeLegacy74FourthFeatureProofs } from './prepare-legacy74-controls-v4.mjs'
 import { mergeLegacy74FifthFeatureProofs } from './prepare-legacy74-controls-v5.mjs'
+import { mergeLegacy74SixthFeatureProofs } from './prepare-legacy74-controls-v6.mjs'
+import { mergeLegacy74SeventhFeatureProofs } from './prepare-legacy74-controls-v7.mjs'
+import { mergeLegacy74NinthFeatureProofs } from './prepare-legacy74-controls-v9.mjs'
+import { mergeLegacy74EighthFeatureProofs } from './prepare-legacy74-controls-v8.mjs'
+import { mergeLegacy74TenthFeatureProofs } from './prepare-legacy74-controls-v10.mjs'
 import {
   evidenceRoot,
   stageDirectory,
@@ -48,7 +53,40 @@ const previousSemantic = await mergeLegacy74SecondFeatureProofs(
 )
 const thirdSemantic = await mergeLegacy74ThirdFeatureProofs(previousSemantic, appRoot)
 const fourthSemantic = await mergeLegacy74FourthFeatureProofs(thirdSemantic, appRoot)
-const semantic = await mergeLegacy74FifthFeatureProofs(fourthSemantic, appRoot)
+const fifthSemantic = await mergeLegacy74FifthFeatureProofs(fourthSemantic, appRoot)
+const sixthSemantic = await mergeLegacy74SixthFeatureProofs(fifthSemantic, appRoot)
+const seventhSemantic = await mergeLegacy74SeventhFeatureProofs(sixthSemantic, appRoot)
+const eighthSemantic = await mergeLegacy74EighthFeatureProofs(seventhSemantic, appRoot)
+const ninthSemantic = await mergeLegacy74NinthFeatureProofs(eighthSemantic, appRoot)
+const semantic = await mergeLegacy74TenthFeatureProofs(ninthSemantic, appRoot)
+const legacy74TenthSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/TENTH_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74EighthSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/EIGHTH_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74NinthSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/NINTH_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74SeventhSlugs = new Set(
+  JSON.parse(
+    await readFile(
+      path.join(appRoot, 'content/legacy74-reconstructions/SEVENTH_PLAN.json'),
+      'utf8',
+    ),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74SixthSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/SIXTH_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
 const legacy74FifthSlugs = new Set(
   JSON.parse(
     await readFile(path.join(appRoot, 'content/legacy74-reconstructions/FIFTH_PLAN.json'), 'utf8'),
@@ -308,19 +346,29 @@ try {
               ?.sourceCheckedAt ??
             semantic.integratedAt ??
             semantic.checkedAt,
-          evidence: legacy74FifthSlugs.has(slug)
-            ? 'SELF_HOSTED_LEGACY74_CONTROLS_FIFTH_BEHAVIOR_2026-12-10.json'
-            : legacy74FourthSlugs.has(slug)
-              ? 'SELF_HOSTED_LEGACY74_CONTROLS_FOURTH_BEHAVIOR_2026-12-10.json'
-              : legacy74ThirdSlugs.has(slug)
-                ? 'SELF_HOSTED_LEGACY74_CONTROLS_THIRD_BEHAVIOR_2026-12-10.json'
-                : legacy74SecondSlugs.has(slug)
-                  ? 'SELF_HOSTED_LEGACY74_CONTROLS_SECOND_BEHAVIOR_2026-12-10.json'
-                  : legacy74StarSlugs.has(slug)
-                    ? 'SELF_HOSTED_LEGACY74_STARS_BEHAVIOR_2026-12-10.json'
-                    : legacy74FeatureSlugs.has(slug)
-                      ? 'SELF_HOSTED_LEGACY74_CONTROLS_BEHAVIOR_2026-12-10.json'
-                      : 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
+          evidence: legacy74TenthSlugs.has(slug)
+            ? 'SELF_HOSTED_LEGACY74_CONTROLS_TENTH_BEHAVIOR_2026-12-10.json'
+            : legacy74EighthSlugs.has(slug)
+              ? 'SELF_HOSTED_LEGACY74_CONTROLS_EIGHTH_BEHAVIOR_2026-12-10.json'
+              : legacy74NinthSlugs.has(slug)
+                ? 'SELF_HOSTED_LEGACY74_CONTROLS_NINTH_BEHAVIOR_2026-12-10.json'
+                : legacy74SeventhSlugs.has(slug)
+                  ? 'SELF_HOSTED_LEGACY74_CONTROLS_SEVENTH_BEHAVIOR_2026-12-10.json'
+                  : legacy74SixthSlugs.has(slug)
+                    ? 'SELF_HOSTED_LEGACY74_CONTROLS_SIXTH_BEHAVIOR_2026-12-10.json'
+                    : legacy74FifthSlugs.has(slug)
+                      ? 'SELF_HOSTED_LEGACY74_CONTROLS_FIFTH_BEHAVIOR_2026-12-10.json'
+                      : legacy74FourthSlugs.has(slug)
+                        ? 'SELF_HOSTED_LEGACY74_CONTROLS_FOURTH_BEHAVIOR_2026-12-10.json'
+                        : legacy74ThirdSlugs.has(slug)
+                          ? 'SELF_HOSTED_LEGACY74_CONTROLS_THIRD_BEHAVIOR_2026-12-10.json'
+                          : legacy74SecondSlugs.has(slug)
+                            ? 'SELF_HOSTED_LEGACY74_CONTROLS_SECOND_BEHAVIOR_2026-12-10.json'
+                            : legacy74StarSlugs.has(slug)
+                              ? 'SELF_HOSTED_LEGACY74_STARS_BEHAVIOR_2026-12-10.json'
+                              : legacy74FeatureSlugs.has(slug)
+                                ? 'SELF_HOSTED_LEGACY74_CONTROLS_BEHAVIOR_2026-12-10.json'
+                                : 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
           independentRuns: [1, 2],
           timestampMeaning:
             'source report timestamp; independent run numbers are recorded separately',

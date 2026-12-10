@@ -13,6 +13,13 @@ import { mergeLegacy74SecondFeatureProofs } from '../../scripts/prepare-legacy74
 import { mergeLegacy74ThirdFeatureProofs } from '../../scripts/prepare-legacy74-controls-v3.mjs'
 import { mergeLegacy74FourthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v4.mjs'
 import { mergeLegacy74FifthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v5.mjs'
+import { mergeLegacy74SixthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v6.mjs'
+import { mergeLegacy74SeventhFeatureProofs } from '../../scripts/prepare-legacy74-controls-v7.mjs'
+import { mergeLegacy74EighthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v8.mjs'
+import { mergeLegacy74NinthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v9.mjs'
+import { mergeLegacy74TenthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v10.mjs'
+import { prepareLegacy74FixedFontStatic } from '../../scripts/prepare-legacy74-fixed-font-static.mjs'
+import { auditAdaptedStaticPublicProof } from '../../scripts/adapted-static-public-proof.mjs'
 
 describe('재구성 예제의 독립 실행 검증', () => {
   it('원본 비교 성공으로 오인하지 않고 반복 통과한 동일 파일만 제공한다', async () => {
@@ -41,7 +48,36 @@ describe('재구성 예제의 독립 실행 검증', () => {
       await mergeLegacy74ThirdFeatureProofs(previousSemantic, path.resolve('.')),
       path.resolve('.'),
     )
-    const semantic = await mergeLegacy74FifthFeatureProofs(fourthSemantic, path.resolve('.'))
+    const sixthSemantic = await mergeLegacy74SixthFeatureProofs(
+      await mergeLegacy74FifthFeatureProofs(fourthSemantic, path.resolve('.')),
+      path.resolve('.'),
+    )
+    const seventhSemantic = await mergeLegacy74SeventhFeatureProofs(
+      sixthSemantic,
+      path.resolve('.'),
+    )
+    const ninthSemantic = await mergeLegacy74NinthFeatureProofs(
+      await mergeLegacy74EighthFeatureProofs(seventhSemantic, path.resolve('.')),
+      path.resolve('.'),
+    )
+    const semantic = await mergeLegacy74TenthFeatureProofs(ninthSemantic, path.resolve('.'))
+    const staticRelease = JSON.parse(
+      readFileSync(
+        path.resolve('../../docs/evidence/SELF_HOSTED_ADAPTED_STATIC_RELEASE.json'),
+        'utf8',
+      ),
+    )
+    expect(staticRelease).toMatchObject({
+      complete: true,
+      decision: 'D-088',
+      motionValidationPerformed: false,
+      pngBytesRecheckedByCI: false,
+      originalComparison: 'not-verified',
+    })
+    const { artifacts: staticArtifacts } = await prepareLegacy74FixedFontStatic({
+      root: path.resolve('.'),
+      stage: path.resolve('.wrangler/adapted-static-ci-audit'),
+    })
     expect(report.complete).toBe(true)
     const approved = report.items.filter(
       (item: {
@@ -51,10 +87,50 @@ describe('재구성 예제의 독립 실행 검증', () => {
       }) => item.runtime === 'passed' && item.reconstructionPassed && item.repeatValidation?.passed,
     )
     expect(Object.keys(catalog).sort()).toEqual(
-      approved.map((item: { slug: string }) => item.slug).sort(),
+      [...approved, ...staticRelease.items].map((item: { slug: string }) => item.slug).sort(),
     )
     for (const [slug, record] of Object.entries(catalog)) {
       expect(Object.hasOwn(originals, slug)).toBe(false)
+      const staticRow = staticRelease.items.find((item: { slug: string }) => item.slug === slug)
+      if (staticRow) {
+        const artifact = staticArtifacts.find((item: { slug: string }) => item.slug === slug)
+        expect(artifact).toBeDefined()
+        const bytes = readFileSync(path.resolve('../..', staticRow.publicProofPath))
+        expect(createHash('sha256').update(bytes).digest('hex')).toBe(staticRow.publicProofSha256)
+        const publicProof = JSON.parse(bytes.toString('utf8'))
+        expect(record).toMatchObject({
+          version: staticRow.version,
+          displayKind: 'static',
+          origins: [],
+          reconstruction: {
+            kind: 'adapted-original',
+            referenceStatus: 'not-verified',
+            sourceCodeCopied: true,
+          },
+        })
+        expect(staticRow).toMatchObject({
+          staticRenderPassed: true,
+          originalComparison: 'not-verified',
+        })
+        expect(staticRow).not.toHaveProperty('activityObserved')
+        const audited = await auditAdaptedStaticPublicProof(
+          { ...artifact, directory: path.resolve('public/runtime', slug, record.version) },
+          publicProof,
+          { preparedProofSha256: staticRow.preparedProofSha256 },
+        )
+        expect(audited).toMatchObject({
+          status: 'audited',
+          rows: 4,
+          captures: 12,
+          publishedFileBytesVerified: true,
+          privateCaptureBytesVerified: false,
+        })
+        const thumbnail = readFileSync(path.join('public', staticRow.thumbnail.path))
+        expect(createHash('sha256').update(thumbnail).digest('hex')).toBe(
+          staticRow.thumbnail.sha256,
+        )
+        continue
+      }
       const proof = approved.find((item: { slug: string }) => item.slug === slug)
       expect([
         'reconstruction-dual-viewport-activity-v4',

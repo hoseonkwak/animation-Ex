@@ -30,6 +30,12 @@ v2의 `reviewedSelfHostingPoliciesV2.json`은 pointer 확대/드래그 예제와
 
 Sora·Mermaid의 별도 고정 폰트 정적 재구성은 D-088과 `QUALITY_GATES.md`를 따른다. 원본 비교의 폰트 바이트 불일치는 유지하고 새 재구성 버전의 렌더·반응형 검수를 별도 기록한다. 준비/배포/공개와 원본 비교/재구성 수를 합쳐 보고하지 않는다.
 
+정적 재구성은 `adapted-static-release.mjs stage / validate / release / check / publish`를 사용한다. `check`는 공개 파일을 쓰지 않으며 실제 private PNG·출처·라이선스·파일을 재감사한다. `publish`도 두 예제의 모든 검사를 먼저 통과한 뒤 기존 카탈로그를 보존하여 파일을 병합한다. 원본 모션 보고서에 활동 성공을 넣지 않는다. 별도 `SELF_HOSTED_ADAPTED_STATIC_RELEASE.json`과 `evidence/adapted-static/`의 공개 projection을 검수한다. 공개 projection은 private PNG 경로를 안전한 파일명으로 바꾸며 원래 준비 증거 SHA를 보존한다. CI는 모든 공개 파일과 캡처 메타데이터를 검사하고 private PNG 바이트를 읽었다고 주장하지 않는다.
+
+전체 재구성 발행도 마지막 정상 카탈로그를 병합 보존한다. 모션 검수 경로 밖에서 별도로 통과한 정적 버전을 모션 재준비만으로 삭제하거나 실패 버전으로 덮어쓰지 않는다. release 계약 검사는 모션 보고서와 정적 보고서의 합집합을 실제 배포 카탈로그·파일 전체와 대조한다.
+
+독립 검증 증거가 이미 기록한 v7 물결 검수 모듈은 LF·전체 파일 SHA를 동결한다. 이 파일은 원문·배포 코드와 마찬가지로 formatter의 자동 재작성에서 제외하고 실제 모듈 SHA·원문 서명·native 증거 감사와 lint는 유지한다. 형식 정리를 이유로 기존 기능 검수의 해시를 새 값으로 덮어쓰지 않는다.
+
 승인된 빈 템플릿 비공개는 수동 workflow 입력 `apply_reviewed_disposition=true`에서만 수행한다. 서명 요청은 고정 `D087-empty-template-v1`만 지정할 수 있으며 원문 파일 3개를 다시 대조한 뒤 이력과 함께 soft unpublish한다. Entry/Source는 삭제하지 않는다. 원문이 달라지거나 접근이 제한되면 운영 상태를 바꾸지 않는다.
 
 이미 검증한 재구성 묶음은 `SELF_HOSTED_PUBLISH_SLUGS=<쉼표로 구분한 slug>`와 `self-hosted-catalog.mjs reconstruct:publish`로 선택 발행할 수 있다. 요청한 모든 slug의 완료·반복·버전·아티팩트·실제 파일 검사는 그대로 요구하며 기존 카탈로그를 병합 보존한다. launcher가 전체 범위를 설정한다. 하위 prepare 스크립트로 직접 재구성을 발행할 때 전체 범위가 없으면 pilot 목록으로 잘못 재생성하지 않고 시작 전에 중지한다.
