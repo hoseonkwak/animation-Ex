@@ -412,3 +412,7 @@ candidate version/status 확인
 DDL 변경 없이 `candidates.metadata_json.selfHosting`을 사용한다. required, state(queued/leased/ready/published/retryable/blocked), attempts, runId, candidateVersion, leaseToken/leaseExpiresAt, sourceCandidateVersion, readyCandidateVersion, version/artifactSha256/proofSha256/준비 기준 commit을 보관한다. 비밀 lease는 공개 API/관리자 요약/Actions artifact에서 제외한다. candidate.version CAS와 canonical/Entry 상태를 함께 검증한다.
 
 신규 Entry는 draft/runtime_verified=0/published_at=NULL이며 공개 게이트 통과 후 published/runtime_verified=1로 바뀐다. 기존 공개 Entry의 published_at은 보존한다. 기존 102개 bootstrap은 후보/공개 상태를 바꾸지 않는다. 관리자 편집은 leased/ready 증거를 무효화하고 required 조건을 유지한다. [전체 상태 계약](AUTOMATIC_SELF_HOSTING.md).
+
+## 코드 구조 분류 metadata · D-086
+
+새 DDL 없이 `candidates.metadata_json.codeClassification`에 classifier, `basis=code-structure-inference`, 코드 version, 검사 파일·앞뒤 샘플 문자 한도, 추론 section/tags/evidence, suggestedTitle, 제목 변경과 이전 제목, 판정 불가 이유·검사 시각을 저장한다. `entry_tags`/`candidate_tags`에 inferred/confirmed=0 태그를 연결하며 미등록 기술·graphics 태그는 기존 tags 표에 멱등 삽입한다. 원본 제목은 `animation_entries.original_title`을 보존하고 title/search_text를 원자적으로 보강한다. 공개 수나 runtime_verified는 이 작업으로 변경하지 않는다.

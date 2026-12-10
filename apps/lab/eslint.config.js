@@ -67,6 +67,7 @@ export default tseslint.config(
       'scripts/verify-internal-preview.mjs',
       'scripts/self-hosted-paths.mjs',
       'scripts/self-hosted-catalog.mjs',
+      'scripts/enrich-code-metadata.mjs',
       'scripts/legacy-preview.mjs',
       'scripts/acquire-legacy-previews.mjs',
       'scripts/prepare-legacy-dependencies.mjs',

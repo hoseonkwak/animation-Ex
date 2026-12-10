@@ -47,6 +47,16 @@ export function internalPreview(
     : null
 }
 
+export function internalCodeFiles(
+  slug: string,
+  canonicalUrl: string,
+  automaticVersion?: string | null,
+) {
+  if (!internalPreview(slug, canonicalUrl, automaticVersion)) return null
+  const snapshot = catalog[slug]!
+  return { version: snapshot.version, files: snapshot.files }
+}
+
 export async function serveInternalPreview(
   request: Request,
   db: D1Database,

@@ -1,0 +1,155 @@
+// @vitest-environment node
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { createMigratedDatabase } from './database'
+const mocks = vi.hoisted(() => ({ snapshot: vi.fn() }))
+vi.mock('../../server/internalPreview', () => ({
+  internalCodeFiles: mocks.snapshot,
+  internalPreview: () => null,
+}))
+import { enrichPublishedCodeMetadata, listCodeMetadataQueue } from '../../server/codeMetadata'
+import { PublicRepository } from '../../server/public'
+import { ExamplesRepository, parseExampleFilters } from '../../server/examples'
+
+let db: ReturnType<typeof createMigratedDatabase>
+let target: { id: string; candidate_id: string; slug: string; title: string; canonical_url: string }
+const html =
+  '<title>CodePen Embedded</title><div class="loader"></div><style>@keyframes spin{} .loader{animation:spin 1s infinite}</style>'
+function environment(response = html) {
+  return {
+    DB: db.d1,
+    ASSETS: { fetch: vi.fn(async () => new Response(response)) } as unknown as Fetcher,
+  }
+}
+function saved() {
+  return db.sqlite
+    .prepare(
+      'SELECT title,original_title,status,runtime_verified FROM animation_entries WHERE id=?',
+    )
+    .get(target.id)!
+}
+beforeEach(() => {
+  db = createMigratedDatabase()
+  target = db.sqlite
+    .prepare(
+      "SELECT e.id,e.candidate_id,e.slug,e.title,s.canonical_url FROM animation_entries e JOIN sources s ON s.id=e.source_id WHERE e.status='published' LIMIT 1",
+    )
+    .get() as typeof target
+  db.sqlite
+    .prepare(
+      "UPDATE animation_entries SET title='CodePen Embed AbC1234',original_title=NULL WHERE id=?",
+    )
+    .run(target.id)
+  db.sqlite
+    .prepare("UPDATE candidates SET metadata_json='{}',status='approved' WHERE id=?")
+    .run(target.candidate_id)
+  db.sqlite.prepare('DELETE FROM entry_tags WHERE animation_entry_id=?').run(target.id)
+  db.sqlite.prepare('DELETE FROM candidate_tags WHERE candidate_id=?').run(target.candidate_id)
+  mocks.snapshot.mockImplementation((slug: string, canonical: string) =>
+    slug === target.slug && canonical === target.canonical_url
+      ? { version: 'v1', files: ['/index.html'] }
+      : null,
+  )
+})
+afterEach(() => db.sqlite.close())
+describe('확보한 코드의 분류·제목 보강 계약', () => {
+  it('공개 상태를 유지하고 기본 제목·검색·필터·홈 집계를 함께 보강한다', async () => {
+    const before = saved()
+    const result = await enrichPublishedCodeMetadata(
+      JSON.stringify({ slug: target.slug }),
+      environment(),
+    )
+    expect(result).toMatchObject({ changed: true, titleChanged: true, section: 'loading' })
+    expect(saved()).toMatchObject({
+      title: 'CSS 로딩 애니메이션',
+      original_title: 'CodePen Embed AbC1234',
+      status: before.status,
+      runtime_verified: before.runtime_verified,
+    })
+    const list = await new ExamplesRepository(db.d1).list(
+      parseExampleFilters(
+        new URL('https://test.invalid/api/v1/examples?section=loading&technology=css'),
+      ),
+    )
+    expect(list.items.some((item) => item.slug === target.slug)).toBe(true)
+    const discovery = await new PublicRepository(db.d1).discovery()
+    expect(discovery.categories.find((c) => c.key === 'loading')?.count).toBeGreaterThan(0)
+    expect(discovery.categories.reduce((n, c) => n + c.count, 0)).toBe(discovery.totalCount)
+  })
+  it('그래픽·아트가 집계되고 해당 카테고리 링크로 조회된다', async () => {
+    await enrichPublishedCodeMetadata(
+      JSON.stringify({ slug: target.slug }),
+      environment('<svg class="flower"><circle/><path/></svg>'),
+    )
+    const list = await new ExamplesRepository(db.d1).list(
+      parseExampleFilters(new URL('https://test.invalid/api/v1/examples?category=graphics')),
+    )
+    expect(list.items.map((x) => x.slug)).toContain(target.slug)
+    const discovery = await new PublicRepository(db.d1).discovery()
+    expect(discovery.categories.find((c) => c.key === 'graphics')).toMatchObject({
+      label: '그래픽·아트',
+      count: 1,
+    })
+  })
+  it('관리자가 작성한 제목과 확정 카테고리는 덮어쓰지 않는다', async () => {
+    db.sqlite
+      .prepare("UPDATE animation_entries SET title='내가 붙인 제목' WHERE id=?")
+      .run(target.id)
+    db.sqlite
+      .prepare(
+        "INSERT INTO entry_tags(animation_entry_id,tag_id,source,confidence,confirmed) VALUES(?,'tag-section-card','admin',1,1)",
+      )
+      .run(target.id)
+    await enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), environment())
+    expect(saved().title).toBe('내가 붙인 제목')
+    expect(
+      db.sqlite
+        .prepare(
+          "SELECT t.key FROM entry_tags et JOIN tags t ON t.id=et.tag_id WHERE et.animation_entry_id=? AND t.axis='section'",
+        )
+        .all(target.id),
+    ).toEqual([{ key: 'card' }])
+  })
+  it('같은 코드 버전은 재처리하지 않고 대기열에서도 제외한다', async () => {
+    const env = environment()
+    expect((await listCodeMetadataQueue('{}', env)).items).toContainEqual({ slug: target.slug })
+    await enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), env)
+    expect(
+      await enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), env),
+    ).toMatchObject({ changed: false, reason: 'ALREADY_CLASSIFIED' })
+    expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1)
+    expect((await listCodeMetadataQueue('{}', env)).items).not.toContainEqual({ slug: target.slug })
+  })
+  it('공개 중지·미확보·파일 실패는 제목이나 태그를 변경하지 않는다', async () => {
+    const env = environment()
+    mocks.snapshot.mockReturnValue(null)
+    await expect(
+      enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), env),
+    ).rejects.toMatchObject({ code: 'CODE_METADATA_INTERNAL_SOURCE_REQUIRED' })
+    expect(saved().title).toBe('CodePen Embed AbC1234')
+    db.sqlite
+      .prepare("UPDATE animation_entries SET status='unpublished',published_at=NULL WHERE id=?")
+      .run(target.id)
+    await expect(
+      enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), env),
+    ).rejects.toMatchObject({ status: 404 })
+  })
+  it('코드를 읽는 사이 변경된 예제는 CAS로 보호한다', async () => {
+    const env = environment()
+    env.ASSETS.fetch = vi.fn(async () => {
+      db.sqlite
+        .prepare("UPDATE animation_entries SET title='새 관리자 제목' WHERE id=?")
+        .run(target.id)
+      db.sqlite
+        .prepare('UPDATE candidates SET version=version+1 WHERE id=?')
+        .run(target.candidate_id)
+      return new Response(html)
+    }) as Fetcher['fetch']
+    await expect(
+      enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), env),
+    ).rejects.toMatchObject({ code: 'CODE_METADATA_CAS_CONFLICT' })
+    expect(saved().title).toBe('새 관리자 제목')
+    expect(
+      db.sqlite.prepare('SELECT * FROM entry_tags WHERE animation_entry_id=?').all(target.id),
+    ).toEqual([])
+  })
+})

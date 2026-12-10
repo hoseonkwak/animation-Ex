@@ -1,0 +1,44 @@
+name: Code metadata enrichment
+
+on:
+  schedule:
+    - cron: "27 3 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum published examples to enrich (1-5000)
+        default: "3500"
+
+concurrency:
+  group: code-metadata-enrichment
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify code classification contracts
+        working-directory: apps/lab
+        run: npx vitest run src/shared/codeClassification.spec.ts tests/contracts/codeMetadata.spec.ts
+      - name: Enrich published classifications and generic titles
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+          MAX_EXAMPLES: ${{ inputs.limit || '3500' }}
+        run: node --experimental-transform-types scripts/enrich-code-metadata.mjs --apply --limit "$MAX_EXAMPLES"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: code-metadata-${{ github.run_id }}
+          path: apps/lab/.wrangler/code-metadata/report.json
+          if-no-files-found: ignore
+          retention-days: 14

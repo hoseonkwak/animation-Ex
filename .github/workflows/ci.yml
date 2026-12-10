@@ -190,10 +190,20 @@ jobs:
           INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
           SELF_HOSTING_DEPLOYMENT_COMMIT: ${{ github.sha }}
         run: node --experimental-transform-types scripts/automatic-self-hosting.mjs publish
+      - name: Enrich existing code classifications and generic titles
+        if: steps.current.outputs.publish == 'true'
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+        run: node --experimental-transform-types scripts/enrich-code-metadata.mjs --apply --limit 3500
       - uses: actions/upload-artifact@v4
         if: always() && steps.current.outputs.publish == 'true'
         with:
           name: self-hosted-publication-${{ github.run_id }}
-          path: apps/lab/.wrangler/automatic-self-hosting/report.json
+          path: |
+            apps/lab/.wrangler/automatic-self-hosting/report.json
+            apps/lab/.wrangler/code-metadata/report.json
           if-no-files-found: ignore
           retention-days: 14

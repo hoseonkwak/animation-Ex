@@ -25,6 +25,7 @@ import { resourceUrl, type PracticeResources } from '@/features/practice/resourc
 
 type CodeTab = keyof PracticeCode
 const CodeEditor = defineAsyncComponent(() => import('@/features/practice/CodeEditor.vue'))
+const ReferenceCode = defineAsyncComponent(() => import('@/features/practice/ReferenceCode.vue'))
 type WorkspaceTab = 'reference' | 'code' | 'preview'
 type PreviewStatus = 'idle' | 'running' | 'ready' | 'code-error' | 'timeout'
 
@@ -884,7 +885,12 @@ async function copyCode(tab: CodeTab): Promise<void> {
           >
             <section class="practice-original-pane">
               <h3>원본 코드</h3>
+              <ReferenceCode
+                v-if="reference.preview.kind === 'internal'"
+                :runtime-url="reference.preview.runtimeUrl"
+              />
               <iframe
+                v-else
                 title="원본 코드"
                 :src="referenceCodeUrl"
                 sandbox="allow-scripts allow-same-origin allow-forms allow-popups"

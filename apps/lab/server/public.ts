@@ -17,6 +17,7 @@ const sectionDescriptions: Record<string, string> = {
   text: '문장과 글자를 드러내고 강조하는 움직임',
   loading: '기다리는 시간을 이해하기 쉽게 표현하는 움직임',
   background: '화면의 분위기와 깊이를 만드는 배경 움직임',
+  graphics: 'CSS·SVG·Canvas·3D로 만든 그래픽과 아트 애니메이션',
 }
 
 interface SectionRow {

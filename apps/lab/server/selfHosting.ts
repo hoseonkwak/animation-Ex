@@ -5,6 +5,16 @@ import reconstructedData from './reconstructedPreviewCatalog.json'
 import { IngestionApiError } from './ingestion'
 import { parseCodePenUrl } from '../src/shared/codepenUrl'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
+import {
+  classifyCode,
+  isGenericExampleTitle,
+  isCodeClassificationFile,
+} from '../src/shared/codeClassification'
+import {
+  classificationSource,
+  classificationTagStatements,
+  type ClassifiedSource,
+} from './codeMetadata'
 
 interface Env {
   DB: D1Database
@@ -349,7 +359,12 @@ async function digest(bytes: ArrayBuffer): Promise<string> {
 // publicationProof.commit is the preparation BASE commit, not the generated deployment head.
 // Router HMAC and CI's base-is-ancestor check are separate trust boundaries. This endpoint
 // proves only that the ready proof matches the deployed CI catalog and every ASSETS byte.
-async function verifyAssets(snapshot: Snapshot, slug: string, env: Env): Promise<void> {
+async function verifyAssets(
+  snapshot: Snapshot,
+  slug: string,
+  env: Env,
+): Promise<ClassifiedSource[]> {
+  const sources: ClassifiedSource[] = []
   const proof = snapshot.publicationProof
   if (
     (await digest(new TextEncoder().encode(JSON.stringify(proof.files)).buffer)) !==
@@ -375,7 +390,12 @@ async function verifyAssets(snapshot: Snapshot, slug: string, env: Env): Promise
     const bytes = await response.arrayBuffer()
     if (bytes.byteLength !== file.bytes || (await digest(bytes)) !== file.sha256)
       fail(409, 'SELF_HOSTING_DEPLOYED_ASSET_HASH_MISMATCH')
+    if (sources.length < 5 && isCodeClassificationFile(file.path)) {
+      const source = classificationSource(file.path, new TextDecoder().decode(bytes))
+      if (source) sources.push(source)
+    }
   }
+  return sources
 }
 export async function publishSelfHosting(raw: string, env: Env) {
   const b = body(raw)
@@ -401,11 +421,18 @@ export async function publishSelfHosting(raw: string, env: Env) {
       fail(409, 'SELF_HOSTING_READY_REQUIRED')
     sameTarget(row, h)
     const snapshot = deployed(row, h)
-    await verifyAssets(snapshot, row.slug, env)
-    validated.push({ row, root, h, alreadyDone: h.state === 'published' })
+    const sources = await verifyAssets(snapshot, row.slug, env)
+    validated.push({
+      row,
+      root,
+      h,
+      classification: classifyCode(sources),
+      inspectedFiles: sources.map((s) => s.path),
+      alreadyDone: h.state === 'published',
+    })
   }
   const items = []
-  for (const { row, root, h, alreadyDone } of validated) {
+  for (const { row, root, h, classification, inspectedFiles, alreadyDone } of validated) {
     if (alreadyDone) {
       items.push({
         candidateId: row.candidate_id,
@@ -432,11 +459,31 @@ export async function publishSelfHosting(raw: string, env: Env) {
         publicationToken,
         publishedAt: now,
       },
-      serialized = JSON.stringify({ ...root, selfHosting: next })
+      title =
+        isGenericExampleTitle(row.title) && classification.suggestedTitle
+          ? classification.suggestedTitle
+          : row.title,
+      serialized = JSON.stringify({
+        ...root,
+        selfHosting: next,
+        codeClassification: {
+          ...classification,
+          version: h.version,
+          inspectedFiles,
+          maxCharactersPerFile: 131072,
+          titleChanged: title !== row.title,
+          previousTitle: title !== row.title ? row.title : null,
+          checkedAt: now,
+        },
+      })
     await env.DB.batch([
       env.DB.prepare(
-        `UPDATE animation_entries SET status='published',runtime_verified=1,published_at=CASE WHEN status='draft' THEN ? ELSE published_at END,updated_at=? WHERE id=? AND candidate_id=? AND source_id=(SELECT source_id FROM candidates WHERE id=?) AND slug=? AND status IN ('draft','published') AND EXISTS(SELECT 1 FROM candidates c JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=animation_entries.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE c.id=? AND c.status IN ('analyzing','review','approved') AND c.version=? AND c.metadata_json=? AND s.canonical_url=?)`,
+        `UPDATE animation_entries SET original_title=CASE WHEN title<>? THEN COALESCE(original_title,title) ELSE original_title END,search_text=CASE WHEN title<>? THEN search_text||' '||? ELSE search_text END,title=?,status='published',runtime_verified=1,published_at=CASE WHEN status='draft' THEN ? ELSE published_at END,updated_at=? WHERE id=? AND candidate_id=? AND source_id=(SELECT source_id FROM candidates WHERE id=?) AND slug=? AND status IN ('draft','published') AND EXISTS(SELECT 1 FROM candidates c JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=animation_entries.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE c.id=? AND c.status IN ('analyzing','review','approved') AND c.version=? AND c.metadata_json=? AND s.canonical_url=?)`,
       ).bind(
+        title,
+        title,
+        title,
+        title,
         now,
         now,
         row.entry_id,
@@ -460,6 +507,13 @@ export async function publishSelfHosting(raw: string, env: Env) {
         row.slug,
         now,
         row.canonical_url,
+      ),
+      ...classificationTagStatements(
+        env.DB,
+        row.entry_id,
+        row.candidate_id,
+        serialized,
+        classification,
       ),
     ])
     const after = await find(env, row.candidate_id),

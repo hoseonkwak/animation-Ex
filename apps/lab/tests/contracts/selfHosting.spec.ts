@@ -126,9 +126,13 @@ async function claimed(target: ReturnType<typeof seed>, e = env(), runId = crypt
   expect(claim).toBeDefined()
   return claim!
 }
-function deploy(target: ReturnType<typeof seed>, sourceCandidateVersion: number) {
+function deploy(
+  target: ReturnType<typeof seed>,
+  sourceCandidateVersion: number,
+  html = '<!doctype html><html><body>Actual own code</body></html>',
+) {
   const assets = {
-      '/index.html': '<!doctype html><html><body>Actual own code</body></html>',
+      '/index.html': html,
       '/main.js': 'document.body.dataset.running="true"',
       '/LICENSE.txt': 'MIT fixture',
     },
@@ -166,9 +170,9 @@ function deploy(target: ReturnType<typeof seed>, sourceCandidateVersion: number)
     },
   }
 }
-async function ready(target: ReturnType<typeof seed>, e = env()) {
+async function ready(target: ReturnType<typeof seed>, e = env(), html?: string) {
   const c = await claimed(target, e),
-    deployment = deploy(target, c.candidateVersion),
+    deployment = deploy(target, c.candidateVersion, html),
     report = await reportSelfHosting(
       JSON.stringify({
         candidateId: target.id,
@@ -277,6 +281,35 @@ describe('서명 라우터 뒤 자체 실행 큐·배포 게이트 계약', () =
     })
     expect(state(t.id).status).toBe('approved')
     expect(state(t.id).metadata.untouched).toEqual({ owner: 'keep' })
+  })
+  it('새 자체 실행 공개 시 코드 분류와 기본 제목을 함께 저장한다', async () => {
+    const t = seed()
+    migrated.sqlite
+      .prepare("UPDATE animation_entries SET title='CodePen Embed AbC1234' WHERE id=?")
+      .run(t.entry)
+    const r = await ready(
+      t,
+      env(),
+      '<title>CodePen Embedded</title><div class="loader"></div><style>@keyframes spin{} .loader{animation:spin 1s infinite}</style>',
+    )
+    await publishSelfHosting(JSON.stringify({ candidateIds: [t.id] }), env(r.deployment.fetch))
+    expect(
+      migrated.sqlite
+        .prepare('SELECT title,original_title FROM animation_entries WHERE id=?')
+        .get(t.entry),
+    ).toMatchObject({ title: 'CSS 로딩 애니메이션', original_title: 'CodePen Embed AbC1234' })
+    expect(state(t.id).metadata.codeClassification).toMatchObject({
+      section: 'loading',
+      basis: 'code-structure-inference',
+      titleChanged: true,
+    })
+    expect(
+      migrated.sqlite
+        .prepare(
+          "SELECT t.key FROM entry_tags et JOIN tags t ON t.id=et.tag_id WHERE et.animation_entry_id=? AND t.axis='section'",
+        )
+        .all(t.entry),
+    ).toEqual([{ key: 'loading' }])
   })
   it('기존 공개 예제는 숨기거나 published_at을 바꾸지 않고 교체·검증한다', async () => {
     const t = seed({ status: 'published', candidateStatus: 'approved' }),

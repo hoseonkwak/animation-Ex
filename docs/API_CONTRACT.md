@@ -400,3 +400,9 @@ bootstrap `{items:[{slug,canonicalUrl}]}`는 최대 50개의 기존 공개 CodeP
 ### 내부 ASSETS의 HTML canonical 처리
 
 Cloudflare ASSETS binding도 HTML canonical 규칙을 적용하므로 runtime의 `index.html`이 같은 폴더로 307/308을 반환할 수 있다. 내부 자산 조회는 정확한 `/runtime/{slug}/{version}/index.html`에 한해 같은 origin·slug·version의 폴더 주소 두 표기만 최대 2회 따라간다. 외부·다른 버전·query·fragment·루프는 거절하며 CSS/JS 등 다른 파일의 조회 방식은 유지한다. publish는 마지막 파일의 SHA/바이트까지 검증하고 공개 serving은 D1/버전/allowlist/CSP를 그대로 적용한다. 브라우저에는 이 내부 이동을 전달하지 않는다.
+
+## 공개 자체 코드의 분류·제목 보강 · D-086
+
+- `POST /api/v1/ingestion/code-metadata/queue`: 기존 ingestion HMAC 인증. 본문 `{ "after": "마지막-slug" }`의 after는 선택이다. 공개 활성 Pen을 slug순 200행씩 검사해 자체 코드가 있고 classifier/버전이 아직 다른 `{items:[{slug}], nextCursor, withoutInternalCode}`를 반환한다. 원문·lease·인증값을 반환하지 않는다.
+- `POST /api/v1/ingestion/code-metadata`: 같은 서명 인증과 무료 사용량 보호. 본문 `{ "slug": "공개-예제" }`. 클라이언트가 보낸 제목·태그·코드를 신뢰하지 않고 배포된 동일 원본·버전의 내부 파일을 직접 분석한다. 성공은 `{slug,changed,section,titleChanged,title,tags,unresolvedReason}`이며 section/tags는 추론 결과다. 이미 같은 버전이면 `{changed:false,reason:"ALREADY_CLASSIFIED"}`다.
+- 내부 코드 미확보·전환 중·배포 파일 누락·CAS 충돌은 409, 공개 중지/삭제는 404로 변경하지 않는다. 기본 제목과 검색어를 함께 갱신하고 기존 제목·관리자/확정 영역 태그는 보호한다. 공개 여부·실행 검증 플래그는 변경하지 않는다.

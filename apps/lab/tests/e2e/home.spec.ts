@@ -138,6 +138,26 @@ test('검색·필터 상태를 URL에 저장하고 새로고침 뒤 복원한다
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
 })
 
+test('낮은 창에서도 필터 패널 내부를 스크롤해 마지막 필터를 선택한다', async ({ page }) => {
+  for (const height of [600, 900]) {
+    await page.setViewportSize({ width: 1440, height })
+    await page.goto('/explore')
+    const panel = page.getByRole('complementary', { name: '예제 필터' })
+    await panel.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+    expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+      true,
+    )
+    const lastFilter = panel.getByRole('button', { name: '고급', exact: true })
+    await lastFilter.focus()
+    const box = (await lastFilter.boundingBox())!
+    const panelBox = (await panel.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(height - 8)
+    expect(box.y + box.height).toBeLessThanOrEqual(panelBox.y + panelBox.height)
+    await lastFilter.click()
+    await expect(page).toHaveURL(/difficulty=advanced/)
+  }
+})
+
 test('다른 예제 미리보기를 열 때 이전 iframe을 제거한다', async ({ page }) => {
   await page.goto('/explore')
   await expect(page.locator('.example-card')).toHaveCount(12)

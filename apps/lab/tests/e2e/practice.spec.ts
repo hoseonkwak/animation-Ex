@@ -973,6 +973,71 @@ test('원본 코드와 실행을 왼쪽에 두고 오른쪽에서 별도 코드�
   }
 })
 
+test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 내 코드는 별도로 편집한다', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const root = '/runtime/gsap-scrollsmoother/selection-test/'
+  const html =
+    '<!doctype html>\n<html><head><link rel="stylesheet" href="style.css"></head>\n<body>\n' +
+    Array.from({ length: 100 }, (_, index) => `<p>원본 ${index}</p>`).join('\n') +
+    '\n<script src="https://external.invalid/never-fetch.js"></script>' +
+    '<script>window.sourceExecuted = true</script></body></html>'
+  const css = 'p {\n  color: rebeccapurple;\n}\n'
+  await page.route('**/api/v1/examples/gsap-scrollsmoother', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.data.preview = {
+      ...json.data.preview,
+      kind: 'internal',
+      runtimeUrl: root + 'index.html',
+      version: 'selection-test',
+    }
+    await route.fulfill({ response, json })
+  })
+  await page.route('**/runtime/gsap-scrollsmoother/selection-test/**', (route) =>
+    route.fulfill({
+      contentType: route.request().url().endsWith('.css') ? 'text/css' : 'text/html',
+      body: route.request().url().endsWith('.css') ? css : html,
+    }),
+  )
+  await page.route('https://codepen.io/**/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<p>원본 실행 참고</p>' }),
+  )
+  const externalRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('external.invalid')) externalRequests.push(request.url())
+  })
+  await page.goto('/practice/new?reference=gsap-scrollsmoother')
+  const original = page.getByRole('textbox', { name: '원본 코드', exact: true })
+  await expect(original).toBeVisible()
+  await expect(original).toHaveAttribute('aria-readonly', 'true')
+  await expect(
+    page.getByRole('combobox', { name: '원본 코드 파일' }).locator('option'),
+  ).toHaveCount(2)
+  const copyAll = async () => {
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.press('ControlOrMeta+c')
+    return page.evaluate(() => navigator.clipboard.readText())
+  }
+  await original.click()
+  expect(await copyAll()).toBe(html)
+  // Repeating select-all must never expand to headings, file controls or the other editor.
+  expect(await copyAll()).toBe(html)
+  await page.keyboard.press('x')
+  expect(await copyAll()).toBe(html)
+  await page.getByRole('combobox', { name: '원본 코드 파일' }).selectOption({ label: 'style.css' })
+  await expect(original).toHaveText(css.trim())
+  await original.click()
+  expect(await copyAll()).toBe(css)
+  const mine = page.getByRole('textbox', { name: 'HTML 코드', exact: true })
+  await mine.fill('<main>내 연습만 선택</main>')
+  expect(await copyAll()).toBe('<main>내 연습만 선택</main>')
+  expect(await page.evaluate(() => Object.hasOwn(window, 'sourceExecuted'))).toBe(false)
+  expect(externalRequests).toEqual([])
+})
+
 test('모바일 원본 탭에 CodePen 2.0 코드와 실행 화면을 표시한다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.route('**/api/v1/examples/gsap-scrollsmoother', async (route) => {

@@ -28,6 +28,7 @@ import { acceptExampleReport, ExampleReportError, ExampleReportsRepository } fro
 import { loadCandidateTriage } from './triage'
 import { listSubmissions } from './submissions'
 import { serveInternalPreview } from './internalPreview'
+import { enrichPublishedCodeMetadata, listCodeMetadataQueue } from './codeMetadata'
 import {
   readAutoPublicationStatus,
   rollbackAutoPublicationBatch,
@@ -326,6 +327,23 @@ export default {
       const rawBody = await request.text()
       try {
         const ingestionRequestId = await authenticateIngestion(request, rawBody, env)
+        if (url.pathname === '/api/v1/ingestion/code-metadata/queue') {
+          return json({ data: await listCodeMetadataQueue(rawBody, env), meta: { requestId } })
+        }
+        if (url.pathname === '/api/v1/ingestion/code-metadata') {
+          const usage = await readUsageStatus(env.DB)
+          if (env.INGESTION_PAUSED === 'true' || usage.level === 'paused') {
+            throw new IngestionApiError(
+              429,
+              'INGESTION_PAUSED_LIMIT',
+              '무료 사용량 보호를 위해 분류 보강을 중지했습니다.',
+            )
+          }
+          return json({
+            data: await enrichPublishedCodeMetadata(rawBody, env),
+            meta: { requestId },
+          })
+        }
         if (url.pathname.startsWith('/api/v1/ingestion/self-hosting/')) {
           const action = url.pathname.slice('/api/v1/ingestion/self-hosting/'.length)
           if (['claim', 'bootstrap', 'publish'].includes(action)) {

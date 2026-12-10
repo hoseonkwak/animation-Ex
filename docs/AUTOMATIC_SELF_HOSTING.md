@@ -12,6 +12,8 @@
 6. 보고 `ready`는 배포 준비 상태일 뿐 공개가 아니다. CI가 Preview와 Production을 배포하고, CI 내부 `publish-self-hosted` job이 같은 commit 계보·배포 카탈로그·모든 ASSETS 바이트 SHA를 확인한 뒤에만 공개한다. 새 Entry는 `published/runtime_verified=1`, 기존 Entry는 공개 시각을 유지한다.
 7. 공개 API와 `/runtime/`은 DB의 `state=published`와 정확한 버전이 맞아야 자동 카탈로그를 선택한다. 파일만 먼저 배포되거나 ready가 남았어도 노출하지 않는다. 삭제/공개 중지·원본 변경·관리자 편집은 오래된 증거를 무효화한다. CodePen 원본 링크는 계속 제공한다.
 
+D-086부터 6번 공개 transaction에 [코드 기반 분류·기본 제목 보강](CODE_CLASSIFICATION.md)을 함께 저장한다. 실제 배포 바이트를 검사한 코드만 분석하며 구조 추론과 원본 화면 비교를 별도 근거로 기록한다.
+
 ## 상태와 실패
 
 | 상태      | 의미                                   | 공개 여부   |

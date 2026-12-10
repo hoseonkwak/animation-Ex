@@ -6,6 +6,7 @@ import VirtualExampleGrid from '@/features/preview/VirtualExampleGrid.vue'
 import { createPreviewScheduler } from '@/features/preview/previewScheduler'
 import type { ApiSuccess, ExampleCard, ExamplesPayload, TagAxis } from '@/shared/examples'
 import { setPageMeta } from '@/app/pageMeta'
+import { codeTechnologyOptions } from '@/shared/codeClassification'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,7 +45,7 @@ const filterGroups: Array<{
   label: string
   options: Array<{ key: string; label: string }>
 }> = [
-  { axis: 'technology', label: '기술', options: [{ key: 'gsap', label: 'GSAP' }] },
+  { axis: 'technology', label: '기술', options: [...codeTechnologyOptions] },
   {
     axis: 'trigger',
     label: '트리거',
@@ -86,6 +87,7 @@ const filterGroups: Array<{
       { key: 'modal', label: '모달' },
       { key: 'dashboard', label: '대시보드' },
       { key: 'form', label: '폼' },
+      { key: 'graphics', label: '그래픽·아트' },
     ],
   },
   {
@@ -319,7 +321,7 @@ function setGridColumns(columns: 2 | 3 | 4): void {
       </div>
 
       <div class="explore-layout">
-        <aside class="filter-panel" aria-label="예제 필터">
+        <aside class="filter-panel" role="complementary" aria-label="예제 필터" tabindex="0">
           <div class="filter-header">
             <strong
               >필터<span v-if="activeFilterCount"> {{ activeFilterCount }}</span></strong

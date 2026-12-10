@@ -182,3 +182,4 @@ Skill은 이름만 먼저 만들지 않는다. 다음 중 하나가 충족되면
 - 자체 실행 병렬 기능 검증의 공통 행·경계·metadata·동결 규칙: [SELF_HOSTED_FEATURE_PROOF_SPEC.md](SELF_HOSTED_FEATURE_PROOF_SPEC.md)
 
 - 신규 발견 → 자체 코드 확보 → 실행 검증 → 배포 → 공개 상태·운영 복구: [AUTOMATIC_SELF_HOSTING.md](AUTOMATIC_SELF_HOSTING.md), D-085.
+- 코드 이전 시 분류·기술 필터·기본 제목 보강과 기존 공개분 재처리: [CODE_CLASSIFICATION.md](CODE_CLASSIFICATION.md), D-086.

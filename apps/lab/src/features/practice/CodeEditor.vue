@@ -9,7 +9,12 @@ import { css } from '@codemirror/lang-css'
 import { javascript } from '@codemirror/lang-javascript'
 
 type Language = 'html' | 'css' | 'javascript'
-const props = defineProps<{ modelValue: string; language: Language; label: string }>()
+const props = defineProps<{
+  modelValue: string
+  language: Language
+  label: string
+  readonly?: boolean
+}>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const host = ref<HTMLDivElement | null>(null)
 const states = new Map<Language, EditorState>()
@@ -22,6 +27,7 @@ function createState(): EditorState {
     doc: props.modelValue,
     extensions: [
       basicSetup,
+      EditorState.readOnly.of(props.readonly ?? false),
       EditorView.lineWrapping,
       language(),
       keymap.of([indentWithTab]),
@@ -29,6 +35,7 @@ function createState(): EditorState {
         role: 'textbox',
         'aria-label': props.label,
         'aria-multiline': 'true',
+        'aria-readonly': String(props.readonly ?? false),
         spellcheck: 'false',
       }),
       EditorView.updateListener.of((update) => {
