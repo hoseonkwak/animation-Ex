@@ -110,7 +110,7 @@ watch(selected, async (url, _, onCleanup) => {
       :model-value="source"
       :language="language"
       label="원본 코드"
-      readonly
+      :readonly="true"
     />
   </div>
 </template>

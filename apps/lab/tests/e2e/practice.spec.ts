@@ -1013,6 +1013,7 @@ test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 
   const original = page.getByRole('textbox', { name: '원본 코드', exact: true })
   await expect(original).toBeVisible()
   await expect(original).toHaveAttribute('aria-readonly', 'true')
+  await expect(original).toHaveAttribute('contenteditable', 'false')
   await expect(
     page.getByRole('combobox', { name: '원본 코드 파일' }).locator('option'),
   ).toHaveCount(2)

@@ -28,6 +28,7 @@ function createState(): EditorState {
     extensions: [
       basicSetup,
       EditorState.readOnly.of(props.readonly ?? false),
+      EditorView.editable.of(!props.readonly),
       EditorView.lineWrapping,
       language(),
       keymap.of([indentWithTab]),
@@ -36,6 +37,7 @@ function createState(): EditorState {
         'aria-label': props.label,
         'aria-multiline': 'true',
         'aria-readonly': String(props.readonly ?? false),
+        tabindex: '0',
         spellcheck: 'false',
       }),
       EditorView.updateListener.of((update) => {
