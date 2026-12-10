@@ -14,6 +14,11 @@ import {
   loadApprovedAutomaticVendorPackets,
   prepareAutomaticExternalResources,
 } from './automatic-external-resources.mjs'
+import {
+  verifyAutomaticExternalFontsV2,
+  prepareAutomaticExternalResourcesV2,
+  loadApprovedAutomaticVendorPacketsV2,
+} from './automatic-external-resources-v2.mjs'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
 import { restrictedSourceFor } from './source-restriction-guards.mjs'
 
@@ -24,6 +29,7 @@ const modulePath = fileURLToPath(import.meta.url)
 const comparePath = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const deniedOrigins = new Set()
+const isFontPackage = (p) => ['google-fonts', 'google-fonts-v2'].includes(p.kind)
 class Hold extends Error {
   constructor(code, detail = code, blockedOrigin) {
     super(detail)
@@ -829,11 +835,23 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         fontPacketSha256: hash(Buffer.from(JSON.stringify(packet))),
       }
     }
-    const verifiedFonts = (options.vendorFonts ?? []).map(verifyFontPacket)
+    if (
+      options.vendorFontsV2 !== undefined &&
+      (!Array.isArray(options.vendorFontsV2) || options.vendorFontsV2.length > 1)
+    )
+      hold('EXTERNAL_VENDOR_FONTS_V2_INVALID')
+    const verifyFontPacketV2 = (packet, index) => ({
+      ...verifyAutomaticExternalFontsV2(packet),
+      fontPacketIndex: index,
+      fontPacketSha256: hash(Buffer.from(JSON.stringify(packet))),
+    })
+    const verifiedFonts = (options.vendorFonts ?? []).map(verifyFontPacket),
+      verifiedFontsV2 = (options.vendorFontsV2 ?? []).map(verifyFontPacketV2)
     let registryBinding
     const verifiedVendors = [
       ...(options.vendorPackages ?? []).map(verifyAutomaticExternalPackage),
       ...verifiedFonts,
+      ...verifiedFontsV2,
     ]
     let vendorContext = verifiedVendors.length
       ? { resources: new Map(), imports: new Map() }
@@ -842,18 +860,30 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       for (const pkg of verifiedVendors)
         for (const r of pkg.resources) {
           if (vendorContext.resources.has(r.url)) hold('EXTERNAL_DUPLICATE_RESOURCE')
+          const font = isFontPackage(pkg),
+            format = r.contentType.startsWith('text/css') ? 'stylesheet' : 'font',
+            bindings =
+              pkg.kind === 'google-fonts-v2'
+                ? pkg.familyBindings.filter(
+                    (f) => format === 'stylesheet' || f.fontFiles.some((ff) => ff.url === r.url),
+                  )
+                : []
           vendorContext.resources.set(r.url, {
             ...r,
             packageName: pkg.name,
             packageVersion: pkg.version,
             licenseCode: pkg.licenseCode,
-            licenseSha256: (pkg.license ?? pkg.licenses[0]).sha256,
-            ...(pkg.kind === 'google-fonts'
+            ...(pkg.kind === 'google-fonts-v2'
               ? {
                   kind: pkg.kind,
-                  format: r.contentType.startsWith('text/css') ? 'stylesheet' : 'font',
+                  format,
+                  fontFamilies: bindings.map((f) => f.family),
+                  licenseSha256s: bindings.map((f) => f.licenseSha256),
                 }
-              : {}),
+              : {
+                  licenseSha256: (pkg.license ?? pkg.licenses[0]).sha256,
+                  ...(font ? { kind: pkg.kind, format } : {}),
+                }),
           })
         }
     }
@@ -938,24 +968,34 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       if (
         ref.path === '/index.html' &&
         options.vendorPackages === undefined &&
-        options.vendorFonts === undefined
+        options.vendorFonts === undefined &&
+        options.vendorFontsV2 === undefined
       ) {
-        const approved = await loadApprovedAutomaticVendorPackets({
-          canonicalUrl: target.canonicalUrl,
-          entrySha256: hash(bytes),
-        })
+        const approved =
+          (await loadApprovedAutomaticVendorPackets({
+            canonicalUrl: target.canonicalUrl,
+            entrySha256: hash(bytes),
+          })) ??
+          (await loadApprovedAutomaticVendorPacketsV2({
+            canonicalUrl: target.canonicalUrl,
+            entrySha256: hash(bytes),
+          }))
         if (approved) {
           registryBinding = approved.binding
           options = {
             ...options,
             vendorPackages: approved.vendorPackages,
             vendorFonts: approved.vendorFonts,
+            vendorFontsV2: approved.vendorFontsV2,
           }
-          const nextFonts = approved.vendorFonts.map(verifyFontPacket)
+          const nextFonts = approved.vendorFonts.map(verifyFontPacket),
+            nextFontsV2 = (approved.vendorFontsV2 ?? []).map(verifyFontPacketV2)
           verifiedFonts.push(...nextFonts)
+          verifiedFontsV2.push(...nextFontsV2)
           verifiedVendors.push(
             ...approved.vendorPackages.map(verifyAutomaticExternalPackage),
             ...nextFonts,
+            ...nextFontsV2,
           )
           vendorContext = { resources: new Map(), imports: new Map() }
           registerVendors()
@@ -1000,13 +1040,18 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
     )
       hold('IMPORT_MAP_USAGE_UNCERTAIN')
     const externalPlan = verifiedVendors.length
-      ? await prepareAutomaticExternalResources({
+      ? await (
+          verifiedFontsV2.length
+            ? prepareAutomaticExternalResourcesV2
+            : prepareAutomaticExternalResources
+        )({
           sourceFiles: [...rawFiles.values()]
             .filter((f) => !f.thirdParty)
             .map((f) => ({ path: f.path, url: f.url, data: f.bytes })),
           sourceOrigin: rawOrigin,
           packages: options.vendorPackages,
           fonts: options.vendorFonts,
+          ...(verifiedFontsV2.length ? { fontsV2: options.vendorFontsV2 } : {}),
         })
       : undefined
     if (externalPlan && externalPlan.status !== 'planned') hold('EXTERNAL_VENDOR_GRAPH_INCOMPLETE')
@@ -1021,40 +1066,56 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
           packageName: f.thirdParty.packageName,
           packageVersion: f.thirdParty.packageVersion,
           licenseCode: f.thirdParty.licenseCode,
-          licenseSha256: f.thirdParty.licenseSha256,
+          ...(f.thirdParty.licenseSha256 ? { licenseSha256: f.thirdParty.licenseSha256 } : {}),
+          ...(f.thirdParty.kind === 'google-fonts-v2'
+            ? {
+                fontFamilies: f.thirdParty.fontFamilies,
+                licenseSha256s: f.thirdParty.licenseSha256s,
+              }
+            : {}),
           ...(f.thirdParty.kind ? { kind: f.thirdParty.kind, format: f.thirdParty.format } : {}),
         })),
       thirdPartySignature = hash(JSON.stringify(thirdPartySources)),
       thirdPartyPackages = (externalPlan?.packages ?? []).map((p) =>
-        p.kind === 'google-fonts'
+        isFontPackage(p)
           ? {
               ...p,
-              fontPacketSha256: verifiedFonts.find(
+              fontPacketSha256: [...verifiedFonts, ...verifiedFontsV2].find(
                 (f) => f.name === p.name && f.version === p.version,
               ).fontPacketSha256,
             }
           : p,
       ),
-      thirdPartyLicenses = verifiedVendors.map((p) => {
-        const license = p.license ?? p.licenses[0]
-        return {
+      thirdPartyLicenses = verifiedVendors.flatMap((p) => {
+        const licenses = p.kind === 'google-fonts-v2' ? p.licenses : [p.license ?? p.licenses[0]]
+        return licenses.map((license) => ({
           path: license.path,
           sha256: license.sha256,
           bytes: license.bytes,
           packageName: p.name,
           licenseCode: p.licenseCode,
-          ...(p.kind === 'google-fonts'
+          ...(isFontPackage(p)
             ? {
                 sourceKind: 'official-font-license',
-                sourceUrl: options.vendorFonts[p.fontPacketIndex].licenses[0].url,
+                sourceUrl: (p.kind === 'google-fonts-v2'
+                  ? options.vendorFontsV2
+                  : options.vendorFonts)[p.fontPacketIndex].licenses.find(
+                  (l) => l.family === license.family,
+                ).url,
                 family: license.family,
+                ...(p.kind === 'google-fonts-v2'
+                  ? {
+                      privateFilename: p.licenseFiles.find((f) => f.family === license.family)
+                        .privateFilename,
+                    }
+                  : {}),
               }
             : {
                 archivePath: options.vendorPackages.find(
                   (o) => JSON.parse(Buffer.from(o.metadata.data)).name === p.name,
                 ).license.archivePath,
               }),
-        }
+        }))
       }),
       sourceFiles = [...rawFiles.values()]
         .filter((f) => !f.thirdParty)
@@ -1073,6 +1134,9 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       policy = {
         name: 'automatic-source-static-opaque-v1',
         ...(externalPlan ? { externalResourceHelperSha256: externalPlan.transformerSha256 } : {}),
+        ...(externalPlan?.extensionTransformer
+          ? { externalResourceHelperV2Sha256: externalPlan.extensionTransformer.moduleSha256 }
+          : {}),
         moduleSha256: hash(await readFile(modulePath)),
         deployableHelperSha256: hash(
           await readFile(new URL('./deployable-assets.mjs', import.meta.url)),
@@ -1207,10 +1271,11 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       sandbox: 'allow-scripts',
       origins: [],
     }
-    for (const pkg of verifiedVendors) {
-      const l = pkg.license ?? pkg.licenses[0]
-      outputs.set(l.path, l.data)
-    }
+    for (const pkg of verifiedVendors)
+      for (const l of pkg.kind === 'google-fonts-v2'
+        ? pkg.licenses
+        : [pkg.license ?? pkg.licenses[0]])
+        outputs.set(l.path, l.data)
     outputs.set(
       '/LICENSE.txt',
       Buffer.from(
@@ -1244,18 +1309,32 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
           '-' +
           pkg.version,
         license = pkg.license ?? pkg.licenses[0]
-      if (pkg.kind === 'google-fonts')
+      if (isFontPackage(pkg)) {
         await safeWrite(
           root,
           base + '/font-packet.json',
-          Buffer.from(JSON.stringify(options.vendorFonts[pkg.fontPacketIndex])),
+          Buffer.from(
+            JSON.stringify(
+              (pkg.kind === 'google-fonts-v2' ? options.vendorFontsV2 : options.vendorFonts)[
+                pkg.fontPacketIndex
+              ],
+            ),
+          ),
         )
-      else {
+        if (pkg.kind === 'google-fonts-v2')
+          for (const l of pkg.licenses)
+            await safeWrite(
+              root,
+              base + '/' + pkg.licenseFiles.find((f) => f.family === l.family).privateFilename,
+              l.data,
+            )
+        else await safeWrite(root, base + '/LICENSE.txt', license.data)
+      } else {
         const packet = options.vendorPackages[i]
         await safeWrite(root, base + '/metadata.json', Buffer.from(packet.metadata.data))
         await safeWrite(root, base + '/archive.tgz', Buffer.from(packet.archive.data))
+        await safeWrite(root, base + '/LICENSE.txt', license.data)
       }
-      await safeWrite(root, base + '/LICENSE.txt', license.data)
     }
 
     await safeWrite(
@@ -1299,7 +1378,7 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
     )
     return { status: 'acquired', artifact }
   } catch (error) {
-    if (!(error instanceof Hold) && !/^EXTERNAL_[A-Z_]+$/.test(error.code ?? '')) throw error
+    if (!(error instanceof Hold) && !/^EXTERNAL_[A-Z0-9_]+$/.test(error.code ?? '')) throw error
     return {
       status: 'held',
       code: error.code,

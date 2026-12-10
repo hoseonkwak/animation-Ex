@@ -70,6 +70,22 @@ import {
   mergeLegacy74FeatureProofs,
 } from './prepare-legacy74-controls.mjs'
 import { prepareLegacy74Stars, mergeLegacy74StarsFeatureProofs } from './prepare-legacy74-stars.mjs'
+import {
+  prepareLegacy74ControlsV2,
+  mergeLegacy74SecondFeatureProofs,
+} from './prepare-legacy74-controls-v2.mjs'
+import {
+  prepareLegacy74ControlsV3,
+  mergeLegacy74ThirdFeatureProofs,
+} from './prepare-legacy74-controls-v3.mjs'
+import {
+  prepareLegacy74ControlsV4,
+  mergeLegacy74FourthFeatureProofs,
+} from './prepare-legacy74-controls-v4.mjs'
+import {
+  prepareLegacy74ControlsV5,
+  mergeLegacy74FifthFeatureProofs,
+} from './prepare-legacy74-controls-v5.mjs'
 import { prepareIndependentAuthoredReconstructionsV2 } from './prepare-independent-authored-v2.mjs'
 import { reconstructionImage, rewriteReconstructionImages } from './reconstruction-images.mjs'
 import { assertDeployableFiles, assertReconstructionMetadata } from './deployable-assets.mjs'
@@ -651,6 +667,10 @@ Object.assign(
 if (reconstructionMode) {
   Object.assign(candidates, await prepareLegacy74Controls({ root, stage }))
   Object.assign(candidates, await prepareLegacy74Stars({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV2({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV3({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV4({ root, stage }))
+  Object.assign(candidates, await prepareLegacy74ControlsV5({ root, stage }))
   Object.assign(
     candidates,
     await packageResponsiveV3Prototypes({ appRoot: root, stageDirectory: stage }),
@@ -1370,18 +1390,27 @@ if (process.argv[2] === 'serve') {
     )
       throw new Error('RELEASE_GATE_FAILED: ' + decision.slug)
     if (reconstructionMode && item.reconstruction.kind === 'authored') {
-      const behavior = await mergeLegacy74StarsFeatureProofs(
-        await mergeLegacy74FeatureProofs(
-          JSON.parse(
-            await readFile(
-              path.join(root, '../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
-              'utf8',
+      const priorBehavior = await mergeLegacy74SecondFeatureProofs(
+        await mergeLegacy74StarsFeatureProofs(
+          await mergeLegacy74FeatureProofs(
+            JSON.parse(
+              await readFile(
+                path.join(
+                  root,
+                  '../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
+                ),
+                'utf8',
+              ),
             ),
+            root,
           ),
           root,
         ),
         root,
       )
+      const thirdBehavior = await mergeLegacy74ThirdFeatureProofs(priorBehavior, root)
+      const fourthBehavior = await mergeLegacy74FourthFeatureProofs(thirdBehavior, root)
+      const behavior = await mergeLegacy74FifthFeatureProofs(fourthBehavior, root)
       const exact = behavior.items.filter(
         (proof) =>
           proof.slug === decision.slug &&

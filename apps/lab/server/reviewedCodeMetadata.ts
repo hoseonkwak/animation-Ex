@@ -1,9 +1,22 @@
 import policies from './reviewedSelfHostingPolicies.json'
+import policiesV2 from './reviewedSelfHostingPoliciesV2.json'
 import reconstructionMetadata from './reviewedReconstructionMetadata.json'
 import type { CodeClassification } from '../src/shared/codeClassification'
 
 // Manual code/semantic review of these exact source graphs; never inferred from a Pen ID.
 const reviewed: Record<string, [string, string, string, string]> = {
+  'pen-01m9csrj51vwbfcrdcbgz6tdyg': [
+    '838102e13d0dab1fb785e19a4399a25b518c99dea34e7316eb263cd8bed50308',
+    '확대·축소와 드래그로 움직이는 그림',
+    'image',
+    '이미지',
+  ],
+  'pen-01m9csqy4r7fsmae7jv0c7t55w': [
+    '1ac11291d6be4eff116e290138d874aa4c451f56c39adf2535c35fa65c336c0f',
+    '다이어그램 소식을 전하는 메일 레이아웃',
+    'text',
+    '텍스트',
+  ],
   'pen-01m9csqxknpbxktf9hxhrn443e': [
     'c8a3237714623dfdaa40968595adc674d23a7ecf8f4d399c3e48e8ed4221288c',
     'Sora 폰트 월간 리포트 메일',
@@ -86,7 +99,7 @@ export function applyReviewedCodeMetadata(
   if (
     !item ||
     item[0] !== target.sourceSignature ||
-    (policies as Record<string, string>)[target.slug] !== target.canonicalUrl
+    ({ ...policies, ...policiesV2 } as Record<string, string>)[target.slug] !== target.canonicalUrl
   )
     return classification
   const [, title, section, label] = item

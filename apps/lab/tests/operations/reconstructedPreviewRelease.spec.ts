@@ -9,6 +9,10 @@ import originals from '../../server/internalPreviewCatalog.json'
 import { verifiedAuthoredFeatureRuns } from '../../scripts/authored-feature-proof.mjs'
 import { mergeLegacy74FeatureProofs } from '../../scripts/prepare-legacy74-controls.mjs'
 import { mergeLegacy74StarsFeatureProofs } from '../../scripts/prepare-legacy74-stars.mjs'
+import { mergeLegacy74SecondFeatureProofs } from '../../scripts/prepare-legacy74-controls-v2.mjs'
+import { mergeLegacy74ThirdFeatureProofs } from '../../scripts/prepare-legacy74-controls-v3.mjs'
+import { mergeLegacy74FourthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v4.mjs'
+import { mergeLegacy74FifthFeatureProofs } from '../../scripts/prepare-legacy74-controls-v5.mjs'
 
 describe('재구성 예제의 독립 실행 검증', () => {
   it('원본 비교 성공으로 오인하지 않고 반복 통과한 동일 파일만 제공한다', async () => {
@@ -18,18 +22,26 @@ describe('재구성 예제의 독립 실행 검증', () => {
         'utf8',
       ),
     )
-    const semantic = await mergeLegacy74StarsFeatureProofs(
-      await mergeLegacy74FeatureProofs(
-        JSON.parse(
-          readFileSync(
-            path.resolve('../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
-            'utf8',
+    const previousSemantic = await mergeLegacy74SecondFeatureProofs(
+      await mergeLegacy74StarsFeatureProofs(
+        await mergeLegacy74FeatureProofs(
+          JSON.parse(
+            readFileSync(
+              path.resolve('../../docs/evidence/SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
+              'utf8',
+            ),
           ),
+          path.resolve('.'),
         ),
         path.resolve('.'),
       ),
       path.resolve('.'),
     )
+    const fourthSemantic = await mergeLegacy74FourthFeatureProofs(
+      await mergeLegacy74ThirdFeatureProofs(previousSemantic, path.resolve('.')),
+      path.resolve('.'),
+    )
+    const semantic = await mergeLegacy74FifthFeatureProofs(fourthSemantic, path.resolve('.'))
     expect(report.complete).toBe(true)
     const approved = report.items.filter(
       (item: {

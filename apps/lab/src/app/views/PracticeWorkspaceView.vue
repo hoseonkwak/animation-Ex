@@ -101,6 +101,9 @@ const referenceCodeUrl = computed(() => {
   if (url.pathname.startsWith('/editor/')) url.searchParams.set('preview', 'false')
   return url.href
 })
+const referenceReconstruction = computed(() =>
+  reference.value?.preview.kind === 'internal' ? reference.value.preview.reconstruction : undefined,
+)
 const loading = ref(true)
 const error = ref('')
 const code = reactive<PracticeCode>({ ...blankCode })
@@ -846,7 +849,7 @@ async function copyCode(tab: CodeTab): Promise<void> {
       >
         <section v-if="draft.referenceSlug" class="practice-original" aria-label="원본 참고">
           <div class="practice-original-heading">
-            <h2>원본 예제</h2>
+            <h2>{{ referenceReconstruction ? '참고 예제' : '원본 예제' }}</h2>
             <template v-if="reference">
               <span
                 v-if="
@@ -859,6 +862,7 @@ async function copyCode(tab: CodeTab): Promise<void> {
                 CodePen에서 열기
               </a>
               <p>
+                <template v-if="referenceReconstruction">참고 원본: </template>
                 {{ reference.source.creatorName }} ·
                 <a
                   v-if="reference.source.licenseEvidenceUrl"
@@ -868,6 +872,9 @@ async function copyCode(tab: CodeTab): Promise<void> {
                   >{{ reference.source.licenseCode }}</a
                 >
                 <template v-else>{{ reference.source.licenseCode }}</template>
+              </p>
+              <p v-if="referenceReconstruction" role="note">
+                재구성 예제 · 원본 화면과의 동일성은 확인하지 못했습니다.
               </p>
             </template>
           </div>
@@ -891,7 +898,7 @@ async function copyCode(tab: CodeTab): Promise<void> {
             }"
           >
             <section class="practice-original-pane">
-              <h3>원본 코드</h3>
+              <h3>{{ referenceReconstruction ? '재구성 코드' : '원본 코드' }}</h3>
               <ReferenceCode
                 v-if="reference.preview.kind === 'internal'"
                 :runtime-url="reference.preview.runtimeUrl"

@@ -16,16 +16,18 @@ import pixelmatch from 'pixelmatch'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
 import {
+  verifyAutomaticExternalFontsV2,
+  automaticExternalResourcesV2ModuleSha256,
+} from './automatic-external-resources-v2.mjs'
+import {
   verifyAutomaticExternalPackage,
   verifyAutomaticExternalFonts,
   inspectAutomaticExternalResources,
 } from './automatic-external-resources.mjs'
 import {
-  resolveAutomaticInteractionProfile,
-  runAutomaticInteractionProfile,
-  inspectAutomaticStaticSemantics,
-  automaticInteractionProfileModuleSha256,
-} from './automatic-interaction-profiles.mjs'
+  resolveAutomaticProfileForValidation,
+  automaticProfileProofBinding,
+} from './automatic-interaction-profile-registry.mjs'
 
 export const AUTOMATIC_SNAPSHOT_VALIDATOR = 'automatic-snapshot-original-comparison-v1'
 const blockedOrigins = new Set()
@@ -675,7 +677,7 @@ async function checkArtifact(artifact) {
     if (/\.(?:html|svg)$/i.test(file.path))
       inspectHtml(
         b.toString(),
-        resolveAutomaticInteractionProfile(artifact)?.profile?.id === 'number-sum',
+        resolveAutomaticProfileForValidation(artifact)?.profile?.id === 'number-sum',
       )
   }
   assert(
@@ -840,7 +842,8 @@ async function checkArtifact(artifact) {
     const verifiedResources = [],
       verifiedLicenses = []
     for (const pkg of packages) {
-      if (pkg.kind === 'google-fonts') {
+      if (['google-fonts', 'google-fonts-v2'].includes(pkg.kind)) {
+        const fontV2 = pkg.kind === 'google-fonts-v2'
         assert(
           /^fonts-[a-z0-9-]+$/.test(pkg.name) &&
             /^[a-f0-9]{12}$/.test(pkg.version) &&
@@ -855,7 +858,9 @@ async function checkArtifact(artifact) {
           packetBytes = await boundedFile(root, '/font-packet.json')
         assert(sha(packetBytes) === pkg.fontPacketSha256, 'SNAPSHOT_EXTERNAL_FONT_PACKET_CHANGED')
         const packet = JSON.parse(packetBytes),
-          verified = verifyAutomaticExternalFonts(packet)
+          verified = fontV2
+            ? verifyAutomaticExternalFontsV2(packet)
+            : verifyAutomaticExternalFonts(packet)
         assert(
           verified.name === pkg.name &&
             verified.version === pkg.version &&
@@ -866,16 +871,44 @@ async function checkArtifact(artifact) {
               JSON.stringify([...pkg.resourceUrls].sort()),
           'SNAPSHOT_EXTERNAL_FONT_PACKAGE_MISMATCH',
         )
+        if (fontV2)
+          assert(
+            pkg.policy === verified.policy &&
+              pkg.moduleSha256 === verified.moduleSha256 &&
+              pkg.moduleSha256 === automaticExternalResourcesV2ModuleSha256() &&
+              JSON.stringify(pkg.familyBindings) === JSON.stringify(verified.familyBindings) &&
+              pkg.familyBindingsSignature === verified.familyBindingsSignature,
+            'SNAPSHOT_EXTERNAL_FONT_FAMILY_BINDING_MISMATCH',
+          )
         for (const r of verified.resources) {
+          const familiesForResource = fontV2
+            ? verified.familyBindings.filter(
+                (b) =>
+                  (b.stylesheetUrl === r.url && b.stylesheetSha256 === r.sha256) ||
+                  b.fontFiles.some(
+                    (f) =>
+                      f.path === r.path &&
+                      f.url === r.url &&
+                      f.sha256 === r.sha256 &&
+                      f.bytes === r.bytes,
+                  ),
+              )
+            : []
           const f = thirdParty.find(
             (f) =>
               f.path === r.path &&
               f.url === r.url &&
-              f.kind === 'google-fonts' &&
+              f.kind === pkg.kind &&
               f.packageName === pkg.name &&
               f.packageVersion === pkg.version &&
               f.licenseCode === 'OFL-1.1' &&
-              pkg.licenseSha256s.includes(f.licenseSha256) &&
+              (fontV2
+                ? familiesForResource.length > 0 &&
+                  JSON.stringify(f.fontFamilies) ===
+                    JSON.stringify(familiesForResource.map((b) => b.family)) &&
+                  JSON.stringify(f.licenseSha256s) ===
+                    JSON.stringify(familiesForResource.map((b) => b.licenseSha256))
+                : pkg.licenseSha256s.includes(f.licenseSha256)) &&
               f.sha256 === r.sha256 &&
               f.bytes === r.bytes,
           )
@@ -899,10 +932,22 @@ async function checkArtifact(artifact) {
               x.family === l.family &&
               packet.licenses.some((pl) => pl.family === l.family && pl.url === x.sourceUrl),
           )
+          const privateLicense = fontV2
+            ? pkg.licenseFiles?.find(
+                (f) =>
+                  f.family === l.family &&
+                  f.sha256 === l.sha256 &&
+                  f.bytes === l.bytes &&
+                  f.path === l.path &&
+                  /^LICENSE-[a-z0-9]+\.txt$/.test(f.privateFilename) &&
+                  f.privateFilename === record?.privateFilename,
+              )
+            : { privateFilename: 'LICENSE.txt' }
           assert(
             record &&
+              privateLicense &&
               buffers.get(record.path)?.equals(l.data) &&
-              (await boundedFile(root, '/LICENSE.txt')).equals(l.data),
+              (await boundedFile(root, '/' + privateLicense.privateFilename)).equals(l.data),
             'SNAPSHOT_EXTERNAL_FONT_LICENSE_CHANGED',
           )
           verifiedLicenses.push(record.path)
@@ -1528,7 +1573,7 @@ function sourceBoundStaticPaint(bytes) {
   return false
 }
 async function capture(browser, artifact, stage, viewport, run, original, options, proof) {
-  const profileResolution = resolveAutomaticInteractionProfile(artifact),
+  const profileResolution = resolveAutomaticProfileForValidation(artifact),
     nativeProfile = profileResolution?.status === 'available' ? profileResolution.profile : null
   const embeddedReference =
     original && options.referenceMetadata.basis === 'documented-official-embed-execution-contract'
@@ -1809,7 +1854,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       )
       const staticSemantic =
         nativeProfile?.mode === 'static'
-          ? await inspectAutomaticStaticSemantics(artifact, frame)
+          ? await profileResolution.handler.inspectStatic(artifact, frame)
           : null
       const staticPaint = staticSemantic?.semanticPassed === true && sourceBoundStaticPaint(png)
       assert(
@@ -1897,7 +1942,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       }
     }
     if (nativeProfile) {
-      side.native = await runAutomaticInteractionProfile(artifact, {
+      side.native = await profileResolution.handler.run(artifact, {
         frame,
         page,
         capture: async (name) => {
@@ -2044,17 +2089,17 @@ export async function validateAutomaticSnapshot(artifact, options = {}) {
       ),
       'SNAPSHOT_REFERENCE_ORIGIN_BLOCKED',
     )
-    const profileResolution = resolveAutomaticInteractionProfile(artifact)
+    const profileResolution = resolveAutomaticProfileForValidation(artifact)
+    assert(
+      !['PROFILE_POLICY_MODULE_CHANGED', 'PROFILE_POLICY_AMBIGUOUS'].includes(
+        profileResolution?.code,
+      ),
+      'SNAPSHOT_PROFILE_POLICY_INVALID',
+    )
     if (profileResolution?.status === 'available') {
       const p = profileResolution.profile
       proof.displayKind = p.mode === 'static' ? 'static' : 'interactive'
-      proof.interactionProfile = {
-        id: p.id,
-        slug: p.slug,
-        canonicalUrl: p.canonicalUrl,
-        sourceSignature: p.sourceSignature,
-        moduleSha256: automaticInteractionProfileModuleSha256(),
-      }
+      proof.interactionProfile = automaticProfileProofBinding(profileResolution)
     }
     proof.validatorSourceSha256 = sha(await readFile(import.meta.filename))
     proof.sourceBinding = {

@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { PNG } from 'pngjs'
+import { check, resolveConfig } from 'prettier'
 import {
   parseAutomaticArguments,
+  serializeAutomatedPreviewCatalog,
   assertAutomaticProof,
   runAutomaticSelfHosting,
   publishAutomaticSelfHosting,
@@ -883,6 +885,90 @@ it('rejects unbound static/native display claims and extra native captures on le
         'UNBOUND_NATIVE_OR_STATIC_PROFILE',
       )
     }
+  } finally {
+    await cleanup(root)
+  }
+})
+
+it('serializes catalog metadata with repository Prettier configuration and preserves parsed data', async () => {
+  const catalog = {
+    example: {
+      version: 'a'.repeat(20),
+      canonicalUrl: 'https://codepen.io/fixture/pen/ABC123',
+      origins: [],
+      entryDocument: 'index',
+      files: ['/index.html', '/main.css', '/main.js'],
+      publicationProof: {
+        artifactSha256: 'b'.repeat(64),
+        proofSha256: 'c'.repeat(64),
+        sourceSignature: 'd'.repeat(64),
+        files: [{ path: '/index.html', sha256: 'e'.repeat(64), bytes: 140 }],
+      },
+    },
+  }
+  const before = JSON.stringify(catalog),
+    filepath = path.resolve('server/automatedPreviewCatalog.json'),
+    configuration = await resolveConfig(filepath)
+  const serialized = await serializeAutomatedPreviewCatalog(catalog)
+  expect(await check(serialized.toString(), { ...configuration, filepath, parser: 'json' })).toBe(
+    true,
+  )
+  expect(
+    await check(JSON.stringify(catalog, null, 2) + '\n', {
+      ...configuration,
+      filepath,
+      parser: 'json',
+    }),
+  ).toBe(false)
+  expect(JSON.parse(serialized.toString())).toEqual(catalog)
+  expect(JSON.stringify(catalog)).toBe(before)
+})
+
+it('formats the real push-path catalog without reformatting copied runtime or normalized proof bytes', async () => {
+  const root = await fixture()
+  try {
+    const report = await runAutomaticSelfHosting(
+      { limit: 1, push: true },
+      {
+        root,
+        env,
+        git: gitMock(root, []),
+        acquire,
+        validate: async (a, options) => {
+          const result = await validate(a, options),
+            proof = { ...result.proof, serializationProbe: ['keep', 'lines'] },
+            bytes = JSON.stringify(proof, null, 2) + '\n'
+          await writeFile(result.proofPath, bytes)
+          return { ...result, proof, proofSha256: sha(bytes) }
+        },
+        dispatch: async () => {},
+        api: async (endpoint: string, body: Record<string, unknown>) =>
+          endpoint === '/claim'
+            ? { targets: [target] }
+            : { candidateId: body.candidateId, state: body.state },
+      },
+    )
+    expect(report.counts.ready).toBe(1)
+    const filepath = path.resolve('server/automatedPreviewCatalog.json'),
+      configuration = await resolveConfig(filepath),
+      catalog = await readFile(
+        path.join(root, 'apps/lab/server/automatedPreviewCatalog.json'),
+        'utf8',
+      )
+    expect(await check(catalog, { ...configuration, filepath, parser: 'json' })).toBe(true)
+    const record = JSON.parse(catalog)[target.slug],
+      runtime = await readFile(
+        path.join(root, 'apps/lab/public/runtime', target.slug, record.version, 'index.html'),
+      )
+    expect(runtime.toString()).toBe('<html><body>mock source artifact</body></html>')
+    expect(sha(runtime)).toBe(
+      record.publicationProof.files.find((f: { path: string }) => f.path === '/index.html').sha256,
+    )
+    const proof = await readFile(path.join(root, record.publicationProof.proofPath))
+    expect(sha(proof)).toBe(record.publicationProof.proofSha256)
+    expect(await check(proof.toString(), { ...configuration, filepath, parser: 'json' })).toBe(
+      false,
+    )
   } finally {
     await cleanup(root)
   }

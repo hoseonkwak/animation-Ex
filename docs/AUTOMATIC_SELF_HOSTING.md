@@ -26,6 +26,10 @@ D-086부터 6번 공개 transaction에 [코드 기반 분류·기본 제목 보�
 
 프로필 모듈은 공개 증거 생성 후 v1으로 동결한다. 새 기능·프로필은 별도 v2 모듈과 검증 경로를 추가하고 기존 v1 모듈·판정·증거 해시를 보존한다. 기존 proof의 모듈 SHA를 현재 값으로 덮어쓰지 않는다.
 
+v2의 `reviewedSelfHostingPoliciesV2.json`은 pointer 확대/드래그 예제와 Roboto 메일 두 canonical만 추가한다. 정확한 vendoring·네이티브 행위/정적 의미 검수를 마쳤으므로 외부 의존성·입력 검수 보류와 pointer의 bare module 보류를 `D087-native-static-v2`당 한 번 재검사한다. 원본 sourceSignature와 동결 프로필 SHA 검사는 계속 요구한다. Sora·Mermaid 폰트 변경 보류와 접근 제한·유료 안내·redirect는 여기에 포함하지 않는다.
+
+Sora·Mermaid의 별도 고정 폰트 정적 재구성은 D-088과 `QUALITY_GATES.md`를 따른다. 원본 비교의 폰트 바이트 불일치는 유지하고 새 재구성 버전의 렌더·반응형 검수를 별도 기록한다. 준비/배포/공개와 원본 비교/재구성 수를 합쳐 보고하지 않는다.
+
 승인된 빈 템플릿 비공개는 수동 workflow 입력 `apply_reviewed_disposition=true`에서만 수행한다. 서명 요청은 고정 `D087-empty-template-v1`만 지정할 수 있으며 원문 파일 3개를 다시 대조한 뒤 이력과 함께 soft unpublish한다. Entry/Source는 삭제하지 않는다. 원문이 달라지거나 접근이 제한되면 운영 상태를 바꾸지 않는다.
 
 이미 검증한 재구성 묶음은 `SELF_HOSTED_PUBLISH_SLUGS=<쉼표로 구분한 slug>`와 `self-hosted-catalog.mjs reconstruct:publish`로 선택 발행할 수 있다. 요청한 모든 slug의 완료·반복·버전·아티팩트·실제 파일 검사는 그대로 요구하며 기존 카탈로그를 병합 보존한다. launcher가 전체 범위를 설정한다. 하위 prepare 스크립트로 직접 재구성을 발행할 때 전체 범위가 없으면 pilot 목록으로 잘못 재생성하지 않고 시작 전에 중지한다.

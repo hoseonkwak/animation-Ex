@@ -15,6 +15,10 @@ import { atomicJson } from './atomic-json.mjs'
 import { verifiedAuthoredFeatureRuns } from './authored-feature-proof.mjs'
 import { mergeLegacy74FeatureProofs } from './prepare-legacy74-controls.mjs'
 import { mergeLegacy74StarsFeatureProofs } from './prepare-legacy74-stars.mjs'
+import { mergeLegacy74SecondFeatureProofs } from './prepare-legacy74-controls-v2.mjs'
+import { mergeLegacy74ThirdFeatureProofs } from './prepare-legacy74-controls-v3.mjs'
+import { mergeLegacy74FourthFeatureProofs } from './prepare-legacy74-controls-v4.mjs'
+import { mergeLegacy74FifthFeatureProofs } from './prepare-legacy74-controls-v5.mjs'
 import {
   evidenceRoot,
   stageDirectory,
@@ -27,17 +31,38 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const catalog = JSON.parse(await readFile(path.join(stageDirectory, 'catalog.json'), 'utf8'))
 const report = JSON.parse(await readFile(releaseReportPath, 'utf8'))
 if (!report.complete) throw new Error('INCOMPLETE_OTHER_VERIFICATION')
-const semantic = await mergeLegacy74StarsFeatureProofs(
-  await mergeLegacy74FeatureProofs(
-    JSON.parse(
-      await readFile(
-        path.join(evidenceRoot, 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
-        'utf8',
+const previousSemantic = await mergeLegacy74SecondFeatureProofs(
+  await mergeLegacy74StarsFeatureProofs(
+    await mergeLegacy74FeatureProofs(
+      JSON.parse(
+        await readFile(
+          path.join(evidenceRoot, 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json'),
+          'utf8',
+        ),
       ),
+      appRoot,
     ),
     appRoot,
   ),
   appRoot,
+)
+const thirdSemantic = await mergeLegacy74ThirdFeatureProofs(previousSemantic, appRoot)
+const fourthSemantic = await mergeLegacy74FourthFeatureProofs(thirdSemantic, appRoot)
+const semantic = await mergeLegacy74FifthFeatureProofs(fourthSemantic, appRoot)
+const legacy74FifthSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/FIFTH_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74FourthSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/FOURTH_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74ThirdSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/THIRD_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
 )
 const legacy74FeatureSlugs = new Set(
   JSON.parse(
@@ -47,6 +72,11 @@ const legacy74FeatureSlugs = new Set(
 const legacy74StarSlugs = new Set(
   JSON.parse(
     await readFile(path.join(appRoot, 'content/legacy74-reconstructions/STAR_PLAN.json'), 'utf8'),
+  ).items.map((plan) => plan.slug),
+)
+const legacy74SecondSlugs = new Set(
+  JSON.parse(
+    await readFile(path.join(appRoot, 'content/legacy74-reconstructions/SECOND_PLAN.json'), 'utf8'),
   ).items.map((plan) => plan.slug),
 )
 const clipReview = JSON.parse(
@@ -278,11 +308,19 @@ try {
               ?.sourceCheckedAt ??
             semantic.integratedAt ??
             semantic.checkedAt,
-          evidence: legacy74StarSlugs.has(slug)
-            ? 'SELF_HOSTED_LEGACY74_STARS_BEHAVIOR_2026-12-10.json'
-            : legacy74FeatureSlugs.has(slug)
-              ? 'SELF_HOSTED_LEGACY74_CONTROLS_BEHAVIOR_2026-12-10.json'
-              : 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
+          evidence: legacy74FifthSlugs.has(slug)
+            ? 'SELF_HOSTED_LEGACY74_CONTROLS_FIFTH_BEHAVIOR_2026-12-10.json'
+            : legacy74FourthSlugs.has(slug)
+              ? 'SELF_HOSTED_LEGACY74_CONTROLS_FOURTH_BEHAVIOR_2026-12-10.json'
+              : legacy74ThirdSlugs.has(slug)
+                ? 'SELF_HOSTED_LEGACY74_CONTROLS_THIRD_BEHAVIOR_2026-12-10.json'
+                : legacy74SecondSlugs.has(slug)
+                  ? 'SELF_HOSTED_LEGACY74_CONTROLS_SECOND_BEHAVIOR_2026-12-10.json'
+                  : legacy74StarSlugs.has(slug)
+                    ? 'SELF_HOSTED_LEGACY74_STARS_BEHAVIOR_2026-12-10.json'
+                    : legacy74FeatureSlugs.has(slug)
+                      ? 'SELF_HOSTED_LEGACY74_CONTROLS_BEHAVIOR_2026-12-10.json'
+                      : 'SELF_HOSTED_AUTHORED_BEHAVIOR_2026-12-08.json',
           independentRuns: [1, 2],
           timestampMeaning:
             'source report timestamp; independent run numbers are recorded separately',

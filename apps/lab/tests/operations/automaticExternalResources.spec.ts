@@ -349,7 +349,7 @@ async function registryFixture() {
   }
 }
 describe('Git 고정 canonical·원본 SHA·라이선스 registry', () => {
-  it('실제 등록된 두 패킷을 복원하며 npm계정필드는공개하지않는다', async () => {
+  it('실제 등록된 패킷을 복원하며 npm계정필드는공개하지않는다', async () => {
     const registry = JSON.parse(
       await readFile(path.join(publicVendorDirectory, 'registry.json'), 'utf8'),
     )
@@ -366,7 +366,10 @@ describe('Git 고정 canonical·원본 SHA·라이선스 registry', () => {
         expect(m.projection.policy).toBe('npm-registry-identity-projection-v1')
         expect(m.projection.originalResponseSha256).not.toBe(m.sha256)
         expect(m.data.toString()).not.toMatch(/maintainers|_npmUser|email/)
-      } else expect(result.vendorFonts[0].licenses[0].family).toBe('Sora')
+      } else
+        expect(result.vendorFonts[0].licenses[0].family).toBe(
+          entry.canonicalUrl.endsWith('01a0491c-a395-70aa-94d1-3470ca6318fa') ? 'Roboto' : 'Sora',
+        )
     }
   })
   it('등록되지않은canonical은패킷없음으로반환한다', async () =>

@@ -8,13 +8,11 @@ import { spawn } from 'node:child_process'
 import process from 'node:process'
 import console from 'node:console'
 import { PNG } from 'pngjs'
+import { format, resolveConfig } from 'prettier'
 import {
-  resolveAutomaticInteractionProfile,
-  assertAutomaticInteractionObservations,
-  assertAutomaticStaticObservation,
-  automaticInteractionProfileModuleSha256,
-  automaticInteractionCheckpointNames,
-} from './automatic-interaction-profiles.mjs'
+  resolveAutomaticProfileForProof,
+  automaticProfileProofBinding,
+} from './automatic-interaction-profile-registry.mjs'
 import { sendSignedJson } from '../ingestion/client.ts'
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..')
 const appRelative = 'apps/lab',
@@ -354,7 +352,7 @@ export function assertAutomaticProof(artifact, proof, target) {
       proof.rows.length === 4,
     'PROOF_ARTIFACT_IDENTITY_MISMATCH',
   )
-  const resolved = resolveAutomaticInteractionProfile(artifact),
+  const resolved = resolveAutomaticProfileForProof(artifact, proof.interactionProfile),
     hasProfile = proof.interactionProfile !== undefined || proof.displayKind !== undefined
   if (hasProfile) {
     const p = resolved?.profile
@@ -362,13 +360,7 @@ export function assertAutomaticProof(artifact, proof, target) {
       resolved?.status === 'available' &&
         proof.displayKind === (p.mode === 'static' ? 'static' : 'interactive') &&
         JSON.stringify(proof.interactionProfile) ===
-          JSON.stringify({
-            id: p.id,
-            slug: p.slug,
-            canonicalUrl: p.canonicalUrl,
-            sourceSignature: p.sourceSignature,
-            moduleSha256: automaticInteractionProfileModuleSha256(),
-          }),
+          JSON.stringify(automaticProfileProofBinding(resolved)),
       'UNBOUND_NATIVE_OR_STATIC_PROFILE',
     )
   }
@@ -419,7 +411,7 @@ export function assertAutomaticProof(artifact, proof, target) {
           JSON.stringify(row.interactionProfile) === JSON.stringify(proof.interactionProfile),
         'ROW_NATIVE_PROFILE_MISMATCH',
       )
-      const expectedNames = automaticInteractionCheckpointNames(proof.interactionProfile.id)
+      const expectedNames = resolved.handler.checkpointNames(proof.interactionProfile.id)
       for (const side of ['local', 'reference']) {
         const native = row[side].native
         assert(
@@ -428,17 +420,20 @@ export function assertAutomaticProof(artifact, proof, target) {
             native.displayKind === proof.displayKind &&
             native.sourceSignature === artifact.sourceSignature &&
             native.canonicalUrl === artifact.canonicalUrl &&
-            native.profileId === proof.interactionProfile.id,
+            native.profileId === proof.interactionProfile.id &&
+            (resolved.schemaVersion === 1
+              ? native.policyId === undefined
+              : native.policyId === resolved.policyId),
           'NATIVE_SEMANTIC_PROOF_REQUIRED',
         )
-        assertAutomaticInteractionObservations(native.profileId, native.observations)
+        resolved.handler.assertObservations(native.profileId, native.observations)
         if (proof.displayKind === 'static') {
           assert(
             native.observations[0]?.viewport?.width === row.width &&
               native.observations[0]?.viewport?.height === row.height,
             'STATIC_VIEWPORT_MISMATCH',
           )
-          assertAutomaticStaticObservation(artifact, native.observations[0])
+          resolved.handler.assertStatic(artifact, native.observations[0])
         }
         assert(
           JSON.stringify(native.captures?.map((c) => c.name)) === JSON.stringify(expectedNames),
@@ -680,6 +675,21 @@ async function makePacket(target, artifact, result, configuration) {
     },
     proofSha256: hash(proofBytes),
   }
+}
+// Format only the mutable catalog. Proof, runtime and acquired source bytes are never passed here.
+export async function serializeAutomatedPreviewCatalog(catalog, { root = repositoryRoot } = {}) {
+  const filepath = path.join(root, catalogRelative)
+  const configuration =
+    (await resolveConfig(filepath)) ??
+    (await resolveConfig(path.join(repositoryRoot, catalogRelative))) ??
+    {}
+  return Buffer.from(
+    await format(JSON.stringify(catalog, null, 2) + '\n', {
+      ...configuration,
+      filepath,
+      parser: 'json',
+    }),
+  )
 }
 function spawnGit(root, args, input) {
   return new Promise((resolve, reject) => {
@@ -1024,7 +1034,7 @@ export async function runAutomaticSelfHosting(options, overrides = {}) {
         }
         merged[p.artifact.slug] = p.record
       }
-      const mergedBytes = Buffer.from(JSON.stringify(merged, null, 2) + '\n')
+      const mergedBytes = await serializeAutomatedPreviewCatalog(merged, { root: d.root })
       noSecrets(mergedBytes, knownSecrets(d.env, [...active.values()]))
       assert(
         hash(await readFile(catalogFile)) === hash(catalogBytes),

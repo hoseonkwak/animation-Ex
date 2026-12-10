@@ -1,0 +1,301 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Arial, 'Malgun Gothic', sans-serif;
+}
+body {
+  padding: clamp(16px, 4vw, 36px);
+  background: #eff3f7;
+  color: #25384b;
+}
+main {
+  max-width: 870px;
+  margin: auto;
+}
+header {
+  margin-bottom: 22px;
+}
+header small {
+  color: #6253aa;
+  font-size: 11px;
+}
+h1 {
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.3;
+  margin: 9px 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+header p {
+  font-size: 13px;
+  color: #5c7182;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.scene {
+  position: relative;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #d4dde6;
+  border-radius: 18px;
+  background: white;
+  overflow: hidden;
+}
+p {
+  line-height: 1.7;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #b3c2d2;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: white;
+  color: #263b50;
+}
+button:hover {
+  background: #e7edf7;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #e7a758;
+  outline-offset: 3px;
+}
+.caption {
+  font-size: 12px;
+  color: #5c7182;
+}
+footer {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #687b8c;
+  margin-top: 22px;
+}
+footer a {
+  color: #5c4e99;
+}
+svg {
+  display: block;
+  max-width: 100%;
+}
+.switches {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+.switches label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.switches input {
+  width: 18px;
+  height: 18px;
+  accent-color: #6655a2;
+}
+.stage {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #17222e;
+}
+.cemetery {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.marchers,
+.track {
+  position: absolute;
+  inset: 0;
+}
+.marchers {
+  display: none;
+}
+.parade-scene:has(#parade-start:checked) .marchers {
+  display: block;
+}
+.track {
+  animation: exit-west 12s linear infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+.track.east {
+  animation-name: exit-east;
+}
+.figure {
+  position: absolute;
+  width: 12%;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 100%;
+  animation: approach 12s linear infinite;
+  animation-delay: var(--delay);
+}
+.figure svg {
+  width: 100%;
+  overflow: visible;
+}
+.dancer {
+  transform-origin: 40px 80px;
+  animation: sway 0.65s ease-in-out infinite alternate;
+}
+.arm {
+  transform-origin: 40px 58px;
+  animation: arms 0.65s ease-in-out infinite alternate;
+}
+.arm.right {
+  animation-direction: alternate-reverse;
+}
+.leg {
+  transform-origin: 40px 94px;
+  animation: legs 0.65s ease-in-out infinite alternate;
+}
+.leg.right {
+  animation-direction: alternate-reverse;
+}
+.title-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #eee9d5;
+  font-size: clamp(13px, 2.2vw, 20px);
+  background: #0f172a66;
+}
+.parade-scene:has(#parade-start:checked) .title-card {
+  display: none;
+}
+.captions {
+  display: none;
+  position: absolute;
+  bottom: 10px;
+  left: 4%;
+  right: 4%;
+  height: 42px;
+  text-align: center;
+  color: white;
+  font-size: clamp(10px, 1.4vw, 14px);
+  pointer-events: none;
+}
+.parade-scene:has(#parade-start:checked) .captions {
+  display: block;
+}
+.parade-scene:has(#captions-off:checked) .captions {
+  visibility: hidden;
+}
+.cap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  opacity: 0;
+  animation: caption 12s linear infinite;
+  background: #14202dcc;
+  padding: 6px;
+}
+.cap.b {
+  animation-delay: 4s;
+}
+.cap.c {
+  animation-delay: 8s;
+}
+@keyframes caption {
+  0%,
+  29% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes exit-west {
+  0% {
+    translate: 48% 53%;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  28% {
+    translate: 44% 62%;
+  }
+  58% {
+    translate: 28% 70%;
+    opacity: 1;
+  }
+  82%,
+  100% {
+    translate: -16% 77%;
+    opacity: 0;
+  }
+}
+@keyframes exit-east {
+  0% {
+    translate: 48% 53%;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  28% {
+    translate: 50% 62%;
+  }
+  58% {
+    translate: 72% 70%;
+    opacity: 1;
+  }
+  82%,
+  100% {
+    translate: 110% 77%;
+    opacity: 0;
+  }
+}
+@keyframes approach {
+  from {
+    scale: 0.28;
+  }
+  60%,
+  100% {
+    scale: 1.05;
+  }
+}
+@keyframes sway {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+@keyframes arms {
+  from {
+    rotate: -16deg;
+  }
+  to {
+    rotate: 16deg;
+  }
+}
+@keyframes legs {
+  from {
+    rotate: -12deg;
+  }
+  to {
+    rotate: 12deg;
+  }
+}

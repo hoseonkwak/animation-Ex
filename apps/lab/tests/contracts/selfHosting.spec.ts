@@ -618,6 +618,86 @@ describe('배포된 index canonical redirect 회귀', () => {
     },
   )
   it.each([
+    [
+      'pen-01m9csrj51vwbfcrdcbgz6tdyg',
+      'https://codepen.io/editor/chriscoyier/pen/019c824b-dc8e-715f-8263-4fbc4a7ca47d',
+      'BARE_MODULE_SPECIFIER_UNSUPPORTED',
+    ],
+    [
+      'pen-01m9csqy4r7fsmae7jv0c7t55w',
+      'https://codepen.io/editor/chriscoyier/pen/01a0491c-a395-70aa-94d1-3470ca6318fa',
+      'EXTERNAL_RESOURCE_NOT_BUNDLED',
+    ],
+  ])('v2 기능·패킷을 검수한 %s만 한 번 다시 검사한다', async (slug, canonical, failureCode) => {
+    const t = seed({ slug })
+    migrated.sqlite
+      .prepare(
+        'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+      )
+      .run(canonical, t.id)
+    migrated.sqlite
+      .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+      .run(canonical, t.entry)
+    const initial = state(t.id).metadata
+    initial.selfHosting = { required: true, state: 'blocked', attempts: 1, failureCode }
+    migrated.sqlite
+      .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+      .run(JSON.stringify(initial), t.id)
+    const c = await claimed(t)
+    expect(state(t.id).metadata.selfHosting).toMatchObject({
+      state: 'leased',
+      reviewedPolicyRevision: 'D087-native-static-v2',
+      reviewedPreviousFailure: failureCode,
+    })
+    await reportSelfHosting(
+      JSON.stringify({
+        candidateId: t.id,
+        candidateVersion: c.candidateVersion,
+        leaseToken: c.leaseToken,
+        state: 'blocked',
+        failureCode,
+        failureDetail: 'still held',
+      }),
+      env(),
+    )
+    expect(
+      (await claimSelfHosting(JSON.stringify({ runId: crypto.randomUUID() }), env())).targets,
+    ).toEqual([])
+  })
+  it.each([
+    ['SOURCE_ACCESS_BLOCKED', false],
+    ['SOURCE_RATE_LIMITED', false],
+    ['PUBLIC_RAW_ACCESS_REQUIRED', false],
+    ['UNAPPROVED_REDIRECT_ORIGIN', false],
+    ['EXTERNAL_RESOURCE_NOT_BUNDLED', true],
+  ])(
+    'v2도 접근 제한·다른 canonical은 재시도하지 않는다 (%s, mismatch=%s)',
+    async (failureCode, mismatch) => {
+      const slug = 'pen-01m9csqy4r7fsmae7jv0c7t55w',
+        canonical = mismatch
+          ? 'https://codepen.io/other/pen/01a0491c-a395-70aa-94d1-3470ca6318fa'
+          : 'https://codepen.io/editor/chriscoyier/pen/01a0491c-a395-70aa-94d1-3470ca6318fa',
+        t = seed({ slug })
+      migrated.sqlite
+        .prepare(
+          'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+        )
+        .run(canonical, t.id)
+      migrated.sqlite
+        .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+        .run(canonical, t.entry)
+      const initial = state(t.id).metadata
+      initial.selfHosting = { required: true, state: 'blocked', attempts: 1, failureCode }
+      migrated.sqlite
+        .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+        .run(JSON.stringify(initial), t.id)
+      expect(
+        (await claimSelfHosting(JSON.stringify({ runId: crypto.randomUUID() }), env())).targets,
+      ).toEqual([])
+      expect(state(t.id).metadata.selfHosting.attempts).toBe(1)
+    },
+  )
+  it.each([
     'PUBLIC_RAW_ACCESS_REQUIRED',
     'SOURCE_ACCESS_BLOCKED',
     'SOURCE_RATE_LIMITED',

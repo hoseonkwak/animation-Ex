@@ -1,6 +1,7 @@
 import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import automatedData from './automatedPreviewCatalog.json'
 import reviewedPolicies from './reviewedSelfHostingPolicies.json'
+import reviewedPoliciesV2 from './reviewedSelfHostingPoliciesV2.json'
 import { applyReviewedCodeMetadata } from './reviewedCodeMetadata'
 import originalData from './internalPreviewCatalog.json'
 import reconstructedData from './reconstructedPreviewCatalog.json'
@@ -80,9 +81,20 @@ const automated = automatedData as Record<string, unknown>,
 const join = `SELECT c.id candidate_id,e.id entry_id,e.slug,e.title,e.status entry_status,c.status candidate_status,s.canonical_url,s.creator_name,s.license_code,c.metadata_json,c.version,e.runtime_verified FROM candidates c JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE s.type='codepen'`
 const active = "c.status IN ('analyzing','review','approved') AND e.status IN ('draft','published')"
 const reviewedRevision = 'D087-native-static-v1'
-function reviewedRetry(row: Row, h: Hosting): boolean {
-  return (
+const reviewedRevisionV2 = 'D087-native-static-v2'
+function reviewedRetry(row: Row, h: Hosting): string | null {
+  if (
     h.state === 'blocked' &&
+    h.reviewedPolicyRevision !== reviewedRevisionV2 &&
+    (reviewedPoliciesV2 as Record<string, string>)[row.slug] === row.canonical_url &&
+    (['EXTERNAL_RESOURCE_NOT_BUNDLED', 'SNAPSHOT_NATIVE_PROOF_REQUIRED'].includes(
+      String(h.failureCode),
+    ) ||
+      (h.failureCode === 'BARE_MODULE_SPECIFIER_UNSUPPORTED' &&
+        row.slug === 'pen-01m9csrj51vwbfcrdcbgz6tdyg'))
+  )
+    return reviewedRevisionV2
+  return h.state === 'blocked' &&
     h.reviewedPolicyRevision !== reviewedRevision &&
     (reviewedPolicies as Record<string, string>)[row.slug] === row.canonical_url &&
     ((h.failureCode === 'EXTERNAL_RESOURCE_NOT_BUNDLED' &&
@@ -92,7 +104,8 @@ function reviewedRetry(row: Row, h: Hosting): boolean {
       ) ||
       (h.failureCode === 'SNAPSHOT_REFERENCE_BYTES_CHANGED' &&
         ['pen-01m9csrps5f6msg4n6tjr0yhyq', 'pen-01m9csr443k2r3armtkgm2mgw6'].includes(row.slug)))
-  )
+    ? reviewedRevision
+    : null
 }
 function fail(status: number, code: string, message = code): never {
   throw new IngestionApiError(status, code, message)
@@ -195,9 +208,21 @@ export async function claimSelfHosting(raw: string, env: Env) {
           .map(() => '?')
           .join(
             ',',
+          )}) AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?) OR (json_extract(c.metadata_json,'$.selfHosting.state')='blocked' AND e.slug IN (${Object.keys(
+          reviewedPoliciesV2,
+        )
+          .map(() => '?')
+          .join(
+            ',',
           )}) AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?)) ORDER BY c.updated_at,c.id LIMIT 50`,
     )
-      .bind(now, ...Object.keys(reviewedPolicies), reviewedRevision)
+      .bind(
+        now,
+        ...Object.keys(reviewedPolicies),
+        reviewedRevision,
+        ...Object.keys(reviewedPoliciesV2),
+        reviewedRevisionV2,
+      )
       .all<Row>(),
     targets = []
   for (const row of rows.results) {
@@ -235,7 +260,7 @@ export async function claimSelfHosting(raw: string, env: Env) {
         failureDetail: null,
         ...(reviewedRetry(row, h)
           ? {
-              reviewedPolicyRevision: reviewedRevision,
+              reviewedPolicyRevision: reviewedRetry(row, h),
               reviewedPreviousFailure: h.failureCode,
               reviewedPreviousRun: h.runId,
             }
