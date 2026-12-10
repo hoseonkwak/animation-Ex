@@ -6,7 +6,11 @@ vi.mock('../../server/internalPreview', () => ({
   internalCodeFiles: mocks.snapshot,
   internalPreview: () => null,
 }))
-import { enrichPublishedCodeMetadata, listCodeMetadataQueue } from '../../server/codeMetadata'
+import {
+  enrichPublishedCodeMetadata,
+  listCodeMetadataQueue,
+  classificationPaths,
+} from '../../server/codeMetadata'
 import { PublicRepository } from '../../server/public'
 import { ExamplesRepository, parseExampleFilters } from '../../server/examples'
 
@@ -52,6 +56,25 @@ beforeEach(() => {
 })
 afterEach(() => db.sqlite.close())
 describe('확보한 코드의 분류·제목 보강 계약', () => {
+  it('파일이 많아도 HTML을 우선 분석하고 임의 제목 입력은 받지 않는다', async () => {
+    expect(
+      classificationPaths([
+        '/assets/a.js',
+        '/assets/b.js',
+        '/assets/c.js',
+        '/assets/d.js',
+        '/assets/e.js',
+        '/assets/f.js',
+        '/index.html',
+      ]),
+    ).toContain('/index.html')
+    const env = environment()
+    await expect(
+      enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug, title: '외부 제목' }), env),
+    ).rejects.toMatchObject({ status: 400 })
+    await expect(listCodeMetadataQueue('[]', env)).rejects.toMatchObject({ status: 400 })
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled()
+  })
   it('공개 상태를 유지하고 기본 제목·검색·필터·홈 집계를 함께 보강한다', async () => {
     const before = saved()
     const result = await enrichPublishedCodeMetadata(

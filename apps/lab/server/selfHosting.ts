@@ -5,13 +5,10 @@ import reconstructedData from './reconstructedPreviewCatalog.json'
 import { IngestionApiError } from './ingestion'
 import { parseCodePenUrl } from '../src/shared/codepenUrl'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
-import {
-  classifyCode,
-  isGenericExampleTitle,
-  isCodeClassificationFile,
-} from '../src/shared/codeClassification'
+import { classifyCode, isGenericExampleTitle } from '../src/shared/codeClassification'
 import {
   classificationSource,
+  classificationPaths,
   classificationTagStatements,
   type ClassifiedSource,
 } from './codeMetadata'
@@ -365,6 +362,7 @@ async function verifyAssets(
   env: Env,
 ): Promise<ClassifiedSource[]> {
   const sources: ClassifiedSource[] = []
+  const inspectedPaths = new Set(classificationPaths(snapshot.files))
   const proof = snapshot.publicationProof
   if (
     (await digest(new TextEncoder().encode(JSON.stringify(proof.files)).buffer)) !==
@@ -390,7 +388,7 @@ async function verifyAssets(
     const bytes = await response.arrayBuffer()
     if (bytes.byteLength !== file.bytes || (await digest(bytes)) !== file.sha256)
       fail(409, 'SELF_HOSTING_DEPLOYED_ASSET_HASH_MISMATCH')
-    if (sources.length < 5 && isCodeClassificationFile(file.path)) {
+    if (inspectedPaths.has(file.path)) {
       const source = classificationSource(file.path, new TextDecoder().decode(bytes))
       if (source) sources.push(source)
     }

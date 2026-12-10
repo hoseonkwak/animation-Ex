@@ -14,6 +14,12 @@ export interface ClassifiedSource {
   text: string
 }
 const maxText = 131072
+export function classificationPaths(files: string[]): string[] {
+  return files
+    .filter(isCodeClassificationFile)
+    .sort((a, b) => Number(b === '/index.html') - Number(a === '/index.html') || a.localeCompare(b))
+    .slice(0, 5)
+}
 export function classificationSource(path: string, text: string): ClassifiedSource | null {
   if (!isCodeClassificationFile(path)) return null
   return {
@@ -77,6 +83,9 @@ export async function listCodeMetadataQueue(raw: string, env: { DB: D1Database }
   }
   if (
     !input ||
+    typeof input !== 'object' ||
+    Array.isArray(input) ||
+    Object.keys(input).some((key) => key !== 'after') ||
     (input.after !== undefined &&
       (typeof input.after !== 'string' || !/^[a-z0-9-]{1,120}$/.test(input.after)))
   )
@@ -130,7 +139,14 @@ export async function enrichPublishedCodeMetadata(
   } catch {
     throw new IngestionApiError(400, 'INVALID_CODE_METADATA_REQUEST', 'JSON 본문이 필요합니다.')
   }
-  if (!body || typeof body.slug !== 'string' || !/^[a-z0-9-]{1,120}$/.test(body.slug))
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).some((key) => key !== 'slug') ||
+    typeof body.slug !== 'string' ||
+    !/^[a-z0-9-]{1,120}$/.test(body.slug)
+  )
     throw new IngestionApiError(400, 'INVALID_CODE_METADATA_SLUG', '예제 slug가 필요합니다.')
   const row = await env.DB.prepare(
     `SELECT e.id,e.candidate_id,e.source_id,e.slug,e.title,c.version,c.metadata_json,s.canonical_url
@@ -168,10 +184,7 @@ export async function enrichPublishedCodeMetadata(
   const previous = root.codeClassification as { classifier?: string; version?: string } | undefined
   if (previous?.classifier === codeClassificationVersion && previous.version === snapshot.version)
     return { slug: row.slug, changed: false, reason: 'ALREADY_CLASSIFIED' }
-  const sourceFiles = snapshot.files
-    .filter((file) => classificationSource(file, ''))
-    .sort((a, b) => Number(b === '/index.html') - Number(a === '/index.html') || a.localeCompare(b))
-    .slice(0, 5)
+  const sourceFiles = classificationPaths(snapshot.files)
   const files: ClassifiedSource[] = []
   for (const file of sourceFiles) {
     const response = await fetchRuntimeAsset(
