@@ -67,6 +67,17 @@ const html =
   '<html><head><style>.ball{animation:move 1s infinite}@keyframes move{to{transform:translateX(20px)}}</style></head><body><svg viewBox="0 0 40 40"><circle class="ball" cx="10" cy="10" r="5"/></svg></body></html>'
 
 describe('자동 UUID 원문 확보와 격리 포장', () => {
+  it.each([
+    new Response('{"message":"not source"}', { headers: { 'content-type': 'application/json' } }),
+    new Response('', { headers: { 'content-type': 'text/html' } }),
+    new Response('<html><title>Sign in</title></html>', {
+      headers: { 'content-type': 'text/html' },
+    }),
+  ])('비 HTML·빈 응답·로그인 문서를 코드 확보 수에 포함하지 않는다', async (response) => {
+    const { result } = await run({ '/index.html': response })
+    expect(result.status).toBe('held')
+    expect(result).not.toHaveProperty('sourceAcquired')
+  })
   it('순수 HTML/CSS/SVG를 원문 보존·MIT 고지·결정적 SHA로 포장하고 lease를 저장하지 않는다', async () => {
     const { result, fetcher } = await run({ '/index.html': html })
     expect(result.status).toBe('acquired')

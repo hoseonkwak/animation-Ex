@@ -1027,7 +1027,14 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
           '원문 리소스가 정상 200 응답이 아닙니다.',
         )
       const bytes = got.bytes
-      if (!sourceAcquired && ref.path === '/index.html') {
+      if (
+        !sourceAcquired &&
+        ref.path === '/index.html' &&
+        bytes.length &&
+        /^(?:text\/html|application\/xhtml\+xml)(?:;|$)/i.test(
+          got.response.headers.get('content-type') ?? '',
+        )
+      ) {
         let rawText
         try {
           rawText = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
