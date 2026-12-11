@@ -6,7 +6,7 @@
 
 1. WSSS·Spark·Editorial 등 발견기가 canonical·제작자·출처를 저장한다. 신규 Candidate는 `analyzing`, Entry는 `draft`, `runtime_verified=0`이며 `selfHosting.required=true,state=queued`다. 수집 accepted는 공개 수가 아니다.
 2. `Automatic self-hosted conversion`은 수집 완료 후 또는 매일 11:41 KST에 실행된다. 실행당 기본 20개, 최대 50개를 검사하며 5개씩 2시간 lease를 원자적으로 받는다. 같은 실행의 실패 항목을 즉시 반복하지 않는다.
-3. 공식 공개 컴파일 문서와 실제 선언된 같은 출처 파일을 확보하고 파일별 SHA·제작자·MIT 근거를 보관한다. 공개 문서가 유료 안내로 redirect되거나 403/429를 반환하면 보류한다. 다른 경로·인증·실행 위치로 우회하지 않는다. 현재 자동 포장기는 패키지 전체 40파일·10MiB를 상한으로 하고 외부 실행 의존성, 구형 ID와 지원하지 않는 구문을 이유별로 보류한다. 미사용 importmap은 실제 코드 그래프가 사용하지 않음을 확인한 경우에만 제거한다.
+3. 공식 공개 컴파일 문서와 실제 선언된 같은 출처 파일을 확보하고 파일별 SHA·제작자·MIT 근거를 보관한다. 공개 문서가 유료 안내로 redirect되거나 403/429를 반환하면 보류한다. 다른 경로·인증·실행 위치로 우회하지 않는다. 현재 자동 포장기는 패키지 전체 40파일·10MiB를 상한으로 하고 외부 실행 의존성과 지원하지 않는 구문을 이유별로 보류한다. D-089부터 구형 짧은 ID도 아래 공개 srcdoc 경로로 확보한다. 미사용 importmap은 실제 코드 그래프가 사용하지 않음을 확인한 경우에만 제거한다.
 4. 원본 파일과 변환 구간을 결합한 패키지를 `sandbox=allow-scripts`, 외부 실행 요청 0인 환경에서 검사한다. PC 1280×800·모바일 390×844를 각각 새로 2회 실행한다. 원본 응답 SHA, 실제 자동 움직임, 비어 있지 않은 화면, 오류·불필요한 overflow 0, 3개 시점 원본 화면 차이 5% 이하를 모두 요구한다. 정적/입력 전용 예제는 임의 클릭의 변화만으로 통과시키지 않는다. 화면 비교 원본은 확보용 Raw File이 아니라 프로젝트가 확인한 공식 codepen.dev 실행 문서다. 동일 Pen UUID와 원문 파일 SHA를 결합하고 계정·앱 데이터가 없는 새 context에서 직접 확인한다. 공식 공식 iframe 실행은 head의 SDK 1노드, 독립 문서는 SDK·OG 2개·Twitter 카드·favicon의 정확한 5노드만 각각 별도 신원 비교 정책으로 제외할 수 있다. 두 형식을 임의의 부분 집합으로 혼합하지 않는다. 그 외 HTML 전체는 확보 원문 SHA와 일치해야 하며 실제 응답 SHA, 정규화 SHA, 삽입 노드와 SDK 응답 SHA를 따로 기록한다. CSS/JS는 실제 응답 SHA의 완전 일치를 요구한다. 실제 원본 응답·헤더를 바꾸거나 로컬 사본을 원본으로 대신하지 않는다. 내부 실행의 opaque iframe 정책은 유지한다.
 5. 준비 작업이 실제 24개 비교 PNG의 SHA·크기·CRC와 원본/내부 실행 결과를 검사한다. 비교 PNG는 Git 무시 stage에만 두고 업로드하지 않는다. 통과 실행 파일·제품용 자체 썸네일·캡처 해시/크기/격리/비교 결과를 담은 증거 JSON만 Git에 넣는다. 원문 작업 폴더·lease·토큰도 업로드하지 않는다. CI 정적 감사는 코드/증거/제품 썸네일의 실제 바이트와 24개 비교 캡처의 메타데이터·출처 결합을 대조하며, CI가 비공개 비교 PNG 바이트를 다시 검사한 것으로 주장하지 않는다. bot push는 CI를 자동 유발하지 않으므로 `ci.yml`을 명시적으로 dispatch한다.
 6. 보고 `ready`는 배포 준비 상태일 뿐 공개가 아니다. CI가 Preview와 Production을 배포하고, CI 내부 `publish-self-hosted` job이 같은 commit 계보·배포 카탈로그·모든 ASSETS 바이트 SHA를 확인한 뒤에만 공개한다. 새 Entry는 `published/runtime_verified=1`, 기존 Entry는 공개 시각을 유지한다.
@@ -56,6 +56,16 @@ Sora·Mermaid의 별도 고정 폰트 정적 재구성은 D-088과 `QUALITY_GATE
 `publicationProof.commit`은 파일 생성 전 준비 기준 commit이다. 생성 파일을 담은 실제 배포 commit과 구분하고 publisher는 전자가 후자의 ancestor인지 검사한다. 동일 문서에 자기 자신의 Git commit을 넣는 식의 순환 증거를 만들지 않는다.
 
 ## 운영 명령
+
+### 구형 공개 결과 문서 · D-089
+
+`automatic-legacy-source.mjs`는 확인한 `cdpn.io/{creator}/fullpage/{shortId}?anon=true&view=` 문서의 유일한 result-iframe과 정확한 srcdoc를 읽는다. 요청한 Pen ID·canonical·실제 작성자를 검증하고 wrapper/저작 HTML SHA를 분리한다. `anon` 링크는 응답에서 실제 작성자를 확인할 수 있지만 Pen ID를 바꾸지는 못한다. 작성자 정보는 source manifest·MIT 고지에 보존한다. 다른 host로 이동하거나 UUID를 추측하지 않는다.
+
+원본 browser 검사는 실제 공개 wrapper를 로드하고 그 안의 실제 srcdoc frame을 비교한다. 저장한 HTML을 원본으로 실행하지 않는다. private wrapper SHA는 확보 당시 기록이며, 이후 원본 응답은 wrapper의 동적 바이트 대신 저작 srcdoc 전체 SHA·canonical·실제 frame SHA를 다시 결합한다. 기존 viewport·독립 재시작·움직임/동결 의미 프로필·픽셀 비교·에셋 SHA 조건은 유지한다. 고정 host/경로/속성에 맞는 플랫폼 runtime/favicon의 제거 구간만 별도로 감사한다.
+
+자동 결과의 `counts.sourceAcquired`는 정상 원본 HTML 또는 srcdoc 확보 수, `counts.packaged`는 완전한 실행 패키지 생성 수다. 외부 의존성 때문에 포장하지 못한 경우에도 원본 확보와 포장 보류를 구분한다. 이 두 수는 원본 비교 통과·prepared·ready·published와 다르다. `acquisitionDiagnostic`은 원문/포장 단계·파일 경로·마지막 HTTP 상태만 남긴다. 코드·lease·인증값을 보고서에 넣지 않는다.
+
+검토한 기존 구형 7개는 `reviewedLegacyAcquisitionPolicies.json`의 slug/canonical과 과거 실패 코드가 모두 맞을 때 D-089 정책당 한 번 재검사한다. 403/429·UUID 404·다른 예제·이미 재구성한 공개 예제를 포괄적으로 재시도하지 않는다. 후속 실패는 새 원인으로 보존한다. 새로 수집되는 구형 예제는 일반 queued 경로에서 이 확보기를 사용한다.
 
 GitHub Actions `Automatic self-hosted conversion` 수동 실행에서 `limit`를 지정한다. 기존 102개는 `bootstrap_existing=true`로 한 번 큐에 등록하며 재실행은 중복 등록하지 않는다. 로컬 `run`은 `--push` 없이 공개 파일/카탈로그를 변경하지 않지만, 서명된 운영 API에서 lease를 받고 결과 메타데이터를 갱신한다. 읽기 전용 명령은 아니며 운영 공개는 하지 않는다. `--push`는 해당 저장소의 master Actions에서만 허용한다.
 

@@ -21,6 +21,11 @@ import {
 } from './automatic-external-resources-v2.mjs'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
 import { restrictedSourceFor } from './source-restriction-guards.mjs'
+import {
+  automaticLegacyUrl,
+  parseAutomaticLegacyDocument,
+  legacyPlatformEdits,
+} from './automatic-legacy-source.mjs'
 
 const MAX_FILES = 38,
   MAX_FILE_BYTES = 3 * 1024 * 1024,
@@ -29,6 +34,7 @@ const modulePath = fileURLToPath(import.meta.url)
 const comparePath = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const deniedOrigins = new Set()
+let nextLegacyRequest = 0
 const isFontPackage = (p) => ['google-fonts', 'google-fonts-v2'].includes(p.kind)
 class Hold extends Error {
   constructor(code, detail = code, blockedOrigin) {
@@ -415,16 +421,26 @@ function scriptEdits(text, base, rawOrigin, offset = 0, vendorContext) {
   walk(ast.program)
   return references
 }
-function htmlEdits(text, base, rawOrigin, svg = false, vendorContext) {
+function htmlEdits(text, base, rawOrigin, svg = false, vendorContext, legacy = false) {
   const tree = parseHtml(text, { sourceCodeLocationInfo: true }),
     references = [],
-    edits = [],
+    edits = legacy ? legacyPlatformEdits(text) : [],
     styleAttributes = []
   let headEnd
   function walk(node) {
     const location = node.sourceCodeLocation,
       attrs = node.attrs ?? [],
       attr = (name) => attrs.find((a) => (a.prefix ? a.prefix + ':' : '') + a.name === name)?.value
+    if (
+      location &&
+      edits.some(
+        (e) =>
+          e.reason === 'legacy-platform-node-remove' &&
+          e.start === location.startOffset &&
+          e.end === location.endOffset,
+      )
+    )
+      return
     if (node.tagName === 'head' && location?.startTag) headEnd = location.startTag.endOffset
     if (node.tagName === 'base') {
       const href = attr('href')
@@ -660,7 +676,10 @@ function analyze(file, rawOrigin, vendorContext) {
   )
     hold('INVALID_SVG_RESOURCE')
   if (extension === '.html' || extension === '.svg')
-    return { ...htmlEdits(text, file.url, rawOrigin, extension === '.svg', vendorContext), text }
+    return {
+      ...htmlEdits(text, file.url, rawOrigin, extension === '.svg', vendorContext, file.legacy),
+      text,
+    }
   return {
     references:
       extension === '.css'
@@ -703,6 +722,11 @@ async function getSource(url, state) {
       hold('SOURCE_ORIGIN_BLOCKED', '이 실행에서 접근이 차단된 origin입니다.', origin)
     if (visited.has(current)) hold('REDIRECT_LOOP')
     visited.add(current)
+    if (origin === 'https://cdpn.io') {
+      const slot = Math.max(Date.now(), nextLegacyRequest)
+      nextLegacyRequest = slot + 550
+      await wait(Math.max(0, slot - Date.now()))
+    }
     let response
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -750,6 +774,7 @@ async function getSource(url, state) {
       break
     }
     if (response.status >= 300 && response.status < 400) {
+      if (origin === 'https://cdpn.io') hold('LEGACY_UNAPPROVED_REDIRECT')
       const location = response.headers.get('location')
       if (!location) hold('REDIRECT_WITHOUT_LOCATION')
       let redirectUrl
@@ -809,7 +834,12 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       total: 0,
       requests: [],
     }
-  let rawOrigin, referenceUrl, root
+  let rawOrigin,
+    referenceUrl,
+    root,
+    legacySource,
+    sourceAcquired,
+    effectiveCreator = target?.creatorName
   try {
     if (
       options.vendorPackages !== undefined &&
@@ -929,20 +959,42 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
     )
       hold('INVALID_CANONICAL_URL')
     state.canonicalUrl = target.canonicalUrl
-    const uuid = identity[1]
-    if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(uuid))
-      hold('LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT')
+    const uuid = identity[1],
+      legacy = !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(uuid)
     if (restrictedSourceFor(target)) hold('RESTRICTIVE_SOURCE_LICENSE')
-    rawOrigin = 'https://' + uuid.toLowerCase() + '.codepenusercontent.com'
-    referenceUrl = rawOrigin + '/index.html'
     root = path.resolve(options.directory)
     await mkdir(root, { recursive: true })
     root = await realpath(root)
+    if (legacy) {
+      referenceUrl = automaticLegacyUrl(target.canonicalUrl)
+      rawOrigin = 'https://cdpn.io'
+      const wrapper = await getSource(referenceUrl, state)
+      if (wrapper.response.status !== 200)
+        hold(wrapper.response.status === 404 ? 'LEGACY_DOCUMENT_NOT_FOUND' : 'SOURCE_HTTP_ERROR')
+      if (!/^text\/html(?:;|$)/i.test(wrapper.response.headers.get('content-type') ?? ''))
+        hold('SOURCE_ENTRY_NOT_HTML')
+      let wrapperText
+      try {
+        wrapperText = new TextDecoder('utf-8', { fatal: true }).decode(wrapper.bytes)
+      } catch {
+        hold('SOURCE_NOT_UTF8')
+      }
+      checkText(wrapperText)
+      legacySource = parseAutomaticLegacyDocument(wrapperText, target.canonicalUrl)
+      effectiveCreator = legacySource.identity.creatorSlug
+      sourceAcquired = { kind: 'legacy-compiled-source', ...legacySource.identity }
+      await safeWrite(root, 'legacy-source/wrapper.html', wrapper.bytes)
+      await safeWrite(root, 'legacy-source/compiled.html', Buffer.from(legacySource.html))
+    } else {
+      rawOrigin = 'https://' + uuid.toLowerCase() + '.codepenusercontent.com'
+      referenceUrl = rawOrigin + '/index.html'
+    }
     const queue = [{ path: '/index.html', url: referenceUrl, extension: '.html' }],
       queued = new Map([['/index.html', referenceUrl]]),
       analyses = new Map()
     while (queue.length) {
       const ref = queue.shift()
+      state.resourcePath = ref.path
       if (rawFiles.size >= MAX_FILES) hold('SOURCE_FILE_COUNT_LIMIT')
       const offlineVendor = vendorContext?.resources.get(ref.url)
       let got = offlineVendor
@@ -951,9 +1003,19 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
               url: offlineVendor.url,
               response: { status: 200, headers: { get: () => offlineVendor.contentType } },
             }
-          : await getSource(ref.url, state),
+          : legacySource && ref.path === '/index.html'
+            ? {
+                bytes: Buffer.from(legacySource.html),
+                url: referenceUrl,
+                response: { status: 200, headers: { get: () => 'text/html; charset=utf-8' } },
+              }
+            : await getSource(ref.url, state),
         compiledFallback = false
-      if (got.response.status === 404 && ['.css', '.js', '.mjs'].includes(ref.extension)) {
+      if (
+        !legacy &&
+        got.response.status === 404 &&
+        ['.css', '.js', '.mjs'].includes(ref.extension)
+      ) {
         const compiled = new URL(ref.url)
         compiled.hostname = uuid.toLowerCase() + '.codepen.dev'
         got = await getSource(compiled.href, state)
@@ -965,6 +1027,26 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
           '원문 리소스가 정상 200 응답이 아닙니다.',
         )
       const bytes = got.bytes
+      if (!sourceAcquired && ref.path === '/index.html') {
+        let rawText
+        try {
+          rawText = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+        } catch {
+          hold('SOURCE_NOT_UTF8')
+        }
+        checkText(rawText)
+        if (
+          /cf-chl-|challenge-platform|<form[^>]+(?:login|signin)|<(?:title|h1)[^>]*>\s*(?:just a moment|access denied|sign in|log in|404|not found|pen not found|this pen is private|application error)/i.test(
+            rawText,
+          )
+        )
+          hold('SOURCE_IS_LOGIN_OR_ERROR_DOCUMENT')
+        sourceAcquired = {
+          kind: 'uuid-raw-source',
+          sha256: hash(bytes),
+          bytes: bytes.length,
+        }
+      }
       if (
         ref.path === '/index.html' &&
         options.vendorPackages === undefined &&
@@ -1017,6 +1099,7 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         requestedUrl: ref.url,
         contentType,
         compiledFallback,
+        ...(legacy && ref.path === '/index.html' ? { legacy: true } : {}),
         ...(offlineVendor ? { thirdParty: offlineVendor } : {}),
       }
       rawFiles.set(ref.path, file)
@@ -1144,6 +1227,13 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         restrictionHelperSha256: hash(
           await readFile(new URL('./source-restriction-guards.mjs', import.meta.url)),
         ),
+        ...(legacySource
+          ? {
+              legacyHelperSha256: hash(
+                await readFile(new URL('./automatic-legacy-source.mjs', import.meta.url)),
+              ),
+            }
+          : {}),
       },
       transformerPolicySha256 = hash(JSON.stringify(policy)),
       binding = {
@@ -1151,9 +1241,10 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         candidateId: target.candidateId,
         candidateVersion: target.candidateVersion,
         canonicalUrl: target.canonicalUrl,
-        creatorName: target.creatorName,
+        creatorName: effectiveCreator,
         licenseCode: target.licenseCode,
         sourceFiles,
+        ...(legacySource ? { legacySourceIdentity: legacySource.identity } : {}),
         ...(registryBinding ? { approvedVendorRegistry: registryBinding } : {}),
         ...(externalPlan ? { thirdPartySignature, thirdPartyPackages, thirdPartyLicenses } : {}),
       },
@@ -1248,13 +1339,14 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       slug: target.slug,
       version,
       canonicalUrl: target.canonicalUrl,
-      creatorName: target.creatorName,
+      creatorName: effectiveCreator,
       licenseCode: 'MIT',
       candidateId: target.candidateId,
       candidateVersion: target.candidateVersion,
       referenceUrl,
       sourceSignature,
       sourceFiles,
+      ...(legacySource ? { legacySourceIdentity: legacySource.identity } : {}),
       ...(registryBinding ? { approvedVendorRegistry: registryBinding } : {}),
       ...(externalPlan
         ? { thirdPartySources, thirdPartySignature, thirdPartyPackages, thirdPartyLicenses }
@@ -1280,7 +1372,7 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       '/LICENSE.txt',
       Buffer.from(
         'MIT License\n\nCopyright ' +
-          target.creatorName +
+          effectiveCreator +
           '\nReference: ' +
           target.canonicalUrl +
           '\nCandidate: ' +
@@ -1299,6 +1391,12 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         root,
         sourceRelative + (f.thirdParty ? '/third-party/files' : '/files') + f.path,
         f.bytes,
+      )
+    if (legacySource)
+      await safeWrite(
+        root,
+        sourceRelative + '/legacy-wrapper.html',
+        await readFile(path.join(root, 'legacy-source/wrapper.html')),
       )
     for (let i = 0; i < verifiedVendors.length; i++) {
       const pkg = verifiedVendors[i],
@@ -1376,15 +1474,22 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
       'manifests/' + target.slug + '-' + version + '.json',
       Buffer.from(JSON.stringify(artifact, null, 2) + '\n'),
     )
-    return { status: 'acquired', artifact }
+    return { status: 'acquired', artifact, ...(sourceAcquired ? { sourceAcquired } : {}) }
   } catch (error) {
-    if (!(error instanceof Hold) && !/^EXTERNAL_[A-Z0-9_]+$/.test(error.code ?? '')) throw error
+    if (!(error instanceof Hold) && !/^(?:EXTERNAL|LEGACY)_[A-Z0-9_]+$/.test(error.code ?? ''))
+      throw error
     return {
       status: 'held',
       code: error.code,
       detail: error.message,
       ...(error.blockedOrigin ? { blockedOrigin: error.blockedOrigin } : {}),
       requests: state.requests,
+      ...(sourceAcquired ? { sourceAcquired } : {}),
+      diagnostic: {
+        phase: sourceAcquired ? 'packaging' : 'source-acquisition',
+        ...(state.resourcePath ? { resourcePath: state.resourcePath } : {}),
+        ...(state.requests.at(-1) ? { httpStatus: state.requests.at(-1).status } : {}),
+      },
     }
   }
 }

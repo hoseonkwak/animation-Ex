@@ -143,8 +143,30 @@ export function parseAutomaticArguments(argv) {
     assert(typeof file === 'string' && file.length > 0, 'BOOTSTRAP_FILE_REQUIRED')
   return { command, limit, push, ...(file ? { file } : {}) }
 }
-function officialHeadEnvelopeBinding(binding, source, reference) {
+function officialHeadEnvelopeBinding(binding, source, reference, artifact) {
   const n = binding.normalization
+  if (n?.policy === 'official-legacy-srcdoc-v1') {
+    const identity = artifact.provenance.legacySourceIdentity
+    return (
+      binding.path === '/index.html' &&
+      n.exactAuthorBytes === true &&
+      hex64.test(binding.sha256) &&
+      binding.expectedSha256 === source.sha256 &&
+      binding.normalizedSha256 === source.sha256 &&
+      n.actualSha256 === binding.sha256 &&
+      n.normalizedActualSha256 === source.sha256 &&
+      n.normalizedRawSha256 === source.sha256 &&
+      identity?.compiledSha256 === source.sha256 &&
+      n.identity?.compiledSha256 === source.sha256 &&
+      n.identity?.resolvedCanonicalUrl === identity.resolvedCanonicalUrl &&
+      n.identity?.requestedCanonicalUrl === artifact.canonicalUrl &&
+      n.identity?.penId === identity.penId &&
+      n.identity?.creatorSlug === identity.creatorSlug &&
+      reference.referenceMode === 'official-legacy-result-srcdoc' &&
+      reference.topLevel === true &&
+      reference.legacyFrameSha256 === source.sha256
+    )
+  }
   if (
     binding.path !== '/index.html' ||
     !n ||
@@ -487,7 +509,7 @@ export function assertAutomaticProof(artifact, proof, target) {
               b.status === 200 &&
               b.expectedSha256 === f.sha256 &&
               (b.normalization
-                ? officialHeadEnvelopeBinding(b, f, row.reference)
+                ? officialHeadEnvelopeBinding(b, f, row.reference, artifact)
                 : b.normalizedSha256 === undefined && b.sha256 === f.sha256),
           ),
         ),
@@ -827,6 +849,8 @@ function initialReport(mode, env) {
     failures: [],
     counts: {
       claimed: 0,
+      sourceAcquired: 0,
+      packaged: 0,
       prepared: 0,
       held: 0,
       failed: 0,
@@ -948,6 +972,13 @@ export async function runAutomaticSelfHosting(options, overrides = {}) {
           seenCandidates.add(target.candidateId)
           const directory = path.join(work, target.slug, 'acquisition'),
             acquired = await acquire(safe, { directory, blockedOrigins })
+          if (acquired.sourceAcquired || acquired.status === 'acquired') {
+            report.counts.sourceAcquired++
+            trace.sourceAcquired = true
+            if (acquired.sourceAcquired?.resolvedCanonicalUrl)
+              trace.resolvedCanonicalUrl = acquired.sourceAcquired.resolvedCanonicalUrl
+          }
+          if (acquired.diagnostic) trace.acquisitionDiagnostic = acquired.diagnostic
           if (acquired.status !== 'acquired') {
             if (acquired.blockedOrigin) blockedOrigins.add(acquired.blockedOrigin)
             throw Object.assign(new Error('ACQUISITION_HELD'), {
@@ -955,9 +986,13 @@ export async function runAutomaticSelfHosting(options, overrides = {}) {
               expectedHold: true,
             })
           }
+          report.counts.packaged++
           const artifact = acquired.artifact,
             validationDirectory = path.join(work, target.slug, 'validation'),
-            validation = await validate(artifact, { outputDirectory: validationDirectory })
+            validation = await validate(artifact, {
+              outputDirectory: validationDirectory,
+              blockedReferenceOrigins: blockedOrigins,
+            })
           if (validation.status !== 'passed')
             throw Object.assign(new Error('VALIDATION_HELD'), {
               code: validation.code ?? 'SNAPSHOT_VALIDATION_HELD',

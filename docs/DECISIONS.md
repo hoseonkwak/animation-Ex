@@ -639,3 +639,13 @@
 - 정적 재구성에는 `displayKind=static`, `kind=adapted-original`, `sourceCodeCopied=true`, `referenceStatus=not-verified`를 기록한다. 원본 동일성 미확인과 고정 폰트 적용 사실을 표시하며 원본 비교 통과 수와 분리한다. 원문·진단의 가짜 후보 버전이나 원본 비교 실패 증거를 공개 성공 증거로 재사용하지 않는다.
 - 정적 전용 게이트는 출처에 결합한 실제 콘텐츠·도형·텍스트·폰트 로드·레이아웃 의미 검사와 두 viewport의 독립 재시작 각 2회, 실제 창 너비 변경·복귀 검사를 요구한다. 허용된 정적 레이아웃의 렌더·경계·내용 보존을 검사하며 무관한 입력이나 애니메이션을 추가해 활동 성공을 만들지 않는다. `activityObserved=true`로 위장하지 않는다.
 - 기존 opaque sandbox·외부 실행 요청/오류/의도하지 않은 overflow 0·모든 파일 SHA·반복 검증·배포 파일 대조를 유지한다. 정적 게이트는 빈 템플릿 또는 원래 움직여야 하는 기능이 고장 난 예제를 통과시키는 경로가 아니다. 기존 원본 프로필·원본 비교 기준과 동결 증거는 변경하지 않는다.
+
+## 2026-12-11
+
+### D-089 구형 공개 srcdoc의 자동 확보 연결
+
+- 소유자의 `디벨롭해줘` 요청에 따라 D-079의 구형 공개 컴파일 문서를 신규 자동 자체 실행 파이프라인에도 연결한다. 짧은 ID를 요청 전에 거절하던 분기를 대체하며, 기존 UUID Raw 확보와 D-085의 실행·배포·공개 게이트는 유지한다.
+- `cdpn.io/{creator}/fullpage/{shortId}?anon=true&view=`의 공개 200 문서에서 유일한 result-iframe의 srcdoc와 canonical을 결합한다. 명시된 작성자는 그대로 일치해야 한다. `anon`인 발견 링크는 응답이 명시한 실제 작성자를 보존하되 Pen ID는 정확히 같아야 한다. 임의 UUID·다른 Pen·로그인·빈 템플릿·redirect는 채택하지 않는다. 접근 차단은 확보기와 검증기가 공유하는 origin 중단 상태로 유지한다.
+- wrapper와 정확한 저작 srcdoc를 Git 무시 영역에 보존하고 별도 SHA·실제 작성자·원본 링크를 기록한다. 내부 실행에서 제거할 플랫폼 runtime/favicon은 고정된 host·경로·속성의 노드 구간으로 제한한다. 작성자의 CSS/JS를 편의상 수정하지 않으며 외부 의존성·폰트·이미지의 라이선스와 기존 포장 허용 목록을 넓히지 않는다.
+- 원본 비교는 저장한 사본 대신 실제 공개 wrapper를 새 context에서 실행한 result srcdoc를 사용한다. 매 응답에서 저작 바이트·canonical을 다시 확인하고 실제 frame의 srcdoc SHA까지 결합한다. PC/모바일 각 독립 2회·원본 차이 5%·오류/외부 실행 요청 0·내부 opaque allow-scripts 조건을 유지한다. loopback 원본 fixture는 기존 명시적 테스트 allowlist에서만 허용한다.
+- 코드 확보와 완전한 포장을 각각 `sourceAcquired`, `packaged`로 보고하고 prepared/ready/실제 공개와 구분한다. 이전 `LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT`로 보류한 검토 대상 7개만 canonical에 결합한 정책 개정으로 한 번 재검사한다. 기존 재구성 예제·404·403·429를 일괄 초기화하지 않는다.

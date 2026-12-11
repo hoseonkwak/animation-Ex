@@ -2,6 +2,7 @@ import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import automatedData from './automatedPreviewCatalog.json'
 import reviewedPolicies from './reviewedSelfHostingPolicies.json'
 import reviewedPoliciesV2 from './reviewedSelfHostingPoliciesV2.json'
+import legacyPolicies from './reviewedLegacyAcquisitionPolicies.json'
 import { applyReviewedCodeMetadata } from './reviewedCodeMetadata'
 import originalData from './internalPreviewCatalog.json'
 import reconstructedData from './reconstructedPreviewCatalog.json'
@@ -82,7 +83,16 @@ const join = `SELECT c.id candidate_id,e.id entry_id,e.slug,e.title,e.status ent
 const active = "c.status IN ('analyzing','review','approved') AND e.status IN ('draft','published')"
 const reviewedRevision = 'D087-native-static-v1'
 const reviewedRevisionV2 = 'D087-native-static-v2'
+const legacyAcquisitionRevision = 'D089-public-legacy-srcdoc-v1'
 function reviewedRetry(row: Row, h: Hosting): string | null {
+  if (
+    h.state === 'blocked' &&
+    h.reviewedPolicyRevision !== legacyAcquisitionRevision &&
+    h.failureCode === 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT' &&
+    (legacyPolicies as Record<string, string>)[row.slug] === row.canonical_url &&
+    /^[A-Za-z0-9]{5,8}$/.test(parseCodePenUrl(row.canonical_url)?.penId ?? '')
+  )
+    return legacyAcquisitionRevision
   if (
     h.state === 'blocked' &&
     h.reviewedPolicyRevision !== reviewedRevisionV2 &&
@@ -214,7 +224,13 @@ export async function claimSelfHosting(raw: string, env: Env) {
           .map(() => '?')
           .join(
             ',',
-          )}) AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?)) ORDER BY c.updated_at,c.id LIMIT 50`,
+          )}) AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?) OR (json_extract(c.metadata_json,'$.selfHosting.state')='blocked' AND e.slug IN (${Object.keys(
+          legacyPolicies,
+        )
+          .map(() => '?')
+          .join(
+            ',',
+          )}) AND json_extract(c.metadata_json,'$.selfHosting.failureCode')='LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT' AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?)) ORDER BY c.updated_at,c.id LIMIT 50`,
     )
       .bind(
         now,
@@ -222,6 +238,8 @@ export async function claimSelfHosting(raw: string, env: Env) {
         reviewedRevision,
         ...Object.keys(reviewedPoliciesV2),
         reviewedRevisionV2,
+        ...Object.keys(legacyPolicies),
+        legacyAcquisitionRevision,
       )
       .all<Row>(),
     targets = []

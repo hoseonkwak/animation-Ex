@@ -16,6 +16,12 @@ import pixelmatch from 'pixelmatch'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy.ts'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
 import {
+  isAutomaticLegacyUrl,
+  parseAutomaticLegacyDocument,
+  normalizeAutomaticLegacyReference,
+  legacyPlatformNode,
+} from './automatic-legacy-source.mjs'
+import {
   verifyAutomaticExternalFontsV2,
   automaticExternalResourcesV2ModuleSha256,
 } from './automatic-external-resources-v2.mjs'
@@ -410,6 +416,13 @@ function permittedResourceRanges(text, name) {
           (n.attrs ?? []).map((a) => [a.prefix ? a.prefix + ':' + a.name : a.name, a.value]),
         ),
         loc = n.sourceCodeLocation
+      if (loc && legacyPlatformNode(n))
+        ranges.push({
+          start: loc.startOffset,
+          end: loc.endOffset,
+          reason: 'legacy-platform-node-remove',
+          format: 'legacy-platform',
+        })
       if (n.tagName === 'head' && loc?.startTag) {
         ranges.push({
           start: loc.startTag.endOffset,
@@ -596,7 +609,12 @@ function applyEdits(
         (r) => r.start === edit.start && r.end === edit.end && r.reason === edit.reason,
       )
     assert(range, 'SNAPSHOT_SOURCE_EDIT_CONTEXT')
-    if (edit.reason === 'html-unused-importmap-remove') {
+    if (edit.reason === 'legacy-platform-node-remove') {
+      assert(
+        range.format === 'legacy-platform' && edit.replacement === '',
+        'SNAPSHOT_SOURCE_EDIT_LOGIC_CHANGE',
+      )
+    } else if (edit.reason === 'html-unused-importmap-remove') {
       assert(edit.replacement === '' && unusedImportMap, 'SNAPSHOT_IMPORTMAP_USAGE_UNPROVEN')
     } else if (edit.reason === 'html-base-remove') {
       const oldHref = old.match(/href\s*=\s*["']([^"']+)["']/i)?.[1],
@@ -627,7 +645,20 @@ function applyEdits(
   }
   return result + source.slice(cursor)
 }
-async function checkArtifact(artifact) {
+function legacyReferenceAllowed(artifact, options) {
+  if (isAutomaticLegacyUrl(artifact.referenceUrl, artifact.canonicalUrl)) return true
+  const u = new URL(artifact.referenceUrl)
+  return (
+    u.protocol === 'http:' &&
+    u.hostname === '127.0.0.1' &&
+    !u.username &&
+    !u.password &&
+    !u.search &&
+    !u.hash &&
+    options.referenceAllowed?.(u) === true
+  )
+}
+async function checkArtifact(artifact, options) {
   assert(
     artifact &&
       /^[-a-z0-9]{1,128}$/.test(artifact.slug) &&
@@ -789,7 +820,8 @@ async function checkArtifact(artifact) {
     )
     assert(
       referenceOrigins(artifact).has(new URL(f.url).origin) &&
-        safeResourceQuery(new URL(f.url)) &&
+        (safeResourceQuery(new URL(f.url)) ||
+          (f.path === '/index.html' && isAutomaticLegacyUrl(f.url, artifact.canonicalUrl))) &&
         !new URL(f.url).username &&
         !new URL(f.url).password,
       'SNAPSHOT_EXTERNAL_SOURCE_RESOURCE',
@@ -798,7 +830,8 @@ async function checkArtifact(artifact) {
       const u = new URL(alias)
       assert(
         referenceOrigins(artifact).has(u.origin) &&
-          safeResourceQuery(u) &&
+          (safeResourceQuery(u) ||
+            (f.path === '/index.html' && isAutomaticLegacyUrl(alias, artifact.canonicalUrl))) &&
           !u.username &&
           !u.password &&
           !u.hash,
@@ -807,6 +840,26 @@ async function checkArtifact(artifact) {
     }
     originalSources.set(f.path, b)
   }
+  if (p.legacySourceIdentity) {
+    assert(legacyReferenceAllowed(artifact, options), 'SNAPSHOT_LEGACY_IDENTITY_INVALID')
+    const wrapper = await boundedFile(p.sourceDirectory, '/legacy-wrapper.html'),
+      parsed = parseAutomaticLegacyDocument(wrapper.toString('utf8'), artifact.canonicalUrl)
+    assert(
+      JSON.stringify(parsed.identity) === JSON.stringify(p.legacySourceIdentity) &&
+        JSON.stringify(p.legacySourceIdentity) === JSON.stringify(metadata.legacySourceIdentity) &&
+        sha(originalSources.get('/index.html')) === parsed.identity.compiledSha256 &&
+        p.creatorName === parsed.identity.creatorSlug &&
+        p.transformerPolicy.legacyHelperSha256 ===
+          sha(await readFile(new URL('./automatic-legacy-source.mjs', import.meta.url))),
+      'SNAPSHOT_LEGACY_IDENTITY_INVALID',
+    )
+  } else
+    assert(
+      !p.fileTransforms.some((f) =>
+        f.edits.some((e) => e.reason === 'legacy-platform-node-remove'),
+      ),
+      'SNAPSHOT_LEGACY_IDENTITY_REQUIRED',
+    )
   const thirdParty = p.thirdPartySources ?? [],
     packages = p.thirdPartyPackages ?? [],
     licenses = p.thirdPartyLicenses ?? []
@@ -1310,6 +1363,19 @@ export function normalizeAutomaticReferenceHtml(rawBytes, actualBytes, execution
 }
 
 function executionReference(artifact, options) {
+  if (artifact.provenance.legacySourceIdentity) {
+    assert(legacyReferenceAllowed(artifact, options), 'SNAPSHOT_REFERENCE_NOT_ALLOWED')
+    return {
+      sourceUrl: artifact.referenceUrl,
+      url: artifact.referenceUrl,
+      basis: isAutomaticLegacyUrl(artifact.referenceUrl, artifact.canonicalUrl)
+        ? 'documented-official-legacy-srcdoc-contract'
+        : 'explicit-loopback-legacy-fixture-allowlist',
+      legacyCompiled: true,
+      contract: 'docs/AUTOMATIC_SELF_HOSTING.md:legacy',
+      identity: artifact.provenance.legacySourceIdentity,
+    }
+  }
   const sourceUrl = artifact.referenceUrl,
     match = sourceUrl.match(
       /^https:\/\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\.codepenusercontent\.com\/index\.html$/,
@@ -1339,7 +1405,8 @@ function executionReference(artifact, options) {
 }
 async function referencePreflight(artifact, verified, configuration, proof) {
   const metadata = configuration.referenceMetadata
-  if (metadata.url === artifact.referenceUrl) {
+  const legacy = metadata.legacyCompiled === true
+  if (metadata.url === artifact.referenceUrl && !legacy) {
     configuration.platformResources = []
     return
   }
@@ -1358,11 +1425,15 @@ async function referencePreflight(artifact, verified, configuration, proof) {
       fail('SNAPSHOT_REFERENCE_ACCESS_DENIED_' + response.status)
     }
     assert(response.status === 200, 'SNAPSHOT_REFERENCE_UNAVAILABLE')
-    const normalization = normalizeAutomaticReferenceHtml(verified.rawEntry, bytes, metadata.url)
-    configuration.platformResources =
-      normalization?.removedNodes
-        .filter((n) => n.resourceUrl)
-        .map((n) => ({ kind: n.kind, url: n.resourceUrl })) ?? []
+    const normalization = legacy
+      ? normalizeAutomaticLegacyReference(verified.rawEntry, bytes, artifact.canonicalUrl)
+      : normalizeAutomaticReferenceHtml(verified.rawEntry, bytes, metadata.url)
+    configuration.platformResources = legacy
+      ? parseAutomaticLegacyDocument(bytes.toString('utf8'), artifact.canonicalUrl)
+          .platformResources
+      : (normalization?.removedNodes
+          .filter((n) => n.resourceUrl)
+          .map((n) => ({ kind: n.kind, url: n.resourceUrl })) ?? [])
     proof.referencePreflight.normalization = normalization
     assert(
       !configuration.platformResources.some((p) =>
@@ -1577,6 +1648,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     nativeProfile = profileResolution?.status === 'available' ? profileResolution.profile : null
   const embeddedReference =
     original && options.referenceMetadata.basis === 'documented-official-embed-execution-contract'
+  const legacyReference = original && options.referenceMetadata.legacyCompiled === true
   const { origin, prefix } = stage,
     context = await browser.newContext({
       viewport,
@@ -1617,11 +1689,13 @@ async function capture(browser, artifact, stage, viewport, run, original, option
   const side = {
     kind: original ? 'reference' : 'local',
     sandbox: original && !embeddedReference ? 'top-level-isolated-empty-context' : 'allow-scripts',
-    referenceMode: original
-      ? embeddedReference
-        ? 'official-embedded-result-opaque-iframe'
-        : 'direct-top-level-original-url'
-      : null,
+    referenceMode: legacyReference
+      ? 'official-legacy-result-srcdoc'
+      : original
+        ? embeddedReference
+          ? 'official-embedded-result-opaque-iframe'
+          : 'direct-top-level-original-url'
+        : null,
     errors,
     blockedRequests,
     responseBindings,
@@ -1706,11 +1780,13 @@ async function capture(browser, artifact, stage, viewport, run, original, option
             if (f.path === '/index.html') {
               let normalization
               try {
-                normalization = normalizeAutomaticReferenceHtml(
-                  options.rawEntry,
-                  b,
-                  options.referenceMetadata.url,
-                )
+                normalization = legacyReference
+                  ? normalizeAutomaticLegacyReference(options.rawEntry, b, artifact.canonicalUrl)
+                  : normalizeAutomaticReferenceHtml(
+                      options.rawEntry,
+                      b,
+                      options.referenceMetadata.url,
+                    )
               } catch (error) {
                 const file = path.join(
                   options.outputDirectory,
@@ -1776,6 +1852,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         (!original
           ? u.search
           : !safeResourceQuery(u) &&
+            !isAutomaticLegacyUrl(u.href, artifact.canonicalUrl) &&
             !(artifact.provenance.thirdPartySources ?? []).some(
               (f) => new URL(f.url).href === u.href,
             )) ||
@@ -1795,7 +1872,18 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     let frame
     if (original && !embeddedReference) {
       await page.goto(target, { waitUntil: 'load' })
-      frame = page.mainFrame()
+      if (legacyReference) {
+        const locator = page.locator('iframe.result-iframe')
+        assert((await locator.count()) === 1, 'SNAPSHOT_LEGACY_RESULT_MISSING')
+        const srcdoc = await locator.getAttribute('srcdoc')
+        assert(
+          typeof srcdoc === 'string' && sha(Buffer.from(srcdoc)) === sha(options.rawEntry),
+          'SNAPSHOT_REFERENCE_BYTES_CHANGED',
+        )
+        side.legacyFrameSha256 = sha(Buffer.from(srcdoc))
+        frame = await (await locator.elementHandle()).contentFrame()
+        assert(frame && frame.url() === 'about:srcdoc', 'SNAPSHOT_LEGACY_RESULT_MISSING')
+      } else frame = page.mainFrame()
     } else {
       await page.goto(origin + '/__automatic_snapshot_wrapper__', { waitUntil: 'domcontentloaded' })
       assert(
@@ -1813,8 +1901,9 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     if (side.referenceAccessDenied)
       fail('SNAPSHOT_REFERENCE_ACCESS_DENIED_' + side.referenceAccessDenied)
     assert(
-      new URL(frame.url()).origin === new URL(target).origin &&
-        new URL(frame.url()).pathname === new URL(target).pathname,
+      legacyReference ||
+        (new URL(frame.url()).origin === new URL(target).origin &&
+          new URL(frame.url()).pathname === new URL(target).pathname),
       'SNAPSHOT_UNEXPECTED_DOCUMENT',
     )
     side.opaqueSandbox = await frame.evaluate(() => {
@@ -1825,7 +1914,13 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         return error.name === 'SecurityError'
       }
     })
-    if (original && !embeddedReference) {
+    if (legacyReference) {
+      side.topLevel = await page.evaluate(() => window.top === window && window.parent === window)
+      assert(
+        side.topLevel && frame.parentFrame() === page.mainFrame(),
+        'SNAPSHOT_LEGACY_RESULT_MISSING',
+      )
+    } else if (original && !embeddedReference) {
       side.topLevel = await frame.evaluate(() => window.top === window && window.parent === window)
       assert(side.topLevel, 'SNAPSHOT_REFERENCE_NOT_TOP_LEVEL')
     } else assert(side.opaqueSandbox, 'SNAPSHOT_SANDBOX_ORIGIN_NOT_OPAQUE')
@@ -1849,7 +1944,8 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         )
       await writeFile(file, png)
       assert(
-        state.url === frame.url() && new URL(state.url).pathname === new URL(target).pathname,
+        state.url === frame.url() &&
+          (legacyReference || new URL(state.url).pathname === new URL(target).pathname),
         'SNAPSHOT_UNEXPECTED_DOCUMENT',
       )
       const staticSemantic =
@@ -1980,6 +2076,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     }
     await Promise.all(pending)
     for (const binding of responseBindings.filter((b) => b.normalization)) {
+      if (binding.normalization.policy === 'official-legacy-srcdoc-v1') continue
       const helper = binding.normalization.removedNodes.find((n) => n.kind === 'codepen-helper'),
         sdk = platformResponses.filter(
           (p) =>
@@ -2074,13 +2171,16 @@ export async function validateAutomaticSnapshot(artifact, options = {}) {
       'SNAPSHOT_INVALID_CAPTURE_TIMING',
     )
     await mkdir(configuration.outputDirectory, { recursive: true })
-    const verified = await checkArtifact(artifact),
+    const verified = await checkArtifact(artifact, options),
       referenceMetadata = executionReference(artifact, options),
       reference = new URL(referenceMetadata.url)
     configuration.referenceMetadata = referenceMetadata
     configuration.rawEntry = verified.rawEntry
     assert(
-      !reference.search && !reference.hash && !reference.username && !reference.password,
+      (!reference.search || isAutomaticLegacyUrl(reference.href, artifact.canonicalUrl)) &&
+        !reference.hash &&
+        !reference.username &&
+        !reference.password,
       'SNAPSHOT_REFERENCE_NOT_ALLOWED',
     )
     assert(

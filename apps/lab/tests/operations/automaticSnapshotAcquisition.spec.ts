@@ -250,7 +250,7 @@ describe('자동 UUID 원문 확보와 격리 포장', () => {
     })
     expect(result.status).toBe('held')
   })
-  it('legacy URL은 어떤 host에도 요청하지 않는다', async () => {
+  it('legacy는 확인된 공개 결과 문서 한 경로만 요청하고 404를 삭제로 단정하지 않는다', async () => {
     const { result, fetcher } = await run({}, {})
     expect(result.status).toBe('held')
     const blocked = await acquireAutomaticSnapshot(
@@ -259,9 +259,12 @@ describe('자동 UUID 원문 확보와 격리 포장', () => {
     )
     expect(blocked).toMatchObject({
       status: 'held',
-      code: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
+      code: 'LEGACY_DOCUMENT_NOT_FOUND',
     })
-    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fetcher.mock.calls[1]?.[0]).toBe(
+      'https://cdpn.io/example/fullpage/AbCdEf?anon=true&view=',
+    )
   })
   it('cross-origin redirect를 자동으로 따르지 않는다', async () => {
     const { result, fetcher } = await run({
