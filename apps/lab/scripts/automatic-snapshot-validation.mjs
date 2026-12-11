@@ -1706,6 +1706,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
     clockMethod: 'real-time-fixed-wall-origin-seeded-random-v1',
     seed: 42,
   }
+  let operation = 'context-setup'
   try {
     context.setDefaultTimeout(Math.min(options.navigationTimeoutMs ?? 15000, options.remaining()))
     await context.addInitScript(() => {
@@ -1870,6 +1871,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       ? options.referenceMetadata.url
       : origin + prefix + (artifact.entryDocument === 'directory' ? '' : 'index.html')
     let frame
+    operation = 'navigate'
     if (original && !embeddedReference) {
       await page.goto(target, { waitUntil: 'load' })
       if (legacyReference) {
@@ -1924,6 +1926,7 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       side.topLevel = await frame.evaluate(() => window.top === window && window.parent === window)
       assert(side.topLevel, 'SNAPSHOT_REFERENCE_NOT_TOP_LEVEL')
     } else assert(side.opaqueSandbox, 'SNAPSHOT_SANDBOX_ORIGIN_NOT_OPAQUE')
+    operation = 'read-document'
     const documentIdentity = await frame.evaluateHandle(() => document)
     const begin = nodePerformance.now(),
       times = options.captureTimesMs
@@ -1936,8 +1939,10 @@ async function capture(browser, artifact, stage, viewport, run, original, option
         await frame.evaluate((identity) => identity === document, documentIdentity),
         'SNAPSHOT_DOCUMENT_REPLACED',
       )
-      const state = await frame.evaluate(contentState),
-        png = await page.screenshot(),
+      operation = 'read-state'
+      const state = await frame.evaluate(contentState)
+      operation = 'capture-raster'
+      const png = await page.screenshot(),
         file = path.join(
           options.outputDirectory,
           artifact.slug + '-' + artifact.version + '-' + label + '-' + i + '.png',
@@ -2110,7 +2115,31 @@ async function capture(browser, artifact, stage, viewport, run, original, option
       error.code = bindingErrors[0].code
       error.details = bindingErrors[0].details
     }
-    if (!error.code) error.code = 'SNAPSHOT_BROWSER_FAILURE'
+    if (!error.code) {
+      error.code = 'SNAPSHOT_BROWSER_FAILURE'
+      const message = String(error.message ?? '')
+      error.details = {
+        operation,
+        exceptionName: error.name === 'TimeoutError' ? 'TimeoutError' : 'Error',
+        category: /target.*closed|browser.*closed|page.*crash/i.test(message)
+          ? 'target-closed'
+          : /execution context.*destroyed|cannot find context/i.test(message)
+            ? 'context-destroyed'
+            : /screenshot/i.test(message)
+              ? 'screenshot'
+              : /timeout/i.test(message)
+                ? 'timeout'
+                : 'browser-operation',
+      }
+      // The coordinator does not provide this diagnostic hook. Loopback-only fixture
+      // harnesses can inspect their own exceptions without publishing source errors.
+      if (options.onBrowserFailure)
+        try {
+          options.onBrowserFailure({ error, operation })
+        } catch {
+          /* A diagnostic must never replace the original failure. */
+        }
+    }
     side.failureCode = error.code
     side.failureDetails = error.details
     proof.lastCapture = side

@@ -1,5 +1,6 @@
 /* global Response */
 import { Buffer } from 'node:buffer'
+import console from 'node:console'
 import { URL } from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -165,6 +166,12 @@ async function fixture(
       referenceAllowed: (u) => u.origin === origin && u.pathname === '/reference/index.html',
       captureTimesMs: [150, 450, 750],
       timeoutMs: 25000,
+      onBrowserFailure: ({ error, operation }) =>
+        console.error(
+          JSON.stringify({
+            fixtureBrowserException: { name: error.name, message: error.message, operation },
+          }),
+        ),
     },
     cleanup = async () => {
       server.closeAllConnections()
