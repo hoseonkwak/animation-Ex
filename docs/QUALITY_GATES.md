@@ -163,6 +163,8 @@ D-081의 명시적 배포 제한 탐지는 X is a Club GreenSock membership bene
 
 원본 비교는 동일 UUID의 공식 codepen.dev 실행 문서를 사용한다. 공식 iframe의 head SDK 1노드 정책과 독립 문서의 SDK·OG 2개·Twitter·favicon 5노드 정책을 분리한다. 그 외 원문 전체 HTML SHA가 같아야 하며 임의 부분 집합은 허용하지 않는다. 실제 응답과 저작 HTML 정규화 SHA·삽입 노드/SDK SHA를 분리한다. CSS/JS의 실제 SHA는 완전히 같아야 하며 원본 응답·헤더나 실행 화면을 로컬 사본으로 대체하지 않는다.
 
+D-089의 구형 공개 srcdoc는 실제 `cdpn.io` wrapper의 유일한 result frame으로 원본을 비교한다. 같은 Pen ID·canonical·실제 작성자·저작 srcdoc 전체 SHA·브라우저 frame의 srcdoc SHA를 결합한다. 확보 당시 wrapper SHA와 매 비교 응답 SHA는 따로 기록하며 동적 wrapper의 차이를 저작 코드 변경과 혼동하지 않는다. 고정 host·경로·속성의 플랫폼 runtime/favicon 노드 제거만 변경 구간으로 감사한다. 저장된 코드로 원본을 대체하거나 외부 의존성·격리·PC/모바일 반복·오류·시각 비교 게이트를 완화하지 않는다.
+
 ### D-087 출처에 결합한 정적·입력형 검사
 
 - 검토한 canonical과 원본 sourceSignature에 맞는 고정 프로필만 정적/입력형으로 검사한다. 프로필 모듈 SHA도 proof에 기록한다. 기존 자동 움직임 증거를 덮어쓰지 않는다.

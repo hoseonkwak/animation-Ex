@@ -13,7 +13,7 @@
 
 [상세 결과](LEGACY_AUTOMATIC_ACQUISITION_2026-12-11.json)의 공개 응답 검사에서 구형 7개는 **저작 srcdoc 확보 7·완전한 포장 0·원본 비교 통과 0·새 공개 0**이었다. 모두 `cdpn.io/anon/fullpage/{Pen ID}?anon=true&view=`의 HTTP 200 응답에서 동일 ID와 실제 작성자를 확인했다. 확보 성공을 포장·실행 성공으로 집계하지 않았다.
 
-7개는 공통 외부 스타일시트 및 일부 외부 이미지·base를 사용한다. 현재 허용한 독립 실행 패키지에 해당 의존성을 보존하는 처리가 없어 `EXTERNAL_RESOURCE_NOT_BUNDLED`로 보류됐다. 요청한 원문이 없는 상태와 구분되며 임의 샘플 자산이나 외부 허용 확대로 통과시키지 않았다. 해당 리소스를 새로 내려받거나 라이선스를 임의로 추정하지 않았다.
+7개는 공통 외부 스타일시트 `https://rpsthecoder.github.io/h/d-style.css`를 사용하고 그중 3개에는 `https://images.unsplash.com/` base가 선언되어 있다. 현재 허용한 독립 실행 패키지에 해당 의존성을 보존하는 처리가 없어 `EXTERNAL_RESOURCE_NOT_BUNDLED`로 보류됐다. 요청한 원문이 없는 상태와 구분되며 임의 샘플 자산이나 외부 허용 확대로 통과시키지 않았다. 해당 리소스를 새로 내려받거나 라이선스를 임의로 추정하지 않았다.
 
 기존 UUID 5개는 12/10의 Raw 404 기록을 유지했다. 그중 첫 예제의 공개 편집기 사전 확인은 이번 작업에서 HTTP 403을 반환했다. 해당 origin의 추가 요청을 중단했으며 다른 endpoint·인증·실행 위치로 대체하지 않았다. 다섯 Pen이 삭제됐다고 결론내리지 않는다. 이 사전 확인 실패를 5개 모두에서 새로 확인한 403으로 보고하지 않는다.
 
@@ -25,4 +25,9 @@
 
 ## 운영 반영
 
-구현 검증 후 master 자동 배포와 구형 7개의 정책 재검사 결과를 이 절에 추가한다. 이 문서의 준비 상태는 운영 공개 완료 증거가 아니다.
+- 기능 커밋 `90edd96a`, 잘못된 응답의 확보 집계를 막는 `1cc69b47`, 브라우저 실패 진단을 보강한 `a139dc8f`를 master와 작업 브랜치에 푸시했다. [최종 CI](https://github.com/hoseonkwak/animation-Ex/actions/runs/48695253160)의 전체 포맷·타입·lint·706개 Vitest 검사와 실제 브라우저 fixture, Production 배포·공개 확인 job이 성공했다. 최신 기능 코드는 운영에 배포됐다.
+- [첫 운영 시도](https://github.com/hoseonkwak/animation-Ex/actions/runs/48694171988)는 기존 `same original and exact artifact` fixture에서 일반 `SNAPSHOT_BROWSER_FAILURE`가 발생해 실제 claim 전 종료됐다. 당시 저수준 예외가 보존되지 않아 근본 원인은 미확정이다. 어떤 브라우저 작업에서 멈췄는지와 안전한 오류 분류를 기록하도록 보강하고, loopback fixture만 자신의 원래 예외를 출력하게 했다. 실패를 지우거나 게이트를 낮추지 않았다.
+- [새 운영 시도](https://github.com/hoseonkwak/animation-Ex/actions/runs/48695325038)에서 동일 기준의 실제 브라우저 회귀 **83개 전체가 통과**했다. 이후 2026-12-11 **11:08:45~11:08:55 KST**에 실제 claim7·sourceAcquired7·packaged0·prepared0·held7·failed0·ready0·published0이었다. fixture 비교 성공을 실제 예제 7개의 원본 비교 통과로 집계하지 않는다.
+- 운영 D1의 쓰기 없는 SELECT로 대상 7개가 모두 D-089 정책·attempts2·draft/analyzing·`EXTERNAL_RESOURCE_NOT_BUNDLED` 상태로 바뀐 것을 확인했다. 공개 상세 API는 7개 모두 의도한 404이며, 공개 discovery total과 D1 공개 총수는 **3,110개**로 일치했다.
+- 공개된 실행 코드·카탈로그를 추가하지 않았고 신규 공개는 **0개**다. 코드 확보 연결은 운영에서 확인했으며 남은 일은 원문에 선언된 외부 CSS/이미지 의존성을 보존하는 포장과 원본 동작에 맞는 검증이다. UUID 5개의 Raw 404/편집기 접근 제한은 해결 완료로 표시하지 않는다.
+- 실행·artifact·CI job·D1 전후 상태와 공개 API 응답은 [안전한 증거 JSON](LEGACY_AUTOMATIC_ACQUISITION_2026-12-11.json)에 결합했다. SQL 쓰기 0행이며 lease·원문 코드·인증값은 포함하지 않는다.
