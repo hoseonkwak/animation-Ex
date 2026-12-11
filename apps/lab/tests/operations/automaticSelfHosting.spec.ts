@@ -275,7 +275,7 @@ describe('자동 자체실행 coordinator 계약(모든 acquisition/browser/Git/
       queryReadyWithRetry(
         async () => {
           calls++
-          throw Object.assign(Error('private-response'), { code })
+          throw Object.assign(Error('private-response'), { code, status: 503 })
         },
         {
           retryWait: async () => {

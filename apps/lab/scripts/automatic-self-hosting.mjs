@@ -64,7 +64,14 @@ export async function queryReadyWithRetry(api, { retryWait = retryDelay, trace =
               ? 'READY_QUERY_FAILED'
               : originalCode,
         http5xx = Number.isInteger(error.status) && error.status >= 500 && error.status <= 599,
-        retryable = network || timeout || http5xx || /^INGESTION_HTTP_5\d\d$/.test(code),
+        protectedFailure =
+          [401, 403, 429].includes(error.status) ||
+          /UNAUTHORIZED|AUTHENTICATION|FORBIDDEN|SIGNATURE|QUOTA|RATE_LIMIT|USAGE|BUDGET|INGESTION_HTTP_(?:401|403|429)/.test(
+            code,
+          ),
+        retryable =
+          !protectedFailure &&
+          (network || timeout || http5xx || /^INGESTION_HTTP_5\d\d$/.test(code)),
         cause = error.cause?.code ?? error.code
       trace.failures.push({
         attempt: attempt + 1,
