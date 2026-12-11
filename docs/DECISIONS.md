@@ -649,3 +649,5 @@
 - wrapper와 정확한 저작 srcdoc를 Git 무시 영역에 보존하고 별도 SHA·실제 작성자·원본 링크를 기록한다. 내부 실행에서 제거할 플랫폼 runtime/favicon은 고정된 host·경로·속성의 노드 구간으로 제한한다. 작성자의 CSS/JS를 편의상 수정하지 않으며 외부 의존성·폰트·이미지의 라이선스와 기존 포장 허용 목록을 넓히지 않는다.
 - 원본 비교는 저장한 사본 대신 실제 공개 wrapper를 새 context에서 실행한 result srcdoc를 사용한다. 매 응답에서 저작 바이트·canonical을 다시 확인하고 실제 frame의 srcdoc SHA까지 결합한다. PC/모바일 각 독립 2회·원본 차이 5%·오류/외부 실행 요청 0·내부 opaque allow-scripts 조건을 유지한다. loopback 원본 fixture는 기존 명시적 테스트 allowlist에서만 허용한다.
 - 코드 확보와 완전한 포장을 각각 `sourceAcquired`, `packaged`로 보고하고 prepared/ready/실제 공개와 구분한다. 이전 `LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT`로 보류한 검토 대상 7개만 canonical에 결합한 정책 개정으로 한 번 재검사한다. 기존 재구성 예제·404·403·429를 일괄 초기화하지 않는다.
+
+2026-12-11 저녁 예약 점검에서 배포 전 들어온 첫 RSS 예약 후보 3개를 추가 확인했다. 같은 공개 srcdoc 경로에서 원문·동일 ID·실제 작성자를 확인한 3개의 slug/canonical만 재검사 정책에 추가해 총 10개로 관리한다. 이미 처리한 7개의 새 포장 보류나 접근 차단을 초기화하지 않는다.

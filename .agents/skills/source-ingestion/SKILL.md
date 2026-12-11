@@ -101,4 +101,4 @@ npm run ingest:wsss:fixture --workspace @kwak-motion/lab
 
 D-087부터 검토한 정적·입력형은 정확한 sourceSignature·canonical·동결 행위 프로필에 맞는 실제 의미 검사와 PC/모바일 반복 원본 비교로 전환할 수 있다. 정적을 자동 애니메이션 통과로 기록하거나 입력 변화만으로 공개하지 않는다. `example-validation` Skill과 `QUALITY_GATES.md`의 추가 캡처·표시·출처 결합 기준을 따른다.
 
-D-089부터 구형 짧은 ID의 공개 srcdoc 확보도 자동 경로에 연결한다. 유일한 result-iframe·동일 Pen ID·실제 canonical/작성자를 검증하고 원본 wrapper/저작 바이트를 따로 보존한다. `anon`은 작성자 확인의 입력일 뿐 다른 ID를 허용하지 않는다. 실제 원본 frame과 반복 비교하고 코드 확보·포장·검증·공개 수를 각각 보고한다. 404/접근 차단 뒤의 대체 경로나 UUID 추측은 허용하지 않는다. 검토 대상 7개의 과거 미지원 보류만 정책당 한 번 재검사하며 외부 의존성 검사는 유지한다.
+D-089부터 구형 짧은 ID의 공개 srcdoc 확보도 자동 경로에 연결한다. 유일한 result-iframe·동일 Pen ID·실제 canonical/작성자를 검증하고 원본 wrapper/저작 바이트를 따로 보존한다. `anon`은 작성자 확인의 입력일 뿐 다른 ID를 허용하지 않는다. 실제 원본 frame과 반복 비교하고 코드 확보·포장·검증·공개 수를 각각 보고한다. 404/접근 차단 뒤의 대체 경로나 UUID 추측은 허용하지 않는다. 검토한 slug/canonical 목록(초기 7개·첫 RSS 예약 추가 3개)의 과거 미지원 보류만 정책당 한 번 재검사하며 외부 의존성 검사는 유지한다.

@@ -187,3 +187,9 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - 새12개는 D-085의 analyzing/draft로 저장됐고 자동 전환에서 원문 리소스404 5개·구형 코드 확보 미지원7개로 보류됐다. 준비/신규 공개0, 전체 공개3,110개 유지다. 발견 글의 실제 링크12개는 재대조해 일치했으며 Pen 삭제로 단정하지 않았다.
 - 게시 복구 workflow도 현재 배포본에서 수동 확인해 대상0·공개0으로 정상 종료했다. 기존12/9 유입102개는 자체실행53·CodePen48·비공개1이며, 미분류74개 감사의52개 전환과 전체 유입을 구분한다.
 - [일간 보고서](evidence/DAILY_INGESTION_2026-12-10.md)에 실행 시각·0건 사유·후속 검수·실제 공개·artifact·D1 관측과 판정 한계를 기록했다.
+
+### D-084 첫 예약 성공 증거 · 2026-12-11 확인
+
+- [Editorial RSS의 첫 예약 실행](https://github.com/hoseonkwak/animation-Ex/actions/runs/48578996929)은 실제 **2026-12-11 00:20:14 KST**에 시작해 성공했다. 이 실행은 12/10 저녁 보고 이후 늦게 도착했으며 당일 오전에 예정된 12/11 10:11 회차와 구분한다. 시작 지연이 해결됐다는 증거는 아니다.
+- CodePen Blog는 100글·64링크·62고유 Pen 전부 기처리여서 accepted/duplicates/failed=0/0/0, `ALL_DUPLICATES`였다. CSS-Tricks는 1글·3링크·3고유 Pen에서 기처리0/대상3, **3/0/0**이었다. 운영 D1에 schedule/success와 체크포인트 Blog64·CSS-Tricks35를 대조했다.
+- D-085에 따라 신규 3개는 analyzing/draft다. 이전 코드의 구형 미지원 보류를 새 확보 정책으로 재검사하며, 수집 accepted3을 실제 공개3으로 표시하지 않는다. [12/11 일간 증거](evidence/DAILY_INGESTION_2026-12-11.md)에서 후속 실행·포장·공개 결과를 구분한다.

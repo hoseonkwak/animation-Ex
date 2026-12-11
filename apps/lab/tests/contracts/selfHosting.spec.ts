@@ -539,62 +539,70 @@ describe('자체실행 공개 재시도와 민감한 실패문구', () => {
 })
 
 describe('배포된 index canonical redirect 회귀', () => {
-  it('구형 ID 미지원 보류만 새 확보 정책으로 한 번 재검사하며 접근 차단은 재시도하지 않는다', async () => {
-    const t = seed({ pen: 'PwWbyXr', slug: 'pen-01m9fs34knhhtcx3zz482g6be2' }),
-      old = state(t.id).metadata
-    t.canonical = 'https://codepen.io/anon/pen/PwWbyXr'
-    migrated.sqlite
-      .prepare(
-        'UPDATE sources SET url=?,canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
-      )
-      .run(t.canonical, t.canonical, t.id)
-    migrated.sqlite
-      .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
-      .run(t.canonical, t.entry)
-    old.selfHosting = {
-      required: true,
-      state: 'blocked',
-      attempts: 1,
-      failureCode: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
-    }
-    migrated.sqlite
-      .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
-      .run(JSON.stringify(old), t.id)
-    const first = await claimed(t)
-    expect(state(t.id).metadata.selfHosting).toMatchObject({
-      state: 'leased',
-      reviewedPolicyRevision: 'D089-public-legacy-srcdoc-v1',
-      reviewedPreviousFailure: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
-    })
-    await reportSelfHosting(
-      JSON.stringify({
-        candidateId: t.id,
-        candidateVersion: first.candidateVersion,
-        leaseToken: first.leaseToken,
+  it.each([
+    ['pen-01m9fs34knhhtcx3zz482g6be2', 'PwWbyXr'],
+    ['pen-01m9g8r5gjpfaepkv1aaptv4r1', 'dPpgJOa'],
+    ['pen-01m9g8r63h99thj283s59135f2', 'QwKPxZN'],
+    ['pen-01m9g8r6nf0vmc8y5dvgjn316x', 'ByLEVgo'],
+  ])(
+    '구형 ID 미지원 보류만 한 번 재검사하며 접근 차단은 재시도하지 않는다 (%s)',
+    async (slug, pen) => {
+      const t = seed({ pen, slug }),
+        old = state(t.id).metadata
+      t.canonical = 'https://codepen.io/anon/pen/' + pen
+      migrated.sqlite
+        .prepare(
+          'UPDATE sources SET url=?,canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+        )
+        .run(t.canonical, t.canonical, t.id)
+      migrated.sqlite
+        .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+        .run(t.canonical, t.entry)
+      old.selfHosting = {
+        required: true,
         state: 'blocked',
+        attempts: 1,
         failureCode: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
-        failureDetail: 'Fixture held after the policy retry.',
-      }),
-      env(),
-    )
-    expect(
-      (await claimSelfHosting(JSON.stringify({ runId: 'second-policy-check' }), env())).targets,
-    ).toHaveLength(0)
-    const blocked = seed({ suffix: 'blocked', pen: 'Stop123' }),
-      m = state(blocked.id).metadata
-    m.selfHosting = {
-      required: true,
-      state: 'blocked',
-      attempts: 1,
-      failureCode: 'SOURCE_ACCESS_BLOCKED',
-    }
-    migrated.sqlite
-      .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
-      .run(JSON.stringify(m), blocked.id)
-    expect(
-      (await claimSelfHosting(JSON.stringify({ runId: 'blocked-policy-check' }), env())).targets,
-    ).toHaveLength(0)
-  })
+      }
+      migrated.sqlite
+        .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+        .run(JSON.stringify(old), t.id)
+      const first = await claimed(t)
+      expect(state(t.id).metadata.selfHosting).toMatchObject({
+        state: 'leased',
+        reviewedPolicyRevision: 'D089-public-legacy-srcdoc-v1',
+        reviewedPreviousFailure: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
+      })
+      await reportSelfHosting(
+        JSON.stringify({
+          candidateId: t.id,
+          candidateVersion: first.candidateVersion,
+          leaseToken: first.leaseToken,
+          state: 'blocked',
+          failureCode: 'LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT',
+          failureDetail: 'Fixture held after the policy retry.',
+        }),
+        env(),
+      )
+      expect(
+        (await claimSelfHosting(JSON.stringify({ runId: 'second-policy-check' }), env())).targets,
+      ).toHaveLength(0)
+      const blocked = seed({ suffix: 'blocked', pen: 'Stop123' }),
+        m = state(blocked.id).metadata
+      m.selfHosting = {
+        required: true,
+        state: 'blocked',
+        attempts: 1,
+        failureCode: 'SOURCE_ACCESS_BLOCKED',
+      }
+      migrated.sqlite
+        .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+        .run(JSON.stringify(m), blocked.id)
+      expect(
+        (await claimSelfHosting(JSON.stringify({ runId: 'blocked-policy-check' }), env())).targets,
+      ).toHaveLength(0)
+    },
+  )
   it('검증된 재구성으로 공개된 예제를 원본 확보 보류와 구분하되 DB 원본 실패는 보존한다', async () => {
     const t = seed({ status: 'published' }),
       original = state(t.id).metadata

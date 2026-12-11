@@ -13,6 +13,7 @@ import {
   runAutomaticSelfHosting,
   publishAutomaticSelfHosting,
   bootstrapAutomaticSelfHosting,
+  queryReadyWithRetry,
 } from '../../scripts/automatic-self-hosting.mjs'
 const sha = (b: string | Buffer) => createHash('sha256').update(b).digest('hex'),
   base = 'c'.repeat(40),
@@ -229,6 +230,109 @@ const env = {
   SELF_HOSTING_DEPLOYMENT_COMMIT: generated,
 }
 describe('자동 자체실행 coordinator 계약(모든 acquisition/browser/Git/network adapter는 mock)', () => {
+  it('읽기 전용 ready 조회만 네트워크·5xx에서 제한 재시도하고 요청 실패를 숨기지 않는다', async () => {
+    const calls: string[] = [],
+      waits: number[] = [],
+      trace: Record<string, unknown> = {}
+    const result = await queryReadyWithRetry(
+      async (endpoint: string) => {
+        calls.push(endpoint)
+        if (calls.length === 1) throw new TypeError('fetch failed')
+        if (calls.length === 2)
+          throw Object.assign(new Error('private-message-must-not-be-exported'), {
+            code: 'INGESTION_HTTP_503',
+          })
+        return { items: [] }
+      },
+      {
+        trace,
+        retryWait: async (ms: number) => {
+          waits.push(ms)
+        },
+      },
+    )
+    expect(result).toEqual({ items: [] })
+    expect(calls).toEqual(['/ready', '/ready', '/ready'])
+    expect(waits).toEqual([5000, 20000])
+    expect(trace).toEqual({
+      attempts: 3,
+      failures: [
+        { attempt: 1, code: 'INGESTION_NETWORK_FAILED' },
+        { attempt: 2, code: 'INGESTION_HTTP_503' },
+      ],
+    })
+    expect(JSON.stringify(trace)).not.toContain('private-message')
+  })
+  it.each([
+    'INGESTION_HTTP_403',
+    'INGESTION_HTTP_429',
+    'INGESTION_UNAUTHORIZED',
+    'API_QUOTA_EXCEEDED',
+  ])('ready의 %s는 재시도하지 않는다', async (code) => {
+    let calls = 0,
+      waits = 0
+    await expect(
+      queryReadyWithRetry(
+        async () => {
+          calls++
+          throw Object.assign(Error('private-response'), { code })
+        },
+        {
+          retryWait: async () => {
+            waits++
+          },
+        },
+      ),
+    ).rejects.toMatchObject({ code })
+    expect(calls).toBe(1)
+    expect(waits).toBe(0)
+  })
+  it('ready 네트워크 오류가 계속되면 3회 후 실패로 종료한다', async () => {
+    let calls = 0
+    const trace: Record<string, unknown> = {}
+    await expect(
+      queryReadyWithRetry(
+        async () => {
+          calls++
+          throw new TypeError('fetch failed')
+        },
+        { trace, retryWait: async () => {} },
+      ),
+    ).rejects.toMatchObject({ code: 'INGESTION_NETWORK_FAILED' })
+    expect(calls).toBe(3)
+    expect(trace.attempts).toBe(3)
+  })
+  it('JSON 오류 코드가 있는 5xx도 ready 조회에서만 제한 재시도한다', async () => {
+    let calls = 0
+    const trace: Record<string, unknown> = {}
+    const r = await queryReadyWithRetry(
+      async () => {
+        if (++calls === 1)
+          throw Object.assign(Error('private-server-detail'), {
+            code: 'INTERNAL_ERROR',
+            status: 503,
+          })
+        return { items: [] }
+      },
+      { trace, retryWait: async () => {} },
+    )
+    expect(r).toEqual({ items: [] })
+    expect(calls).toBe(2)
+    expect(trace.failures).toEqual([{ attempt: 1, code: 'INTERNAL_ERROR', status: 503 }])
+  })
+  it('프로그램 TypeError는 네트워크로 오인해 반복하지 않는다', async () => {
+    let calls = 0
+    await expect(
+      queryReadyWithRetry(
+        async () => {
+          calls++
+          throw new TypeError('private-bug-detail')
+        },
+        { retryWait: async () => {} },
+      ),
+    ).rejects.toMatchObject({ code: 'READY_QUERY_FAILED' })
+    expect(calls).toBe(1)
+  })
   it('명령·limit·CI 경계를 엄격히 제한한다', async () => {
     expect(parseAutomaticArguments(['run'])).toEqual({ command: 'run', limit: 20, push: false })
     expect(parseAutomaticArguments(['--publish']).command).toBe('publish')

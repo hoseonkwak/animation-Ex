@@ -7,6 +7,7 @@ import { Buffer } from 'node:buffer'
 import { spawn } from 'node:child_process'
 import process from 'node:process'
 import console from 'node:console'
+import { setTimeout as retryDelay } from 'node:timers/promises'
 import { PNG } from 'pngjs'
 import { format, resolveConfig } from 'prettier'
 import {
@@ -32,6 +33,67 @@ const safeCode = (error) =>
   typeof error?.code === 'string' && /^[A-Z][A-Z0-9_]{1,79}$/.test(error.code)
     ? error.code
     : 'AUTOMATIC_SELF_HOSTING_FAILED'
+// /ready is a read-only signed POST. Never retry claim/report/publish mutations,
+// authentication/rate-limit responses, or third-party source acquisition here.
+export async function queryReadyWithRetry(api, { retryWait = retryDelay, trace = {} } = {}) {
+  trace.attempts = 0
+  trace.failures = []
+  for (let attempt = 0; attempt < 3; attempt++) {
+    trace.attempts++
+    try {
+      return await api('/ready', { limit: 50 })
+    } catch (error) {
+      const network =
+          (error instanceof TypeError && error.message === 'fetch failed') ||
+          [
+            'ECONNRESET',
+            'ECONNREFUSED',
+            'ENOTFOUND',
+            'EAI_AGAIN',
+            'ETIMEDOUT',
+            'UND_ERR_CONNECT_TIMEOUT',
+            'UND_ERR_SOCKET',
+          ].includes(error.code),
+        timeout = ['TimeoutError', 'AbortError'].includes(error.name),
+        originalCode = safeCode(error),
+        code = network
+          ? 'INGESTION_NETWORK_FAILED'
+          : timeout
+            ? 'INGESTION_TIMEOUT'
+            : originalCode === 'AUTOMATIC_SELF_HOSTING_FAILED'
+              ? 'READY_QUERY_FAILED'
+              : originalCode,
+        http5xx = Number.isInteger(error.status) && error.status >= 500 && error.status <= 599,
+        retryable = network || timeout || http5xx || /^INGESTION_HTTP_5\d\d$/.test(code),
+        cause = error.cause?.code ?? error.code
+      trace.failures.push({
+        attempt: attempt + 1,
+        code,
+        ...(Number.isInteger(error.status) && error.status >= 100 && error.status <= 599
+          ? { status: error.status }
+          : {}),
+        ...([
+          'ECONNRESET',
+          'ECONNREFUSED',
+          'ENOTFOUND',
+          'EAI_AGAIN',
+          'ETIMEDOUT',
+          'UND_ERR_CONNECT_TIMEOUT',
+          'UND_ERR_SOCKET',
+        ].includes(cause)
+          ? { transportCode: cause }
+          : {}),
+      })
+      if (!retryable || attempt === 2) throw Object.assign(new Error(code), { code })
+      await retryWait(attempt === 0 ? 5000 : 20000)
+    }
+  }
+}
+async function readReady(d, report) {
+  const trace = {}
+  ;(report.readyQueries ??= []).push(trace)
+  return queryReadyWithRetry(d.api, { retryWait: d.retryWait ?? retryDelay, trace })
+}
 const identityPath = (p) =>
   process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p)
 function publicTarget(t) {
@@ -1138,7 +1200,7 @@ export async function runAutomaticSelfHosting(options, overrides = {}) {
       report.ciDispatched = true
     }
     if (push && !pushed) {
-      const ready = await d.api('/ready', { limit: 50 })
+      const ready = await readReady(d, report)
       assert(Array.isArray(ready.items), 'READY_RESPONSE_INVALID')
       const matching = ready.items.filter(
         (t) =>
@@ -1191,7 +1253,7 @@ export async function publishAutomaticSelfHosting(overrides = {}) {
     )
     report.deploymentCommit = deployed
     const catalog = JSON.parse(await readFile(path.join(d.root, catalogRelative), 'utf8')),
-      response = await d.api('/ready', { limit: 50 })
+      response = await readReady(d, report)
     assert(Array.isArray(response.items), 'READY_RESPONSE_INVALID')
     for (const item of response.items) {
       const trace = { candidateId: item.candidateId, slug: item.slug, state: 'checking' }

@@ -65,7 +65,9 @@ Sora·Mermaid의 별도 고정 폰트 정적 재구성은 D-088과 `QUALITY_GATE
 
 자동 결과의 `counts.sourceAcquired`는 정상 원본 HTML 또는 srcdoc 확보 수, `counts.packaged`는 완전한 실행 패키지 생성 수다. 외부 의존성 때문에 포장하지 못한 경우에도 원본 확보와 포장 보류를 구분한다. 이 두 수는 원본 비교 통과·prepared·ready·published와 다르다. `acquisitionDiagnostic`은 원문/포장 단계·파일 경로·마지막 HTTP 상태만 남긴다. 코드·lease·인증값을 보고서에 넣지 않는다.
 
-검토한 기존 구형 7개는 `reviewedLegacyAcquisitionPolicies.json`의 slug/canonical과 과거 실패 코드가 모두 맞을 때 D-089 정책당 한 번 재검사한다. 403/429·UUID 404·다른 예제·이미 재구성한 공개 예제를 포괄적으로 재시도하지 않는다. 후속 실패는 새 원인으로 보존한다. 새로 수집되는 구형 예제는 일반 queued 경로에서 이 확보기를 사용한다.
+검토한 기존 구형 7개와 첫 RSS 예약에서 배포 전에 들어온 3개는 `reviewedLegacyAcquisitionPolicies.json`의 slug/canonical과 과거 실패 코드가 모두 맞을 때 D-089 정책당 한 번 재검사한다. 403/429·UUID 404·다른 예제·이미 재구성한 공개 예제를 포괄적으로 재시도하지 않는다. 후속 실패는 새 원인으로 보존한다. 새로 수집되는 구형 예제는 일반 queued 경로에서 이 확보기를 사용한다.
+
+게시 복구의 서명된 `/ready` POST는 읽기 전용 조회다. 네트워크 실패·timeout·5xx에서만 5초/20초 간격으로 총 3회까지 조회하고 매 시도의 안전한 코드·HTTP 상태·허용한 transport 코드를 `readyQueries`에 기록한다. 인증/403/429/할당량·프로그램 오류와 claim/report/publish 쓰기를 이 경로에서 재시도하지 않는다. 원문 사이트 접근의 대체 경로나 재시도 규칙을 넓히지 않는다. 과거 일반 오류만 남은 실행의 정확한 네트워크 원인을 소급 확정한 것으로 보고하지 않는다.
 
 GitHub Actions `Automatic self-hosted conversion` 수동 실행에서 `limit`를 지정한다. 기존 102개는 `bootstrap_existing=true`로 한 번 큐에 등록하며 재실행은 중복 등록하지 않는다. 로컬 `run`은 `--push` 없이 공개 파일/카탈로그를 변경하지 않지만, 서명된 운영 API에서 lease를 받고 결과 메타데이터를 갱신한다. 읽기 전용 명령은 아니며 운영 공개는 하지 않는다. `--push`는 해당 저장소의 master Actions에서만 허용한다.
 
