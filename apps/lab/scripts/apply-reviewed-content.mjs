@@ -28,3 +28,17 @@ for (const item of qualityPolicy.items) {
   )
   console.log(JSON.stringify(held))
 }
+// These reconstructed examples already have source-bound reviewed titles.
+// Use the normal deployed-source metadata verifier; never write arbitrary titles.
+for (const slug of ['pen-01m9csr7dj1bkas7km9zde550r', 'pen-01m9csr7yrt7wzffysywth9gzc']) {
+  console.log(
+    JSON.stringify(
+      await sendSignedJson(
+        production,
+        '/api/v1/ingestion/code-metadata',
+        { slug },
+        { keyId: process.env.INGESTION_KEY_ID, secret: process.env.INGESTION_HMAC_SECRET },
+      ),
+    ),
+  )
+}

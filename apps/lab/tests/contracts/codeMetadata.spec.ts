@@ -56,6 +56,28 @@ beforeEach(() => {
 })
 afterEach(() => db.sqlite.close())
 describe('확보한 코드의 분류·제목 보강 계약', () => {
+  it.each([
+    ['내가 붙인 제목', 'v1', false],
+    ['https://codepen.io/author/pen/abcdefg', 'v1', true],
+    ['내가 붙인 제목', 'changed-runtime', true],
+  ])(
+    'v1 구조 분류는 제목 정책만 바뀌었다고 일괄 재작성하지 않는다: %s/%s',
+    async (title, version, queued) => {
+      db.sqlite.prepare('UPDATE animation_entries SET title=? WHERE id=?').run(title, target.id)
+      db.sqlite
+        .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+        .run(
+          JSON.stringify({ codeClassification: { classifier: 'code-structure-v1', version } }),
+          target.candidate_id,
+        )
+      const env = environment()
+      const items = (await listCodeMetadataQueue('{}', env)).items
+      expect(items.some((i) => i.slug === target.slug)).toBe(queued)
+      const result = await enrichPublishedCodeMetadata(JSON.stringify({ slug: target.slug }), env)
+      expect(result.changed).toBe(queued)
+      expect(env.ASSETS.fetch).toHaveBeenCalledTimes(queued ? 1 : 0)
+    },
+  )
   it('파일이 많아도 HTML을 우선 분석하고 임의 제목 입력은 받지 않는다', async () => {
     expect(
       classificationPaths([

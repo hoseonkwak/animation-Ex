@@ -75,6 +75,21 @@ interface Entry {
   metadata_json: string
   canonical_url: string
 }
+function alreadyClassified(
+  previous: { classifier?: string; version?: string } | undefined,
+  version: string,
+  title: string,
+) {
+  // v2 changes only default-title detection; v1's structure tags remain valid.
+  // Do not rewrite thousands of meaningful titles just to bump this policy.
+  return (
+    previous?.version === version &&
+    (previous.classifier === codeClassificationVersion ||
+      (codeClassificationVersion === 'code-structure-v2' &&
+        previous.classifier === 'code-structure-v1' &&
+        !isGenericExampleTitle(title)))
+  )
+}
 export async function listCodeMetadataQueue(raw: string, env: { DB: D1Database }) {
   let input: { after?: unknown }
   try {
@@ -96,13 +111,13 @@ export async function listCodeMetadataQueue(raw: string, env: { DB: D1Database }
       '분류 대기열 cursor가 올바르지 않습니다.',
     )
   const rows = await env.DB.prepare(
-    `SELECT e.slug,s.canonical_url,c.metadata_json FROM animation_entries e
+    `SELECT e.slug,e.title,s.canonical_url,c.metadata_json FROM animation_entries e
     JOIN candidates c ON c.id=e.candidate_id AND c.source_id=e.source_id JOIN sources s ON s.id=e.source_id
     JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1
     WHERE e.status='published' AND c.status IN ('approved','review','analyzing') AND e.slug>? ORDER BY e.slug LIMIT 200`,
   )
     .bind(input.after ?? '')
-    .all<{ slug: string; canonical_url: string; metadata_json: string }>()
+    .all<{ slug: string; title: string; canonical_url: string; metadata_json: string }>()
   const items: Array<{ slug: string }> = []
   let withoutInternalCode = 0
   for (const row of rows.results) {
@@ -120,8 +135,7 @@ export async function listCodeMetadataQueue(raw: string, env: { DB: D1Database }
     }
     const previous = root.codeClassification as
       { classifier?: string; version?: string } | undefined
-    if (previous?.classifier !== codeClassificationVersion || previous.version !== snapshot.version)
-      items.push({ slug: row.slug })
+    if (!alreadyClassified(previous, snapshot.version, row.title)) items.push({ slug: row.slug })
   }
   return {
     items,
@@ -183,7 +197,7 @@ export async function enrichPublishedCodeMetadata(
       '확보된 자체 실행 코드가 필요합니다.',
     )
   const previous = root.codeClassification as { classifier?: string; version?: string } | undefined
-  if (previous?.classifier === codeClassificationVersion && previous.version === snapshot.version)
+  if (alreadyClassified(previous, snapshot.version, row.title))
     return { slug: row.slug, changed: false, reason: 'ALREADY_CLASSIFIED' }
   const sourceFiles = classificationPaths(snapshot.files)
   const files: ClassifiedSource[] = []

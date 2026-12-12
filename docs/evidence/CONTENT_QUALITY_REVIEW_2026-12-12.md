@@ -11,3 +11,20 @@
 운영 적용 결과와 CI/배포 증거는 적용 후 이 문서에 추가한다.
 
 로컬 검증: 전체 132개 파일·730개 검사 통과 후 추가한 제목 공개 계약 2건을 포함해 관련 공개/확보 계약 95건을 다시 통과했다. E2E 3건, 기본 콘텐츠 검사 2건, 변경 파일 lint, 최종 typecheck와 production build를 통과했다. 전체 clean checkout 재검사는 CI 결과로 별도 기록한다.
+
+## 운영 화면 확인
+
+- 구현 commit: `944472140380082242002ec0dbcab742715993fc`. [CI와 Production 배포](https://github.com/hoseonkwak/animation-Ex/actions/runs/48942625243)의 verify/deploy-production 성공.
+- Production의 `bulk-01m7a55mkq9hc6hmt3da3gnkt2`를 새 연습으로 열고 Ctrl+A를 두 번 누른 결과 코드 선택 anchor/focus 모두 textbox 안에 있었다. 원본 코드 iframe 0개, CodePen iframe 0개, 참고 실행은 해당 immutable runtimeUrl·`sandbox=allow-scripts`였다. 개인 초안 ID나 코드는 증거에 싣지 않는다.
+- 같은 예제의 운영 Canvas 실행에서 흑백 텍스트 타일 회전을 직접 확인했다. 기본 정적 Hello World 템플릿으로 오판하지 않았다. 원본 비교 미확인인 기존 재구성 표시는 유지한다.
+- Firefox 첫 전체 실행은 테스트 locator가 두 편집기의 scroller를 동시에 고른 문제와 Firefox 미지원 clipboard-read 권한 때문에 2건 실패했다. native copy 이벤트의 실제 텍스트를 검사하고 내 편집기로 scroller를 한정한 `f3615821`에서 로컬 Chrome 4건을 통과했다. 제품 코드 변경과 검사 도구 실패를 구분한다.
+- [48개 검수 복귀 실행](https://github.com/hoseonkwak/animation-Ex/actions/runs/48943279133)은 Production 배포 성공 확인 뒤 master에서 시작했다. 실행 시작을 실제 DB 반영 성공으로 집계하지 않는다.
+- [수정 후 Firefox 전체 검사](https://github.com/hoseonkwak/animation-Ex/actions/runs/48943060973)는 성공했다. 별도 native copy 이벤트로 HTML/CSS의 실제 전체 텍스트·줄바꿈과 반복 선택·읽기 전용·내 편집기 분리를 확인한다.
+- 기존 내부 카탈로그/현재 source canonical/자동 공개 version 결합을 대조했을 때 검수 복귀 대상 외 3,062개의 불일치는 0건이었다. 이는 전체 예제의 화면을 이번에 다시 확인한 수가 아니라 코드 경로 결합 검사다.
+- 자체 실행이 있는데 URL 자체가 제목으로 남은 2개도 확인했다. 코드 검수 메타데이터에는 이미 `사진 대신 새 SVG로 만든 레이서 선택`, `선택 메뉴로 만든 사격장`이 있었으나 기존 제목 판정이 URL을 기본 제목으로 보지 않아 적용하지 못했다. v2 제목 보강이 이 두 항목도 처리한다.
+
+## 운영 D1 검수 복귀 대조
+
+2026-12-12 15:50 KST의 읽기 전용 대조에서 공개 **3,062개**, D-090 `draft` 복귀 **48/48개**, 해당 목록의 공개 잔존 **0개**, 감사 기록 **48건**을 확인했다. `CodePen Embed` 공개 제목은 0개였고 URL 제목 2개는 정상 보강 API로 우선 처리하도록 지정했다. 검수 복귀 실행 자체도 성공했다.
+
+v2 전체 재작성으로 불필요한 지연을 만들지 않도록 같은 코드 버전의 v1 구조 분류·정상 제목을 그대로 인정한다. 제목이 기본값이거나 코드 버전이 바뀐 경우에만 다시 보강한다. 대기열/직접 보강 API의 동일 판정을 계약 3건으로 확인했다.
