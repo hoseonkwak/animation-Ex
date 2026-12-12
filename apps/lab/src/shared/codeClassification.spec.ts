@@ -15,11 +15,16 @@ describe('코드의 구조를 이용한 분류·기본 제목 교체', () => {
     'CodePen Embed 019f8fbe-2aa7-7233-9825-742aaee036fd',
     'Untitled Pen',
     '코드펜 임베디드',
+    '코드펜 임베디드 abcdefg',
+    'Hello World!',
+    'hello, world',
+    'https://codepen.io/author/pen/abcdefg',
   ])('%s는 기본 제목이다', (title) => expect(isGenericExampleTitle(title)).toBe(true))
   it.each([
     'CodePen Embed Tutorial',
     'My CodePen Experiment',
     '360 Panorama Video Embed',
+    'Spinning Hello World',
     '내가 붙인 제목',
   ])('%s는 보존할 제목이다', (title) => expect(isGenericExampleTitle(title)).toBe(false))
   it('폼 안 SVG 아이콘을 그래픽·아트로 오분류하지 않는다', () => {

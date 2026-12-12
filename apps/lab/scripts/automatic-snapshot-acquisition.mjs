@@ -21,6 +21,7 @@ import {
 } from './automatic-external-resources-v2.mjs'
 import { nonDeployableLibrary } from './deployable-assets.mjs'
 import { restrictedSourceFor } from './source-restriction-guards.mjs'
+import { sourceContentProblem } from './source-content-quality.mjs'
 import {
   automaticLegacyUrl,
   parseAutomaticLegacyDocument,
@@ -1121,6 +1122,12 @@ export async function acquireAutomaticSnapshot(target, options = {}) {
         }
       }
     }
+    const contentProblem = sourceContentProblem(
+      [...rawFiles.values()]
+        .filter((f) => !f.thirdParty)
+        .map((f) => ({ path: f.path, text: f.bytes.toString('utf8') })),
+    )
+    if (contentProblem) hold(contentProblem)
     const hasImportMaps = [...analyses.values()].some((a) =>
       a.edits.some((e) => e.reason === 'html-unused-importmap-remove'),
     )

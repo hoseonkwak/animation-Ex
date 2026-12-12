@@ -651,3 +651,12 @@
 - 코드 확보와 완전한 포장을 각각 `sourceAcquired`, `packaged`로 보고하고 prepared/ready/실제 공개와 구분한다. 이전 `LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT`로 보류한 검토 대상 7개만 canonical에 결합한 정책 개정으로 한 번 재검사한다. 기존 재구성 예제·404·403·429를 일괄 초기화하지 않는다.
 
 2026-12-11 저녁 예약 점검에서 배포 전 들어온 첫 RSS 예약 후보 3개를 추가 확인했다. 같은 공개 srcdoc 경로에서 원문·동일 ID·실제 작성자를 확인한 3개의 slug/canonical만 재검사 정책에 추가해 총 10개로 관리한다. 이미 처리한 7개의 새 포장 보류나 접근 차단을 초기화하지 않는다.
+
+## 2026-12-12
+
+### D-090 코드 선택 일관성과 검증 미완료 공개 예제의 검수 복귀
+
+- 소유자는 CodePen 소스 임베드에서 Ctrl+A가 주변 UI까지 선택되는 문제를 다시 제보하고 기본 Hello World·의미 없는 Embedded 제목을 공개 예제로 집계하지 말도록 명시했다. 코드 참고는 서비스의 읽기 전용 CodeMirror로 통일하고 반복 Mod+A도 현재 파일만 선택한다. 확보하지 못한 원문은 확보 안내와 원본 링크로 명시하고 코드 임베드나 빈 코드를 원본처럼 제공하지 않는다. 자체 실행이 있으면 참고 실행 iframe도 runtimeUrl과 opaque allow-scripts를 사용한다.
+- D-085 전 bootstrap의 예외로 공개돼 있던 48개 중 기본 제목 12개를 확인했다. 정확한 slug·canonical·당시 제목을 `server/reviewedQualityHold.json`에 동결한다. 내부 runtime 미확보·미검증·blocked 상태가 그대로인 항목만 CAS와 감사 기록으로 published에서 draft로 되돌린다. 48개 전부가 고장 났다는 판정이나 물리 삭제가 아니다. 기존 원문·실패 사유·재구성 증거·3009개 기존 카탈로그는 보존한다. 새 코드·실행·제목 검증을 마쳐야 다시 공개한다.
+- 신규 확보의 포장 전 기본 템플릿 거절 검사를 추가한다. 화면 내용이 없거나 동작·시각 요소 없이 기본 Hello World만 표시하는 경우 명시적인 SOURCE_CONTENT_EMPTY / SOURCE_CONTENT_DEFAULT_TEMPLATE 보류를 남긴다. 검사에서 거절하지 않았다고 실행·유용성 검증을 통과한 것은 아니다. 기존 원본 비교·PC/모바일 반복·정적/입력형 의미 검사와 외부 리소스·sandbox 게이트를 유지한다. 실제 Canvas/CSS 텍스트 애니메이션과 유용한 정적 도형은 문구만으로 제거하지 않는다.
+- URL 자체·기본 Hello World·한국어 임베드 ID도 기본 제목으로 구분한다. 코드 구조에서 내용에 맞는 제목을 만들 수 없다면 신규 자체 실행 공개는 SELF_HOSTING_MEANINGFUL_TITLE_REQUIRED로 보류한다. 기존 의미 있는 제작자 제목은 보존한다. 제목 판정 개정은 code-structure-v2로 기록한다.

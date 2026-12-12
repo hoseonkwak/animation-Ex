@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { basicSetup } from 'codemirror'
-import { EditorState, Transaction } from '@codemirror/state'
+import { EditorState, Prec, Transaction } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
-import { indentWithTab } from '@codemirror/commands'
+import { indentWithTab, selectAll } from '@codemirror/commands'
 import { html } from '@codemirror/lang-html'
 import { css } from '@codemirror/lang-css'
 import { javascript } from '@codemirror/lang-javascript'
@@ -31,6 +31,8 @@ function createState(): EditorState {
       EditorView.editable.of(!props.readonly),
       EditorView.lineWrapping,
       language(),
+      // Read-only source panels must keep repeated select-all inside this editor.
+      Prec.highest(keymap.of([{ key: 'Mod-a', run: selectAll, preventDefault: true }])),
       keymap.of([indentWithTab]),
       EditorView.contentAttributes.of({
         role: 'textbox',

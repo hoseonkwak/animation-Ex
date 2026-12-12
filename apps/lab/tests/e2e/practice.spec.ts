@@ -932,8 +932,14 @@ test('HTML 이벤트 속성에서 사용자 JavaScript 함수를 호출할 수 �
   await expect(preview.locator('p')).toHaveText('실행됨')
 })
 
-test('원본 코드와 실행을 왼쪽에 두고 오른쪽에서 별도 코드를 실행한다', async ({ page }) => {
+test('미확보 코드는 임베드로 대체하지 않고 실행 참고와 내 편집기를 제공한다', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
+  await page.route('**/api/v1/examples/gsap-scrollsmoother', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.data.preview.kind = 'codepen'
+    await route.fulfill({ response, json })
+  })
   await page.route('https://codepen.io/**/embed/**', (route) =>
     route.fulfill({
       contentType: 'text/html; charset=utf-8',
@@ -948,9 +954,8 @@ test('원본 코드와 실행을 왼쪽에 두고 오른쪽에서 별도 코드�
   const original = page.getByRole('region', { name: '원본 참고' })
   const editor = page.getByRole('textbox', { name: 'HTML 코드' })
   await expect(original.getByRole('link', { name: 'CodePen에서 열기' })).toBeVisible()
-  await expect(original.frameLocator('iframe[title="원본 코드"]').locator('pre')).toHaveText(
-    '원본 HTML',
-  )
+  await expect(original.locator('iframe[title="원본 코드"]')).toHaveCount(0)
+  await expect(original.getByText('이 예제의 원본 코드는 아직 확보하지 못했습니다.')).toBeVisible()
   await expect(original.frameLocator('iframe[title="원본 실행 화면"]').locator('p')).toHaveText(
     '원본 애니메이션',
   )
@@ -963,7 +968,7 @@ test('원본 코드와 실행을 왼쪽에 두고 오른쪽에서 별도 코드�
   for (const width of [900, 640]) {
     await page.setViewportSize({ width, height: 900 })
     await expect(original).toBeVisible()
-    await expect(original.locator('iframe')).toHaveCount(2)
+    await expect(original.locator('iframe')).toHaveCount(1)
     await expect(editor).toBeVisible()
     await expect(page.getByRole('tab', { name: '원본', exact: true })).toBeHidden()
     expect((await original.boundingBox())?.x).toBeLessThan((await editor.boundingBox())?.x ?? 0)
@@ -999,7 +1004,12 @@ test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 
   await page.route('**/runtime/gsap-scrollsmoother/selection-test/**', (route) =>
     route.fulfill({
       contentType: route.request().url().endsWith('.css') ? 'text/css' : 'text/html',
-      body: route.request().url().endsWith('.css') ? css : html,
+      body:
+        route.request().resourceType() === 'document'
+          ? '<p>격리된 원본 실행</p>'
+          : route.request().url().endsWith('.css')
+            ? css
+            : html,
     }),
   )
   await page.route('https://codepen.io/**/embed/**', (route) =>
@@ -1029,7 +1039,7 @@ test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 
   await page.keyboard.press('x')
   expect(await copyAll()).toBe(html)
   await page.getByRole('combobox', { name: '원본 코드 파일' }).selectOption({ label: 'style.css' })
-  await expect(original).toHaveText(css.trim())
+  await expect(original).toContainText('color: rebeccapurple;')
   await original.click()
   expect(await copyAll()).toBe(css)
   const mine = page.getByRole('textbox', { name: 'HTML 코드', exact: true })
@@ -1037,13 +1047,22 @@ test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 
   expect(await copyAll()).toBe('<main>내 연습만 선택</main>')
   expect(await page.evaluate(() => Object.hasOwn(window, 'sourceExecuted'))).toBe(false)
   expect(externalRequests).toEqual([])
+  await expect(page.locator('iframe[title="원본 실행 화면"]')).toHaveAttribute(
+    'src',
+    root + 'index.html',
+  )
+  await expect(page.locator('iframe[title="원본 실행 화면"]')).toHaveAttribute(
+    'sandbox',
+    'allow-scripts',
+  )
 })
 
-test('모바일 원본 탭에 CodePen 2.0 코드와 실행 화면을 표시한다', async ({ page }) => {
+test('모바일 미확보 원본은 안내와 실행 화면만 표시하고 내 코드를 보존한다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.route('**/api/v1/examples/gsap-scrollsmoother', async (route) => {
     const response = await route.fetch()
     const json = await response.json()
+    json.data.preview.kind = 'codepen'
     json.data.preview.embedUrl = 'https://codepen.io/editor/example/embed/abc?default-tab=result'
     await route.fulfill({ response, json })
   })
@@ -1056,8 +1075,8 @@ test('모바일 원본 탭에 CodePen 2.0 코드와 실행 화면을 표시한�
   await editor.fill('<main>모바일 연습</main>')
   await page.getByRole('tab', { name: '원본', exact: true }).click()
   const frames = page.getByRole('region', { name: '원본 참고' }).locator('iframe')
-  await expect(frames).toHaveCount(2)
-  await expect(frames.first()).toHaveAttribute('src', /default-tab=html&preview=false/)
+  await expect(frames).toHaveCount(1)
+  await expect(page.getByText('이 예제의 원본 코드는 아직 확보하지 못했습니다.')).toBeVisible()
   await expect(frames.last()).toHaveAttribute('src', /default-tab=result/)
   await page.getByRole('tab', { name: '코드', exact: true }).click()
   await expect(frames).toHaveCount(0)

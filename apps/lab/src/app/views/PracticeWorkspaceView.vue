@@ -94,13 +94,6 @@ const libraryPreset = computed(() => {
   if (libraries.includes('gsap-scrolltrigger@3.15.0')) return 'scroll'
   return libraries.includes('gsap@3.15.0') ? 'gsap' : 'none'
 })
-const referenceCodeUrl = computed(() => {
-  if (!reference.value) return ''
-  const url = new URL(reference.value.preview.embedUrl)
-  url.searchParams.set('default-tab', 'html')
-  if (url.pathname.startsWith('/editor/')) url.searchParams.set('preview', 'false')
-  return url.href
-})
 const referenceReconstruction = computed(() =>
   reference.value?.preview.kind === 'internal' ? reference.value.preview.reconstruction : undefined,
 )
@@ -903,13 +896,13 @@ async function copyCode(tab: CodeTab): Promise<void> {
                 v-if="reference.preview.kind === 'internal'"
                 :runtime-url="reference.preview.runtimeUrl"
               />
-              <iframe
-                v-else
-                title="원본 코드"
-                :src="referenceCodeUrl"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                referrerpolicy="strict-origin-when-cross-origin"
-              />
+              <div v-else class="practice-original-status" role="status">
+                <p>이 예제의 원본 코드는 아직 확보하지 못했습니다.</p>
+                <p>코드가 준비되면 이곳에서 파일별로 선택하고 복사할 수 있습니다.</p>
+                <a :href="reference.source.canonicalUrl" target="_blank" rel="noopener noreferrer">
+                  CodePen에서 원본 코드 확인
+                </a>
+              </div>
             </section>
             <div
               class="practice-row-divider"
@@ -927,8 +920,16 @@ async function copyCode(tab: CodeTab): Promise<void> {
               <h3>원본 실행 화면</h3>
               <iframe
                 title="원본 실행 화면"
-                :src="reference.preview.embedUrl"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                :src="
+                  reference.preview.kind === 'internal'
+                    ? reference.preview.runtimeUrl
+                    : reference.preview.embedUrl
+                "
+                :sandbox="
+                  reference.preview.kind === 'internal'
+                    ? 'allow-scripts'
+                    : 'allow-scripts allow-same-origin allow-forms allow-popups'
+                "
                 referrerpolicy="strict-origin-when-cross-origin"
               />
             </section>

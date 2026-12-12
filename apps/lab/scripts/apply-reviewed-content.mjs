@@ -2,6 +2,7 @@ import process from 'node:process'
 import console from 'node:console'
 import { URL } from 'node:url'
 import { sendSignedJson } from '../ingestion/client.ts'
+import qualityPolicy from '../server/reviewedQualityHold.json' with { type: 'json' }
 
 const production = 'https://kwak-motion-lab-production.kwak-motion-lab.workers.dev'
 const api = new URL(process.env.INGESTION_API_URL ?? production)
@@ -18,3 +19,12 @@ const result = await sendSignedJson(
   { keyId: process.env.INGESTION_KEY_ID, secret: process.env.INGESTION_HMAC_SECRET },
 )
 console.log(JSON.stringify(result))
+for (const item of qualityPolicy.items) {
+  const held = await sendSignedJson(
+    production,
+    '/api/v1/ingestion/self-hosting/approved-disposition',
+    { policyId: qualityPolicy.policyId, slug: item.slug },
+    { keyId: process.env.INGESTION_KEY_ID, secret: process.env.INGESTION_HMAC_SECRET },
+  )
+  console.log(JSON.stringify(held))
+}

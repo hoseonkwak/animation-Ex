@@ -195,6 +195,34 @@ beforeEach(() => {
 })
 afterEach(() => migrated.sqlite.close())
 describe('서명 라우터 뒤 자체 실행 큐·배포 게이트 계약', () => {
+  it('실행 증거가 있어도 내용에 맞는 제목을 만들 수 없는 기본 제목은 공개하지 않는다', async () => {
+    const t = seed()
+    migrated.sqlite
+      .prepare('UPDATE animation_entries SET title=? WHERE id=?')
+      .run('CodePen Embedded', t.entry)
+    const r = await ready(t)
+    await expect(
+      publishSelfHosting(JSON.stringify({ candidateIds: [t.id] }), env(r.deployment.fetch)),
+    ).rejects.toThrow('MEANINGFUL_TITLE_REQUIRED')
+    expect(entry(t.entry).status).toBe('draft')
+  })
+  it('기본 Hello World 제목은 실제 코드의 회전 도형 제목으로 바꾸고 원래 제목을 보존한다', async () => {
+    const t = seed()
+    migrated.sqlite
+      .prepare('UPDATE animation_entries SET title=? WHERE id=?')
+      .run('Hello World', t.entry)
+    const r = await ready(
+      t,
+      env(),
+      '<title>Hello World</title><style>@keyframes spin{to{transform:rotate(1turn)}} .circle{animation:spin 1s infinite}</style><div class="circle"></div>',
+    )
+    await publishSelfHosting(JSON.stringify({ candidateIds: [t.id] }), env(r.deployment.fetch))
+    const title = migrated.sqlite
+      .prepare('SELECT title,original_title FROM animation_entries WHERE id=?')
+      .get(t.entry)!
+    expect(title.original_title).toBe('Hello World')
+    expect(title.title).toMatch(/회전하는 CSS/)
+  })
   it('공개 Worker의 파일 검증 예산 때문에 요청당 한 항목만 받는다', async () => {
     await expect(
       publishSelfHosting(JSON.stringify({ candidateIds: ['one', 'two'] }), env()),

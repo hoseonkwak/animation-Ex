@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       apply_reviewed_disposition:
-        description: Apply owner-approved D-087 empty-template unpublishing after source hash verification
+        description: Apply owner-approved D-087 empty-template and D-090 unverified-bootstrap holds
         type: boolean
         default: false
   schedule:
@@ -62,7 +62,7 @@ jobs:
       - name: Check real browser verifier fixtures
         working-directory: apps/lab
         timeout-minutes: 8
-        run: node --experimental-transform-types --test --test-concurrency=1 scripts/automatic-snapshot-validation.test.mjs scripts/automatic-source-identity.test.mjs scripts/automatic-interaction-profiles.test.mjs scripts/automatic-interaction-profiles-v2.test.mjs scripts/automatic-legacy-validation.test.mjs scripts/prepare-legacy74-fixed-font-static.test.mjs scripts/adapted-static-validation.test.mjs scripts/adapted-static-public-proof.test.mjs
+        run: node --experimental-transform-types --test --test-concurrency=1 scripts/source-content-quality.test.mjs scripts/automatic-snapshot-validation.test.mjs scripts/automatic-source-identity.test.mjs scripts/automatic-interaction-profiles.test.mjs scripts/automatic-interaction-profiles-v2.test.mjs scripts/automatic-legacy-validation.test.mjs scripts/prepare-legacy74-fixed-font-static.test.mjs scripts/adapted-static-validation.test.mjs scripts/adapted-static-public-proof.test.mjs
       - name: Queue existing published CodePen examples
         if: github.event_name == 'workflow_dispatch' && inputs.bootstrap_existing
         working-directory: apps/lab
@@ -71,7 +71,7 @@ jobs:
           INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
           INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
         run: node --experimental-transform-types scripts/automatic-self-hosting.mjs bootstrap --file docs/evidence/DISCOVERY_PUBLICATION_2026-12-09.json
-      - name: Apply reviewed empty-template disposition
+      - name: Apply reviewed content dispositions
         if: github.event_name == 'workflow_dispatch' && inputs.apply_reviewed_disposition
         working-directory: apps/lab
         env:

@@ -468,9 +468,17 @@ describe('자동 UUID 원문 확보와 격리 포장', () => {
     const { result } = await run(fixtures)
     expect(result).toMatchObject({ status: 'held', code: 'SOURCE_TOTAL_LIMIT' })
   })
+  it.each([
+    ['<body></body>', 'SOURCE_CONTENT_EMPTY'],
+    ['<h1>Hello World!</h1><script src="/empty.js"></script>', 'SOURCE_CONTENT_DEFAULT_TEMPLATE'],
+  ])('기본 템플릿은 포장·런타임 승인으로 진행하지 않는다: %s', async (html, code) => {
+    const { result } = await run({ '/index.html': html, '/empty.js': '' })
+    expect(result).toMatchObject({ status: 'held', code })
+  })
   it('빈 JS는 유효한 정적 파일로 보존하고 이미지로 가장한 HTML은 거절한다', async () => {
     const good = await run({
-      '/index.html': '<html><head></head><body><script src="./empty.js"></script></body></html>',
+      '/index.html':
+        '<html><head></head><body><article>Static CSS layout</article><script src="./empty.js"></script></body></html>',
       '/empty.js': '',
     })
     expect(good.result.status).toBe('acquired')

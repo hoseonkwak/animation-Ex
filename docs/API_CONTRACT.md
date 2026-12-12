@@ -401,7 +401,7 @@ bootstrap `{items:[{slug,canonicalUrl}]}`는 최대 50개의 기존 공개 CodeP
 
 공개 `preview.kind=internal`의 선택 필드 `displayKind`는 `static|interactive`다. 배포한 검증 프로필과 출처 서명이 결합한 값만 제공한다. `static`은 렌더링 검수 통과를 뜻하며 자동 애니메이션 통과로 집계하지 않는다. 기존 필드와 원본 링크는 유지한다.
 
-HMAC 보호 `POST /api/v1/ingestion/self-hosting/approved-disposition`은 `{policyId:"D087-empty-template-v1"}`만 받는다. 사용자 지정 Entry/URL/다른 정책은 받지 않는다. 명시적으로 승인된 기본 템플릿의 canonical·공개 상태·원문 파일 3개의 SHA/바이트를 다시 확인하고 candidate CAS·감사 이력과 함께 비공개 처리한다. 원문이 바뀌거나 접근이 제한되면 중지한다. 이미 같은 정책으로 처리했으면 idempotent 성공을 반환한다. 일반 삭제/공개 API나 검증 게이트 예외가 아니다.
+HMAC 보호 `POST /api/v1/ingestion/self-hosting/approved-disposition`은 `{policyId:"D087-empty-template-v1"}` 또는 `{policyId:"D090-unverified-bootstrap-v1",slug:"고정 목록의 slug"}`만 받는다. 사용자 지정 Entry/URL/다른 정책은 받지 않는다. D-087은 명시적으로 승인된 기본 템플릿의 canonical·공개 상태·원문 파일 3개의 SHA/바이트를 다시 확인하고 candidate CAS·감사 이력과 함께 비공개 처리한다. 원문이 바뀌거나 접근이 제한되면 중지한다. D-090은 `reviewedQualityHold.json`의 48개에 한정하며 canonical·기존 제목·미검증/blocked·내부 실행 없음까지 대조한다. 일치하는 기존 published 항목만 draft로 되돌리고 기존 원문·실패 증거를 보존한다. 이미 같은 정책으로 처리했으면 idempotent 성공을 반환한다. 일반 삭제/공개 API나 검증 게이트 예외가 아니다.
 
 관리자 자체 실행 요약은 공개 상태·canonical이 맞는 검증된 재구성을 `reconstructed`(재구성 공개), 공개 중지는 `unpublished`(비공개 제외)로 구분해 집계한다. 해당 행에는 원래 `originalConversionState`와 `originalFailureCode`를 함께 반환한다. 이는 읽기 전용 표시이며 DB의 원본 확보 실패나 원본 비교 미확인 상태를 공개 성공으로 덮어쓰지 않는다.
 

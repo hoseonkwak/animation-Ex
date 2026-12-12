@@ -1,4 +1,4 @@
-export const codeClassificationVersion = 'code-structure-v1'
+export const codeClassificationVersion = 'code-structure-v2'
 
 export function isCodeClassificationFile(path: string): boolean {
   return (
@@ -51,10 +51,12 @@ export interface CodeClassification {
 
 export function isGenericExampleTitle(title: string): boolean {
   return (
+    /^https?:\/\/(?:www\.)?codepen\.io\//i.test(title.trim()) ||
+    /^(?:hello[\s,!.-]*world[!.]*|안녕(?:하세요)?[\s,!]*세상[!.]*)$/i.test(title.trim()) ||
     /^CodePen\s+(?:Embed|Embedded(?:\s+Pen)?)\s+(?:[A-Za-z0-9]{6,7}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\s*$/i.test(
       title.trim(),
     ) ||
-    /^(?:코드펜|코드 팬)\s*(?:임베디드|임베드)\s*$/.test(title.trim()) ||
+    /^(?:코드펜|코드 팬)\s*(?:임베디드|임베드)(?:\s+[A-Za-z0-9-]+)?\s*$/.test(title.trim()) ||
     /^(?:(?:codepen\s*[-:·]?\s*)?(?:embedded\s*(?:pen|codepen)?|embed(?:ded)?|untitled(?:\s*pen)?|pen)|(?:codepen|embedded pen)(?:\s*[-:·]\s*(?:codepen|embedded pen))?)\s*$/i.test(
       title.trim(),
     ) ||

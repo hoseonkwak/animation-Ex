@@ -1,4 +1,5 @@
 import { IngestionApiError } from './ingestion'
+import { applyReviewedQualityHold, reviewedQualityPolicy } from './reviewedQuality'
 
 // Owner-approved D-087 disposition. This is not a general deletion API.
 export const emptyTemplatePolicy = {
@@ -84,6 +85,12 @@ export async function applyReviewedTemplateDisposition(
   } catch {
     fail('EMPTY_TEMPLATE_INVALID_REQUEST')
   }
+  if (
+    input &&
+    typeof input === 'object' &&
+    (input as { policyId?: unknown }).policyId === reviewedQualityPolicy.policyId
+  )
+    return applyReviewedQualityHold(raw, db)
   if (
     !input ||
     typeof input !== 'object' ||

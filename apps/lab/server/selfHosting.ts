@@ -528,6 +528,11 @@ export async function publishSelfHosting(raw: string, env: Env) {
       })
       continue
     }
+    const publicationTitle = isGenericExampleTitle(row.title)
+      ? classification.suggestedTitle
+      : row.title
+    if (!publicationTitle || isGenericExampleTitle(publicationTitle))
+      fail(409, 'SELF_HOSTING_MEANINGFUL_TITLE_REQUIRED')
     const now = new Date().toISOString(),
       publicationToken = crypto.randomUUID(),
       next = {
@@ -537,10 +542,7 @@ export async function publishSelfHosting(raw: string, env: Env) {
         publicationToken,
         publishedAt: now,
       },
-      title =
-        isGenericExampleTitle(row.title) && classification.suggestedTitle
-          ? classification.suggestedTitle
-          : row.title,
+      title = publicationTitle,
       serialized = JSON.stringify({
         ...root,
         selfHosting: next,
