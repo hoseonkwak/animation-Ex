@@ -621,7 +621,7 @@ test('연습 화면은 뷰포트 높이에 맞고 줄바꿈·내부 스크롤과
   await editor.fill(
     '<main>' + '긴문장'.repeat(100) + '</main>\n' + '<p>스크롤 확인</p>\n'.repeat(100),
   )
-  const scroller = page.locator('.practice-code-editor .cm-scroller')
+  const scroller = page.getByRole('region', { name: '코드 편집기' }).locator('.cm-scroller')
   await expect
     .poll(() => scroller.evaluate((element) => element.scrollHeight > element.clientHeight))
     .toBe(true)
@@ -980,9 +980,7 @@ test('미확보 코드는 임베드로 대체하지 않고 실행 참고와 내 
 
 test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 내 코드는 별도로 편집한다', async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const root = '/runtime/gsap-scrollsmoother/selection-test/'
   const html =
     '<!doctype html>\n<html><head><link rel="stylesheet" href="style.css"></head>\n<body>\n' +
@@ -1028,9 +1026,24 @@ test('원본 코드의 전체 선택과 복사는 현재 파일에 한정되고 
     page.getByRole('combobox', { name: '원본 코드 파일' }).locator('option'),
   ).toHaveCount(2)
   const copyAll = async () => {
+    // Read the native copy event after CodeMirror fills it. This also works in
+    // Firefox, which cannot grant Chromium's clipboard-read permission.
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-test-copied-code')
+      document.addEventListener(
+        'copy',
+        (event) => {
+          document.documentElement.setAttribute(
+            'data-test-copied-code',
+            event.clipboardData?.getData('text/plain') ?? '',
+          )
+        },
+        { once: true },
+      )
+    })
     await page.keyboard.press('ControlOrMeta+a')
     await page.keyboard.press('ControlOrMeta+c')
-    return page.evaluate(() => navigator.clipboard.readText())
+    return page.evaluate(() => document.documentElement.getAttribute('data-test-copied-code'))
   }
   await original.click()
   expect(await copyAll()).toBe(html)
