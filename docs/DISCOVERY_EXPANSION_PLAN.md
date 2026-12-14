@@ -193,3 +193,9 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - [Editorial RSS의 첫 예약 실행](https://github.com/hoseonkwak/animation-Ex/actions/runs/48578996929)은 실제 **2026-12-11 00:20:14 KST**에 시작해 성공했다. 이 실행은 12/10 저녁 보고 이후 늦게 도착했으며 당일 오전에 예정된 12/11 10:11 회차와 구분한다. 시작 지연이 해결됐다는 증거는 아니다.
 - CodePen Blog는 100글·64링크·62고유 Pen 전부 기처리여서 accepted/duplicates/failed=0/0/0, `ALL_DUPLICATES`였다. CSS-Tricks는 1글·3링크·3고유 Pen에서 기처리0/대상3, **3/0/0**이었다. 운영 D1에 schedule/success와 체크포인트 Blog64·CSS-Tricks35를 대조했다.
 - D-085에 따라 신규 3개는 analyzing/draft다. [후속 자동 실행](https://github.com/hoseonkwak/animation-Ex/actions/runs/48765952384)에서 새 확보 정책으로 재검사해 코드 확보3·외부 리소스 포장 보류3·ready0·공개0을 확인했다. 수집 accepted3을 실제 공개3으로 표시하지 않는다. [12/11 일간 증거](evidence/DAILY_INGESTION_2026-12-11.md)에서 후속 실행·포장·공개 결과를 구분한다.
+
+### 지연 회차와 운영 대조 · 2026-12-15
+
+- 이전 보고 후 늦게 도착한 [12/12 01:20 KST RSS 예약](https://github.com/hoseonkwak/animation-Ex/actions/runs/48823773686)에서 CSS-Tricks 신규1을 추가 확인했다. [후속 전환](https://github.com/hoseonkwak/animation-Ex/actions/runs/48824103941)은 코드 확보1·외부 의존성 포장 보류1·ready0·공개0이다. 이후 유입 비공개는 기존15+추가1=16이며 이 항목을 12/15 신규로 중복 집계하지 않는다.
+- 12/15 오전 점검의 지난48시간 Spark·Blog·CSS-Tricks 예약은 모두 0/0/0이다. Spark는 10호/59 호-Pen 항목 기처리, Blog는 100글/62고유 Pen/64링크 기처리, CSS-Tricks는 이전 본문 대상0/최신 본문1글에 Pen 없음이다. 오늘 09:53/10:11 예정 전 관측과 과거 늦은 시작을 구분했다.
+- D-090의 검수 복귀48을 제외한 실제 공개3,062, 원본 비교13개의 runtime64파일 SHA/bytes/CSP 일치를 읽기 대조했다. 새 원본 화면 비교나 신규 공개를 수행한 것은 아니다. [일간 증거](evidence/DAILY_INGESTION_2026-12-15.md)에 로그·안전한 artifact·D1 대조와 보류 사유를 기록했다.
