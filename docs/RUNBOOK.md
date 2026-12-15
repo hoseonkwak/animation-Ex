@@ -178,3 +178,15 @@ D1 Time Travel 복구는 현재 상태를 덮어쓰므로 장애 원인과 복�
 - 오류 이름과 메시지
 
 요청 본문, GitHub access token, session cookie, 사용자 식별자와 IP는 로그에 넣지 않는다. 사용자에게 반환한 request ID로 Workers Logs에서 같은 오류를 찾는다.
+
+## 예약 실행이 예정 이후 시작되지 않은 경우
+
+Codrops·FreeFrontend처럼 접근 차단으로 비활성화한 출처는 이 절차로 재실행하거나 다른 위치에서 요청하지 않는다.
+
+1. KST 예정 시각 이후 GitHub의 scheduled/manual 실행, pending/queued/in-progress와 오늘 보완 이력을 확인한다. 자정의 이전 실행을 오전 예정 이후 실행으로 간주하지 않는다.
+2. workflow active·기본 브랜치 master·해당 파일 존재를 확인한다. 예약 내부 원인을 GitHub API만으로 단정하지 않는다. [GitHub 공식 문서](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows#scheduled-workflows-running-at-unexpected-times)는 예약 이벤트의 지연/누락 가능성을 설명하지만 개별 장애 원인을 입증하지는 않는다.
+3. 예정 이후 실행이 없을 때만 해당 출처의 정상 workflow_dispatch를 한 번 보완한다. checkpoint와 기존 보류·승인을 초기화하지 않으며 workflow의 fixture 선검증을 유지한다. 실행/대기 또는 이미 보완한 회차가 있으면 중복 dispatch하지 않는다.
+4. manual과 schedule의 시각·count·0건 사유를 분리하고 실제 API 저장을 D1과 대조한다. 이후 scheduled가 늦게 도착하면 다음 보고에 포함한다. 수동 성공을 정시 예약 복구로 표시하지 않는다.
+5. 자동 전환의 코드 확보/원본 비교/ready와 CI 내부 publish-self-hosted의 실제 결과를 구분한다. 실제 D1 published·버전·공개 API·runtime SHA를 확인해야 신규 공개로 보고한다. 접근 차단과 미지원 의존성의 보류를 억지로 풀지 않는다.
+
+2026-12-15에는 위 절차로 후보4를 보완했고, 그중1개가 자동 원본 비교·배포·자체 실행 공개까지 통과했다. 나머지3은 보류했다. [운영 사례와 증거](evidence/DAILY_INGESTION_2026-12-15_EVENING.md).

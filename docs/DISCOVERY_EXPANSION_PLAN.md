@@ -199,3 +199,5 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - 이전 보고 후 늦게 도착한 [12/12 01:20 KST RSS 예약](https://github.com/hoseonkwak/animation-Ex/actions/runs/48823773686)에서 CSS-Tricks 신규1을 추가 확인했다. [후속 전환](https://github.com/hoseonkwak/animation-Ex/actions/runs/48824103941)은 코드 확보1·외부 의존성 포장 보류1·ready0·공개0이다. 이후 유입 비공개는 기존15+추가1=16이며 이 항목을 12/15 신규로 중복 집계하지 않는다.
 - 12/15 오전 점검의 지난48시간 Spark·Blog·CSS-Tricks 예약은 모두 0/0/0이다. Spark는 10호/59 호-Pen 항목 기처리, Blog는 100글/62고유 Pen/64링크 기처리, CSS-Tricks는 이전 본문 대상0/최신 본문1글에 Pen 없음이다. 오늘 09:53/10:11 예정 전 관측과 과거 늦은 시작을 구분했다.
 - D-090의 검수 복귀48을 제외한 실제 공개3,062, 원본 비교13개의 runtime64파일 SHA/bytes/CSP 일치를 읽기 대조했다. 새 원본 화면 비교나 신규 공개를 수행한 것은 아니다. [일간 증거](evidence/DAILY_INGESTION_2026-12-15.md)에 로그·안전한 artifact·D1 대조와 보류 사유를 기록했다.
+
+- 같은 날 저녁은 다른 결과다. 오전 예정 이후에도 새 예약 회차가 없어 중복 실행을 확인한 뒤 Spark/RSS/주간 CodeMyUI를 한 번씩 수동 보완했다. Spark3·Blog1·CSS-Tricks0·CodeMyUI0이었고, 후보4 중 코드 확보3·원본 비교 통과1·실제 신규 공개1·보류3을 확인했다. 공개는 **3,063개**로 늘었으며 새 예제 `Grackles at Dawn`은 자체 runtime과 그래픽·아트/Canvas/CSS 분류를 제공한다. [저녁 운영 증거](evidence/DAILY_INGESTION_2026-12-15_EVENING.md)에서 수동 수집과 실제 자동 검증·배포·공개를 구분한다.
