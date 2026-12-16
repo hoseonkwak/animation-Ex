@@ -4,6 +4,8 @@
 
 **2026-12-15 저녁 실제 신규 공개:** 예정 이후 미시작 회차를 한 번씩 수동 보완해 신규 후보4를 저장했고, 그중 `Grackles at Dawn`은 claim·코드 확보·PC/모바일 4회 원본 비교·CI 배포·CI 내부 공개를 거쳐 운영에서 신규 자체 실행 공개1을 확인했다. 준비 기준은 aec43d05, 생성/실제 배포는1875bfc9, runtime은 f02e24f90246735645f8이다. 현재 공개3,063·이후 유입 누계20 중 공개1/draft19이며 D-090 보류48은 별도다. [배포/공개/운영 SHA 증거](evidence/DAILY_INGESTION_2026-12-15_EVENING.md). 수동 수집 보완을 예약 정시 실행 복구로 표시하지 않는다.
 
+**2026-12-16 관측:** 이전 보고 뒤 CSS-Tricks 신규7은 코드 확보까지 성공했으나 중첩 문서 미지원으로 포장/원본 비교/공개0, draft 유지다. 공개3,063·이후 유입27 중 공개1/draft26이며 D-090 보류48은 별도다. 당일 오전 예정 이후 미시작을 확인해 Spark/RSS를 한 번씩 수동 보완했고 모두 정상 실행·신규0이었다. 수동 보완을 예약 복구로 세지 않는다. [일간 증거](evidence/DAILY_INGESTION_2026-12-16.md).
+
 ## 실행 순서
 
 1. WSSS·Spark·Editorial 등 발견기가 canonical·제작자·출처를 저장한다. 신규 Candidate는 `analyzing`, Entry는 `draft`, `runtime_verified=0`이며 `selfHosting.required=true,state=queued`다. 수집 accepted는 공개 수가 아니다.

@@ -201,3 +201,9 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - D-090의 검수 복귀48을 제외한 실제 공개3,062, 원본 비교13개의 runtime64파일 SHA/bytes/CSP 일치를 읽기 대조했다. 새 원본 화면 비교나 신규 공개를 수행한 것은 아니다. [일간 증거](evidence/DAILY_INGESTION_2026-12-15.md)에 로그·안전한 artifact·D1 대조와 보류 사유를 기록했다.
 
 - 같은 날 저녁은 다른 결과다. 오전 예정 이후에도 새 예약 회차가 없어 중복 실행을 확인한 뒤 Spark/RSS/주간 CodeMyUI를 한 번씩 수동 보완했다. Spark3·Blog1·CSS-Tricks0·CodeMyUI0이었고, 후보4 중 코드 확보3·원본 비교 통과1·실제 신규 공개1·보류3을 확인했다. 공개는 **3,063개**로 늘었으며 새 예제 `Grackles at Dawn`은 자체 runtime과 그래픽·아트/Canvas/CSS 분류를 제공한다. [저녁 운영 증거](evidence/DAILY_INGESTION_2026-12-15_EVENING.md)에서 수동 수집과 실제 자동 검증·배포·공개를 구분한다.
+
+### 지연 회차와 중첩 문서 보류 · 2026-12-16
+
+- 이전 저녁 보고 후 실제 04:54 Spark·05:16 RSS 예약이 성공했다. CSS-Tricks는 frame-sizing 기사1글의 고유 Pen7개를 신규 후보로 저장했다. 나머지 Spark/Blog는 기처리로 신규0이다. 새 후보7은 코드 확보7·중첩 문서 포장 보류7·원본 비교/ready/공개0이며, generic 임시 제목과 함께 비공개 draft를 유지한다.
+- 오늘 09:53/10:11 예정 이후 미시작을 확인해 19:34 KST에 Spark/RSS를 한 번씩 수동 보완했다. 세 출처 모두 정상 실행·신규0이며 checkpoint를 초기화하지 않았다. 새벽 지연 실행과 오늘 수동 보완을 정시 예약 복구로 해석하지 않는다.
+- 공개3,063·이후 유입27 중 공개1/draft26, 기존 D-090 보류48을 별도 대조했다. 자동 카탈로그14개·runtime69파일은 D1/API와 SHA/bytes/CSP가 일치했다. [일간 증거](evidence/DAILY_INGESTION_2026-12-16.md)에 지난48시간 예약·수동 보완·후속 변환·실제 공개를 분리했다.
