@@ -8,6 +8,8 @@
 
 ## 실행 순서
 
+2026-12-17 점검에서 RSS 신규1은 claim1·원문 접근 조건 보류1·코드 확보/원본 비교/신규 공개0이었다. 공개3,063·이후 유입28 중 공개1/draft27이다. 전날 CSS-Tricks 중단이 `tee` 때문에 Actions 성공으로 숨겨진 문제를 고쳤으며, 해당 회차는 정상0건으로 집계하지 않는다. [수집 오류 전파 수정과 운영 증거](evidence/DAILY_INGESTION_2026-12-17.md).
+
 1. WSSS·Spark·Editorial 등 발견기가 canonical·제작자·출처를 저장한다. 신규 Candidate는 `analyzing`, Entry는 `draft`, `runtime_verified=0`이며 `selfHosting.required=true,state=queued`다. 수집 accepted는 공개 수가 아니다.
 2. `Automatic self-hosted conversion`은 수집 완료 후 또는 매일 11:41 KST에 실행된다. 실행당 기본 20개, 최대 50개를 검사하며 5개씩 2시간 lease를 원자적으로 받는다. 같은 실행의 실패 항목을 즉시 반복하지 않는다.
 3. 공식 공개 컴파일 문서와 실제 선언된 같은 출처 파일을 확보하고 파일별 SHA·제작자·MIT 근거를 보관한다. 공개 문서가 유료 안내로 redirect되거나 403/429를 반환하면 보류한다. 다른 경로·인증·실행 위치로 우회하지 않는다. 현재 자동 포장기는 패키지 전체 40파일·10MiB를 상한으로 하고 외부 실행 의존성과 지원하지 않는 구문을 이유별로 보류한다. D-089부터 구형 짧은 ID도 아래 공개 srcdoc 경로로 확보한다. 미사용 importmap은 실제 코드 그래프가 사용하지 않음을 확인한 경우에만 제거한다.
