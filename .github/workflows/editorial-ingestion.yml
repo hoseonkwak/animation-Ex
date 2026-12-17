@@ -26,6 +26,7 @@ jobs:
       - name: Validate ingestion fixtures
         run: npm run test:ingestion
       - name: Discover editorial CodePen references
+        shell: bash
         working-directory: apps/lab
         env:
           INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
@@ -33,6 +34,7 @@ jobs:
           INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
           EDITORIAL_SOURCE: ${{ matrix.source }}
         run: |
+          set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             set -- --scheduled
           else
@@ -52,10 +54,14 @@ jobs:
           let summary = `## ${process.env.EDITORIAL_SOURCE}\n\n`;
           try {
             const result = JSON.parse(fs.readFileSync('editorial-result.json', 'utf8'));
+            if (!result || typeof result.runId !== 'string' || !['accepted', 'duplicates', 'failed'].every(key => Number.isInteger(result[key]) && result[key] >= 0)) {
+              throw new Error('EDITORIAL_RESULT_INVALID');
+            }
             const compact = Object.fromEntries(Object.entries(result).filter(([key]) => !['checkpoint', 'items', 'sample'].includes(key)));
             summary += '```json\n' + JSON.stringify(compact, null, 2) + '\n```\n';
           } catch {
             summary += '수집이 결과 기록 전에 중단됐습니다. 실패한 단계의 로그를 확인하세요.\n';
+            process.exitCode = 1;
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
           NODE
