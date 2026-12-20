@@ -197,3 +197,5 @@ Codrops·FreeFrontend처럼 접근 차단으로 비활성화한 출처는 이 �
 - 결과 Summary는 JSON 파싱과 runId·accepted/duplicates/failed의 정수 집계를 검사한다. 빈 파일·손상된 JSON·필수 필드 누락은 Summary도 실패로 기록한다. 정상 신규0건은 유효한 결과 JSON과 운영 실행 기록으로 구분한다.
 - 2026-12-16 21:19 KST CSS-Tricks 실행은 `ARTICLE_STRUCTURE_CHANGED: Unexpected editorial content-type`으로 수집기가 중단됐지만 기본 Bash 파이프가 성공으로 끝났다. artifact가 0바이트이고 해당 D1 실행도 없으므로 정상0건·failed0으로 보정하지 않는다. 12/17 점검에서 오류 전파를 수정하고 실제 workflow 스크립트의 실패 수집기·빈/손상/정상0건 결과 회귀 검사를 추가했다.
 - 원문 응답의 content-type이나 접근 정책을 느슨하게 바꾸지 않는다. 이미 정상 완료된 다음 예약이 있으면 과거 실패 회차를 추가 재실행하지 않고, 다음 결과와 실패 기록을 함께 보고한다.
+
+2026-12-20 CSS-Tricks의 content-type 중단과 WSSS의 `fetch failed`가 재발했다. 두 실행은 결과 JSON·D1 집계를 만들기 전 중단됐으므로 수치를 unknown으로 남긴다. 과거 응답을 보존하지 않아 실제 MIME/네트워크 원인을 복원할 수 없으며, 단순 배포나 진단 보강을 출처 복구 성공으로 보고하지 않는다. 향후 MIME 오류에는 feed/article 목적·정규화한 MIME·HTTP 상태만, WSSS 네트워크 오류에는 허용된 원인 코드·안전한 경로·시도 횟수만 기록한다. 본문·헤더 파라미터·query·임의 오류 메시지·인증값은 넣지 않는다. WSSS 요청은20초로 제한하고 timeout/5xx만 기존5초·20초 재시도를 유지한다. 차단 가능성이 불명확한 실패를 다른 위치/주소에서 재현하거나 검사를 완화하지 않는다.

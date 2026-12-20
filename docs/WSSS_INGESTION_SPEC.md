@@ -240,6 +240,7 @@ Mouse, Particles, Image와 일반 UI는 범위가 넓어 category 값을 그대�
 ## 9. 재시도
 
 - 네트워크 timeout과 5xx: 5초, 20초 후 최대 2회
+- 각 WSSS 요청은 20초 timeout을 둔다. DNS/TLS·일반 네트워크 오류는 같은 실행에서 반복하지 않는다. 실패 로그에는 허용된 원인 코드·요청 origin/path·시도 횟수만 남기고 query·본문·임의 오류 메시지는 넣지 않는다.
 - 403, 429: 같은 실행에서 재시도하지 않음
 - 파싱 실패: 자동 재시도하지 않음
 - Worker batch API 5xx: 같은 request ID로 최대 2회

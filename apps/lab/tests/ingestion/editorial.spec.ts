@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, it, expect, vi } from 'vitest'
 import {
   EDITORIAL_SOURCES,
+  getEditorialSource,
   assertAllowedEditorialArticleUrl,
 } from '../../ingestion/editorial-sources.ts'
 import {
@@ -204,6 +205,25 @@ describe('Editorial RSS 발견과 기사별 checkpoint', () => {
 })
 
 describe('Editorial 전송 실패 경계', () => {
+  it('예상 밖 MIME은 재시도 없이 중단하고 목적·정규화 MIME만 진단한다', async () => {
+    const feed = getEditorialSource('csstricks').feedUrl
+    const fetcher = vi.fn<typeof fetch>(
+      async () =>
+        new Response('private body', {
+          headers: { 'content-type': 'text/html; private-token=do-not-log' },
+        }),
+    )
+    const wait = vi.fn(async () => {})
+    await expect(
+      fetchEditorialDocument('csstricks', feed, 'feed', new Set(), { fetcher, wait }),
+    ).rejects.toMatchObject({
+      code: 'ARTICLE_STRUCTURE_CHANGED',
+      message: 'Unexpected editorial content-type: feed text/html (HTTP 200)',
+    })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(wait).not.toHaveBeenCalled()
+  })
+
   it('timeout만 최대 두 번 재시도하고 일반 네트워크 오류는 즉시 실패한다', async () => {
     const url = 'https://css-tricks.com/sample/',
       seen = new Set([url]),

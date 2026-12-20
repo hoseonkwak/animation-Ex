@@ -24,6 +24,30 @@ export function robotsAllows(robotsText: string, pathname: string): boolean {
   return !disallowed.some((prefix) => pathname.startsWith(prefix))
 }
 
+function networkFailureCode(error: unknown): string {
+  if (error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name))
+    return 'TIMEOUT'
+  const cause = error instanceof Error ? error.cause : undefined
+  const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : undefined
+  return typeof code === 'string' &&
+    [
+      'UND_ERR_CONNECT_TIMEOUT',
+      'UND_ERR_HEADERS_TIMEOUT',
+      'UND_ERR_BODY_TIMEOUT',
+      'ETIMEDOUT',
+      'ECONNRESET',
+      'ECONNREFUSED',
+      'ENOTFOUND',
+      'EAI_AGAIN',
+      'CERT_HAS_EXPIRED',
+      'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+      'DEPTH_ZERO_SELF_SIGNED_CERT',
+      'ERR_TLS_CERT_ALTNAME_INVALID',
+    ].includes(code)
+    ? code
+    : 'NETWORK_ERROR'
+}
+
 export async function fetchWsss(
   input: string,
   options: {
@@ -43,12 +67,15 @@ export async function fetchWsss(
     try {
       response = await fetcher(url, {
         headers: { 'user-agent': 'KwakMotionLab/0.1 (+manual-ingestion)' },
+        signal: AbortSignal.timeout(20_000),
       })
     } catch (error) {
-      if (attempt === retryDelays.length) {
+      const code = networkFailureCode(error)
+      const timeout = code === 'TIMEOUT' || code === 'ETIMEDOUT' || code.endsWith('_TIMEOUT')
+      if (!timeout || attempt === retryDelays.length) {
         throw new CollectionStoppedError(
           'ARTICLE_UNAVAILABLE',
-          error instanceof Error ? error.message : 'WSSS 요청 실패',
+          `WSSS ${url.origin}${url.pathname}: ${code} (attempt ${attempt + 1})`,
         )
       }
       await wait(retryDelays[attempt]!)

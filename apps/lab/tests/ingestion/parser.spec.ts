@@ -451,6 +451,54 @@ describe('checkpoint와 요청 안전 정책', () => {
     ).rejects.toEqual(expect.objectContaining({ code: 'ARTICLE_UNAVAILABLE' }))
     expect(requests).toBe(3)
   })
+
+  it('DNS/TLS·일반 네트워크 실패는 재시도하지 않고 제한된 원인 코드만 남긴다', async () => {
+    for (const cause of [
+      { code: 'ENOTFOUND' },
+      { code: 'CERT_HAS_EXPIRED' },
+      { code: 'secret-value' },
+    ]) {
+      let requests = 0
+      const waits: number[] = []
+      const result = fetchWsss('https://wsss.tistory.com/category/Animation/GSAP?page=2', {
+        fetcher: async () => {
+          requests++
+          throw new TypeError('sensitive upstream message', { cause })
+        },
+        wait: async (ms) => {
+          waits.push(ms)
+        },
+      })
+      await expect(result).rejects.toMatchObject({
+        code: 'ARTICLE_UNAVAILABLE',
+        message: `WSSS https://wsss.tistory.com/category/Animation/GSAP: ${cause.code === 'secret-value' ? 'NETWORK_ERROR' : cause.code} (attempt 1)`,
+      })
+      expect(requests).toBe(1)
+      expect(waits).toEqual([])
+    }
+  })
+
+  it('요청 timeout은 최대 세 번 시도하고 진단에 본문·임의 오류 메시지를 넣지 않는다', async () => {
+    let requests = 0
+    const waits: number[] = []
+    await expect(
+      fetchWsss('https://wsss.tistory.com/robots.txt', {
+        fetcher: async (_url, init) => {
+          expect(init?.signal).toBeInstanceOf(AbortSignal)
+          requests++
+          throw new DOMException('sensitive timeout', 'TimeoutError')
+        },
+        wait: async (ms) => {
+          waits.push(ms)
+        },
+      }),
+    ).rejects.toMatchObject({
+      code: 'ARTICLE_UNAVAILABLE',
+      message: 'WSSS https://wsss.tistory.com/robots.txt: TIMEOUT (attempt 3)',
+    })
+    expect(requests).toBe(3)
+    expect(waits).toEqual([5000, 20000])
+  })
   it('ZIP·이미지·CodePen URL은 요청 함수에 도달하기 전에 차단한다', async () => {
     let requests = 0
     const fetcher = async () => {

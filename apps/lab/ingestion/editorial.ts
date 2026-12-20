@@ -313,11 +313,18 @@ export async function fetchEditorialDocument(
       if (
         (purpose === 'article' && !/text\/html|application\/xhtml\+xml/i.test(type)) ||
         (purpose === 'feed' && !/xml|rss/i.test(type))
-      )
+      ) {
+        const mediaType = type.split(';')[0]!.trim().toLowerCase()
+        const safeType = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(mediaType)
+          ? mediaType.slice(0, 100)
+          : mediaType
+            ? 'invalid'
+            : 'missing'
         throw new CollectionStoppedError(
           'ARTICLE_STRUCTURE_CHANGED',
-          'Unexpected editorial content-type',
+          `Unexpected editorial content-type: ${purpose} ${safeType} (HTTP ${r.status})`,
         )
+      }
       const result = await r.text()
       if (result.length > 8 * 1024 * 1024)
         throw new CollectionStoppedError(
