@@ -201,3 +201,7 @@ Codrops·FreeFrontend처럼 접근 차단으로 비활성화한 출처는 이 �
 2026-12-20 CSS-Tricks의 content-type 중단과 WSSS의 `fetch failed`가 재발했다. 두 실행은 결과 JSON·D1 집계를 만들기 전 중단됐으므로 수치를 unknown으로 남긴다. 과거 응답을 보존하지 않아 실제 MIME/네트워크 원인을 복원할 수 없으며, 단순 배포나 진단 보강을 출처 복구 성공으로 보고하지 않는다. 향후 MIME 오류에는 feed/article 목적·정규화한 MIME·HTTP 상태만, WSSS 네트워크 오류에는 허용된 원인 코드·안전한 경로·시도 횟수만 기록한다. 본문·헤더 파라미터·query·임의 오류 메시지·인증값은 넣지 않는다. WSSS 요청은20초로 제한하고 timeout/5xx만 기존5초·20초 재시도를 유지한다. 차단 가능성이 불명확한 실패를 다른 위치/주소에서 재현하거나 검사를 완화하지 않는다.
 
 같은 날 진단 수정의 CI·실제 배포를 확인한 뒤, HTTP403/429가 관측되지 않은 두 실패에 한해 동일한 정상 workflow를 각각 한 번 재확인했다. 같은 경로·GitHub runner·fixture 선검증·checkpoint·보류를 유지했고 RSS/WSSS 모두 성공·신규0건이었다. 수동 재확인 성공을 원래 예약 성공이나 과거 외부 장애 원인 해결로 바꾸지 않는다. [예약 실패·배포·수동 재확인 증거](evidence/DAILY_INGESTION_2026-12-20.md).
+
+## 게시 복구 예약이 시작되지 않은 경우
+
+`Publish self-hosted examples`의12:17 KST 예정 이후에도 기록이 없으면 source 수집과 분리해 workflow active·현재 배포 commit·실행 중/대기·당일 수동 보완 이력을 확인한다. 예정 이후 실행이 없을 때 기존 멱등 workflow를 한 번만 보완하고, 배포 바이트·ready·실제 published 결과를 검사한다. 늦게 도착한 scheduled 회차가 같은 concurrency group에서 이어 실행되면 각각 기록하며 같은 항목을 신규 공개로 두 번 세지 않는다. CI 내부 publish-self-hosted의 성공을 별도 정기 workflow의 정시 실행 증거로 바꾸지 않는다. [12/21 지연·보완 관측](evidence/DAILY_INGESTION_2026-12-21.md).
