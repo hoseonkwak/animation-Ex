@@ -409,14 +409,15 @@ function permittedResourceRanges(text, name) {
   if (/\.css$/i.test(name)) ranges.push(...cssReferences(text))
   else if (/\.m?js$/i.test(name)) js(text, 0)
   else if (/\.(?:html|svg)$/i.test(name)) {
-    const tree = parse(text, { sourceCodeLocationInfo: true })
+    const tree = parse(text, { sourceCodeLocationInfo: true }),
+      documentSha256 = sha(text)
     let inserted = false
     visitHtml(tree, (n) => {
       const attrs = Object.fromEntries(
           (n.attrs ?? []).map((a) => [a.prefix ? a.prefix + ':' + a.name : a.name, a.value]),
         ),
         loc = n.sourceCodeLocation
-      if (loc && legacyPlatformNode(n))
+      if (loc && legacyPlatformNode(n, documentSha256))
         ranges.push({
           start: loc.startOffset,
           end: loc.endOffset,

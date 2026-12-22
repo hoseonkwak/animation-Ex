@@ -1,5 +1,6 @@
 import * as v1 from './automatic-interaction-profiles.mjs'
 import * as v2 from './automatic-interaction-profiles-v2.mjs'
+import * as v3 from './automatic-interaction-profiles-v3.mjs'
 
 // Frozen per-policy modules are selected independently; historical evidence never follows latest.
 export const AUTOMATIC_PROFILE_REGISTRY_PROTOCOL = 2
@@ -29,6 +30,12 @@ const handlers = Object.freeze([
     assertObservations: v2.assertAutomaticInteractionObservationsV2,
     assertStatic: v2.assertAutomaticStaticObservationV2,
     checkpointNames: v2.automaticInteractionCheckpointNamesV2,
+  }),
+  Object.freeze({
+    ...v3,
+    schemaVersion: 3,
+    modulePath: 'scripts/automatic-interaction-profiles-v3.mjs',
+    moduleSha256: '9a758a0829e267ac90e065b470681b70e4d2ed7435da1bfb5de8d3371c585b10',
   }),
 ])
 export function automaticProfilePolicyDescriptors() {
@@ -71,7 +78,7 @@ export function resolveAutomaticProfileForProof(artifact, recorded) {
   if (match.length !== 1) return { status: 'held', code: 'PROFILE_PROOF_MODULE_UNKNOWN' }
   const handler = match[0]
   if (
-    (handler.schemaVersion === 2 && recorded.policyId !== handler.policyId) ||
+    (handler.schemaVersion >= 2 && recorded.policyId !== handler.policyId) ||
     (recorded.policyId !== undefined && recorded.policyId !== handler.policyId)
   )
     return { status: 'held', code: 'PROFILE_PROOF_POLICY_MISMATCH' }

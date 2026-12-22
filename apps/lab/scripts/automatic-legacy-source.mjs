@@ -41,10 +41,25 @@ export function isAutomaticLegacyUrl(value, canonicalUrl) {
     return false
   }
 }
-export function legacyPlatformNode(node) {
+// These two reviewed ::highlight documents only register explicit Range objects.
+// Their injected CodePen watchdog has no callers. Never strip a loop guard
+// from a changed document or from other Pens (including dPpgJOa).
+const unusedWatchdogDocuments = new Set([
+  '777e0d5f128a7fcfc7e2093b664fd0b6fe8f27f8693c8dbd69fbe5dd8e126d59', // QwKPxZN
+  '7aff884ec4fd0738bd9a5dbd90515295630bdccf7ecbc94cdb5a5c8910d46891', // ByLEVgo
+])
+export function legacyPlatformNode(node, documentSha256 = '') {
   const src = attr(node, 'src'),
     href = attr(node, 'href')
   const attrs = (node.attrs ?? []).map((a) => a.name)
+  if (
+    node.tagName === 'script' &&
+    attrs.length === 1 &&
+    src ===
+      'https://cpwebassets.codepen.io/assets/common/stopExecutionOnTimeout-f07739098a39bd4e74ddd974652dac904146f33fdc1ecab356e8c809a05faccb.js' &&
+    unusedWatchdogDocuments.has(documentSha256)
+  )
+    return { kind: 'legacy-platform-unused-watchdog', url: src }
   if (
     node.tagName === 'script' &&
     src &&
@@ -65,8 +80,9 @@ export function legacyPlatformNode(node) {
   return null
 }
 export function legacyPlatformEdits(text) {
+  const documentSha256 = sha(text)
   return nodes(parse(text, { sourceCodeLocationInfo: true })).flatMap((n) => {
-    const platform = legacyPlatformNode(n),
+    const platform = legacyPlatformNode(n, documentSha256),
       loc = n.sourceCodeLocation
     if (!platform || !loc) return []
     check(!(n.childNodes ?? []).some((c) => c.value?.trim()), 'LEGACY_PLATFORM_INLINE_CONTENT')
@@ -122,10 +138,11 @@ export function parseAutomaticLegacyDocument(wrapper, canonicalUrl) {
         )),
     'LEGACY_AUTHOR_CODE_EMPTY',
   )
-  const platformResources = [],
+  const documentSha256 = sha(html),
+    platformResources = [],
     outerNodes = new Set(outer)
   for (const n of [...outer, ...inner]) {
-    const p = legacyPlatformNode(n)
+    const p = legacyPlatformNode(n, outerNodes.has(n) ? '' : documentSha256)
     if (p) platformResources.push(p)
     if (outerNodes.has(n) && n.tagName === 'link' && attr(n, 'rel') === 'stylesheet') {
       const url = attr(n, 'href')
@@ -142,13 +159,16 @@ export function parseAutomaticLegacyDocument(wrapper, canonicalUrl) {
   }
   return {
     html,
+    referenceRestricted: outer.some((n) =>
+      (attr(n, 'class') ?? '').split(/\s+/).includes('referer-warning'),
+    ),
     identity: {
       policy: 'official-legacy-srcdoc-v1',
       requestedCanonicalUrl: canonicalUrl,
       resolvedCanonicalUrl,
       creatorSlug: resolved.creator,
       penId: requested.penId,
-      compiledSha256: sha(Buffer.from(html)),
+      compiledSha256: documentSha256,
       compiledBytes: Buffer.byteLength(html),
       wrapperSha256: sha(Buffer.from(wrapper)),
       wrapperBytes: Buffer.byteLength(wrapper),
@@ -158,6 +178,7 @@ export function parseAutomaticLegacyDocument(wrapper, canonicalUrl) {
 }
 export function normalizeAutomaticLegacyReference(raw, actual, canonicalUrl) {
   const parsed = parseAutomaticLegacyDocument(actual.toString('utf8'), canonicalUrl)
+  check(!parsed.referenceRestricted, 'SNAPSHOT_LEGACY_REFERER_REQUIRED')
   check(parsed.identity.compiledSha256 === sha(raw), 'SNAPSHOT_REFERENCE_BYTES_CHANGED')
   return {
     policy: 'official-legacy-srcdoc-v1',

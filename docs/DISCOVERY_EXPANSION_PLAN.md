@@ -212,3 +212,11 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 
 - 지난 보고 후 도착한 12/16 21:19 RSS의 Blog는 정상0건이지만 CSS-Tricks는 예상 밖 content-type으로 중단됐다. 기본 shell의 파이프 종료값 때문에 job이 success, artifact는0바이트였다. 수집기 실패 전파와 Summary 필수 결과 검사를 추가하고 실제 workflow 스크립트의 회귀 검사를 통과했다. 수치가 없는 실패를 정상0건으로 보정하지 않는다.
 - 오늘 예약은 Spark 15:45·RSS 16:10 KST에 지연 실행됐다. Spark/Blog는 기처리로 정상0건, CSS-Tricks는 본문1글·2고유 Pen에서 신규1·중복1·실패0이다. 신규1은 원문 Raw 접근 조건으로 보류돼 실제 공개0, 공개3,063을 유지한다. 다음 정상 예약이 이미 완료돼 과거 실패 회차를 추가 재실행하지 않았다. [일간 증거](evidence/DAILY_INGESTION_2026-12-17.md)에 실패/지연/검수/공개를 분리했다.
+
+### D-091 · 2026-12-22 과거 자료 발굴
+
+[결정 기록](DECISIONS.md)의 D-091에 따라 Editorial RSS ingestion에 DEV와 CSS-Tricks 과거 RSS 탐색을 연결했다. DEV의 목록과 글은 공개 API에서만 읽는다. 글의 URL과 숫자 ID가 일치해야 하고 빈 본문 수는 따로 보고한다. 태그별 다음 페이지는 Editorial/devto 체크포인트의 devScan에 보관한다. CSS-Tricks는 최신 글을 먼저 처리하고 검사 대상이 없으면 Editorial/csstricks 체크포인트의 archivePage를 사용한다. 글 하나의 기명 링크와 익명 임베드가 같은 Pen을 가리키면 기명 링크를 남긴다.
+
+- 수집·계약 테스트를 먼저 통과시킨다. DEV 읽기 전용 확인은 apps/lab에서 Node 24로 `node --experimental-transform-types ingestion/forem-cli.ts --preflight-live cssanimation 1`을 사용한다.
+- 운영 배포 확인 후 기존 Editorial RSS ingestion을 실행한다. 수동 실행은 source로 all, devto, csstricks, codepenblog 중 하나를 지정할 수 있다. Summary에 태그·페이지·빈 본문 수 또는 과거 RSS 페이지가 있으면 최신 글 수와 구분한다.
+- 진단할 때 발견한 Pen과 새로 저장한 초안, 비교 통과, 실제 공개 수를 분리한다. 과거 목록이 403인 Spark는 기존 승인된 피드 외에 별도 탐색하지 않는다.

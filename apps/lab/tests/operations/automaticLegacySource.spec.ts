@@ -5,9 +5,16 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import {
+  resolveAutomaticProfileForValidation,
+  resolveAutomaticProfileForProof,
+  automaticProfileProofBinding,
+} from '../../scripts/automatic-interaction-profile-registry.mjs'
+import { assertObservations } from '../../scripts/automatic-interaction-profiles-v3.mjs'
+import {
   parseAutomaticLegacyDocument,
   normalizeAutomaticLegacyReference,
   automaticLegacyUrl,
+  legacyPlatformNode,
 } from '../../scripts/automatic-legacy-source.mjs'
 import {
   acquireAutomaticSnapshot,
@@ -126,6 +133,100 @@ describe('구형 공개 srcdoc 자동 확보', () => {
       sourceAcquired: { kind: 'legacy-compiled-source' },
       diagnostic: { phase: 'packaging' },
     })
+  })
+  it('CodePen 경고가 원본 프레임을 잘라내면 비교를 중단하고 작성자 영역의 같은 클래스는 오인하지 않는다', () => {
+    const warning = '<div class="banner referer-warning">CodePen</div>'
+    const restricted = wrapper().replace('<iframe', warning + '<iframe')
+    expect(() =>
+      normalizeAutomaticLegacyReference(Buffer.from(source), Buffer.from(restricted), canonical),
+    ).toThrow('SNAPSHOT_LEGACY_REFERER_REQUIRED')
+    expect(
+      parseAutomaticLegacyDocument(wrapper(source.replace('<body>', '<body>' + warning)), canonical)
+        .referenceRestricted,
+    ).toBe(false)
+  })
+  it('감시 스크립트는 호출이 없는 검토 원문 두 개에만 제거를 허용한다', async () => {
+    const src =
+      'https://cpwebassets.codepen.io/assets/common/stopExecutionOnTimeout-f07739098a39bd4e74ddd974652dac904146f33fdc1ecab356e8c809a05faccb.js'
+    const node = { tagName: 'script', attrs: [{ name: 'src', value: src }] }
+    for (const hash of [
+      '777e0d5f128a7fcfc7e2093b664fd0b6fe8f27f8693c8dbd69fbe5dd8e126d59',
+      '7aff884ec4fd0738bd9a5dbd90515295630bdccf7ecbc94cdb5a5c8910d46891',
+    ]) {
+      expect(legacyPlatformNode(node, hash)?.kind).toBe('legacy-platform-unused-watchdog')
+      expect(
+        legacyPlatformNode(
+          { ...node, attrs: [...node.attrs, { name: 'onload', value: 'x' }] },
+          hash,
+        ),
+      ).toBeNull()
+    }
+    expect(legacyPlatformNode(node, 'a'.repeat(64))).toBeNull()
+    const html = source.replace(
+      '</head>',
+      `<script src="${src}"></script><script>window.CP.shouldStopExecution(0)</script></head>`,
+    )
+    expect((await acquire(wrapper(html))).result).toMatchObject({
+      status: 'held',
+      code: 'EXTERNAL_RESOURCE_NOT_BUNDLED',
+    })
+  })
+  it('두 색상 강조의 원문과 실제 범위를 검증하고 정책 또는 색상이 바뀌면 중단한다', () => {
+    const artifact = {
+      slug: 'pen-01m9g8r63h99thj283s59135f2',
+      canonicalUrl: 'https://codepen.io/anon/pen/QwKPxZN',
+      sourceSignature: '191c8e518742c678175b20c9b41bea2810096a1e648a2a991d1b03a84f64e840',
+    }
+    const resolution = resolveAutomaticProfileForValidation(artifact)
+    expect(resolution?.status).toBe('available')
+    const binding = automaticProfileProofBinding(resolution)
+    expect(
+      resolveAutomaticProfileForProof(artifact, { ...binding, policyId: undefined })?.status,
+    ).toBe('held')
+    expect(
+      resolveAutomaticProfileForValidation({ ...artifact, sourceSignature: '0'.repeat(64) })
+        ?.status,
+    ).toBe('held')
+    const row = {
+      slug: artifact.slug,
+      policyId: 'D087-native-static-v3',
+      displayKind: 'static',
+      sentence: 'CSS is awesome and highlights are cool',
+      visible: true,
+      groups: [
+        {
+          name: 'hl-blue',
+          words: ['CSS', 'highlights'],
+          visible: true,
+          color: 'oklch(0.92 0.18 240)',
+          background: 'oklch(0.3 0.1 240)',
+          decoration: 'none',
+        },
+        {
+          name: 'hl-amber',
+          words: ['awesome', 'cool'],
+          visible: true,
+          color: 'oklch(0.92 0.18 80)',
+          background: 'oklch(0.3 0.1 80)',
+          decoration: 'none',
+        },
+      ],
+    }
+    expect(assertObservations(binding.id, [row])).toBe(true)
+    expect(() => assertObservations(binding.id, [{ ...row, visible: false }])).toThrow(
+      'HIGHLIGHT_LAYOUT',
+    )
+    const [blue, amber] = row.groups
+    expect(() =>
+      assertObservations(binding.id, [
+        { ...row, groups: [blue, { ...amber, background: blue!.background }] },
+      ]),
+    ).toThrow('HIGHLIGHT_COLORS')
+    expect(() =>
+      assertObservations(binding.id, [
+        { ...row, groups: [blue, { ...amber, words: ['awesome'] }] },
+      ]),
+    ).toThrow('HIGHLIGHT_RANGES')
   })
   it('원본 비교는 wrapper가 아니라 srcdoc의 정확한 저작 바이트를 대조한다', () => {
     const n = normalizeAutomaticLegacyReference(
