@@ -1,4 +1,7 @@
-import { EDITORIAL_SOURCES, assertAllowedEditorialArticleUrl } from '../ingestion/editorial-sources'
+import {
+  EDITORIAL_SOURCES,
+  assertAllowedEditorialArticleUrl,
+} from '../ingestion/editorial-sources.ts'
 import type { IngestionCandidate, SuggestedTag } from '../ingestion/types'
 import { parseCodePenUrl } from '../src/shared/codepenUrl'
 import { suggestCandidateCopy } from '../src/shared/candidateCopy'
@@ -175,7 +178,7 @@ function parseBatch(rawBody: string): BatchBody {
 
 function validEditorialDiscovery(value: Partial<IngestionCandidate>): boolean {
   const match = value.externalId?.match(
-    /^editorial:(codepenblog|csstricks|codrops):[a-f0-9]{16}:([A-Za-z0-9_~-]+):([A-Za-z0-9-]+)$/,
+    /^editorial:([a-z]+):[a-f0-9]{16}:([A-Za-z0-9_~-]+):([A-Za-z0-9-]+)$/,
   )
   const source = EDITORIAL_SOURCES.find((source) => source.id === match?.[1])
   const pen = parseCodePenUrl(value.source?.canonicalUrl ?? '')
@@ -776,7 +779,8 @@ export async function readIngestionCheckpoint(
       sourceKey !== 'editorial') ||
     typeof category !== 'string' ||
     category.length > 100 ||
-    (sourceKey === 'editorial' && !/^Editorial\/(codepenblog|csstricks|codrops)$/.test(category)) ||
+    (sourceKey === 'editorial' &&
+      !EDITORIAL_SOURCES.some((source) => source.category === category)) ||
     category.includes('..') ||
     !/^[\p{L}\p{N}][\p{L}\p{N} .-]*(?:\/[\p{L}\p{N}][\p{L}\p{N} .-]*)+$/u.test(category)
   ) {

@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "11 1 * * *"
   workflow_dispatch:
+    inputs:
+      source:
+        type: choice
+        description: Select a discovery source
+        options: [all, devto, csstricks, codepenblog]
+        default: all
 
 jobs:
   ingest:
@@ -12,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [codepenblog, csstricks]
+        source: ${{ fromJSON(inputs.source && inputs.source != 'all' && format('["{0}"]', inputs.source) || '["codepenblog","csstricks","devto"]') }}
     concurrency:
       group: editorial-ingestion-${{ matrix.source }}
       cancel-in-progress: false

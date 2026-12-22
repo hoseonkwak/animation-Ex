@@ -774,6 +774,27 @@ function editorialFixture() {
 }
 
 describe('Editorial RSS 서명 수집 계약', () => {
+  it('DEV 발견은 독립 출처의 미검증 초안으로만 저장한다', async () => {
+    const item = editorialFixture()
+    item.externalId = item.externalId.replace('codepenblog', 'devto')
+    item.discoveredVia.url = 'https://dev.to/alice/css-orbit'
+    item.discoveredVia.category = 'Editorial/devto'
+    const response = await signedRequest('/api/v1/ingestion/batches', {
+      runId: 'editorial-devto-test',
+      sourceKey: 'editorial',
+      trigger: 'manual',
+      checkpointBefore: null,
+      items: [item],
+    })
+    expect(await response.json()).toMatchObject({ data: { accepted: 1, failed: 0 } })
+    expect(
+      sqlite
+        .prepare(
+          "SELECT e.status,e.runtime_verified,c.status AS candidate FROM animation_entries e JOIN candidates c ON e.candidate_id=c.id WHERE c.source_category='Editorial/devto'",
+        )
+        .get(),
+    ).toMatchObject({ status: 'draft', runtime_verified: 0, candidate: 'analyzing' })
+  })
   it('출처별 발견을 보존하고 중복이나 공개 중지 상태를 다시 공개하지 않는다', async () => {
     const item = editorialFixture()
     const submit = (runId: string, items: unknown[]) =>

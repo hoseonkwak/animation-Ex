@@ -2,10 +2,15 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sendSignedJson, submitCandidateBatches } from './client.ts'
+import { inspectForem } from './forem.ts'
+import { fetchArchiveFeed } from './archive.ts'
 import { CollectionStoppedError, robotsAllows } from './policy.ts'
 import { getEditorialSource, type EditorialSourceId } from './editorial-sources.ts'
 import {
   parseEditorialFeed,
+  devScanPlan,
+  nextArchivePage,
+  editorialHash,
   parseEditorialArticle,
   selectEditorialArticles,
   buildEditorialCandidates,
@@ -13,6 +18,7 @@ import {
   fetchEditorialDocument,
   validateEditorialCheckpoint,
   type EditorialArticle,
+  type EditorialFeedArticle,
   type EditorialCheckpoint,
 } from './editorial.ts'
 const args = process.argv.slice(2),
@@ -91,52 +97,77 @@ async function run() {
     validateEditorialCheckpoint(id, checkpoint)
   }
   const now = new Date().toISOString(),
-    empty = new Set<string>(),
-    robots = await fetchEditorialDocument(id, source.origin + '/robots.txt', 'robots', empty)
-  if (!robotsAllows(robots, new URL(source.feedUrl).pathname))
-    throw new CollectionStoppedError('ROBOTS_DISALLOWED', 'Editorial feed disallowed')
-  const feed = await parseEditorialFeed(
-      await fetchEditorialDocument(id, source.feedUrl, 'feed', empty),
-      id,
-    ),
-    selected = selectEditorialArticles(id, feed, checkpoint, now),
-    discovered = new Set(feed.map((a) => a.url)),
     articles: EditorialArticle[] = [],
     failures: Array<{ url: string; code: string }> = []
-  for (const article of selected) {
-    try {
-      if (!robotsAllows(robots, new URL(article.url).pathname))
-        throw new CollectionStoppedError('ROBOTS_DISALLOWED', 'Editorial article disallowed')
-      if (source.fullContent) {
-        articles.push(parseEditorialArticle(article))
-        continue
-      }
-      if (!robotsAllows(robots, new URL(article.url).pathname))
-        throw new CollectionStoppedError('ROBOTS_DISALLOWED', 'Editorial article disallowed')
+  let feed: EditorialFeedArticle[], selected: EditorialFeedArticle[]
+  let archivePage: number | undefined
+  const plan = id === 'devto' ? devScanPlan(checkpoint) : undefined
+  let emptyBodies = 0
+  if (plan) {
+    const scan = await inspectForem(plan.tag, plan.page)
+    emptyBodies = scan.emptyBodies
+    for (const { url, title, pens } of scan.articles) {
+      articles.push({
+        url,
+        title,
+        pens,
+        body: '',
+        fingerprint: await editorialHash(JSON.stringify([title, pens])),
+      })
+    }
+    feed = selected = articles
+  } else {
+    const empty = new Set<string>(),
+      robots = await fetchEditorialDocument(id, source.origin + '/robots.txt', 'robots', empty)
+    if (!robotsAllows(robots, new URL(source.feedUrl).pathname))
+      throw new CollectionStoppedError('ROBOTS_DISALLOWED', 'Editorial feed disallowed')
+    feed = await parseEditorialFeed(
+      await fetchEditorialDocument(id, source.feedUrl, 'feed', empty),
+      id,
+    )
+    selected = selectEditorialArticles(id, feed, checkpoint, now)
+    if (id === 'csstricks' && !selected.length && checkpoint && feed.length) {
+      archivePage = checkpoint.archivePage ?? 3
       await new Promise((r) => setTimeout(r, 1000))
-      const html = await fetchEditorialDocument(id, article.url, 'article', discovered)
-      if (!/<(?:html|article|body|main)\b/i.test(html))
-        throw new CollectionStoppedError(
-          'ARTICLE_STRUCTURE_CHANGED',
-          'Editorial HTML structure missing',
+      feed = await fetchArchiveFeed(archivePage)
+      selected = selectEditorialArticles(id, feed, checkpoint, now)
+    }
+    const discovered = new Set(feed.map((a) => a.url))
+    for (const article of selected) {
+      try {
+        if (!robotsAllows(robots, new URL(article.url).pathname))
+          throw new CollectionStoppedError('ROBOTS_DISALLOWED', 'Editorial article disallowed')
+        if (source.fullContent) {
+          articles.push(parseEditorialArticle(article))
+          continue
+        }
+        await new Promise((r) => setTimeout(r, 1000))
+        const html = await fetchEditorialDocument(id, article.url, 'article', discovered)
+        if (!/<(?:html|article|body|main)\b/i.test(html))
+          throw new CollectionStoppedError(
+            'ARTICLE_STRUCTURE_CHANGED',
+            'Editorial HTML structure missing',
+          )
+        articles.push(parseEditorialArticle(article, html))
+      } catch (error) {
+        const code =
+          error instanceof CollectionStoppedError ? error.code : 'EDITORIAL_ARTICLE_PARSE_FAILED'
+        failures.push({ url: article.url, code })
+        if (
+          code === 'SOURCE_RATE_LIMITED' ||
+          code === 'ROBOTS_DISALLOWED' ||
+          failures.length >= 5 ||
+          failures.length / Math.max(1, selected.length) > 0.1
         )
-      articles.push(parseEditorialArticle(article, html))
-    } catch (error) {
-      const code =
-        error instanceof CollectionStoppedError ? error.code : 'EDITORIAL_ARTICLE_PARSE_FAILED'
-      failures.push({ url: article.url, code })
-      if (
-        code === 'SOURCE_RATE_LIMITED' ||
-        code === 'ROBOTS_DISALLOWED' ||
-        failures.length >= 5 ||
-        failures.length / Math.max(1, selected.length) > 0.1
-      )
-        break
+          break
+      }
     }
   }
   const result = await buildEditorialCandidates(id, articles, checkpoint),
     summary = {
       sourceId: id,
+      archivePage,
+      ...(plan ? { tag: plan.tag, page: plan.page, emptyBodies } : {}),
       category: source.category,
       feedArticles: feed.length,
       selectedArticles: selected.length,
@@ -179,6 +210,16 @@ async function run() {
         ).data,
     saved = batch.items.filter((i) => i.result !== 'failed').map((i) => i.externalId),
     next = await advanceEditorialCheckpoint(id, feed, articles, checkpoint, saved, now)
+  if (plan) {
+    next.devScan = plan.next(articles.length, batch.failed)
+    next.articleStates = []
+  }
+  if (id === 'csstricks') {
+    next.archivePage =
+      archivePage && !failures.length && !batch.failed
+        ? nextArchivePage(archivePage, feed, next)
+        : (checkpoint?.archivePage ?? 3)
+  }
   next.metrics = {
     articlesSeen: articles.length,
     uniquePens: result.uniquePens,

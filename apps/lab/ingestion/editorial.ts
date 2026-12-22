@@ -23,6 +23,8 @@ export interface EditorialArticleState {
   externalIds: string[]
 }
 export interface EditorialCheckpoint {
+  archivePage?: number
+  devScan?: { tagIndex: number; pages: number[] }
   metrics?: {
     articlesSeen: number
     uniquePens: number
@@ -37,6 +39,40 @@ export interface EditorialCheckpoint {
   cursor: number
   zeroReason?: string
   failedArticles?: Array<{ url: string; code: string }>
+}
+export function nextArchivePage(
+  page: number,
+  feed: EditorialFeedArticle[],
+  checkpoint: EditorialCheckpoint,
+) {
+  const completed = new Map(checkpoint.articleStates.map((s) => [s.url, s.fingerprint]))
+  return feed.length && feed.every((a) => completed.get(a.url) === a.fingerprint)
+    ? page === 30
+      ? 2
+      : page + 1
+    : page
+}
+const devTags = ['cssanimation', 'codepen', 'gsap'] as const
+export function devScanPlan(checkpoint?: EditorialCheckpoint) {
+  const { tagIndex, pages } = checkpoint?.devScan ?? { tagIndex: 0, pages: devTags.map(() => 1) }
+  if (
+    !Number.isSafeInteger(tagIndex) ||
+    !devTags[tagIndex] ||
+    !Array.isArray(pages) ||
+    pages.length !== devTags.length ||
+    pages.some((p) => !Number.isSafeInteger(p) || p < 1 || p > 30)
+  )
+    throw Error('DEV_SCAN_CHECKPOINT_INVALID')
+  const page = pages[tagIndex]!
+  return {
+    tag: devTags[tagIndex]!,
+    page,
+    next(examined: number, failed: number) {
+      const updated = [...pages]
+      if (!failed) updated[tagIndex] = examined < 8 || page === 30 ? 1 : page + 1
+      return { tagIndex: (tagIndex + 1) % devTags.length, pages: updated }
+    },
+  }
 }
 export async function editorialHash(value: string): Promise<string> {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))]
@@ -137,6 +173,11 @@ export function parseEditorialArticle(
         continue
       }
     }
+  }
+  // An anonymous embed and the author's link can refer to one Pen in the same article.
+  for (const pen of pens.values()) {
+    if (!['anon', 'editor/anon'].includes(pen.creatorSlug))
+      pens.delete((pen.creatorSlug.startsWith('editor/') ? 'editor/anon/' : 'anon/') + pen.penId)
   }
   return { ...article, pens: [...pens.values()] }
 }

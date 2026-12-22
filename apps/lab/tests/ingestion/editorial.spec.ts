@@ -10,6 +10,8 @@ import {
 } from '../../ingestion/editorial-sources.ts'
 import {
   parseEditorialFeed,
+  devScanPlan,
+  nextArchivePage,
   parseEditorialArticle,
   buildEditorialCandidates,
   advanceEditorialCheckpoint,
@@ -25,6 +27,43 @@ async function fixture() {
   )
 }
 describe('Editorial RSS 발견과 기사별 checkpoint', () => {
+  it('동일 글에서 anon 임베드와 동일 ID 작성자 링크가 있으면 기명 출처만 사용한다', async () => {
+    const article = (await fixture())[0]!
+    const html =
+      '<iframe src="https://codepen.io/anon/embed/wBGOYEq"></iframe><a href="https://codepen.io/web-dot-dev/pen/wBGOYEq">Scroll</a>'
+    expect(parseEditorialArticle(article, html).pens.map((p) => p.penKey)).toEqual([
+      'web-dot-dev/wBGOYEq',
+    ])
+  })
+  it('DEV 태그마다 독립적으로 진행하고 등록 실패 페이지를 유지한다', async () => {
+    const cp = await advanceEditorialCheckpoint('devto', [], [], undefined, [], now)
+    const first = devScanPlan(cp)
+    expect([first.tag, first.page]).toEqual(['cssanimation', 1])
+    cp.devScan = first.next(8, 0)
+    expect(devScanPlan(cp).tag).toBe('codepen')
+    cp.devScan = devScanPlan(cp).next(8, 1)
+    cp.devScan = devScanPlan(cp).next(2, 0)
+    expect(cp.devScan.pages).toEqual([2, 1, 1])
+    expect(devScanPlan(cp).page).toBe(2)
+    cp.devScan.pages[0] = 31
+    expect(() => devScanPlan(cp)).toThrow('DEV_SCAN_CHECKPOINT_INVALID')
+  })
+  it('과거 RSS는 모든 기사 처리가 끝나야 다음 페이지로 간다', async () => {
+    const feed = await fixture()
+    const done = feed.map((a) => ({ ...a, pens: [] }))
+    const partial = await advanceEditorialCheckpoint(
+      'codepenblog',
+      feed,
+      done.slice(0, 1),
+      undefined,
+      [],
+      now,
+    )
+    expect(nextArchivePage(2, feed, partial)).toBe(2)
+    const complete = await advanceEditorialCheckpoint('codepenblog', feed, done, partial, [], now)
+    expect(nextArchivePage(2, feed, complete)).toBe(3)
+    expect(nextArchivePage(30, feed, complete)).toBe(2)
+  })
   it('h3 밖 모든 href/src·legacy·UUID를 보존하며 원문/asset 요청 없이 중복을 제거한다', async () => {
     const f = await fixture(),
       a = f.map((x) => parseEditorialArticle(x)),
@@ -137,7 +176,14 @@ describe('Editorial RSS 발견과 기사별 checkpoint', () => {
     expect(() => selectEditorialArticles('codrops', feed, all, now)).toThrow('CHECKPOINT')
   })
   it('고정 origin·기사경로·RSS에 실린 URL만 허용하고 SSRF/파일/credentials/query/경로탈출을 거절한다', () => {
-    expect(EDITORIAL_SOURCES).toHaveLength(3)
+    expect(EDITORIAL_SOURCES.map((s) => s.id)).toContain('devto')
+    expect(
+      assertAllowedEditorialArticleUrl('devto', 'https://dev.to/alice/loader-123').pathname,
+    ).toBe('/alice/loader-123')
+    expect(() => assertAllowedEditorialArticleUrl('devto', 'https://dev.to/api/articles')).toThrow()
+    expect(() =>
+      assertAllowedEditorialArticleUrl('devto', 'https://dev.to.evil.test/alice/loader-123'),
+    ).toThrow()
     expect(
       assertAllowedEditorialArticleUrl('csstricks', 'https://css-tricks.com/newsletter/sample/')
         .pathname,
