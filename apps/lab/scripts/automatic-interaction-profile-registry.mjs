@@ -1,10 +1,12 @@
 import * as v1 from './automatic-interaction-profiles.mjs'
 import * as v2 from './automatic-interaction-profiles-v2.mjs'
 import * as v3 from './automatic-interaction-profiles-v3.mjs'
+import * as v4 from './automatic-interaction-profiles-v4.mjs'
 
 // Frozen per-policy modules are selected independently; historical evidence never follows latest.
 export const AUTOMATIC_PROFILE_REGISTRY_PROTOCOL = 2
 const handlers = Object.freeze([
+  // Keep historical handlers in their original order.
   Object.freeze({
     policyId: 'D087-native-static-v1',
     schemaVersion: 1,
@@ -36,6 +38,12 @@ const handlers = Object.freeze([
     schemaVersion: 3,
     modulePath: 'scripts/automatic-interaction-profiles-v3.mjs',
     moduleSha256: '9a758a0829e267ac90e065b470681b70e4d2ed7435da1bfb5de8d3371c585b10',
+  }),
+  Object.freeze({
+    ...v4,
+    schemaVersion: 4,
+    modulePath: 'scripts/automatic-interaction-profiles-v4.mjs',
+    moduleSha256: '529e13673e43c89a9a98ef7da5ef7ce0ffa32737eef65f88f0b1d3b8faa2153f',
   }),
 ])
 export function automaticProfilePolicyDescriptors() {

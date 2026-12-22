@@ -720,7 +720,12 @@ describe('배포된 index canonical redirect 회귀', () => {
       'https://codepen.io/editor/chriscoyier/pen/01a0491c-a395-70aa-94d1-3470ca6318fa',
       'EXTERNAL_RESOURCE_NOT_BUNDLED',
     ],
-  ])('v2 기능·패킷을 검수한 %s만 한 번 다시 검사한다', async (slug, canonical, failureCode) => {
+    [
+      'pen-01madhy6rezzbcvegbsrb8t8n0',
+      'https://codepen.io/editor/anon/pen/019ff341-f6c6-791f-8edd-e6043b80a6cf',
+      'SNAPSHOT_NATIVE_PROOF_REQUIRED',
+    ],
+  ])('기능·패킷을 검수한 %s만 한 번 다시 검사한다', async (slug, canonical, failureCode) => {
     const t = seed({ slug })
     migrated.sqlite
       .prepare(
@@ -738,7 +743,10 @@ describe('배포된 index canonical redirect 회귀', () => {
     const c = await claimed(t)
     expect(state(t.id).metadata.selfHosting).toMatchObject({
       state: 'leased',
-      reviewedPolicyRevision: 'D087-native-static-v2',
+      reviewedPolicyRevision:
+        failureCode === 'SNAPSHOT_NATIVE_PROOF_REQUIRED'
+          ? 'D087-tooltip-v4'
+          : 'D087-native-static-v2',
       reviewedPreviousFailure: failureCode,
     })
     await reportSelfHosting(

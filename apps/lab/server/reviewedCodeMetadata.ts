@@ -1,10 +1,17 @@
 import policies from './reviewedSelfHostingPolicies.json'
 import policiesV2 from './reviewedSelfHostingPoliciesV2.json'
+import tooltip from './reviewedTooltip.json'
 import reconstructionMetadata from './reviewedReconstructionMetadata.json'
 import type { CodeClassification } from '../src/shared/codeClassification'
 
 // Manual code/semantic review of these exact source graphs; never inferred from a Pen ID.
 const reviewed: Record<string, [string, string, string, string]> = {
+  [tooltip.slug]: [
+    tooltip.sourceSignature,
+    '첫 호버에만 지연을 주는 CSS 버튼 툴팁',
+    'button',
+    '버튼',
+  ],
   'pen-01m9csrj51vwbfcrdcbgz6tdyg': [
     '838102e13d0dab1fb785e19a4399a25b518c99dea34e7316eb263cd8bed50308',
     '확대·축소와 드래그로 움직이는 그림',
@@ -99,7 +106,9 @@ export function applyReviewedCodeMetadata(
   if (
     !item ||
     item[0] !== target.sourceSignature ||
-    ({ ...policies, ...policiesV2 } as Record<string, string>)[target.slug] !== target.canonicalUrl
+    (
+      { ...policies, ...policiesV2, [tooltip.slug]: tooltip.canonicalUrl } as Record<string, string>
+    )[target.slug] !== target.canonicalUrl
   )
     return classification
   const [, title, section, label] = item

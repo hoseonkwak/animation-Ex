@@ -2,6 +2,7 @@ import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import automatedData from './automatedPreviewCatalog.json'
 import reviewedPolicies from './reviewedSelfHostingPolicies.json'
 import reviewedPoliciesV2 from './reviewedSelfHostingPoliciesV2.json'
+import tooltip from './reviewedTooltip.json'
 import legacyPolicies from './reviewedLegacyAcquisitionPolicies.json'
 import { applyReviewedCodeMetadata } from './reviewedCodeMetadata'
 import originalData from './internalPreviewCatalog.json'
@@ -85,6 +86,14 @@ const reviewedRevision = 'D087-native-static-v1'
 const reviewedRevisionV2 = 'D087-native-static-v2'
 const legacyAcquisitionRevision = 'D089-public-legacy-srcdoc-v1'
 function reviewedRetry(row: Row, h: Hosting): string | null {
+  if (
+    h.state === 'blocked' &&
+    h.failureCode === 'SNAPSHOT_NATIVE_PROOF_REQUIRED' &&
+    h.reviewedPolicyRevision !== tooltip.policyId &&
+    row.slug === tooltip.slug &&
+    row.canonical_url === tooltip.canonicalUrl
+  )
+    return tooltip.policyId
   if (
     h.state === 'blocked' &&
     h.reviewedPolicyRevision !== legacyAcquisitionRevision &&
@@ -230,7 +239,10 @@ export async function claimSelfHosting(raw: string, env: Env) {
           .map(() => '?')
           .join(
             ',',
-          )}) AND json_extract(c.metadata_json,'$.selfHosting.failureCode')='LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT' AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?)) ORDER BY c.updated_at,c.id LIMIT 50`,
+          )}) AND json_extract(c.metadata_json,'$.selfHosting.failureCode')='LEGACY_SOURCE_REQUIRES_APPROVED_IMPORT' AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?) OR
+          (json_extract(c.metadata_json,'$.selfHosting.state')='blocked' AND e.slug=? AND s.canonical_url=?
+          AND json_extract(c.metadata_json,'$.selfHosting.failureCode')='SNAPSHOT_NATIVE_PROOF_REQUIRED'
+          AND COALESCE(json_extract(c.metadata_json,'$.selfHosting.reviewedPolicyRevision'),'')<>?)) ORDER BY c.updated_at,c.id LIMIT 50`,
     )
       .bind(
         now,
@@ -240,6 +252,9 @@ export async function claimSelfHosting(raw: string, env: Env) {
         reviewedRevisionV2,
         ...Object.keys(legacyPolicies),
         legacyAcquisitionRevision,
+        tooltip.slug,
+        tooltip.canonicalUrl,
+        tooltip.policyId,
       )
       .all<Row>(),
     targets = []
