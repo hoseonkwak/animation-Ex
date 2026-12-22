@@ -6,7 +6,6 @@ import console from 'node:console'
 import assert from 'node:assert/strict'
 import hold from '../server/reviewedQualityHold.json' with { type: 'json' }
 import rebuilt from '../server/rebuiltPreviewCatalog.json' with { type: 'json' }
-import { examples } from './rebuild-recovery.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const sql = `SELECT e.slug,e.title,e.status entry_status,e.runtime_verified,c.status candidate_status,c.version,
@@ -57,7 +56,7 @@ const rows = result.results.filter(
       )),
 )
 const unprocessed = rows.filter(
-  (x) => !Object.hasOwn(rebuilt, x.slug) && !examples.some((e) => e.slug === x.slug),
+  (x) => !Object.hasOwn(rebuilt, x.slug) && x.hosting_failure !== 'LEGACY_IDENTITY_MISMATCH',
 )
 const dir = path.join(root, '.wrangler')
 fs.mkdirSync(dir, { recursive: true })

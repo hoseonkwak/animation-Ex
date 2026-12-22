@@ -1,0 +1,5 @@
+const list=document.querySelector('div'),bar=document.querySelector('strong'),mode=document.querySelector('select'),area=document.querySelector('section');let chosen
+for(let i=1;i<=300;i++){const row=document.createElement('button');row.textContent='레이어 '+String(i).padStart(3,'0');list.append(row)}
+function sync(){area.className=mode.value;bar.classList.toggle('active',!!chosen&&mode.value==='class');bar.textContent=chosen?chosen.textContent+' 선택':'선택 없음'}
+list.onclick=e=>{const row=e.target.closest('button');if(!row)return;const start=performance.now();chosen?.classList.remove('selected');chosen=chosen===row?null:row;chosen?.classList.add('selected');sync();void bar.offsetHeight;document.querySelector('output').textContent='이번 변경 · '+(performance.now()-start).toFixed(2)+' ms'}
+mode.onchange=sync;sync()

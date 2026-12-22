@@ -208,6 +208,14 @@ async function check(browser, item, record, files, width, height, run, dir) {
     await page.waitForTimeout(680)
     await shot()
     const button = frame.locator('button:visible').first()
+    if (item.expected) {
+      assert(await button.count(), 'missing interactive control')
+      assert.equal(
+        await frame.locator(item.expected.selector).count(),
+        0,
+        'expected state already active before action',
+      )
+    }
     let action = 'pointer'
     if (item.html.includes('스크롤 연습')) {
       await frame.locator('article').first().hover()
@@ -221,6 +229,7 @@ async function check(browser, item, record, files, width, height, run, dir) {
     }
     await page.waitForTimeout(460)
     if (item.expected) {
+      await page.mouse.move(0, 0)
       const actual = await frame
         .locator(item.expected.selector)
         .evaluate((el) => getComputedStyle(el).getPropertyValue('display'))
@@ -250,11 +259,13 @@ async function check(browser, item, record, files, width, height, run, dir) {
       return n
     })
     assert(Math.max(...pixels) > 80, 'no visible change ' + pixels)
+    if (item.expected) assert(pixels[1] > 80, 'no visible change after click')
     return {
       width,
       height,
       run,
       action,
+      ...(item.expected ? { checkedSelector: item.expected.selector } : {}),
       errors,
       overflow: false,
       sandbox: 'allow-scripts',
@@ -267,7 +278,11 @@ async function check(browser, item, record, files, width, height, run, dir) {
 }
 const items = []
 for (const name of process.argv.slice(2)) {
-  assert(['layouts', 'dependencies', 'reference', 'recovery'].includes(name))
+  assert(
+    ['layouts', 'dependencies', 'reference', 'recovery', 'cssirl', 'bramus', 'smashing'].includes(
+      name,
+    ),
+  )
   items.push(
     ...(await import('./rebuild-' + name + '.mjs')).examples.filter(
       (item) =>

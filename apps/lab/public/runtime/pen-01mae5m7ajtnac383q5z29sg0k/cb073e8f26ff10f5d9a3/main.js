@@ -1,0 +1,3 @@
+const jelly=document.querySelector('button');let count=0,animation
+jelly.onclick=e=>{animation?.cancel();const angle=e.offsetX<jelly.clientWidth/2?12:-12;jelly.dataset.phase='jump';document.querySelector('output').textContent=++count+'번 통통!'
+animation=jelly.animate([{transform:'none'},{transform:'scale(1.23,.56)',offset:.18},{transform:'translateY(-10vmin) rotate('+angle+'deg) scale(.84,1.15)',offset:.52},{transform:'scale(1.15,.8)',offset:.79},{transform:'none'}],{duration:910,easing:'ease-in-out'});animation.onfinish=()=>jelly.dataset.phase='idle'}

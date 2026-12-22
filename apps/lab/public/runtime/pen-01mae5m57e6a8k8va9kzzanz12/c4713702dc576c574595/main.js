@@ -1,0 +1,3 @@
+const toggle=document.querySelector('button'),cards=['#ff8a68','#93acfa','#ffdd6b','#89dcca','#e9aee0'].map((c,i)=>{const el=document.createElement('i');el.style.setProperty('--c',c);el.textContent='0'+(i+1);document.querySelector('div').append(el);return {el,tilt:Math.random()*6-3}})
+function update(){const progress=Math.min(1,scrollY/innerHeight);cards.forEach(({el,tilt},i)=>el.style.transform='rotate('+((i-2)*(2+16*progress)+tilt)+'deg)');toggle.setAttribute('aria-expanded',String(progress>.5));toggle.textContent=progress>.5?'카드 모으기':'카드 펼치기'}
+toggle.onclick=()=>scrollTo(0,scrollY>innerHeight/2?0:innerHeight);onscroll=onresize=update;update()

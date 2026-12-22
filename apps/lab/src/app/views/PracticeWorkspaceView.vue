@@ -919,7 +919,14 @@ async function copyCode(tab: CodeTab): Promise<void> {
                 >
                   <strong>{{ resourceLabels[asset.kind] }} · {{ asset.label }}</strong>
                   <span>{{ asset.url }}</span>
-                  <span v-if="asset.local">자체 실행 파일 · 참고 코드에서 확인하세요.</span>
+                  <span
+                    v-if="
+                      asset.local &&
+                      (asset.kind !== 'images' || !asset.url.startsWith('https://')) &&
+                      !asset.builtin
+                    "
+                    >자체 실행 파일 · 참고 코드에서 확인하세요.</span
+                  >
                   <span v-else-if="resources[asset.kind].includes(asset.url)">추가됨</span>
                   <span v-else-if="asset.builtin && builtinActive(asset.builtin)"
                     >내장 버전 3.15.0 사용 중</span
@@ -932,7 +939,11 @@ async function copyCode(tab: CodeTab): Promise<void> {
                     >
                       내장 3.15.0 적용
                     </button>
-                    <button type="button" @click="reviewResource(asset.kind, asset.url)">
+                    <button
+                      v-if="!asset.local || asset.kind === 'images'"
+                      type="button"
+                      @click="reviewResource(asset.kind, asset.url)"
+                    >
                       주소 확인 후 추가
                     </button>
                   </span>

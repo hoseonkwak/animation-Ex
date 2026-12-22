@@ -1,0 +1,1 @@
+const play=document.querySelector('button'),color=document.getElementById('color');play.onclick=()=>{color.beginElement();play.dataset.phase='playing';play.textContent='처음부터 재생'};color.addEventListener('endEvent',()=>play.dataset.phase='complete')

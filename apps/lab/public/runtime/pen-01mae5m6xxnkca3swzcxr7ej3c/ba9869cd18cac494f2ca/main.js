@@ -1,0 +1,6 @@
+const tones={'산호':'#b64345','청록':'#145e60','포도':'#68468f','남색':'#253472','황토':'#976629','자두':'#872550'},picker=document.querySelector('input'),search=document.querySelector('[type=search]'),grid=document.querySelector('div')
+function rgb(hex){return hex.slice(1).match(/../g).map(v=>parseInt(v,16))}
+function show(){const v=picker.value,a=rgb(v),distance=h=>rgb(h).reduce((s,x,i)=>s+(x-a[i])**2,0),near=Object.keys(tones).sort((x,y)=>distance(tones[x])-distance(tones[y]))[0],stage=document.querySelector('section')
+stage.style.background=v;stage.style.color=a[0]*.299+a[1]*.587+a[2]*.114>145?'black':'white';stage.querySelector('strong').textContent=(tones[near]===v?'':'가까운 색 · ')+near;stage.querySelector('output').textContent=v.toUpperCase()
+grid.replaceChildren();for(const [name,value] of Object.entries(tones)){if(!(name+value).includes(search.value.trim().toLowerCase()))continue;const b=document.createElement('button');b.textContent=name;b.style.setProperty('--tone',value);b.dataset.name=name;b.setAttribute('aria-pressed',String(value===v));b.onclick=()=>{picker.value=value;show()};grid.append(b)}if(!grid.children.length)grid.textContent='일치하는 색이 없어요'}
+picker.oninput=search.oninput=show;show()

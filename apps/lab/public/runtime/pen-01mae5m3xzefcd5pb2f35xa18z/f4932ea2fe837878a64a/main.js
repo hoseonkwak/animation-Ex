@@ -1,0 +1,1 @@
+const stops=[1,2,0],track=document.querySelector('section'),buttons=[...document.querySelectorAll('button')];buttons.forEach((button,i)=>button.onclick=()=>{track.dataset.stop=stops[i];buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))})
