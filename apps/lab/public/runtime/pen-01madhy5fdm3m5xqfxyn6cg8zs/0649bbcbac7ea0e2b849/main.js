@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+const palette=["#8edefa","#f49a91","#e9e15f","#95fca6","#ba94ff"];let index=0;trigger.onclick=()=>{index=(index+1+Math.floor(Math.random()*4))%5;panel.style.setProperty("--ink",palette[index]);panel.classList.toggle("on")}

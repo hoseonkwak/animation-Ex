@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+function fill(){for(const tile of panel.children){tile.style.background="hsl("+Math.random()*360+" 75% 67%)";tile.style.rotate=Math.random()*180+"deg"}}for(let n=0;n<256;n++)panel.append(document.createElement("i"));fill();trigger.onclick=fill

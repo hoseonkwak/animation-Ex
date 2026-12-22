@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+function stars(){panel.replaceChildren();panel.style.setProperty("--tilt",Math.random()*70+"deg");for(let n=0;n<95;n++){const star=document.createElement("i");star.textContent=n%4?"•":"✦";star.style.cssText="left:"+Math.random()*92+"%;top:"+Math.random()*86+"%;font-size:"+(1+Math.random()*4)+"vmin;color:hsl("+Math.random()*360+" 90% 84%);animation-duration:"+(0.4+Math.random()*2)+"s;animation-delay:-"+Math.random()*2+"s";panel.append(star)}}stars();trigger.onclick=stars

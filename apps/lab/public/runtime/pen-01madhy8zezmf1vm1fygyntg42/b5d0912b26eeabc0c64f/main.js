@@ -1,0 +1,1 @@
+const card=document.querySelector('article'),toggle=()=>card.classList.toggle('mini');let n=0;setInterval(()=>document.querySelector('b').textContent=(102+3*Math.sin(++n)).toFixed(2),650);const timer=setInterval(toggle,2000);document.querySelector('button').onclick=()=>{clearInterval(timer);toggle()}

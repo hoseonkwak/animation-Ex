@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+for(let n=0;n<120;n++){const point=document.createElement("i");point.style.cssText="left:"+n*0.8+"%;top:"+(46+24*Math.sin(n/22)+Math.random()*28-14)+"%;color:hsl("+(195+Math.random()*85)+" 94% 64%);animation-delay:-"+Math.random()*4+"s";panel.append(point)}let hue=0;trigger.onclick=()=>panel.style.filter="hue-rotate("+(hue+=120)+"deg)"

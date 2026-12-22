@@ -1,4 +1,5 @@
 import reconstructions from './reconstructedPreviewCatalog.json'
+import rebuilt from './rebuiltPreviewCatalog.json'
 const metadata = "CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END"
 const required = `json_extract(${metadata}, '$.selfHosting.required') = 1`
 export async function listReadySelfHosting(db: D1Database) {
@@ -62,7 +63,9 @@ export async function readSelfHostingSummary(db: D1Database) {
   )
   const effective = new Map<string, string>()
   for (const row of entries.results) {
-    const snapshot = (reconstructions as Record<string, { canonicalUrl: string }>)[row.slug]
+    const snapshot =
+      (reconstructions as Record<string, { canonicalUrl: string }>)[row.slug] ??
+      (rebuilt as Record<string, { canonicalUrl: string }>)[row.slug]
     const state =
       row.status === 'unpublished'
         ? 'unpublished'

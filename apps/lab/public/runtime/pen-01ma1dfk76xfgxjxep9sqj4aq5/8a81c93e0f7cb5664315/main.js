@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+let index=0;trigger.onclick=()=>{panel.children[index].hidden=true;index=(index+1+Math.floor(Math.random()*4))%5;panel.children[index].hidden=false;panel.style.filter="hue-rotate("+index*56+"deg)"}

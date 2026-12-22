@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+let turn=0;trigger.onclick=()=>{turn+=720+45*Math.floor(Math.random()*8);panel.firstChild.style.rotate=(turn+22.5)+"deg"}

@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+function size(){for(const box of panel.children){box.style.setProperty("--side",8+Math.random()*20+"vmin");box.style.translate="0 "+(Math.random()*15-7)+"vmin"}}size();trigger.onclick=size

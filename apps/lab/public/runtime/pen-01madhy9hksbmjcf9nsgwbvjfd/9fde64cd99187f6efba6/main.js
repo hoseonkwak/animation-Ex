@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+const fade=panel.firstChild.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-15vmin)"}],{duration:850,fill:"both",easing:"ease-in-out"});fade.pause();trigger.onclick=()=>{if(fade.playState==="paused")fade.play();else fade.reverse()}

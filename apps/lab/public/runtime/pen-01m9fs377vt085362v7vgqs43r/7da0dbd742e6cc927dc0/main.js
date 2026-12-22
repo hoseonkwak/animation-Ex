@@ -1,0 +1,1 @@
+const card=document.querySelector('section'),toggle=()=>card.classList.toggle('off');const timer=setInterval(toggle,1800);document.querySelector('button').onclick=()=>{clearInterval(timer);toggle()}

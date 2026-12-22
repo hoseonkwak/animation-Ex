@@ -6,6 +6,7 @@ import {
 import catalogData from './internalPreviewCatalog.json'
 import reconstructionData from './reconstructedPreviewCatalog.json'
 import automatedData from './automatedPreviewCatalog.json'
+import rebuilt from './rebuiltPreviewCatalog.json'
 import type { ReconstructionInfo } from '../src/shared/examples'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
 
@@ -19,6 +20,7 @@ interface Snapshot {
   files: string[]
 }
 const catalog: Record<string, Snapshot> = {
+  ...(rebuilt as Record<string, Snapshot>),
   ...(automatedData as Record<string, Snapshot>),
   ...(reconstructionData as Record<string, Snapshot>),
   ...(catalogData as Record<string, Snapshot>),
@@ -26,7 +28,7 @@ const catalog: Record<string, Snapshot> = {
 
 function isAutomated(slug: string) {
   return (
-    Object.hasOwn(automatedData, slug) &&
+    (Object.hasOwn(automatedData, slug) || Object.hasOwn(rebuilt, slug)) &&
     !Object.hasOwn(catalogData, slug) &&
     !Object.hasOwn(reconstructionData, slug)
   )

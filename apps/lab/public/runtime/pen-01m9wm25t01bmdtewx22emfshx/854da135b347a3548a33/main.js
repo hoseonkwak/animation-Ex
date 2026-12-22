@@ -1,0 +1,1 @@
+document.querySelector('button').onclick=()=>document.querySelector('section').classList.toggle('blue')

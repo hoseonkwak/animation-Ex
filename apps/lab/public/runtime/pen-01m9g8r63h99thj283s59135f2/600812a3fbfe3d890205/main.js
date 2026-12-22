@@ -1,0 +1,3 @@
+const node=document.querySelector('p').firstChild,groups=[["바다","파도"],["노을","햇살"]];let step=0;
+ function draw(){CSS.highlights.clear();groups.forEach((words,index)=>{const mark=new Highlight();for(const word of words){const start=node.data.indexOf(word),range=new Range();range.setStart(node,start);range.setEnd(node,start+word.length);mark.add(range)}CSS.highlights.set('g'+((step+index)%2),mark)});step++}
+ draw();document.querySelector('button').onclick=draw

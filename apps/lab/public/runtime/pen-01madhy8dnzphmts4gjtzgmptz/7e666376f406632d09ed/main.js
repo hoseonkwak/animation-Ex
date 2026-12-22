@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+const mode=matchMedia("(prefers-color-scheme: dark)");function set(night){panel.classList.toggle("night",night);trigger.setAttribute("aria-pressed",String(night))}set(mode.matches);mode.onchange=()=>set(mode.matches);trigger.onclick=()=>{mode.onchange=null;set(!panel.classList.contains("night"))}

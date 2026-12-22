@@ -39,6 +39,10 @@ jobs:
       - name: Test
         run: npm run test
 
+      - name: Audit reconstructed runtimes and browser evidence
+        working-directory: apps/lab
+        run: node --experimental-transform-types scripts/publish-rebuilds.mjs
+
       - name: Install static runtime verifier
         run: npx playwright install --with-deps chromium
 
@@ -198,6 +202,18 @@ jobs:
           INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
           SELF_HOSTING_DEPLOYMENT_COMMIT: ${{ github.sha }}
         run: node --experimental-transform-types scripts/automatic-self-hosting.mjs publish
+      - name: Publish verified reconstructions
+        if: steps.current.outputs.publish == 'true'
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]] || ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- server/rebuiltPreviewCatalog.json; then
+            node --experimental-transform-types scripts/publish-rebuilds.mjs --publish
+          fi
       - name: Enrich existing code classifications and generic titles
         if: steps.current.outputs.publish == 'true'
         working-directory: apps/lab

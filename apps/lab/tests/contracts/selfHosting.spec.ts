@@ -3,6 +3,9 @@ import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
 import { createHash } from 'node:crypto'
 import { createMigratedDatabase } from './database'
 import { readSelfHostingSummary } from '../../server/selfHostingStatus'
+import { readFileSync } from 'node:fs'
+import rebuilds from '../../server/rebuiltPreviewCatalog.json'
+import { internalPreview } from '../../server/internalPreview'
 const catalogs = vi.hoisted(() => ({
   automated: {} as Record<string, unknown>,
   original: { 'fixture-internal': { canonicalUrl: 'https://codepen.io/fixture/pen/INT123' } },
@@ -195,6 +198,71 @@ beforeEach(() => {
 })
 afterEach(() => migrated.sqlite.close())
 describe('서명 라우터 뒤 자체 실행 큐·배포 게이트 계약', () => {
+  it('재구성은 배포 파일과 보류 버전이 일치하는 초안만 공개하고 재시도와 공개 중지를 보존한다', async () => {
+    const [slug, r] = Object.entries(rebuilds)[0]!
+    const t = seed({ slug })
+    migrated.sqlite
+      .prepare(
+        'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+      )
+      .run(r.canonicalUrl, t.id)
+    migrated.sqlite
+      .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+      .run(r.canonicalUrl, t.entry)
+    const v = r.publicationProof.sourceCandidateVersion
+    const setVersion = (value: number) =>
+      migrated.sqlite.prepare('UPDATE candidates SET version=?,metadata_json=? WHERE id=?').run(
+        value,
+        JSON.stringify({
+          selfHosting: {
+            state: 'blocked',
+            required: true,
+            attempts: 1,
+            entryId: t.entry,
+            slug,
+            canonicalUrl: r.canonicalUrl,
+            candidateVersion: value,
+            failureCode: r.failureCode,
+          },
+        }),
+        t.id,
+      )
+    const payload = JSON.stringify({
+      reconstructionSlug: slug,
+      version: r.version,
+      proofSha256: r.publicationProof.proofSha256,
+    })
+    const e = env(async (req) => new Response(readFileSync('public' + new URL(req.url).pathname)))
+    expect(internalPreview(slug, r.canonicalUrl)).toBeNull()
+    setVersion(v + 1)
+    await expect(publishSelfHosting(payload, e)).rejects.toMatchObject({
+      code: 'REBUILD_TARGET_CHANGED',
+    })
+    setVersion(v)
+    await expect(
+      publishSelfHosting(
+        payload,
+        env(async () => new Response('tampered')),
+      ),
+    ).rejects.toMatchObject({ code: 'SELF_HOSTING_DEPLOYED_ASSET_HASH_MISMATCH' })
+    expect(entry(t.entry).status).toBe('draft')
+    expect((await publishSelfHosting(payload, e)).items[0]).toMatchObject({ slug, published: true })
+    expect(state(t.id).metadata.selfHosting).toMatchObject({
+      state: 'published',
+      kind: 'authored',
+      referenceStatus: 'not-verified',
+      originalConversion: { failureCode: r.failureCode },
+    })
+    expect(internalPreview(slug, r.canonicalUrl, r.version)).toMatchObject({
+      reconstruction: { label: '재구성 예제' },
+    })
+    expect(await publishSelfHosting(payload, e)).toEqual({ items: [], skipped: true })
+    migrated.sqlite
+      .prepare("UPDATE animation_entries SET status='unpublished',published_at=NULL WHERE id=?")
+      .run(t.entry)
+    expect(await publishSelfHosting(payload, e)).toEqual({ items: [], skipped: true })
+    expect(entry(t.entry).status).toBe('unpublished')
+  })
   it('실행 증거가 있어도 내용에 맞는 제목을 만들 수 없는 기본 제목은 공개하지 않는다', async () => {
     const t = seed()
     migrated.sqlite

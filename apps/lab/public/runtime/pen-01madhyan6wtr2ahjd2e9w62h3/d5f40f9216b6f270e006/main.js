@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+const [play,pause,reverse]=Array.from(panel.querySelectorAll("i"),i=>i.getAnimations()[0]);play.pause();trigger.onclick=()=>{if(play.playState==="paused"){play.play();pause.pause()}else{play.pause();pause.play()}reverse.reverse()}

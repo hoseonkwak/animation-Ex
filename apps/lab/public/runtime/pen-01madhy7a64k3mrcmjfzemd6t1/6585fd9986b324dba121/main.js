@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+let cols=4;function layout(){panel.replaceChildren();panel.style.gridTemplateColumns="repeat("+cols+",1fr)";for(let n=0;n<24;n++){const cell=document.createElement("i");cell.textContent=(n%cols+1)+" · "+(Math.floor(n/cols)+1);panel.append(cell)}}layout();trigger.onclick=()=>{cols=cols===4?6:4;layout()}

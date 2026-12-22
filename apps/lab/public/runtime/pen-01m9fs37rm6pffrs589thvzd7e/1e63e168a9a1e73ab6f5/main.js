@@ -1,0 +1,1 @@
+const toggle=()=>document.querySelector('section').classList.toggle('night');const timer=setInterval(toggle,1900);document.querySelector('button').onclick=()=>{clearInterval(timer);toggle()}

@@ -1,0 +1,1 @@
+let i=0;const button=document.querySelector('button');function next(){const ratio=['4 / 3','3 / 4','1 / 1'][i++%3];document.querySelector('section').style.aspectRatio=ratio;button.textContent=ratio.replace('/',':')}const timer=setInterval(next,1500);button.onclick=()=>{clearInterval(timer);next()}

@@ -7,6 +7,7 @@ import legacyPolicies from './reviewedLegacyAcquisitionPolicies.json'
 import { applyReviewedCodeMetadata } from './reviewedCodeMetadata'
 import originalData from './internalPreviewCatalog.json'
 import reconstructedData from './reconstructedPreviewCatalog.json'
+import rebuiltData from './rebuiltPreviewCatalog.json'
 import { IngestionApiError } from './ingestion'
 import { parseCodePenUrl } from '../src/shared/codepenUrl'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
@@ -79,7 +80,10 @@ interface Snapshot {
   }
 }
 const automated = automatedData as Record<string, unknown>,
-  existing = { ...originalData, ...reconstructedData } as Record<string, { canonicalUrl: string }>
+  existing = { ...originalData, ...reconstructedData, ...rebuiltData } as Record<
+    string,
+    { canonicalUrl: string }
+  >
 const join = `SELECT c.id candidate_id,e.id entry_id,e.slug,e.title,e.status entry_status,c.status candidate_status,s.canonical_url,s.creator_name,s.license_code,c.metadata_json,c.version,e.runtime_verified FROM candidates c JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE s.type='codepen'`
 const active = "c.status IN ('analyzing','review','approved') AND e.status IN ('draft','published')"
 const reviewedRevision = 'D087-native-static-v1'
@@ -394,8 +398,7 @@ function assetPath(v: unknown): string {
     fail(409, 'SELF_HOSTING_INVALID_ASSET_PATH')
   return p
 }
-function deployed(row: Row, h: Hosting): Snapshot {
-  const input = automated[row.slug]
+function deployed(row: Row, h: Hosting, input: unknown = automated[row.slug]): Snapshot {
   if (!input) fail(409, 'SELF_HOSTING_ARTIFACT_NOT_DEPLOYED')
   const s = object(input),
     p = object(s.publicationProof)
@@ -486,8 +489,106 @@ async function verifyAssets(
   }
   return sources
 }
+// A separately authored reconstruction has no original-comparison lease. Only the
+// deployed, reviewed snapshot may transition its exact blocked draft via CAS.
+async function verifiedRebuild(b: Record<string, unknown>, env: Env) {
+  const slug = str(b.reconstructionSlug, /^pen-[a-z0-9]{26}$/, 'SLUG')
+  const record = (
+    rebuiltData as Record<
+      string,
+      Snapshot & {
+        title: string
+        section: string
+        label: string
+        failureCode: string
+        reconstruction: { kind: string; referenceStatus: string }
+      }
+    >
+  )[slug]
+  if (
+    !record ||
+    record.version !== b.version ||
+    record.publicationProof.proofSha256 !== b.proofSha256 ||
+    record.reconstruction.kind !== 'authored' ||
+    record.reconstruction.referenceStatus !== 'not-verified' ||
+    automated[slug] ||
+    Object.hasOwn(originalData, slug) ||
+    Object.hasOwn(reconstructedData, slug)
+  )
+    fail(409, 'REBUILD_DEPLOYED_PROOF_MISMATCH')
+  const row = await env.DB.prepare(join + ' AND e.slug=?')
+    .bind(slug)
+    .first<Row>()
+  if (!row || row.entry_status === 'unpublished') return null
+  const { root, hosting: previous } = metadata(row)
+  if (
+    row.entry_status === 'published' &&
+    previous?.state === 'published' &&
+    previous.version === record.version
+  )
+    return null
+  eligible(row)
+  if (
+    row.entry_status !== 'draft' ||
+    row.candidate_status !== 'analyzing' ||
+    row.runtime_verified !== 0 ||
+    row.license_code !== 'MIT' ||
+    row.canonical_url !== record.canonicalUrl ||
+    row.version !== record.publicationProof.sourceCandidateVersion ||
+    !previous?.required ||
+    previous.state !== 'blocked' ||
+    previous.failureCode !== record.failureCode ||
+    root.qualityReview
+  )
+    fail(409, 'REBUILD_TARGET_CHANGED')
+  sameTarget(row, previous)
+  const { artifactSha256, proofSha256, commit } = record.publicationProof
+  const h: Hosting = {
+    ...previous,
+    version: record.version,
+    artifactSha256,
+    proofSha256,
+    commit,
+    sourceCandidateVersion: row.version,
+    originalConversion: {
+      state: previous.state,
+      failureCode: previous.failureCode,
+      runId: previous.runId,
+    },
+    failureCode: null,
+    failureDetail: null,
+    referenceStatus: 'not-verified',
+    kind: 'authored',
+  }
+  const sources = await verifyAssets(deployed(row, h, record), slug, env)
+  const classification = classifyCode(sources)
+  classification.basis = 'source-bound-reviewed-code'
+  classification.suggestedTitle = record.title
+  classification.section = record.section
+  classification.unresolvedReason = null
+  classification.tags = classification.tags.filter((t) => t.axis !== 'section')
+  classification.tags.push({
+    axis: 'section',
+    key: record.section,
+    label: record.label,
+    evidence: 'D080-reviewed-reconstruction',
+  })
+  return {
+    row,
+    root,
+    h,
+    classification,
+    inspectedFiles: sources.map((s) => s.path),
+    alreadyDone: false,
+  }
+}
 export async function publishSelfHosting(raw: string, env: Env) {
   const b = body(raw)
+  if (b.reconstructionSlug !== undefined) {
+    const target = await verifiedRebuild(b, env)
+    if (!target) return { items: [], skipped: true }
+    return publishVerified([target], env)
+  }
   if (
     !Array.isArray(b.candidateIds) ||
     !b.candidateIds.length ||
@@ -524,6 +625,12 @@ export async function publishSelfHosting(raw: string, env: Env) {
       alreadyDone: h.state === 'published',
     })
   }
+  return publishVerified(validated, env)
+}
+async function publishVerified(
+  validated: NonNullable<Awaited<ReturnType<typeof verifiedRebuild>>>[],
+  env: Env,
+) {
   const items = []
   for (const { row, root, h, classification, inspectedFiles, alreadyDone } of validated) {
     if (alreadyDone) {
@@ -543,9 +650,10 @@ export async function publishSelfHosting(raw: string, env: Env) {
       })
       continue
     }
-    const publicationTitle = isGenericExampleTitle(row.title)
-      ? classification.suggestedTitle
-      : row.title
+    const publicationTitle =
+      h.kind === 'authored' || isGenericExampleTitle(row.title)
+        ? classification.suggestedTitle
+        : row.title
     if (!publicationTitle || isGenericExampleTitle(publicationTitle))
       fail(409, 'SELF_HOSTING_MEANINGFUL_TITLE_REQUIRED')
     const now = new Date().toISOString(),
@@ -573,8 +681,9 @@ export async function publishSelfHosting(raw: string, env: Env) {
       })
     await env.DB.batch([
       env.DB.prepare(
-        `UPDATE animation_entries SET original_title=CASE WHEN title<>? THEN COALESCE(original_title,title) ELSE original_title END,search_text=CASE WHEN title<>? THEN search_text||' '||? ELSE search_text END,title=?,status='published',runtime_verified=1,published_at=CASE WHEN status='draft' THEN ? ELSE published_at END,updated_at=? WHERE id=? AND candidate_id=? AND source_id=(SELECT source_id FROM candidates WHERE id=?) AND slug=? AND status IN ('draft','published') AND EXISTS(SELECT 1 FROM candidates c JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=animation_entries.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE c.id=? AND c.status IN ('analyzing','review','approved') AND c.version=? AND c.metadata_json=? AND s.canonical_url=?)`,
+        `UPDATE animation_entries SET summary=COALESCE(?,summary),original_title=CASE WHEN title<>? THEN COALESCE(original_title,title) ELSE original_title END,search_text=CASE WHEN title<>? THEN search_text||' '||? ELSE search_text END,title=?,status='published',runtime_verified=1,published_at=CASE WHEN status='draft' THEN ? ELSE published_at END,updated_at=? WHERE id=? AND candidate_id=? AND source_id=(SELECT source_id FROM candidates WHERE id=?) AND slug=? AND status IN ('draft','published') AND EXISTS(SELECT 1 FROM candidates c JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=animation_entries.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE c.id=? AND c.status IN ('analyzing','review','approved') AND c.version=? AND c.metadata_json=? AND s.canonical_url=?)`,
       ).bind(
+        h.kind === 'authored' ? title + ' 효과를 새 코드로 재구성한 예제입니다.' : null,
         title,
         title,
         title,

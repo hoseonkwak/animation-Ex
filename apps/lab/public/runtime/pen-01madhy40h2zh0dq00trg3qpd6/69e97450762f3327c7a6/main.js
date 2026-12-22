@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+function move(){Array.from(panel.children).forEach((box,n)=>{box.style.left=(n*26+Math.random()*22)+"%";box.style.top=Math.random()*76+"%";box.style.background="hsl("+Math.random()*360+" 70% 50%)"})}move();trigger.onclick=move

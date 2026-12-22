@@ -1,0 +1,2 @@
+const panel=document.querySelector('section'), trigger=document.querySelector('button');
+for(let n=0;n<81;n++)panel.append(document.createElement("i"));function wave(x,y){Array.from(panel.children).forEach((dot,n)=>{const distance=Math.hypot(n%9-x,Math.floor(n/9)-y);dot.style.scale=.22+1.15*Math.exp(-distance/2);dot.style.opacity=Math.max(.2,1-distance/8)})}panel.onpointermove=e=>{const box=panel.getBoundingClientRect();wave((e.clientX-box.left)*9/box.width-.5,(e.clientY-box.top)*9/box.height-.5)};wave(4,4);let x=1;trigger.onclick=()=>{wave(x,2);x=8-x}
