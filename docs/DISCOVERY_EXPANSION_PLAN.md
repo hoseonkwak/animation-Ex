@@ -220,3 +220,5 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - 수집·계약 테스트를 먼저 통과시킨다. DEV 읽기 전용 확인은 apps/lab에서 Node 24로 `node --experimental-transform-types ingestion/forem-cli.ts --preflight-live cssanimation 1`을 사용한다.
 - 운영 배포 확인 후 기존 Editorial RSS ingestion을 실행한다. 수동 실행은 source로 all, devto, csstricks, codepenblog 중 하나를 지정할 수 있다. Summary에 태그·페이지·빈 본문 수 또는 과거 RSS 페이지가 있으면 최신 글 수와 구분한다.
 - 진단할 때 발견한 Pen과 새로 저장한 초안, 비교 통과, 실제 공개 수를 분리한다. 과거 목록이 403인 Spark는 기존 승인된 피드 외에 별도 탐색하지 않는다.
+
+[운영 검증 결과](evidence/DISCOVERY_EXPANSION_2026-12-22.md)에서 수동 수집으로 새 초안 30개를 저장하고, 동작 검사 보완 후 자동 게시 1개를 확인했다. 기존 27개와 신규 보류 29개는 따로 집계한다.
