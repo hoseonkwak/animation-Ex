@@ -1,0 +1,1 @@
+const stage=document.querySelector('section'),button=document.querySelector('button');button.onclick=()=>{const deep=stage.classList.toggle('deep');document.querySelector('output').value=deep?'수심 48 m':'수심 12 m';button.textContent=deep?'수면으로 상승 ↑':'깊이 잠수하기 ↓'}

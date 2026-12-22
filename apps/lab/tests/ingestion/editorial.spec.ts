@@ -251,6 +251,17 @@ describe('Editorial RSS 발견과 기사별 checkpoint', () => {
 })
 
 describe('Editorial 전송 실패 경계', () => {
+  it('피드는 XML 형식을 협상하고 HTML 매개변수에 포함된 xml은 거절한다', async () => {
+    const feed = getEditorialSource('csstricks').feedUrl
+    const fetcher = vi.fn<typeof fetch>(async (_, init) => {
+      expect(new Headers(init?.headers).get('accept')).toContain('application/rss+xml')
+      return new Response('<html/>', { headers: { 'content-type': 'text/html;hint=xml' } })
+    })
+    await expect(
+      fetchEditorialDocument('csstricks', feed, 'feed', new Set(), { fetcher }),
+    ).rejects.toMatchObject({ code: 'ARTICLE_STRUCTURE_CHANGED' })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
   it('예상 밖 MIME은 재시도 없이 중단하고 목적·정규화 MIME만 진단한다', async () => {
     const feed = getEditorialSource('csstricks').feedUrl
     const fetcher = vi.fn<typeof fetch>(

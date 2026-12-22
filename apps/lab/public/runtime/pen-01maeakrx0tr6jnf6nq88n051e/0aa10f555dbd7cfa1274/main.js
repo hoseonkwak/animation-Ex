@@ -1,0 +1,1 @@
+const pool=document.querySelector('section'),button=document.querySelector('button');button.onclick=()=>{button.textContent=pool.classList.toggle('reverse')?'물살 바꾸기 ←':'물살 바꾸기 →'}

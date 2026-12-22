@@ -1,0 +1,1 @@
+const trigger=document.querySelector('button'),pulse=document.querySelector('#pulse'),svg=document.querySelector('svg');trigger.onclick=()=>{svg.setCurrentTime(0);pulse.beginElement();trigger.disabled=true;trigger.textContent='신호 전송 중';setTimeout(()=>{trigger.disabled=false;trigger.textContent='다시 보내기'},2250)}

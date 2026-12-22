@@ -1,0 +1,1 @@
+const stage=document.querySelector('section'),toggle=document.querySelector('button');toggle.onclick=()=>{const plain=stage.classList.toggle('plain');toggle.textContent=plain?'줄무늬 복원':'줄무늬 지우기'}

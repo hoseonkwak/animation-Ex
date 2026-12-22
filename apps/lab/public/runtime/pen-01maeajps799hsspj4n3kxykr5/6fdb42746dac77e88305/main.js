@@ -1,0 +1,1 @@
+const start=document.querySelector('button'),first=document.querySelector('#first'),scene=document.querySelector('svg');start.onclick=()=>{scene.setCurrentTime(0);first.beginElement();start.disabled=true;start.textContent='진행 중';setTimeout(()=>{start.disabled=false;start.textContent='다시 보기'},1740)}

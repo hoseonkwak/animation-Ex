@@ -1,0 +1,1 @@
+const panel=document.querySelector('.panel'),toggle=document.querySelector('button');new ResizeObserver(()=>document.querySelector('output').textContent=Math.round(panel.clientWidth)+'px').observe(panel);toggle.onclick=()=>{const compact=panel.classList.toggle('compact');toggle.textContent=compact?'넓게 보기':'좁게 보기'}

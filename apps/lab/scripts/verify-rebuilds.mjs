@@ -279,9 +279,18 @@ async function check(browser, item, record, files, width, height, run, dir) {
 const items = []
 for (const name of process.argv.slice(2)) {
   assert(
-    ['layouts', 'dependencies', 'reference', 'recovery', 'cssirl', 'bramus', 'smashing'].includes(
-      name,
-    ),
+    [
+      'layouts',
+      'dependencies',
+      'reference',
+      'recovery',
+      'cssirl',
+      'bramus',
+      'smashing',
+      'evening-css',
+      'evening-sm',
+      'evening-dev',
+    ].includes(name),
   )
   items.push(
     ...(await import('./rebuild-' + name + '.mjs')).examples.filter(

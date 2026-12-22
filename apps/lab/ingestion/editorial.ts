@@ -415,6 +415,9 @@ export async function fetchEditorialDocument(
         redirect: 'manual',
         headers: {
           'user-agent': 'KwakMotionLab/0.1 (+https://github.com/hoseonkwak/animation-Ex)',
+          ...(purpose === 'feed'
+            ? { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }
+            : {}),
         },
         signal: AbortSignal.timeout(20000),
       })
@@ -430,7 +433,10 @@ export async function fetchEditorialDocument(
       const type = r.headers.get('content-type') ?? ''
       if (
         (purpose === 'article' && !/text\/html|application\/xhtml\+xml/i.test(type)) ||
-        (purpose === 'feed' && !/xml|rss/i.test(type))
+        (purpose === 'feed' &&
+          !/^(?:application\/(?:rss\+xml|atom\+xml|xml)|text\/(?:xml|rss\+xml))$/i.test(
+            type.split(';')[0]!.trim(),
+          ))
       ) {
         const mediaType = type.split(';')[0]!.trim().toLowerCase()
         const safeType = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(mediaType)

@@ -1,0 +1,3 @@
+const jump=document.querySelector('button'),rows=Array.from(document.querySelectorAll('p'),(el,i)=>{el.textContent=(el.textContent+' ✳ ').repeat(7);return {el,travel:(18+i*6+Math.random()*5)*(i%2?1:-1)}})
+function drift(){const p=Math.min(1,scrollY/innerHeight);for(const row of rows)row.el.style.transform='translateX('+(p-.5)*row.travel*2+'vw)';jump.textContent=p>.5?'처음으로 ↑':'아래로 이동 ↓';jump.dataset.position=p>.5?'bottom':'top'}
+jump.onclick=()=>scrollTo(0,scrollY>innerHeight/2?0:innerHeight);addEventListener('scroll',drift);addEventListener('resize',drift);drift()

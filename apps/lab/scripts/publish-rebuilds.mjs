@@ -13,6 +13,9 @@ import { examples as references } from './rebuild-reference.mjs'
 import { examples as recovery } from './rebuild-recovery.mjs'
 import { examples as cssirl } from './rebuild-cssirl.mjs'
 import { examples as bramus } from './rebuild-bramus.mjs'
+import { examples as eveningCss } from './rebuild-evening-css.mjs'
+import { examples as eveningSm } from './rebuild-evening-sm.mjs'
+import { examples as eveningDev } from './rebuild-evening-dev.mjs'
 import { examples as smashing } from './rebuild-smashing.mjs'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
@@ -23,7 +26,15 @@ const sources = [
   ...layouts,
   ...dependencies,
   ...references,
-  ...[...recovery, ...cssirl, ...bramus, ...smashing].filter((x) => catalog[x.slug]),
+  ...[
+    ...recovery,
+    ...cssirl,
+    ...bramus,
+    ...smashing,
+    ...eveningCss,
+    ...eveningSm,
+    ...eveningDev,
+  ].filter((x) => catalog[x.slug]),
 ]
 assert.deepEqual(sources.map((x) => x.slug).sort(), Object.keys(catalog).sort())
 const proofs = json('../../docs/evidence/REBUILT_PREVIEWS_2026-12-22.json')
@@ -107,7 +118,12 @@ for (const [slug, r] of Object.entries(catalog)) {
     ],
   )
   for (const c of p.checks) {
-    if (c.checkedSelector || [cssirl, bramus, smashing].some((list) => list.includes(source))) {
+    if (
+      c.checkedSelector ||
+      [cssirl, bramus, smashing, eveningCss, eveningSm, eveningDev].some((list) =>
+        list.includes(source),
+      )
+    ) {
       assert(
         source.expected?.selector &&
           c.action === 'click' &&

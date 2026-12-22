@@ -1,0 +1,3 @@
+const rows=document.querySelectorAll('section'),shuffle=document.querySelector('button');for(const row of rows)for(let i=0;i<4;i++)row.append(document.createElement('i'))
+function draw(){const max=Math.min(124,innerWidth*.17),size=()=>Math.round(max*(.5+Math.random()*.5));rows.forEach((row,index)=>{for(const tile of row.children){let w=size(),h=index?w:size();if(!index&&w===h)h-=4;tile.style.width=w+'px';tile.style.height=h+'px';tile.style.rotate=(Math.random()*7-3.5)+'deg';tile.dataset.size=w+'×'+h}})}
+let roll=0;shuffle.onclick=()=>{draw();shuffle.dataset.roll=String(++roll);shuffle.textContent='크기 다시 뽑기 · '+roll};addEventListener('resize',draw);draw()

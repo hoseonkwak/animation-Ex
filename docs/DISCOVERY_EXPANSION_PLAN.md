@@ -222,3 +222,7 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 - 진단할 때 발견한 Pen과 새로 저장한 초안, 비교 통과, 실제 공개 수를 분리한다. 과거 목록이 403인 Spark는 기존 승인된 피드 외에 별도 탐색하지 않는다.
 
 [운영 검증 결과](evidence/DISCOVERY_EXPANSION_2026-12-22.md)에서 수동 수집으로 새 초안 30개를 저장하고, 동작 검사 보완 후 자동 게시 1개를 확인했다. 기존 27개와 신규 보류 29개는 따로 집계한다.
+
+### 2026-12-22 첫 확장 피드 예약
+
+[예약·수동 수집 및 공개 증거](evidence/DAILY_INGESTION_2026-12-22.md)에 출처별 수치를 기록했다. CSS In Real Life 8건, Smashing Magazine 6건, DEV 8건이 초안으로 저장됐다. Bram.us와 CodePen Blog는 기처리였다. CSS-Tricks의 HTML 응답은 실패로 유지한다. RSS 한 곳이 실패해도 같은 저장소의 예약·수동 실행에서는 서명 API에 이미 저장된 후보의 변환을 시도한다. 실패한 실행의 파일은 읽지 않는다.
