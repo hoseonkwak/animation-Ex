@@ -36,15 +36,14 @@ export function buildPracticeDocument(
 ): string {
   if (!validPracticeResources(resources)) throw new Error('외부 리소스 설정이 올바르지 않습니다.')
   const policy = contentPolicy
-    .replace(
-      "script-src 'unsafe-inline'",
+    .replace("script-src 'unsafe-inline'", () =>
       ["script-src 'unsafe-inline'", ...resources.scripts].join(' '),
     )
-    .replace(
-      "style-src 'unsafe-inline'",
+    .replace("style-src 'unsafe-inline'", () =>
       ["style-src 'unsafe-inline'", ...resources.styles].join(' '),
     )
-    .replace('img-src data: blob:', ['img-src data: blob:', ...resources.images].join(' '))
+    .replace('img-src data: blob:', () => ['img-src data: blob:', ...resources.images].join(' '))
+    .replaceAll('&', '&amp;')
   const payload = JSON.stringify({
     ...code,
     runId,

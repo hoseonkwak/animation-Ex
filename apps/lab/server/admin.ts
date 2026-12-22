@@ -728,7 +728,11 @@ export class AdminRepository {
           r.checkpoint_after, r.started_at, r.finished_at
         FROM ingestion_runs r
         JOIN discovery_sources d ON d.id = r.discovery_source_id
-        ORDER BY r.started_at DESC LIMIT 50`,
+        WHERE r.id IN (SELECT id FROM ingestion_runs ORDER BY started_at DESC, id DESC LIMIT 50)
+           OR r.id = (SELECT id FROM ingestion_runs WHERE discovery_source_id='discovery-wsss'
+             AND trigger='schedule' AND COALESCE(failure_code,'') NOT IN ('WORKFLOW_FAILED','WORKFLOW_CANCELLED')
+             ORDER BY started_at DESC, id DESC LIMIT 1)
+        ORDER BY r.started_at DESC, r.id DESC`,
       )
       .all<{
         id: string

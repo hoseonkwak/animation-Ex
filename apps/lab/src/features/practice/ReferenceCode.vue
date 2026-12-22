@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import CodeEditor from './CodeEditor.vue'
+import { inspectReference, type ReferenceInventory } from './referenceInventory'
 
-const props = defineProps<{ runtimeUrl: string }>()
+const props = defineProps<{ runtimeUrl: string; inspect?: boolean }>()
+const emit = defineEmits<{ inventory: [value: ReferenceInventory | null] }>()
 type SourceFile = { url: string; name: string; language: 'html' | 'css' | 'javascript' }
 const files = ref<SourceFile[]>([])
 const selected = ref('')
@@ -92,6 +94,41 @@ watch(selected, async (url, _, onCleanup) => {
     if (!controller.signal.aborted) loading.value = false
   }
 })
+watch(
+  [files, () => props.inspect, error],
+  async ([list, open, problem], _, cleanup) => {
+    if (!open) return
+    const controller = new AbortController()
+    cleanup(() => controller.abort())
+    const entry = list[0]
+    if (!entry) {
+      emit('inventory', problem ? { assets: [], partial: true } : null)
+      return
+    }
+    const sources = new Map([[entry.url, cache.get(entry.url)!]])
+    let partial = list.length > 13
+    let bytes = 0
+    for (const file of list.slice(1, 13)) {
+      try {
+        const text = cache.get(file.url) ?? (await readSource(file.url, controller.signal))
+        if (controller.signal.aborted) return
+        bytes += text.length
+        if (bytes > 2_000_000) {
+          partial = true
+          break
+        }
+        cache.set(file.url, text)
+        sources.set(file.url, text)
+      } catch {
+        if (controller.signal.aborted) return
+        partial = true
+      }
+    }
+    const inventory = inspectReference(sources, entry.url)
+    emit('inventory', { ...inventory, partial: partial || inventory.partial })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

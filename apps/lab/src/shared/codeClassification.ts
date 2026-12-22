@@ -11,6 +11,9 @@ export function isCodeClassificationFile(path: string): boolean {
 
 export const codeTechnologyOptions = [
   { key: 'gsap', label: 'GSAP' },
+  { key: 'html', label: 'HTML' },
+  { key: 'javascript', label: 'JavaScript' },
+  { key: 'jquery', label: 'jQuery' },
   { key: 'css', label: 'CSS' },
   { key: 'svg', label: 'SVG' },
   { key: 'canvas', label: 'Canvas' },
@@ -19,7 +22,8 @@ export const codeTechnologyOptions = [
   { key: 'react', label: 'React' },
 ] as const
 
-const sectionLabels: Record<string, string> = {
+export const sectionLabels: Record<string, string> = {
+  hero: '히어로',
   gallery: '갤러리',
   dashboard: '대시보드',
   modal: '모달',
@@ -51,6 +55,9 @@ export interface CodeClassification {
 
 export function isGenericExampleTitle(title: string): boolean {
   return (
+    /^(?:here you (?:go|are)|sure does|untitled project|example|test|demo)[!. ]*$/i.test(
+      title.trim(),
+    ) ||
     /^https?:\/\/(?:www\.)?codepen\.io\//i.test(title.trim()) ||
     /^(?:hello[\s,!.-]*world[!.]*|안녕(?:하세요)?[\s,!]*세상[!.]*)$/i.test(title.trim()) ||
     /^CodePen\s+(?:Embed|Embedded(?:\s+Pen)?)\s+(?:[A-Za-z0-9]{6,7}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\s*$/i.test(
@@ -223,6 +230,23 @@ export function classifyCode(files: Array<{ path: string; text: string }>): Code
           .replace(/<[^>]*>/g, '')
           .trim().length < 120))
   if (three || canvas || shapes >= 2 || cssArt) choose('graphics', 'drawn-or-animated-visual')
+  if (count('table') && count('tr') > 1) choose('dashboard', 'structured-table')
+  if (
+    count('marquee') ||
+    (count('a') && /:hover/.test(css) && /text-decoration|underline/.test(css))
+  )
+    choose('text', 'moving-or-decorated-text')
+  if (has(/\b(?:cursor|pointer|particles?)\b/) && /(?:mouse|pointer)move/i.test(js))
+    choose('graphics', 'pointer-driven-visual')
+  if (count('input') && /type\s*=\s*["'](?:checkbox|radio|range)["']/i.test(markup))
+    choose('form', 'interactive-field')
+  if (!tags.some((tag) => tag.axis === 'technology')) {
+    if (/\bjQuery\s*\(|\$\s*\(\s*['"]/.test(js) && /jquery[.\-/]/i.test(html))
+      add('technology', 'jquery', 'jQuery', 'jquery-script-and-selector')
+    else if (js.trim()) add('technology', 'javascript', 'JavaScript', 'script-body')
+    else if (count('marquee') || count('details'))
+      add('technology', 'html', 'HTML', 'native-interaction')
+  }
   if (section) add('section', section, sectionLabels[section]!, sectionEvidence)
 
   const decodeText = (s: string) =>

@@ -1,0 +1,62 @@
+name: Record ingestion workflow failure
+
+on:
+  workflow_run:
+    workflows:
+      [
+        WSSS ingestion,
+        CodePen Spark ingestion,
+        The Animated Web ingestion,
+        FreeFrontend ingestion,
+        CodeMyUI ingestion,
+        Editorial RSS ingestion,
+      ]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'master' &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/master
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Record failed run metadata
+        working-directory: apps/lab
+        env:
+          INGESTION_API_URL: ${{ secrets.INGESTION_API_URL }}
+          INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
+          INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          import { sendSignedJson } from './ingestion/client.ts'
+          const run = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')).workflow_run
+          const sources = new Map([
+            ['WSSS ingestion','wsss'],['CodePen Spark ingestion','spark'],
+            ['The Animated Web ingestion','animatedweb'],['FreeFrontend ingestion','freefrontend'],
+            ['CodeMyUI ingestion','codemyui'],['Editorial RSS ingestion','editorial'],
+          ])
+          const sourceKey = sources.get(run.name)
+          const {INGESTION_API_URL: origin, INGESTION_KEY_ID: keyId, INGESTION_HMAC_SECRET: secret} = process.env
+          if (!sourceKey || !keyId || !secret || origin?.replace(/\/$/,'') !== 'https://kwak-motion-lab-production.kwak-motion-lab.workers.dev') throw Error('INVALID_INGESTION_CONFIGURATION')
+          const result = await sendSignedJson(origin, '/api/v1/ingestion/workflow-failure', {
+            sourceKey,runId:run.id,runAttempt:run.run_attempt,trigger:run.event==='schedule'?'schedule':'manual',
+            startedAt:run.run_started_at || run.created_at,finishedAt:run.updated_at,conclusion:run.conclusion,
+          }, {keyId,secret})
+          if (result.data?.id !== 'gha-'+run.id+'-'+run.run_attempt) throw Error('RECORD_NOT_CONFIRMED')
+          console.log('Recorded',result.data.id)
+          NODE

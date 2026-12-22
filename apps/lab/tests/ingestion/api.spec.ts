@@ -71,6 +71,59 @@ beforeEach(() => {
 })
 afterEach(() => sqlite.close())
 
+describe('서명된 수집 워크플로 중단 기록', () => {
+  const route = '/api/v1/ingestion/workflow-failure'
+  const body = {
+    sourceKey: 'editorial',
+    runId: 12345678901,
+    runAttempt: 2,
+    trigger: 'schedule',
+    startedAt: '2026-01-01T00:00:00Z',
+    finishedAt: '2026-01-01T00:03:00Z',
+    conclusion: 'failure',
+  }
+  it('인증, 입력 제한, 실행별 중복 방지, 기존 성공 체크포인트 보존', async () => {
+    expect((await signedRequest(route, body, { signature: 'invalid' })).status).toBe(401)
+    for (const patch of [
+      { sourceKey: 'other' },
+      { runId: -1 },
+      { runAttempt: 0 },
+      { trigger: 'push' },
+      { conclusion: 'success' },
+      { startedAt: 'bad' },
+      { log: 'forbidden' },
+      { startedAt: '2026-01-01T00:05:00Z' },
+    ]) {
+      expect((await signedRequest(route, { ...body, ...patch })).status).toBe(400)
+    }
+    for (let i = 0; i < 2; i++) {
+      const res = await signedRequest(route, body)
+      expect(await res.json()).toMatchObject({ data: { id: 'gha-12345678901-2' } })
+    }
+    expect((await signedRequest(route, { ...body, sourceKey: 'spark' })).status).toBe(409)
+    sqlite.exec(`INSERT INTO ingestion_runs(id,discovery_source_id,status,trigger,started_at,checkpoint_after)
+      VALUES('success-prev','discovery-editorial','success','schedule','2025-12-01T00:00:00Z','{"category":"Editorial/cssirl","cursor":4}')`)
+    expect(
+      (await signedRequest(route, { ...body, runAttempt: 3, conclusion: 'cancelled' })).status,
+    ).toBe(200)
+    expect(
+      sqlite
+        .prepare(
+          "SELECT failure_code,status,checkpoint_after FROM ingestion_runs WHERE id LIKE 'gha-%' ORDER BY id",
+        )
+        .all(),
+    ).toEqual([
+      { failure_code: 'WORKFLOW_FAILED', status: 'failed', checkpoint_after: null },
+      { failure_code: 'WORKFLOW_CANCELLED', status: 'failed', checkpoint_after: null },
+    ])
+    const cp = await signedRequest('/api/v1/ingestion/checkpoint', {
+      sourceKey: 'editorial',
+      category: 'Editorial/cssirl',
+    })
+    expect(await cp.json()).toMatchObject({ data: { checkpoint: { cursor: 4 } } })
+  })
+})
+
 describe('P1-CONTENT WSSS signed batch API', () => {
   it('자체 변환의 모든 라우트는 HMAC가 필요하고 확보·ready 조회가 공개를 대신하지 않는다', async () => {
     for (const action of ['claim', 'report', 'bootstrap', 'ready', 'publish']) {
@@ -774,13 +827,18 @@ function editorialFixture() {
 }
 
 describe('Editorial RSS 서명 수집 계약', () => {
-  it('DEV 발견은 독립 출처의 미검증 초안으로만 저장한다', async () => {
+  it.each([
+    ['devto', 'https://dev.to/alice/css-orbit'],
+    ['cssirl', 'https://css-irl.info/gallery/'],
+    ['bramus', 'https://www.bram.us/2026/12/20/orbit/'],
+    ['smashing', 'https://smashingmagazine.com/2026/12/orbit/'],
+  ] as const)('%s 발견은 독립 출처의 미검증 초안으로만 저장한다', async (id, url) => {
     const item = editorialFixture()
-    item.externalId = item.externalId.replace('codepenblog', 'devto')
-    item.discoveredVia.url = 'https://dev.to/alice/css-orbit'
-    item.discoveredVia.category = 'Editorial/devto'
+    item.externalId = item.externalId.replace('codepenblog', id)
+    item.discoveredVia.url = url
+    item.discoveredVia.category = 'Editorial/' + id
     const response = await signedRequest('/api/v1/ingestion/batches', {
-      runId: 'editorial-devto-test',
+      runId: 'editorial-' + id + '-test',
       sourceKey: 'editorial',
       trigger: 'manual',
       checkpointBefore: null,
@@ -790,9 +848,9 @@ describe('Editorial RSS 서명 수집 계약', () => {
     expect(
       sqlite
         .prepare(
-          "SELECT e.status,e.runtime_verified,c.status AS candidate FROM animation_entries e JOIN candidates c ON e.candidate_id=c.id WHERE c.source_category='Editorial/devto'",
+          'SELECT e.status,e.runtime_verified,c.status AS candidate FROM animation_entries e JOIN candidates c ON e.candidate_id=c.id WHERE c.source_category=?',
         )
-        .get(),
+        .get(item.discoveredVia.category),
     ).toMatchObject({ status: 'draft', runtime_verified: 0, candidate: 'analyzing' })
   })
   it('출처별 발견을 보존하고 중복이나 공개 중지 상태를 다시 공개하지 않는다', async () => {

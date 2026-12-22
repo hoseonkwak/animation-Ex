@@ -22,6 +22,7 @@ import {
 import type { ApiSuccess, ExampleDetail } from '@/shared/examples'
 import type { PracticeLibrary } from '@/shared/practice'
 import { resourceUrl, type PracticeResources } from '@/features/practice/resources'
+import type { ReferenceInventory } from '@/features/practice/referenceInventory'
 
 type CodeTab = keyof PracticeCode
 const CodeEditor = defineAsyncComponent(() => import('@/features/practice/CodeEditor.vue'))
@@ -35,6 +36,19 @@ const title = ref('')
 const reference = ref<ExampleDetail | null>(null)
 const referenceLoading = ref(true)
 const resourcesOpen = ref(false)
+const inspectOpen = ref(false)
+const inventory = ref<ReferenceInventory | null>(null)
+const resourceForm = ref<HTMLElement | null>(null)
+function toggleInventory(event: Event) {
+  inspectOpen.value = (event.currentTarget as HTMLDetailsElement).open
+}
+function builtinActive(preset: 'gsap' | 'scroll' | 'smoother') {
+  return (
+    libraryPreset.value === preset ||
+    (preset === 'gsap' && libraryPreset.value !== 'none') ||
+    (preset === 'scroll' && libraryPreset.value === 'smoother')
+  )
+}
 const resourceKind = ref<keyof PracticeResources>('scripts')
 const resourceInput = ref('')
 const resourceError = ref('')
@@ -307,6 +321,7 @@ function reviewResource(kind: keyof PracticeResources, url: string): void {
   resourceInput.value = url
   resourceError.value = ''
   resourcesOpen.value = true
+  void nextTick(() => resourceForm.value?.querySelector('input')?.focus())
 }
 
 async function addResource(): Promise<void> {
@@ -733,7 +748,12 @@ async function copyCode(tab: CodeTab): Promise<void> {
           </button>
         </div>
       </header>
-      <section v-if="resourcesOpen" class="practice-resources" aria-label="외부 리소스 설정">
+      <section
+        v-if="resourcesOpen"
+        ref="resourceForm"
+        class="practice-resources"
+        aria-label="외부 리소스 설정"
+      >
         <h2>라이브러리·이미지 추가</h2>
         <p>
           원본 CodePen에서 확인한 JS·CSS·이미지 주소를 입력하세요. JavaScript는 목록 순서대로
@@ -871,16 +891,61 @@ async function copyCode(tab: CodeTab): Promise<void> {
               </p>
             </template>
           </div>
-          <details v-if="reference" class="practice-original-resources">
-            <summary>원본 라이브러리 확인</summary>
+          <details v-if="reference" class="practice-original-resources" @toggle="toggleInventory">
+            <summary>
+              참고 코드의 라이브러리·이미지
+              {{ inventory ? '· ' + inventory.assets.length + '개' : '' }}
+            </summary>
             <p v-if="reference.tags.technology?.length">
               예제 기술 태그 · {{ reference.tags.technology.join(', ') }}
             </p>
-            <p>원본의 외부 JS·CSS 목록과 버전은 아직 확인되지 않았습니다.</p>
+            <template v-if="reference.preview.kind === 'internal'">
+              <p v-if="!inventory" role="status">참고 파일을 확인하고 있습니다.</p>
+              <template v-else>
+                <p>
+                  실행 파일의 주소를 분석했습니다. 경로에 적힌 버전은 실제 로드된 버전과 다를 수
+                  있습니다. 동적 요청은 누락될 수 있습니다.
+                </p>
+                <p v-if="inventory.partial" role="status">
+                  일부 파일이나 주소는 확인하지 못했습니다.
+                </p>
+                <p v-if="!inventory.assets.length">
+                  분석한 코드에서 별도 리소스를 찾지 못했습니다.
+                </p>
+                <p
+                  v-for="asset in inventory.assets"
+                  :key="asset.kind + asset.url"
+                  class="reference-resource"
+                >
+                  <strong>{{ resourceLabels[asset.kind] }} · {{ asset.label }}</strong>
+                  <span>{{ asset.url }}</span>
+                  <span v-if="asset.local">자체 실행 파일 · 참고 코드에서 확인하세요.</span>
+                  <span v-else-if="resources[asset.kind].includes(asset.url)">추가됨</span>
+                  <span v-else-if="asset.builtin && builtinActive(asset.builtin)"
+                    >내장 버전 3.15.0 사용 중</span
+                  >
+                  <span v-else>
+                    <button
+                      v-if="asset.builtin"
+                      type="button"
+                      @click="configureLibraries(asset.builtin)"
+                    >
+                      내장 3.15.0 적용
+                    </button>
+                    <button type="button" @click="reviewResource(asset.kind, asset.url)">
+                      주소 확인 후 추가
+                    </button>
+                  </span>
+                </p>
+              </template>
+            </template>
             <a :href="reference.source.canonicalUrl" target="_blank" rel="noopener noreferrer">
               원본 CodePen에서 리소스 확인
             </a>
-            <p>GSAP은 상단에서 선택하고, 다른 라이브러리와 이미지는 외부 리소스에 추가하세요.</p>
+            <p>
+              이미지는 주소를 허용한 뒤 내 코드에 같은 주소를 사용하세요. 별도로 추가한 JS·CSS의
+              로드 태그는 중복 작성하지 마세요.
+            </p>
           </details>
           <div
             v-if="reference && (!compactLayout || workspaceTab === 'reference')"
@@ -895,6 +960,8 @@ async function copyCode(tab: CodeTab): Promise<void> {
               <ReferenceCode
                 v-if="reference.preview.kind === 'internal'"
                 :runtime-url="reference.preview.runtimeUrl"
+                :inspect="inspectOpen"
+                @inventory="inventory = $event"
               />
               <div v-else class="practice-original-status" role="status">
                 <p>이 예제의 원본 코드는 아직 확보하지 못했습니다.</p>

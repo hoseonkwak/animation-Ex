@@ -34,16 +34,21 @@ const kstTimestamp = new Intl.DateTimeFormat('ko-KR', {
   hourCycle: 'h23',
 })
 
+function isWorkflowFailure(run: IngestionRun) {
+  return run.failureCode === 'WORKFLOW_FAILED' || run.failureCode === 'WORKFLOW_CANCELLED'
+}
+const workflowFailures = computed(() => props.runs.filter(isWorkflowFailure))
+const measuredRuns = computed(() => props.runs.filter((run) => !isWorkflowFailure(run)))
 const scheduledRuns = computed(() =>
-  props.runs.filter((run) => run.trigger === 'schedule' && run.sourceName === 'WSSS'),
+  measuredRuns.value.filter((run) => run.trigger === 'schedule' && run.sourceName === 'WSSS'),
 )
 const latestScheduled = computed(() => scheduledRuns.value[0] ?? null)
 const latestSpark = computed(
-  () => props.runs.find((run) => run.sourceName === 'CodePen Spark') ?? null,
+  () => measuredRuns.value.find((run) => run.sourceName === 'CodePen Spark') ?? null,
 )
 const editorialRuns = computed(() => {
   const seen = new Set<string>()
-  return props.runs.filter((run) => {
+  return measuredRuns.value.filter((run) => {
     const category = checkpointFor(run)?.category
     if (run.sourceName !== 'Editorial RSS' || typeof category !== 'string' || seen.has(category))
       return false
@@ -51,7 +56,7 @@ const editorialRuns = computed(() => {
     return true
   })
 })
-const recentRuns = computed(() => props.runs.slice(0, 7))
+const recentRuns = computed(() => measuredRuns.value.slice(0, 7))
 const todayHasNoRun = computed(() => {
   if (props.loading || props.error) return false
   if (
@@ -62,7 +67,12 @@ const todayHasNoRun = computed(() => {
     return false
   if (kstHour.format(clock.value) < '10:37') return false
   const today = kstDay.format(clock.value)
-  return !scheduledRuns.value.some((run) => kstDay.format(new Date(run.startedAt)) === today)
+  return !props.runs.some(
+    (run) =>
+      run.sourceName === 'WSSS' &&
+      run.trigger === 'schedule' &&
+      kstDay.format(new Date(run.startedAt)) === today,
+  )
 })
 
 function formatTime(value: string): string {
@@ -91,6 +101,10 @@ function sourceDisplayName(run: IngestionRun): string {
     'Editorial/codepenblog': 'CodePen Blog',
     'Editorial/csstricks': 'CSS-Tricks',
     'Editorial/codrops': 'Codrops',
+    'Editorial/devto': 'DEV',
+    'Editorial/cssirl': 'CSS In Real Life',
+    'Editorial/bramus': 'Bram.us',
+    'Editorial/smashing': 'Smashing Magazine',
   }
   return typeof category === 'string' ? (labels[category] ?? run.sourceName) : run.sourceName
 }
@@ -114,6 +128,8 @@ function metricSummary(run: IngestionRun): string | null {
       : '발견 Pen ' + count('discoveredPens'),
     count('alreadyProcessedPens') !== null ? '이미 처리 ' + count('alreadyProcessedPens') : null,
     count('pendingPens') !== null ? '신규 처리 대상 ' + count('pendingPens') : null,
+    count('priorityCount') !== null ? '부족 영역 우선 선별 ' + count('priorityCount') : null,
+    count('deferred') !== null ? '다음 탐색으로 이월 ' + count('deferred') : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -149,8 +165,9 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
       <div>
         <h2>수집 결과</h2>
         <p>
-          매일 Spark·공개 RSS를 확인하고 WSSS는 매주 일요일 점검합니다. 신규 수집 수는 공개 수가
-          아닙니다. 코드 확보·실행 검증·배포 후 공개됩니다.
+          한국 시간 기준 매일 Spark 09:53, 공개 피드 10:11에 수집을 예약합니다. 주간 예약은 일요일
+          WSSS 10:37, 월요일 The Animated Web 10:17, 화요일 CodeMyUI 10:37입니다. 실제 시작은 지연될
+          수 있습니다. 신규 후보는 코드 확보·실행 검증·배포 후 공개됩니다.
         </p>
       </div>
       <div class="ingestion-report-actions">
@@ -178,9 +195,23 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
 
     <p v-if="loading && !runs.length">수집 기록을 확인하는 중입니다.</p>
     <p v-if="error" class="ingestion-report-error" role="alert">{{ error }}</p>
+    <div v-if="workflowFailures.length" class="ingestion-report-error">
+      <strong>워크플로 실패·취소 이력</strong>
+      <p v-for="run in workflowFailures" :key="run.id">
+        {{ formatTime(run.startedAt) }} KST · {{ sourceDisplayName(run) }} ·
+        {{ run.failureCode === 'WORKFLOW_CANCELLED' ? '취소' : '실패' }} · 수집 수치 미확인
+        <a
+          v-if="/^gha-\d+-\d+$/.test(run.id)"
+          :href="'https://github.com/hoseonkwak/animation-Ex/actions/runs/' + run.id.split('-')[1]"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub 로그</a
+        >
+      </p>
+    </div>
     <div v-if="latestScheduled" class="ingestion-latest" :data-status="latestScheduled.status">
       <div>
-        <span>최근 예약 실행</span>
+        <span>WSSS 최근 예약 실행</span>
         <strong>{{ statusLabel(latestScheduled) }}</strong>
         <time :datetime="latestScheduled.startedAt"
           >{{ formatTime(latestScheduled.startedAt) }} KST</time
@@ -199,7 +230,7 @@ onBeforeUnmount(() => window.clearInterval(clockTimer))
       </div>
       <p v-if="latestScheduled.failureCode">원인 코드: {{ latestScheduled.failureCode }}</p>
     </div>
-    <p v-else-if="!loading && !error">예약 수집 기록이 아직 없습니다.</p>
+    <p v-else-if="!loading && !error">WSSS 예약 수집 기록이 아직 없습니다.</p>
     <p v-if="todayHasNoRun" class="ingestion-report-pending">
       오늘 10:37 이후 예약 실행 기록이 아직 없습니다. GitHub 실행 기록에서 지연·실패 여부를
       확인하세요.

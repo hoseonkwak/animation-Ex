@@ -1,0 +1,1 @@
+const stage=document.querySelector('main'),control=document.querySelector('button');let step=0;control.onclick=()=>{step++;stage.classList.toggle('active');stage.dataset.step=String(step);stage.querySelectorAll('mark').forEach((el,i)=>el.classList.toggle('on',i===step%3))}

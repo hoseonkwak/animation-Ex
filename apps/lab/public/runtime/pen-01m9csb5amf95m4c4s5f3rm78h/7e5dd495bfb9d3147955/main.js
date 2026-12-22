@@ -1,0 +1,1 @@
+const stage=document.querySelector('main'),control=document.querySelector('button');let step=0;control.onclick=()=>{step++;stage.classList.toggle('active');stage.dataset.step=String(step);stage.querySelectorAll('input').forEach(x=>x.checked=!!(step%2))}

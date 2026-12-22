@@ -10,12 +10,18 @@ import { isGenericExampleTitle } from '../src/shared/codeClassification.ts'
 import { examples as layouts } from './rebuild-layouts.mjs'
 import { examples as dependencies } from './rebuild-dependencies.mjs'
 import { examples as references } from './rebuild-reference.mjs'
+import { examples as recovery } from './rebuild-recovery.mjs'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const read = (p) => readFileSync(path.resolve(import.meta.dirname, '..', p))
 const json = (p) => JSON.parse(read(p))
 const catalog = json('server/rebuiltPreviewCatalog.json')
-const sources = [...layouts, ...dependencies, ...references]
+const sources = [
+  ...layouts,
+  ...dependencies,
+  ...references,
+  ...recovery.filter((x) => catalog[x.slug]),
+]
 assert.deepEqual(sources.map((x) => x.slug).sort(), Object.keys(catalog).sort())
 const proofs = json('../../docs/evidence/REBUILT_PREVIEWS_2026-12-22.json')
 const others = {

@@ -1,0 +1,1 @@
+const stage=document.querySelector('main'),control=document.querySelector('button');let step=0;control.onclick=()=>{step++;stage.classList.toggle('active');stage.dataset.step=String(step);for(const el of stage.children){el.style.height=10+Math.random()*43+'vmin';el.style.background='hsl('+Math.floor(Math.random()*360)+' 72% 72%)'}}

@@ -17,6 +17,7 @@ import {
   advanceEditorialCheckpoint,
   fetchEditorialDocument,
   validateEditorialCheckpoint,
+  priorityWindow,
   type EditorialArticle,
   type EditorialFeedArticle,
   type EditorialCheckpoint,
@@ -164,6 +165,10 @@ async function run() {
     }
   }
   const result = await buildEditorialCandidates(id, articles, checkpoint),
+    windowed = ['bramus', 'cssirl', 'smashing'].includes(id)
+      ? priorityWindow(result.items)
+      : undefined,
+    candidates = windowed?.selected ?? result.items,
     summary = {
       sourceId: id,
       archivePage,
@@ -178,11 +183,12 @@ async function run() {
       discoveredPens: result.discoveredPens,
       alreadyProcessedPens: result.discoveredPens - result.items.length,
       pendingPens: result.items.length,
-      candidates: result.items.length,
+      candidates: candidates.length,
+      ...(windowed ? { priorityCount: windowed.priorityCount, deferred: windowed.deferred } : {}),
     }
   if (preflight) {
     process.stdout.write(
-      JSON.stringify({ ...summary, sample: result.items.slice(0, 5) }, null, 2) + '\n',
+      JSON.stringify({ ...summary, sample: candidates.slice(0, 5) }, null, 2) + '\n',
     )
     if (failures.length) throw Error('EDITORIAL_PREFLIGHT_PARTIAL_FAILURE')
     return
@@ -190,11 +196,11 @@ async function run() {
   const runId = `editorial-${id}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
     trigger = args.includes('--scheduled') ? 'schedule' : 'manual',
     before = checkpoint ? JSON.stringify(checkpoint) : null,
-    batch = result.items.length
+    batch = candidates.length
       ? await submitCandidateBatches(
           apiBase,
           runId,
-          result.items,
+          candidates,
           before,
           credentials,
           trigger,
@@ -214,6 +220,8 @@ async function run() {
     next.devScan = plan.next(articles.length, batch.failed)
     next.articleStates = []
   }
+  // Full feed selection uses only saved external IDs, not per-article cursors.
+  if (windowed) next.articleStates = []
   if (id === 'csstricks') {
     next.archivePage =
       archivePage && !failures.length && !batch.failed
@@ -221,6 +229,7 @@ async function run() {
         : (checkpoint?.archivePage ?? 3)
   }
   next.metrics = {
+    ...(windowed ? { priorityCount: windowed.priorityCount, deferred: windowed.deferred } : {}),
     articlesSeen: articles.length,
     uniquePens: result.uniquePens,
     discoveredPens: result.discoveredPens,

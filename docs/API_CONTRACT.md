@@ -418,3 +418,9 @@ Cloudflare ASSETS binding도 HTML canonical 규칙을 적용하므로 runtime의
 ### D-092 재구성 공개 요청
 
 기존 서명 전용 POST `/api/v1/ingestion/self-hosting/publish`에 `reconstructionSlug`, `version`, `proofSha256`을 함께 보내면 배포된 재구성 목록과 후보 조건을 대조한다. 대상당 한 요청이다. 공개 성공 시 `items`에 결과를 반환한다. 재공개할 수 없는 항목은 `skipped: true`와 빈 배열을 반환하거나 조건 불일치 오류를 반환한다. 실행 파일 해시 검사는 서버에서, 브라우저 검사는 배포 전에 수행한다.
+
+### D-093 운영 관측
+
+- 서명된 POST `/api/v1/ingestion/workflow-failure`는 GitHub 수집 작업의 실패 또는 취소를 `gha-{runId}-{runAttempt}`로 기록한다. 작업 수치가 확인되지 않은 행은 수집 건수에서 제외한다. 성공 체크포인트에 영향을 주지 않는다.
+- GET `/api/v1/admin/self-hosting`의 pipeline은 신규 후보가 있었던 최근 20회 수집의 현재 상태를 반환한다. accepted, published(현재 검증 공개), blocked(초안 보류), hidden(비공개)을 구분한다. 나머지는 미연결 또는 진행 중이다.
+- D-090 보류 해제는 일반 공개 요청과 동일하게 서명, 배포 파일 해시와 후보 버전을 확인하고 해당 시점에 미처리 신고가 있으면 건너뛴다.

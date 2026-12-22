@@ -1,0 +1,1 @@
+const stage=document.querySelector('main'),control=document.querySelector('button');let step=0;control.onclick=()=>{step++;stage.classList.toggle('active');stage.dataset.step=String(step);const k=[0,17,34,19,2,8][step%6];stage.lastChild.style.translate=k%8*7.5+'vmin '+Math.floor(k/8)*7.5+'vmin'}

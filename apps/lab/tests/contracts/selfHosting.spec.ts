@@ -5,6 +5,7 @@ import { createMigratedDatabase } from './database'
 import { readSelfHostingSummary } from '../../server/selfHostingStatus'
 import { readFileSync } from 'node:fs'
 import rebuilds from '../../server/rebuiltPreviewCatalog.json'
+import hold from '../../server/reviewedQualityHold.json'
 import { internalPreview } from '../../server/internalPreview'
 const catalogs = vi.hoisted(() => ({
   automated: {} as Record<string, unknown>,
@@ -198,6 +199,59 @@ beforeEach(() => {
 })
 afterEach(() => migrated.sqlite.close())
 describe('서명 라우터 뒤 자체 실행 큐·배포 게이트 계약', () => {
+  it('품질 보류된 동일 버전에서만 재구성 공개하고 원 검수 사유를 보존한다', async () => {
+    const item = hold.items.find((x) => Object.hasOwn(rebuilds, x.slug))!
+    const { slug, canonicalUrl, previousTitle } = item
+    const r = rebuilds[slug as keyof typeof rebuilds]
+    const t = seed({ slug, candidateStatus: 'approved' })
+    migrated.sqlite
+      .prepare(
+        'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+      )
+      .run(canonicalUrl, t.id)
+    migrated.sqlite
+      .prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?')
+      .run(canonicalUrl, t.entry)
+    const v = r.publicationProof.sourceCandidateVersion
+    const review = { policyId: hold.policyId, reason: 'SOURCE_AND_RUNTIME_VERIFICATION_REQUIRED' }
+    migrated.sqlite.prepare('UPDATE candidates SET version=?,metadata_json=? WHERE id=?').run(
+      v,
+      JSON.stringify({
+        qualityReview: review,
+        selfHosting: {
+          state: 'blocked',
+          required: true,
+          attempts: 1,
+          entryId: t.entry,
+          slug,
+          canonicalUrl,
+          candidateVersion: v - 1,
+          failureCode: r.failureCode,
+        },
+      }),
+      t.id,
+    )
+    const payload = JSON.stringify({
+      reconstructionSlug: slug,
+      version: r.version,
+      proofSha256: r.publicationProof.proofSha256,
+    })
+    const e = env(async (req) => new Response(readFileSync('public' + new URL(req.url).pathname)))
+    await expect(publishSelfHosting(payload, e)).rejects.toMatchObject({
+      code: 'REBUILD_TARGET_CHANGED',
+    })
+    migrated.sqlite
+      .prepare('UPDATE animation_entries SET title=? WHERE id=?')
+      .run(previousTitle, t.entry)
+    expect((await publishSelfHosting(payload, e)).items[0]).toMatchObject({ slug, published: true })
+    expect(state(t.id).metadata).toMatchObject({
+      resolvedQualityReview: {
+        ...review,
+        resolution: 'verified-reconstruction',
+        version: r.version,
+      },
+    })
+  })
   it('재구성은 배포 파일과 보류 버전이 일치하는 초안만 공개하고 재시도와 공개 중지를 보존한다', async () => {
     const [slug, r] = Object.entries(rebuilds)[0]!
     const t = seed({ slug })

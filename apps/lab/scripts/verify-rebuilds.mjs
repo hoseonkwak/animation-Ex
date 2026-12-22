@@ -1,4 +1,4 @@
-/* global document, innerWidth, innerHeight */
+/* global document, innerWidth, innerHeight, getComputedStyle */
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
 import console from 'node:console'
@@ -18,7 +18,8 @@ const root = path.resolve(import.meta.dirname, '..')
 process.chdir(root)
 const staging = '.wrangler/rebuild-verified'
 const json = (p) => JSON.parse(fs.readFileSync(p, 'utf8'))
-const rows = json('.wrangler/rebuild-live.json').rows
+const rows = json(process.env.REBUILD_INPUT || '.wrangler/rebuild-live.json').rows
+const hold = json('server/reviewedQualityHold.json')
 const labels = {
   gallery: '갤러리',
   dashboard: '대시보드',
@@ -43,13 +44,21 @@ const put = (file, data) => {
 function bundle(item) {
   const { slug, canonicalUrl, title, html, css, js = '', section, reason } = item
   const row = rows.find((x) => x.slug === slug)
+  const held =
+    row?.quality_policy === hold.policyId &&
+    row.cv === row.version - 1 &&
+    row.candidate_status === 'approved' &&
+    hold.items.some(
+      (x) => x.slug === slug && x.canonicalUrl === canonicalUrl && x.previousTitle === row.title,
+    )
   assert(
     row &&
       /^pen-[a-z0-9]{26}$/.test(slug) &&
       row.canonical_url === canonicalUrl &&
       row.entry_status === 'draft' &&
       row.hosting_state === 'blocked' &&
-      !row.quality_policy &&
+      (held ||
+        (!row.quality_policy && row.candidate_status === 'analyzing' && row.cv === row.version)) &&
       row.license_code === 'MIT',
   )
   assert(
@@ -108,6 +117,7 @@ function bundle(item) {
       origins: [],
       files: Object.keys(files),
       failureCode: row.hosting_failure,
+      ...(held ? { reviewPolicy: hold.policyId } : {}),
       reconstruction: {
         kind: 'authored',
         referenceStatus: 'not-verified',
@@ -210,6 +220,13 @@ async function check(browser, item, record, files, width, height, run, dir) {
       await page.mouse.move(width * 0.65, height * 0.45, { steps: 8 })
     }
     await page.waitForTimeout(460)
+    if (item.expected) {
+      const actual = await frame
+        .locator(item.expected.selector)
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('display'))
+      assert.notEqual(actual, 'none')
+      assert.equal(await frame.locator(item.expected.selector).count(), 1)
+    }
     await shot()
     if (item.title.includes('높이 다시 측정')) {
       await button.click()
@@ -250,7 +267,7 @@ async function check(browser, item, record, files, width, height, run, dir) {
 }
 const items = []
 for (const name of process.argv.slice(2)) {
-  assert(['layouts', 'dependencies', 'reference'].includes(name))
+  assert(['layouts', 'dependencies', 'reference', 'recovery'].includes(name))
   items.push(
     ...(await import('./rebuild-' + name + '.mjs')).examples.filter(
       (item) =>

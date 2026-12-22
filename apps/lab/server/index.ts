@@ -24,6 +24,7 @@ import {
 } from './ingestion'
 import { acceptSubmission, PublicRepository, SubmissionError } from './public'
 import { readUsageStatus, storeUsageSnapshot } from './operations'
+import { recordWorkflowFailure } from './workflowFailure'
 import { findReadyPracticeKit } from './practice'
 import { acceptExampleReport, ExampleReportError, ExampleReportsRepository } from './exampleReports'
 import { loadCandidateTriage } from './triage'
@@ -328,6 +329,9 @@ export default {
       const rawBody = await request.text()
       try {
         const ingestionRequestId = await authenticateIngestion(request, rawBody, env)
+        if (url.pathname === '/api/v1/ingestion/workflow-failure') {
+          return json({ data: await recordWorkflowFailure(rawBody, env.DB), meta: { requestId } })
+        }
         if (url.pathname === '/api/v1/ingestion/code-metadata/queue') {
           return json({ data: await listCodeMetadataQueue(rawBody, env), meta: { requestId } })
         }

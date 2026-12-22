@@ -176,6 +176,11 @@ describe('P1-ADMIN 관리자 검수 계약', () => {
       acceptedCount: 0,
       failureCode: null,
     })
+    sqlite.exec(`WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<51)
+      INSERT INTO ingestion_runs (id,discovery_source_id,status,trigger,started_at)
+      SELECT 'manual-'||i,'discovery-wsss','success','manual','2026-11-04T10:00:00.000Z' FROM seq`)
+    const history = (await (await request('/api/v1/admin/ingestion-runs')).json()) as typeof body
+    expect(history.data.items.at(-1)?.id).toBe('run-empty')
   })
 
   it('P1-ADMIN-01 실제 CodePen 후보와 태그를 반환한다', async () => {

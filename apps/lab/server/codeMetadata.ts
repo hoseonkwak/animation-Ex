@@ -1,5 +1,7 @@
 import {
   classifyCode,
+  codeTechnologyOptions,
+  sectionLabels,
   codeClassificationVersion,
   isGenericExampleTitle,
   isCodeClassificationFile,
@@ -9,6 +11,20 @@ import { internalCodeFiles } from './internalPreview'
 import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import { IngestionApiError } from './ingestion'
 import { applyReviewedReconstructionMetadata } from './reviewedCodeMetadata'
+import catalog from './reviewedCatalogMetadata.json'
+
+type Review = {
+  version: string
+  section?: string
+  technology?: string
+  from?: string
+  title?: string
+}
+const reviewPolicy = 'catalog-review-2026-12-22'
+function matchReview(slug: string, version: string) {
+  const record = (catalog as Record<string, Review>)[slug]
+  return record?.version === version ? record : undefined
+}
 
 export interface ClassifiedSource {
   path: string
@@ -56,9 +72,20 @@ export function classificationTagStatements(
           .prepare(
             `INSERT OR IGNORE INTO ${table}(${idColumn},tag_id,source,confidence,confirmed)
         SELECT ?,t.id,'inferred',0.9,0 FROM tags t WHERE t.axis=? AND t.key=? AND t.active=1 AND ${guard}
+        AND (t.axis<>'section' OR t.key<>'hero' OR NOT EXISTS(SELECT 1 FROM review_decisions WHERE target_type='entry' AND target_id=? AND reason_code='hero-excluded'))
         AND (?<>'section' OR NOT EXISTS(SELECT 1 FROM ${table} previous JOIN tags pt ON pt.id=previous.tag_id WHERE previous.${idColumn}=? AND pt.axis='section' AND (previous.source='admin' OR previous.confirmed=1)))`,
           )
-          .bind(target, tag.axis, tag.key, candidateId, metadata, entryId, tag.axis, target),
+          .bind(
+            target,
+            tag.axis,
+            tag.key,
+            candidateId,
+            metadata,
+            entryId,
+            entryId,
+            tag.axis,
+            target,
+          ),
       )
     }
   }
@@ -76,10 +103,12 @@ interface Entry {
   canonical_url: string
 }
 function alreadyClassified(
-  previous: { classifier?: string; version?: string } | undefined,
+  previous: { classifier?: string; version?: string; reviewPolicy?: string } | undefined,
   version: string,
   title: string,
+  slug: string,
 ) {
+  if (matchReview(slug, version) && previous?.reviewPolicy !== reviewPolicy) return false
   // v2 changes only default-title detection; v1's structure tags remain valid.
   // Do not rewrite thousands of meaningful titles just to bump this policy.
   return (
@@ -135,7 +164,8 @@ export async function listCodeMetadataQueue(raw: string, env: { DB: D1Database }
     }
     const previous = root.codeClassification as
       { classifier?: string; version?: string } | undefined
-    if (!alreadyClassified(previous, snapshot.version, row.title)) items.push({ slug: row.slug })
+    if (!alreadyClassified(previous, snapshot.version, row.title, row.slug))
+      items.push({ slug: row.slug })
   }
   return {
     items,
@@ -197,7 +227,7 @@ export async function enrichPublishedCodeMetadata(
       '확보된 자체 실행 코드가 필요합니다.',
     )
   const previous = root.codeClassification as { classifier?: string; version?: string } | undefined
-  if (alreadyClassified(previous, snapshot.version, row.title))
+  if (alreadyClassified(previous, snapshot.version, row.title, row.slug))
     return { slug: row.slug, changed: false, reason: 'ALREADY_CLASSIFIED' }
   const sourceFiles = classificationPaths(snapshot.files)
   const files: ClassifiedSource[] = []
@@ -222,8 +252,31 @@ export async function enrichPublishedCodeMetadata(
     canonicalUrl: row.canonical_url,
     version: snapshot.version,
   })
+  const review = matchReview(row.slug, snapshot.version)
+  if (review) {
+    classification.basis = 'source-bound-reviewed-code'
+    classification.tags = classification.tags.filter((t) => t.axis !== 'section')
+    if (review.section) {
+      classification.tags.push({
+        axis: 'section',
+        key: review.section,
+        label: sectionLabels[review.section]!,
+        evidence: reviewPolicy,
+      })
+      classification.section = review.section
+      classification.unresolvedReason = null
+    } else {
+      classification.section = null
+      classification.unresolvedReason = null
+    }
+    const tech = codeTechnologyOptions.find((t) => t.key === review.technology)
+    if (tech && !classification.tags.some((t) => t.axis === 'technology' && t.key === tech.key))
+      classification.tags.push({ axis: 'technology', ...tech, evidence: reviewPolicy })
+    if (review.title && row.title === review.from) classification.suggestedTitle = review.title
+  }
   const title =
-    isGenericExampleTitle(row.title) && classification.suggestedTitle
+    (review?.from ? review.from === row.title : isGenericExampleTitle(row.title)) &&
+    classification.suggestedTitle
       ? classification.suggestedTitle
       : row.title
   const now = new Date().toISOString()
@@ -231,6 +284,7 @@ export async function enrichPublishedCodeMetadata(
     ...root,
     codeClassification: {
       ...classification,
+      ...(review ? { reviewPolicy } : {}),
       version: snapshot.version,
       inspectedFiles: files.map((f) => f.path),
       maxCharactersPerFile: maxText,
@@ -259,6 +313,20 @@ export async function enrichPublishedCodeMetadata(
       `UPDATE animation_entries SET original_title=CASE WHEN title<>? THEN COALESCE(original_title,title) ELSE original_title END,title=?,search_text=CASE WHEN title<>? THEN search_text||' '||? ELSE search_text END,updated_at=? WHERE id=? AND title=? AND status='published' AND EXISTS(SELECT 1 FROM candidates c WHERE c.id=? AND c.metadata_json=?)`,
     ).bind(title, title, title, title, now, row.id, row.title, row.candidate_id, metadata),
     ...classificationTagStatements(env.DB, row.id, row.candidate_id, metadata, classification),
+    ...(review?.section === 'hero'
+      ? [
+          env.DB.prepare(
+            `UPDATE entry_tags SET confirmed=1,confidence=1
+        WHERE animation_entry_id=? AND source='inferred' AND confirmed=0
+        AND tag_id=(SELECT id FROM tags WHERE axis='section' AND key='hero' AND active=1)
+        AND EXISTS(SELECT 1 FROM candidates c JOIN animation_entries e ON c.id=e.candidate_id
+            WHERE c.id=? AND c.metadata_json=? AND e.id=? AND e.status='published' AND e.runtime_verified=1)
+        AND NOT EXISTS(SELECT 1 FROM review_decisions WHERE target_type='entry' AND target_id=? AND reason_code IN ('hero-confirmed','hero-excluded'))
+        AND NOT EXISTS(SELECT 1 FROM entry_tags et JOIN tags t ON t.id=et.tag_id
+            WHERE et.animation_entry_id=? AND t.axis='section' AND (et.source='admin' OR et.confirmed=1))`,
+          ).bind(row.id, row.candidate_id, metadata, row.id, row.id, row.id),
+        ]
+      : []),
   ])
   const after = await env.DB.prepare('SELECT metadata_json FROM candidates WHERE id=?')
     .bind(row.candidate_id)

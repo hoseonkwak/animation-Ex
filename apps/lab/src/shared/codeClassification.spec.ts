@@ -9,6 +9,9 @@ const analyze = (html: string, css = '', js = '') =>
   ])
 describe('코드의 구조를 이용한 분류·기본 제목 교체', () => {
   it.each([
+    'here you go',
+    'Sure does.',
+    'Demo',
     'CodePen Embedded',
     'CodePen - Embedded Pen',
     'CodePen Embed KwgvEBz',
@@ -108,6 +111,19 @@ describe('코드의 구조를 이용한 분류·기본 제목 교체', () => {
       { path: '/index.html', text: '<div>plain</div>' },
     ])
     expect(result.tags).toEqual([])
+  })
+  it('새 유입분은 표와 브라우저 기본 상호작용, 포인터 그래픽의 근거를 구분한다', () => {
+    expect(analyze('<table><tr></tr><tr></tr></table>').section).toBe('dashboard')
+    expect(analyze('<marquee>모션</marquee>')).toMatchObject({
+      section: 'text',
+      tags: expect.arrayContaining([expect.objectContaining({ key: 'html' })]),
+    })
+    expect(
+      analyze('<div class="cursor"></div>', '', 'document.addEventListener("pointermove", move)'),
+    ).toMatchObject({
+      section: 'graphics',
+      tags: expect.arrayContaining([expect.objectContaining({ key: 'javascript' })]),
+    })
   })
   it('실제 문서 제목은 유지하고 기본 제목만 설명 가능한 이름으로 바꾼다', () => {
     expect(

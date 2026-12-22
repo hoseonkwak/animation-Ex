@@ -7,6 +7,18 @@ describe('자체 실행 자동 변환 관리자 안내', () => {
       Response.json({
         data: {
           counts: { queued: 3, blocked: 1, published: 2 },
+          pipeline: [
+            {
+              id: 'a',
+              startedAt: '2026-12-22T00:00:00Z',
+              name: 'Editorial',
+              trigger: 'schedule',
+              accepted: 12,
+              published: 3,
+              blocked: 2,
+              hidden: 1,
+            },
+          ],
           items: [
             {
               id: 'c1',
@@ -26,6 +38,12 @@ describe('자체 실행 자동 변환 관리자 안내', () => {
     try {
       const w = mount(SelfHostingPanel)
       await flushPromises()
+      expect(
+        w
+          .findAll('.pipeline-summary tbody td')
+          .map((cell) => cell.text())
+          .slice(1),
+      ).toEqual(['Editorial', '12', '3', '2', '1', '6'])
       expect(w.text()).toContain('접근 제한 예제')
       expect(w.text()).toContain('PUBLIC_RAW_ACCESS_REQUIRED')
       expect(w.text()).toContain('배포를 마친 뒤 공개')

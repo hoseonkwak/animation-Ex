@@ -110,3 +110,10 @@ CSS-Tricks에서 발견한 단일 예제의 slug, canonical과 코드 서명을 
 - `apps/lab`에서 보류 시점의 읽기 전용 후보 목록(`.wrangler/rebuild-live.json`의 rows)을 이용해 `node --experimental-transform-types scripts/verify-rebuilds.mjs reference layouts dependencies`를 실행했다. 중첩 프레임 시연은 한 문서 안에서 크기 조절과 배치 동작을 재현한다. 원본과의 일치 여부는 검증 대상에서 제외하고 새 코드의 동작을 확인한다.
 - 데스크톱 1280×800과 모바일 390×844를 각각 독립적으로 두 번 실행한다. 네트워크 차단, 실행 오류, 가로 넘침과 시간 경과 또는 조작에 따른 픽셀 변화를 검사한다. [결과](evidence/REBUILT_PREVIEWS_2026-12-22.json)는 공개 전 브라우저 검증 기록이다.
 - 저장소만으로 `node --experimental-transform-types scripts/publish-rebuilds.mjs`를 실행하면 소스, 파일, 썸네일과 증거를 대조한다. master 배포 뒤 CI가 서명 요청을 보내며 서버는 공개 직전에 후보와 배포 파일을 재검사한다. 실제 공개 확인은 D1 게시 상태, 상세 API의 internal 버전 및 공개 파일 해시로 별도 수행한다.
+
+### 신규 보류의 일일 복구 (D-093)
+
+1. Node 24에서 apps/lab 기준 `node scripts/recovery-queue.mjs`로 운영 D1을 읽기 전용 조회한다. .wrangler/recovery-queue.json은 커밋하지 않는다. 미처리 신고와 비공개, 임의 보류를 제외한다.
+2. 대상별 원본 복구 가능성을 먼저 검토한다. 원본 비교, 제한 응답 중단, 콘텐츠 출처 및 라이선스 정책을 유지한다. 복구가 불가하면 공개 근거에서 확인되는 동작을 독립적으로 구현해 scripts/rebuild-recovery.mjs의 examples에 추가한다. 원본 링크, 제목, 영역, 근거, 의미 있는 상호작용과 예상 결과를 포함한다. 근거가 부족하면 보류 사유를 남긴다.
+3. REBUILD_INPUT=.wrangler/recovery-queue.json 과 REBUILD_SLUGS=쉼표로구분한대상 만 설정하고 `node --experimental-transform-types scripts/verify-rebuilds.mjs recovery`를 실행한다. 데스크톱·모바일에서 각각 두 번 검증한다. 검증 결과와 화면을 확인하고 `node --experimental-transform-types scripts/publish-rebuilds.mjs`로 매니페스트를 대조한다. 미확인 항목은 공개 카탈로그에 포함하지 않는다.
+4. 계약 검사 후 해당 버전 파일과 썸네일, 증거, 카탈로그와 소스만 커밋한다. master CI에서 배포한 뒤 서명된 공개 단계, 운영 DB와 API의 버전 및 실제 파일을 비교한다. 원본 비교와 재구성 통계를 분리한다.

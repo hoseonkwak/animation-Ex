@@ -1,0 +1,1 @@
+const stage=document.querySelector('main'),control=document.querySelector('button');let step=0;control.onclick=()=>{step++;stage.classList.toggle('active');stage.dataset.step=String(step);stage.style.setProperty('--page',step%5);stage.style.setProperty('--other',Math.floor(step/2)%5)}

@@ -198,3 +198,70 @@ describe('확보한 코드의 분류·제목 보강 계약', () => {
     ).toEqual([])
   })
 })
+
+describe('운영 카탈로그의 버전에 한정한 재검수', () => {
+  const hero = 'pen-01m9fs33ch2vvx3y52fs74aqaa'
+  const version = '0ef14f1f03b14a3f8cde'
+  function fixture(slug: string, version: string, title: string) {
+    db.sqlite
+      .prepare('UPDATE animation_entries SET slug=?,title=?,runtime_verified=1 WHERE id=?')
+      .run(slug, title, target.id)
+    db.sqlite
+      .prepare('UPDATE candidates SET metadata_json=? WHERE id=?')
+      .run(
+        JSON.stringify({ codeClassification: { classifier: 'code-structure-v2', version } }),
+        target.candidate_id,
+      )
+    mocks.snapshot.mockReturnValue({ version, files: ['/index.html'] })
+  }
+  it('기존 v2도 해당 버전이면 한 번만 다시 분류하고 검토한 히어로만 확정한다', async () => {
+    fixture(hero, version, '히어로 테스트')
+    const env = environment()
+    expect((await listCodeMetadataQueue('{}', env)).items.some((i) => i.slug === hero)).toBe(true)
+    const body = JSON.stringify({ slug: hero })
+    expect(await enrichPublishedCodeMetadata(body, env)).toMatchObject({
+      changed: true,
+      section: 'hero',
+      titleChanged: false,
+    })
+    expect(await enrichPublishedCodeMetadata(body, env)).toMatchObject({ changed: false })
+    expect(
+      db.sqlite
+        .prepare(
+          "SELECT confirmed FROM entry_tags et JOIN tags t ON t.id=et.tag_id WHERE animation_entry_id=? AND t.key='hero'",
+        )
+        .get(target.id),
+    ).toMatchObject({ confirmed: 1 })
+  })
+  it('관리자가 이미 확정한 분류를 유지한다', async () => {
+    fixture(hero, version, '히어로 테스트')
+    db.sqlite
+      .prepare(
+        "INSERT INTO entry_tags (animation_entry_id,tag_id,source,confidence,confirmed) SELECT ?,id,'admin',1,1 FROM tags WHERE axis='section' AND key='image'",
+      )
+      .run(target.id)
+    await enrichPublishedCodeMetadata(JSON.stringify({ slug: hero }), environment())
+    expect(
+      db.sqlite
+        .prepare(
+          "SELECT t.key FROM entry_tags et JOIN tags t ON t.id=et.tag_id WHERE animation_entry_id=? AND t.axis='section'",
+        )
+        .all(target.id),
+    ).toEqual([{ key: 'image' }])
+  })
+  it('새 버전에 과거 히어로 결정을 재사용하지 않는다', async () => {
+    fixture(hero, 'changed', '히어로 테스트')
+    expect(
+      await enrichPublishedCodeMetadata(JSON.stringify({ slug: hero }), environment()),
+    ).toMatchObject({ changed: false })
+  })
+  it.each([
+    ['here you go', '두 손가락으로 확대하는 제목'],
+    ['새 이름', '새 이름'],
+  ])('검수 당시 제목만 교정한다 %s', async (title, expected) => {
+    const slug = 'pen-01m9csrj51vwbfcrdcbgz6tdyg'
+    fixture(slug, '331a66ed85f1dc20246d', title!)
+    await enrichPublishedCodeMetadata(JSON.stringify({ slug }), environment())
+    expect(saved().title).toBe(expected)
+  })
+})

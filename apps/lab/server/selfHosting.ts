@@ -8,6 +8,7 @@ import { applyReviewedCodeMetadata } from './reviewedCodeMetadata'
 import originalData from './internalPreviewCatalog.json'
 import reconstructedData from './reconstructedPreviewCatalog.json'
 import rebuiltData from './rebuiltPreviewCatalog.json'
+import hold from './reviewedQualityHold.json'
 import { IngestionApiError } from './ingestion'
 import { parseCodePenUrl } from '../src/shared/codepenUrl'
 import { internalPreviewPolicy } from '../src/shared/internalPreviewPolicy'
@@ -501,6 +502,7 @@ async function verifiedRebuild(b: Record<string, unknown>, env: Env) {
         section: string
         label: string
         failureCode: string
+        reviewPolicy?: string
         reconstruction: { kind: string; referenceStatus: string }
       }
     >
@@ -520,6 +522,12 @@ async function verifiedRebuild(b: Record<string, unknown>, env: Env) {
     .bind(slug)
     .first<Row>()
   if (!row || row.entry_status === 'unpublished') return null
+  if (
+    await env.DB.prepare("SELECT 1 FROM example_reports WHERE entry_id=? AND status='open' LIMIT 1")
+      .bind(row.entry_id)
+      .first()
+  )
+    return null
   const { root, hosting: previous } = metadata(row)
   if (
     row.entry_status === 'published' &&
@@ -528,20 +536,39 @@ async function verifiedRebuild(b: Record<string, unknown>, env: Env) {
   )
     return null
   eligible(row)
+  const review = root.qualityReview as { policyId?: string; reason?: string } | undefined
+  // D090 changed the candidate version exactly once, leaving the failed conversion intact.
+  const held =
+    record.reviewPolicy === hold.policyId &&
+    review?.policyId === hold.policyId &&
+    review.reason === 'SOURCE_AND_RUNTIME_VERIFICATION_REQUIRED' &&
+    row.candidate_status === 'approved' &&
+    previous?.candidateVersion === row.version - 1 &&
+    hold.items.some(
+      (i) =>
+        i.slug === slug && i.canonicalUrl === row.canonical_url && i.previousTitle === row.title,
+    )
   if (
     row.entry_status !== 'draft' ||
-    row.candidate_status !== 'analyzing' ||
+    (!held && (row.candidate_status !== 'analyzing' || !!review || !!record.reviewPolicy)) ||
     row.runtime_verified !== 0 ||
     row.license_code !== 'MIT' ||
     row.canonical_url !== record.canonicalUrl ||
     row.version !== record.publicationProof.sourceCandidateVersion ||
     !previous?.required ||
     previous.state !== 'blocked' ||
-    previous.failureCode !== record.failureCode ||
-    root.qualityReview
+    previous.failureCode !== record.failureCode
   )
     fail(409, 'REBUILD_TARGET_CHANGED')
-  sameTarget(row, previous)
+  sameTarget(row, held ? { ...previous, candidateVersion: row.version } : previous)
+  if (held) {
+    root.resolvedQualityReview = {
+      ...review,
+      resolution: 'verified-reconstruction',
+      version: record.version,
+    }
+    delete root.qualityReview
+  }
   const { artifactSha256, proofSha256, commit } = record.publicationProof
   const h: Hosting = {
     ...previous,

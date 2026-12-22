@@ -61,6 +61,24 @@ export async function readSelfHostingSummary(db: D1Database) {
   const counts: Record<string, number> = Object.fromEntries(
     states.results.map((row) => [row.state, row.count]),
   )
+  const pipeline = await db
+    .prepare(
+      `WITH recent AS (
+    SELECT r.id,r.started_at,r.accepted_count,r.trigger,d.name,
+      json_extract(r.checkpoint_after,'$.category') category
+    FROM ingestion_runs r JOIN discovery_sources d ON d.id=r.discovery_source_id
+    WHERE r.accepted_count>0 ORDER BY r.started_at DESC LIMIT 20
+  )
+  SELECT r.id,r.started_at startedAt,r.trigger,r.name,r.category,r.accepted_count accepted,
+    COUNT(DISTINCT CASE WHEN e.status='published' AND e.runtime_verified=1 THEN e.candidate_id END) published,
+    COUNT(DISTINCT CASE WHEN e.status='draft' AND json_extract(c.metadata_json,'$.selfHosting.state')='blocked' THEN e.candidate_id END) blocked,
+    COUNT(DISTINCT CASE WHEN e.status='unpublished' THEN e.candidate_id END) hidden
+  FROM recent r LEFT JOIN ingestion_items i ON i.ingestion_run_id=r.id AND i.result='accepted'
+    LEFT JOIN candidates c ON c.id=i.candidate_id
+    LEFT JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id
+  GROUP BY r.id ORDER BY r.started_at DESC`,
+    )
+    .all()
   const effective = new Map<string, string>()
   for (const row of entries.results) {
     const snapshot =
@@ -79,6 +97,7 @@ export async function readSelfHostingSummary(db: D1Database) {
   }
   return {
     counts,
+    pipeline: pipeline.results,
     items: latest.results.map((row) =>
       effective.has(row.id)
         ? {

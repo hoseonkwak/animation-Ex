@@ -22,6 +22,44 @@ const emptySuccess: IngestionRun = {
 afterEach(() => vi.useRealTimers())
 
 describe('IngestionRunsPanel', () => {
+  it('워크플로 실패와 취소를 수치 집계와 이력에서 제외하고 로그 링크를 표시한다', () => {
+    const runs = ['WORKFLOW_FAILED', 'WORKFLOW_CANCELLED'].map((failureCode, i) => ({
+      ...emptySuccess,
+      id: 'gha-' + (123 + i) + '-1',
+      status: 'failed' as const,
+      failureCode,
+    }))
+    const wrapper = mount(IngestionRunsPanel, {
+      props: { runs: [...runs, { ...emptySuccess, acceptedCount: 3 }], loading: false, error: '' },
+    })
+    expect(wrapper.text()).toContain('실패 · 수집 수치 미확인')
+    expect(wrapper.text()).toContain('취소 · 수집 수치 미확인')
+    expect(wrapper.get('a[href$="/actions/runs/123"]').text()).toBe('GitHub 로그')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+    expect(wrapper.text()).toContain('신규 3')
+  })
+  it('주간 시각과 확장 피드 이름 및 이월량을 구분한다', () => {
+    const runs = ['devto', 'cssirl', 'smashing', 'bramus'].map((id) => ({
+      ...emptySuccess,
+      id,
+      sourceName: 'Editorial RSS',
+      checkpointAfter: JSON.stringify({
+        category: 'Editorial/' + id,
+        metrics: { discoveredPens: 10, priorityCount: 2, deferred: 4 },
+      }),
+    }))
+    const wrapper = mount(IngestionRunsPanel, { props: { runs, loading: false, error: '' } })
+    for (const label of [
+      'DEV',
+      'CSS In Real Life',
+      'Smashing Magazine',
+      'Bram.us',
+      '일요일 WSSS 10:37',
+      '다음 탐색으로 이월 4',
+      '부족 영역 우선 선별 2',
+    ])
+      expect(wrapper.text()).toContain(label)
+  })
   it('0건 성공을 정상 실행으로 표시하고 당일 기록 부재를 실패로 단정하지 않는다', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-13T02:00:00.000Z'))

@@ -26,6 +26,8 @@ export interface EditorialCheckpoint {
   archivePage?: number
   devScan?: { tagIndex: number; pages: number[] }
   metrics?: {
+    deferred?: number
+    priorityCount?: number
     articlesSeen: number
     uniquePens: number
     discoveredPens: number
@@ -113,6 +115,34 @@ export async function parseEditorialFeed(
   xml: string,
   id: EditorialSourceId,
 ): Promise<EditorialFeedArticle[]> {
+  if (id === 'cssirl') {
+    if (
+      !/<feed\s+xmlns="http:\/\/www\.w3\.org\/2005\/Atom">/.test(xml) ||
+      !/<\/feed>\s*$/.test(xml) ||
+      /<!DOCTYPE|<!ENTITY/i.test(xml)
+    )
+      throw Error('EDITORIAL_FEED_STRUCTURE_CHANGED')
+    const rows = new Map<string, EditorialFeedArticle>()
+    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
+    if (!entries.length || entries.length !== xml.match(/<entry\b/g)?.length)
+      throw Error('EDITORIAL_FEED_STRUCTURE_CHANGED')
+    for (const match of entries) {
+      const entry = match[1]!
+      const href = entry.match(/<link\s+href="([^"]+)"\s*\/>/)?.[1]
+      const title = text(xmlValue(entry, 'title')),
+        body = xmlValue(entry, 'content')
+      if (!href || !title || !body || !entry.includes('<content type="html">'))
+        throw Error('EDITORIAL_FEED_STRUCTURE_CHANGED')
+      const url = assertAllowedEditorialArticleUrl(id, href).href
+      rows.set(url, {
+        url,
+        title,
+        body,
+        fingerprint: await editorialHash(JSON.stringify([title, body])),
+      })
+    }
+    return [...rows.values()]
+  }
   if (
     !/<rss\b/i.test(xml) ||
     !/<channel\b/i.test(xml) ||
@@ -140,6 +170,49 @@ export async function parseEditorialFeed(
     throw Error('EDITORIAL_FEED_STRUCTURE_CHANGED')
   return [...rows.values()]
 }
+// Priority decides only what to inspect first. It never confirms a section or permits publication.
+export function priorityWindow(items: IngestionCandidate[]) {
+  function score(item: IngestionCandidate) {
+    const hint = item.source.title + ' ' + item.discoveredVia.url
+    if (
+      /\b(hero|homepage|landing[- ]page|dashboard|admin[- ]panel|data[- ]visuali[sz]ation)\b/i.test(
+        hint,
+      )
+    )
+      return 3
+    if (/\b(modals?|dialogs?|lightbox|popovers?|gallery|galleries|photo[- ]grid)\b/i.test(hint))
+      return 2
+    if (/\b(backgrounds?|cards?|loaders?|loading|carousels?|sliders?)\b/i.test(hint)) return 1
+    return 0
+  }
+  const limit = items[0]?.discoveredVia.category === 'Editorial/cssirl' ? 8 : 6
+  const motion = (item: IngestionCandidate) =>
+    Number(
+      /animat|transition|scroll|hover|keyframe|reveal|spring|motion|gsap|drag|bounce|rotate|transform/i.test(
+        item.source.title + ' ' + item.discoveredVia.url,
+      ),
+    )
+  const ordered = [...items].sort((a, b) => score(b) - score(a) || motion(b) - motion(a))
+  const selected: IngestionCandidate[] = []
+  const seen = new Set<string>()
+  // Avoid one roundup occupying the entire deployment window.
+  while (selected.length < limit) {
+    const articles = new Set<string>()
+    for (const item of ordered) {
+      if (seen.has(item.source.canonicalUrl) || articles.has(item.discoveredVia.url)) continue
+      seen.add(item.source.canonicalUrl)
+      articles.add(item.discoveredVia.url)
+      selected.push(item)
+      if (selected.length === limit) break
+    }
+    if (!articles.size) break
+  }
+  return {
+    selected,
+    priorityCount: selected.filter((x) => score(x) > 0).length,
+    deferred: items.length - selected.length,
+  }
+}
 export function parseEditorialArticle(
   article: EditorialFeedArticle,
   html = article.body,
@@ -161,7 +234,11 @@ export function parseEditorialArticle(
           anchor = m[1]?.toLowerCase() === 'a' ? text(tail.split(/<\/a\s*>/i)[0] ?? '') : ''
         const title =
           text(titleAttr ?? '') ||
-          (!/^(?:codepen|see the pen|edit on codepen|view pen)$/i.test(anchor) ? anchor : '') ||
+          (!/^(?:codepen|see the pen|edit on codepen|view pen|(?:this |the |codepen )?(?:demo|example)|here|click here)$/i.test(
+            anchor,
+          )
+            ? anchor
+            : '') ||
           article.title
         if (pens.has(pen.penKey) && pens.get(pen.penKey)!.title !== article.title) continue
         pens.set(pen.penKey, {

@@ -1,0 +1,1 @@
+const stage=document.querySelector('main'),control=document.querySelector('button');let step=0;control.onclick=()=>{step++;stage.classList.toggle('active');stage.dataset.step=String(step);for(const el of stage.children){if(!el.value||el.dataset.fill===el.value){el.value=String.fromCharCode(65+Math.floor(Math.random()*26));el.dataset.fill=el.value}}}
