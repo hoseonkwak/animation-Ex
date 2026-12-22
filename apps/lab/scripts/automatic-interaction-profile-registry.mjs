@@ -43,7 +43,7 @@ const handlers = Object.freeze([
     ...v4,
     schemaVersion: 4,
     modulePath: 'scripts/automatic-interaction-profiles-v4.mjs',
-    moduleSha256: '529e13673e43c89a9a98ef7da5ef7ce0ffa32737eef65f88f0b1d3b8faa2153f',
+    moduleSha256: 'f82e4bfde83622048080d04e4dfe325c8e55b2c20b031553d601915d3da38e4b',
   }),
 ])
 export function automaticProfilePolicyDescriptors() {
