@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import { IngestionApiError } from './ingestion'
 import { applyReviewedQualityHold, reviewedQualityPolicy } from './reviewedQuality'
 
@@ -150,6 +151,7 @@ export async function applyReviewedTemplateDisposition(
       },
     })
   await db.batch([
+    invalidateCatalog(db),
     db
       .prepare(
         `UPDATE candidates SET metadata_json=?,version=version+1,updated_at=?

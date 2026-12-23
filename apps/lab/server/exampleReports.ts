@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import { verifyTurnstile } from './public'
 
 const reasons = new Set([
@@ -173,6 +174,7 @@ export class ExampleReportsRepository {
     ]
     if (action === 'unpublish' && report.entry_status === 'published') {
       updates.push(
+        invalidateCatalog(this.db),
         this.db
           .prepare(
             "UPDATE animation_entries SET status = 'unpublished', published_at = NULL, updated_at = ? WHERE id = ? AND status = 'published'",

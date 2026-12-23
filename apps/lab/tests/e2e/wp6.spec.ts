@@ -6,8 +6,11 @@ test('상세에서 출처를 확인하고 Saved 목록을 브라우저에 보존
   await expect(page.getByText('Created by hoseonkwak')).toBeVisible()
   await expect(page.locator('.detail-frame iframe')).toHaveAttribute(
     'src',
-    /codepen\.io\/hoseonkwak\/embed\/LEVeYQO/,
+    /^\/runtime\/gsap-basic-tween\/[a-f0-9]+\/$/,
   )
+  await expect(
+    page.getByRole('link', { name: 'CodePen에서 열기', exact: true }).first(),
+  ).toHaveAttribute('href', 'https://codepen.io/hoseonkwak/pen/LEVeYQO')
 
   await page.getByRole('button', { name: '저장', exact: true }).click()
   await page.getByRole('button', { name: '나중에 연습', exact: true }).click()

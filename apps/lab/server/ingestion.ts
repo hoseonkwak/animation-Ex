@@ -256,15 +256,16 @@ async function knownTags(
   db: D1Database,
   tags: SuggestedTag[],
 ): Promise<Array<SuggestedTag & { id: string }>> {
-  const found: Array<SuggestedTag & { id: string }> = []
-  for (const tag of tags) {
-    const row = await db
-      .prepare('SELECT id FROM tags WHERE axis = ? AND key = ? AND active = 1')
-      .bind(tag.axis, tag.key)
-      .first<{ id: string }>()
-    if (row) found.push({ ...tag, id: row.id })
-  }
-  return found
+  if (!tags.length) return []
+  const { results } = await db
+    .prepare(
+      `SELECT j.key AS position,t.id
+     FROM json_each(?) j JOIN tags t ON t.axis=json_extract(j.value,'$.axis')
+     AND t.key=json_extract(j.value,'$.key') AND t.active=1 ORDER BY j.key`,
+    )
+    .bind(JSON.stringify(tags.map(({ axis, key }) => ({ axis, key }))))
+    .all<{ position: number; id: string }>()
+  return results.map(({ position, id }) => ({ ...tags[position]!, id }))
 }
 
 async function addMissingSuggestedTags(
@@ -343,7 +344,7 @@ async function processItem(
   const creatorUrl = item.source.canonicalUrl.slice(0, -`/pen/${pen.penId}`.length)
   const existing = await db
     .prepare(
-      `SELECT id FROM sources WHERE canonical_url = ? OR (
+      `SELECT id FROM sources WHERE canonical_url = ? UNION ALL SELECT id FROM sources WHERE (
         instr(canonical_url, '/pen/') > 0
         AND lower(substr(canonical_url, 1, instr(canonical_url, '/pen/') - 1)) = lower(?)
         AND substr(canonical_url, instr(canonical_url, '/pen/') + 5) = ?

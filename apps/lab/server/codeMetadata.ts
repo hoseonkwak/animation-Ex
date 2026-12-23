@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import {
   classifyCode,
   codeTechnologyOptions,
@@ -297,6 +298,7 @@ export async function enrichPublishedCodeMetadata(
       : {}),
   })
   await env.DB.batch([
+    invalidateCatalog(env.DB),
     env.DB.prepare(
       `UPDATE candidates SET metadata_json=?,version=version+1,updated_at=? WHERE id=? AND version=? AND metadata_json=? AND EXISTS(SELECT 1 FROM animation_entries e JOIN codepen_refs p ON p.animation_entry_id=e.id AND p.active=1 WHERE e.id=? AND e.status='published' AND e.title=? AND p.canonical_url=?)`,
     ).bind(

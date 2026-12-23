@@ -45,7 +45,7 @@ test('홈은 첫 12개에서 끝나고 푸터까지 내려갈 수 있다', async
   expect(exampleRequests).toBe(1)
 })
 
-test('홈 미리보기를 누르면 큰 모달에서만 CodePen이 실행되고 닫으면 제거된다', async ({ page }) => {
+test('홈 미리보기를 누르면 큰 모달에서만 자체 실행하고 닫으면 제거된다', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1200 })
   await page.goto('/')
 
@@ -55,7 +55,7 @@ test('홈 미리보기를 누르면 큰 모달에서만 CodePen이 실행되고 
   await expect(page.getByRole('dialog', { name: /미리보기/ })).toBeVisible()
   await expect(page.getByTestId('codepen-preview')).toHaveAttribute(
     'src',
-    /https:\/\/codepen\.io\/hoseonkwak\/embed\//,
+    /^\/runtime\/gsap-basic-tween\/[a-f0-9]+\/$/,
   )
   await expect(page.getByTestId('codepen-preview')).toHaveCount(1)
   await expect(page.locator('.preview-thumbnail')).toHaveCount(12)

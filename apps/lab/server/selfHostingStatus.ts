@@ -17,12 +17,6 @@ export async function listReadySelfHosting(db: D1Database) {
   return { items: result.results }
 }
 export async function readSelfHostingSummary(db: D1Database) {
-  const states = await db
-    .prepare(
-      `SELECT json_extract(${metadata}, '$.selfHosting.state') AS state, COUNT(*) AS count
-    FROM candidates c WHERE ${required} GROUP BY state`,
-    )
-    .all<{ state: string; count: number }>()
   const latest = await db
     .prepare(
       `SELECT c.id, e.slug, e.title, e.status AS entryStatus,
@@ -48,8 +42,8 @@ export async function readSelfHostingSummary(db: D1Database) {
     .prepare(
       `SELECT c.id,e.slug,e.status,s.canonical_url,
     json_extract(${metadata}, '$.selfHosting.state') AS state
-    FROM candidates c JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id
-    JOIN sources s ON s.id=e.source_id WHERE ${required}`,
+    FROM candidates c LEFT JOIN animation_entries e ON e.candidate_id=c.id AND e.source_id=c.source_id
+    LEFT JOIN sources s ON s.id=e.source_id WHERE ${required}`,
     )
     .all<{
       id: string
@@ -58,9 +52,8 @@ export async function readSelfHostingSummary(db: D1Database) {
       canonical_url: string
       state: string
     }>()
-  const counts: Record<string, number> = Object.fromEntries(
-    states.results.map((row) => [row.state, row.count]),
-  )
+  const counts: Record<string, number> = {}
+  for (const row of entries.results) counts[row.state] = (counts[row.state] ?? 0) + 1
   const pipeline = await db
     .prepare(
       `WITH recent AS (

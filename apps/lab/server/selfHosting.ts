@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import { fetchRuntimeAsset } from './runtimeAssetFetch'
 import automatedData from './automatedPreviewCatalog.json'
 import reviewedPolicies from './reviewedSelfHostingPolicies.json'
@@ -707,6 +708,7 @@ async function publishVerified(
         },
       })
     await env.DB.batch([
+      invalidateCatalog(env.DB),
       env.DB.prepare(
         `UPDATE animation_entries SET summary=COALESCE(?,summary),original_title=CASE WHEN title<>? THEN COALESCE(original_title,title) ELSE original_title END,search_text=CASE WHEN title<>? THEN search_text||' '||? ELSE search_text END,title=?,status='published',runtime_verified=1,published_at=CASE WHEN status='draft' THEN ? ELSE published_at END,updated_at=? WHERE id=? AND candidate_id=? AND source_id=(SELECT source_id FROM candidates WHERE id=?) AND slug=? AND status IN ('draft','published') AND EXISTS(SELECT 1 FROM candidates c JOIN sources s ON s.id=c.source_id JOIN codepen_refs p ON p.animation_entry_id=animation_entries.id AND p.canonical_url=s.canonical_url AND p.active=1 WHERE c.id=? AND c.status IN ('analyzing','review','approved') AND c.version=? AND c.metadata_json=? AND s.canonical_url=?)`,
       ).bind(

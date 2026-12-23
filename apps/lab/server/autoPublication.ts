@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import { AdminApiError } from './admin'
 
 export interface AutoPublicationStatus {
@@ -124,6 +125,7 @@ export async function rollbackAutoPublicationBatch(
     .all<{ entry_id: string }>()
   const time = new Date().toISOString()
   await db.batch([
+    invalidateCatalog(db),
     db
       .prepare('UPDATE auto_publication_control SET paused = 1, updated_at = ? WHERE id = 1')
       .bind(time),

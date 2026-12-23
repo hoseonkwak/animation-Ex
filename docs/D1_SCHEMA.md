@@ -418,3 +418,13 @@ D-087의 제한된 의미 검사 수선은 `reviewedPolicyRevision`, `reviewedPr
 ## 코드 구조 분류 metadata · D-086
 
 새 DDL 없이 `candidates.metadata_json.codeClassification`에 classifier, `basis=code-structure-inference`, 코드 version, 검사 파일·앞뒤 샘플 문자 한도, 추론 section/tags/evidence, suggestedTitle, 제목 변경과 이전 제목, 판정 불가 이유·검사 시각을 저장한다. `entry_tags`/`candidate_tags`에 inferred/confirmed=0 태그를 연결하며 미등록 기술·graphics 태그는 기존 tags 표에 멱등 삽입한다. 원본 제목은 `animation_entries.original_title`을 보존하고 title/search_text를 원자적으로 보강한다. 공개 수나 runtime_verified는 이 작업으로 변경하지 않는다.
+
+### D-094 카탈로그 집계
+
+daily_metrics의 metric_date는 UTC 날짜, metric_key는 catalog-v1이다. dimension_key는 category:{key}, section:{key}, ready다. ready 행은 빈 카탈로그도 집계 완료로 구분한다. 공개 상태·섹션 태그·참조 활성 여부를 직접 바꾸는 별도 운영 SQL에는 동일한 트랜잭션에서 다음 문장을 포함한다.
+
+```sql
+DELETE FROM daily_metrics WHERE metric_date=date('now') AND metric_key='catalog-v1';
+```
+
+대표 카테고리는 기존과 동일하게 confirmed, confidence 내림차순과 태그 key 오름차순으로 하나만 선택한다. 섹션은 중복 소속을 허용한다. 미확정 hero는 두 집계에서 제외한다. 기존 복합 기본 키와 역방향 태그 인덱스를 사용하고 새 스키마는 추가하지 않는다.

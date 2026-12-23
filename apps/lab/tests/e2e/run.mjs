@@ -110,7 +110,7 @@ const server = spawn(
 )
 
 async function waitUntilReady() {
-  const deadline = Date.now() + 30_000
+  const deadline = Date.now() + 150_000
 
   while (Date.now() < deadline) {
     if (server.exitCode !== null) {
@@ -127,7 +127,7 @@ async function waitUntilReady() {
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
 
-  throw new Error('E2E 개발 서버가 30초 안에 준비되지 않았습니다.')
+  throw new Error('E2E 개발 서버가 150초 안에 준비되지 않았습니다.')
 }
 
 async function stopServer() {

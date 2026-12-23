@@ -257,6 +257,17 @@ function toCard(row: EntryRow, tags: ExampleCard['tags']): ExampleCard {
   }
 }
 
+const entrySelect = `SELECT e.id, e.slug, e.title, e.original_title, e.summary,
+        e.content_origin, e.difficulty, e.featured, e.runtime_verified, e.published_at,
+        p.pen_id, p.embed_url, s.creator_name, s.canonical_url,
+        s.license_code, s.license_evidence_url,
+        json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.state') AS self_hosting_state,
+        json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.version') AS self_hosting_version
+      FROM animation_entries e
+      JOIN codepen_refs p ON p.animation_entry_id = e.id
+      JOIN sources s ON s.id = e.source_id
+      LEFT JOIN candidates c ON c.id=e.candidate_id`
+
 export class ExamplesRepository {
   constructor(private readonly db: D1Database) {}
 
@@ -268,15 +279,22 @@ export class ExamplesRepository {
     const bindings: unknown[] = []
 
     if (filters.category) {
+      // Narrow to matching tag owners before ranking their primary section.
+      if (filters.category !== 'unclassified') {
+        conditions.push(`e.id IN (SELECT et.animation_entry_id FROM tags t
+          JOIN entry_tags et ON et.tag_id=t.id
+          WHERE t.axis='section' AND t.key=? AND t.active=1
+            AND (t.key<>'hero' OR et.confirmed=1))`)
+        bindings.push(filters.category)
+      }
       conditions.push(`${primaryCategorySql} = ?`)
       bindings.push(filters.category)
     }
 
     if (filters.q) {
-      conditions.push(`(instr(lower(e.search_text), ?) > 0 OR EXISTS (
-        SELECT 1 FROM entry_tags search_et
-        JOIN tags search_t ON search_t.id = search_et.tag_id
-        WHERE search_et.animation_entry_id = e.id
+      conditions.push(`(instr(lower(e.search_text), ?) > 0 OR e.id IN (
+        SELECT search_et.animation_entry_id FROM tags search_t CROSS JOIN entry_tags search_et
+        WHERE search_t.id = search_et.tag_id
           AND (search_t.axis <> 'section' OR search_t.key <> 'hero' OR search_et.confirmed = 1)
           AND (instr(lower(search_t.key), ?) > 0 OR instr(lower(search_t.label_ko), ?) > 0 OR instr(lower(search_t.label_en), ?) > 0)
       ))`)
@@ -303,11 +321,9 @@ export class ExamplesRepository {
     }
     for (const [axis, values] of Object.entries(filters.tags)) {
       if (!values?.length) continue
-      conditions.push(`EXISTS (
-        SELECT 1 FROM entry_tags filter_et
-        JOIN tags filter_t ON filter_t.id = filter_et.tag_id
-        WHERE filter_et.animation_entry_id = e.id
-          AND filter_t.axis = ?
+      conditions.push(`e.id IN (
+        SELECT filter_et.animation_entry_id FROM tags filter_t JOIN entry_tags filter_et ON filter_t.id=filter_et.tag_id
+        WHERE filter_t.axis = ?
           AND filter_t.key IN (${placeholders(values.length)})
           AND (filter_t.key <> 'hero' OR filter_et.confirmed = 1)
       )`)
@@ -317,8 +333,10 @@ export class ExamplesRepository {
     if (filters.cursor) {
       const cursor = filters.cursor
       if (filters.sort === 'latest') {
-        conditions.push('(e.published_at < ? OR (e.published_at = ? AND e.id > ?))')
-        bindings.push(cursor.publishedAt, cursor.publishedAt, cursor.id)
+        conditions.push(
+          'e.published_at <= ? AND (e.published_at < ? OR (e.published_at = ? AND e.id > ?))',
+        )
+        bindings.push(cursor.publishedAt, cursor.publishedAt, cursor.publishedAt, cursor.id)
       } else if (filters.sort === 'featured' && cursor.featured !== undefined) {
         conditions.push(`(e.featured < ? OR (e.featured = ? AND
           (e.published_at < ? OR (e.published_at = ? AND e.id > ?))))`)
@@ -348,15 +366,7 @@ export class ExamplesRepository {
 
     bindings.push(filters.limit + 1)
     const query = `
-      SELECT e.id, e.slug, e.title, e.original_title, e.summary,
-        e.content_origin, e.difficulty, e.featured, e.runtime_verified, e.published_at,
-        p.pen_id, p.embed_url, s.creator_name, s.canonical_url,
-        s.license_code, s.license_evidence_url,
-        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.state') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_state,
-        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.version') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_version
-      FROM animation_entries e
-      JOIN codepen_refs p ON p.animation_entry_id = e.id
-      JOIN sources s ON s.id = e.source_id
+      ${entrySelect}
       WHERE ${conditions.join(' AND ')}
       ORDER BY ${orderBy(filters.sort)}
       LIMIT ?
@@ -376,19 +386,24 @@ export class ExamplesRepository {
     }
   }
 
+  async publishedCards(slugs: string[]): Promise<ExampleCard[]> {
+    if (!slugs.length) return []
+    const { results } = await this.db
+      .prepare(
+        `${entrySelect}
+      WHERE p.active=1 AND e.status='published' AND e.preview_kind='codepen'
+        AND e.slug IN (${placeholders(slugs.length)})`,
+      )
+      .bind(...slugs)
+      .all<EntryRow>()
+    const cards = await this.hydrateTags(results)
+    const bySlug = new Map(cards.map((card) => [card.slug, card]))
+    return slugs.flatMap((slug) => bySlug.get(slug) ?? [])
+  }
   async findPublishedBySlug(slug: string): Promise<ExampleDetail | null> {
     const row = await this.db
       .prepare(
-        `SELECT e.id, e.slug, e.title, e.original_title, e.summary,
-          e.content_origin, e.difficulty, e.featured, e.runtime_verified, e.published_at,
-          p.pen_id, p.embed_url, s.creator_name, s.canonical_url,
-          s.license_code, s.license_evidence_url,
-        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.state') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_state,
-        (SELECT json_extract(CASE WHEN json_valid(c.metadata_json) THEN c.metadata_json ELSE '{}' END, '$.selfHosting.version') FROM candidates c WHERE c.id=e.candidate_id) AS self_hosting_version
-        FROM animation_entries e
-        JOIN codepen_refs p ON p.animation_entry_id = e.id AND p.active = 1
-        JOIN sources s ON s.id = e.source_id
-        WHERE e.slug = ? AND e.status = 'published' AND e.preview_kind = 'codepen'`,
+        `${entrySelect} WHERE p.active=1 AND e.slug = ? AND e.status = 'published' AND e.preview_kind = 'codepen'`,
       )
       .bind(slug)
       .first<EntryRow>()

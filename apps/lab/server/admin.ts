@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import type {
   AdminTag,
   CandidateDetail,
@@ -664,7 +665,7 @@ export class AdminRepository {
         )
         .bind(idempotencyKey, id, entryId, now),
     ]
-    await this.db.batch(statements)
+    await this.db.batch([...statements, invalidateCatalog(this.db)])
     return { entryId, slug: metadata.slug }
   }
 
@@ -915,6 +916,7 @@ export class AdminRepository {
     if (!heroTag) throw new AdminApiError(409, 'HERO_TAG_MISSING', 'Hero 태그가 없습니다.')
     const now = new Date().toISOString()
     await this.db.batch([
+      invalidateCatalog(this.db),
       decision === 'confirm'
         ? this.db
             .prepare(
@@ -1001,6 +1003,7 @@ export class AdminRepository {
     if (!entry) throw new AdminApiError(404, 'ENTRY_NOT_FOUND', '공개 예제를 찾을 수 없습니다.')
     const now = new Date().toISOString()
     await this.db.batch([
+      invalidateCatalog(this.db),
       this.db
         .prepare(
           "UPDATE animation_entries SET status = 'unpublished', published_at = NULL, updated_at = ? WHERE id = ?",

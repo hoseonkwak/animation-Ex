@@ -1,3 +1,4 @@
+import { invalidateCatalog } from './catalogMetrics'
 import policy from './reviewedQualityHold.json'
 import { internalPreview } from './internalPreview'
 import { IngestionApiError } from './ingestion'
@@ -79,6 +80,7 @@ export async function applyReviewedQualityHold(raw: string, db: D1Database) {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
   await db.batch([
+    invalidateCatalog(db),
     db
       .prepare(
         `UPDATE candidates SET metadata_json=?,version=version+1,updated_at=? WHERE id=? AND version=? AND metadata_json=?

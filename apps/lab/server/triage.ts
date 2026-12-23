@@ -163,6 +163,11 @@ export function classifyCandidates(
 }
 
 export async function loadCandidateTriage(db: D1Database): Promise<CandidateTriagePayload> {
+  const counts = await db
+    .prepare('SELECT status, COUNT(*) AS count FROM candidates GROUP BY status')
+    .all<{ status: string; count: number }>()
+  const totals = Object.fromEntries(counts.results.map((row) => [row.status, row.count]))
+  if (!totals.review) return classifyCandidates([], [], totals)
   const candidates = await db
     .prepare(
       `SELECT c.id, c.status, c.source_title, c.source_category, c.metadata_json,
@@ -185,28 +190,35 @@ export async function loadCandidateTriage(db: D1Database): Promise<CandidateTria
           SELECT id FROM validation_runs WHERE target_type = 'candidate' AND target_id = c.id
           ORDER BY checked_at DESC, id DESC LIMIT 1
         )
-        WHERE c.status IN ('review', 'approved')`,
+        WHERE c.status = 'review'`,
     )
     .all<TriageRow>()
+  if (!candidates.results.length) return classifyCandidates([], [], totals)
+  const approved = await db
+    .prepare(
+      `SELECT c.id,s.canonical_url FROM candidates c
+    JOIN sources s ON s.id=c.source_id WHERE c.status='approved'`,
+    )
+    .all<{ id: string; canonical_url: string }>()
   const published = await db
     .prepare(
       `SELECT e.candidate_id, r.pen_key FROM codepen_refs r
         JOIN animation_entries e ON e.id = r.animation_entry_id WHERE e.status = 'published'`,
     )
     .all<{ candidate_id: string | null; pen_key: string }>()
-  const counts = await db
-    .prepare('SELECT status, COUNT(*) AS count FROM candidates GROUP BY status')
-    .all<{
-      status: string
-      count: number
-    }>()
   const knownTags = await db
     .prepare('SELECT axis, key FROM tags')
     .all<{ axis: string; key: string }>()
   return classifyCandidates(
     candidates.results,
-    published.results,
-    Object.fromEntries(counts.results.map((row) => [row.status, row.count])),
+    [
+      ...published.results,
+      ...approved.results.flatMap((row) => {
+        const key = penKey(row.canonical_url)
+        return key ? [{ candidate_id: row.id, pen_key: key }] : []
+      }),
+    ],
+    totals,
     new Set(knownTags.results.map((tag) => `${tag.axis}:${tag.key}`)),
   )
 }

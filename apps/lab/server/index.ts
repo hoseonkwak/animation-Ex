@@ -4,6 +4,7 @@ import {
   publishSelfHosting,
   bootstrapSelfHosting,
 } from './selfHosting'
+import { catalogMetrics } from './catalogMetrics'
 import { listReadySelfHosting, readSelfHostingSummary } from './selfHostingStatus'
 import { applyReviewedTemplateDisposition } from './reviewedTemplate'
 import { actorIdentityHash, AdminApiError, AdminRepository } from './admin'
@@ -98,6 +99,9 @@ function json(data: unknown, init: ResponseInit = {}): Response {
 }
 
 export default {
+  async scheduled(_event: ScheduledController, env: Env) {
+    await catalogMetrics(env.DB)
+  },
   fetch: withErrorBoundary(async (request, env, requestId): Promise<Response> => {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/runtime/'))
@@ -184,10 +188,15 @@ export default {
     }
 
     if (request.method === 'GET' && url.pathname === '/api/v1/discovery') {
-      const data = await new PublicRepository(env.DB).discovery()
+      const { data, cacheStatus, maxAge } = await discoveryData(url, env)
       return json(
         { data, meta: { requestId } },
-        { headers: { 'cache-control': 'public, max-age=60' } },
+        {
+          headers: {
+            'cache-control': `public, max-age=${maxAge}`,
+            'x-discovery-cache': cacheStatus,
+          },
+        },
       )
     }
 
@@ -637,4 +646,47 @@ function assertSameOrigin(request: Request, url: URL): void {
   if (!origin || origin !== url.origin) {
     throw new AdminApiError(403, 'ORIGIN_FORBIDDEN', '같은 출처의 요청만 허용합니다.')
   }
+}
+
+// Only the anonymous payload is shared. Never replay request IDs or failures.
+async function discoveryData(url: URL, env: Env) {
+  let cache: Cache | undefined
+  if (typeof caches !== 'undefined' && env.APP_ENVIRONMENT && env.APP_ENVIRONMENT !== 'local') {
+    try {
+      cache = await caches.open('public-discovery-v1')
+    } catch {
+      console.warn({ event: 'discovery_cache_open_failed' })
+    }
+  }
+  const key = new Request(
+    url.origin + '/__cache/discovery-v1/' + new Date().toISOString().slice(0, 10),
+  )
+  if (cache) {
+    try {
+      const hit = await cache.match(key)
+      if (hit) {
+        const age = Math.max(
+          0,
+          Math.ceil((Date.now() - Number(hit.headers.get('x-stored-at'))) / 1000),
+        )
+        if (age < 60) return { data: await hit.json(), cacheStatus: 'HIT', maxAge: 60 - age }
+      }
+    } catch {
+      console.warn({ event: 'discovery_cache_read_failed' })
+    }
+  }
+  const data = await new PublicRepository(env.DB).discovery()
+  if (cache) {
+    try {
+      await cache.put(
+        key,
+        Response.json(data, {
+          headers: { 'cache-control': 'public, max-age=60', 'x-stored-at': String(Date.now()) },
+        }),
+      )
+    } catch {
+      console.warn({ event: 'discovery_cache_write_failed' })
+    }
+  }
+  return { data, cacheStatus: cache ? 'MISS' : 'BYPASS', maxAge: 60 }
 }

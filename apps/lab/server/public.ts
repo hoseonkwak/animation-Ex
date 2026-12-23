@@ -5,8 +5,9 @@ import type {
   SectionSummary,
 } from '../src/shared/discovery'
 import type { ExampleCard } from '../src/shared/examples'
-import { ExamplesRepository, primaryCategorySql } from './examples'
+import { ExamplesRepository } from './examples'
 
+import { catalogMetrics } from './catalogMetrics'
 const sectionDescriptions: Record<string, string> = {
   hero: '첫 화면에서 메시지와 제품을 인상적으로 소개하는 움직임',
   navigation: '메뉴와 화면 이동을 자연스럽게 안내하는 움직임',
@@ -20,11 +21,6 @@ const sectionDescriptions: Record<string, string> = {
   graphics: 'CSS·SVG·Canvas·3D로 만든 그래픽과 아트 애니메이션',
 }
 
-interface SectionRow {
-  key: string
-  label_ko: string
-  count: number
-}
 interface PatternRow {
   slug: string
   title: string
@@ -42,34 +38,8 @@ export class PublicRepository {
   constructor(private readonly db: D1Database) {}
 
   async discovery(): Promise<DiscoveryPayload> {
-    const [categoryResult, sectionResult, patternResult, collectionResult] = await Promise.all([
-      this.db
-        .prepare(
-          `WITH categorized AS (
-            SELECT ${primaryCategorySql} AS key FROM animation_entries e
-            JOIN codepen_refs p ON p.animation_entry_id = e.id AND p.active = 1
-            WHERE e.status = 'published' AND e.preview_kind = 'codepen'
-          )
-          SELECT c.key, COALESCE(t.label_ko, '미분류') AS label_ko, COUNT(*) AS count
-          FROM categorized c LEFT JOIN tags t ON t.axis = 'section' AND t.key = c.key
-          GROUP BY c.key, t.label_ko
-          ORDER BY (c.key = 'unclassified'), count DESC, label_ko`,
-        )
-        .all<SectionRow>(),
-      this.db
-        .prepare(
-          `SELECT t.key, t.label_ko, COUNT(DISTINCT e.id) AS count
-           FROM tags t
-           JOIN entry_tags et ON et.tag_id = t.id
-           JOIN animation_entries e ON e.id = et.animation_entry_id AND e.status = 'published'
-           JOIN codepen_refs p ON p.animation_entry_id = e.id AND p.active = 1
-           WHERE t.axis = 'section' AND t.active = 1
-             AND (t.key <> 'hero' OR et.confirmed = 1)
-           GROUP BY t.key, t.label_ko
-           HAVING COUNT(DISTINCT e.id) > 0
-           ORDER BY count DESC, t.label_ko`,
-        )
-        .all<SectionRow>(),
+    const metrics = await catalogMetrics(this.db)
+    const [patternResult, collectionResult] = await Promise.all([
       this.db
         .prepare(
           `SELECT p.slug, p.title, p.summary, COUNT(e.id) AS count
@@ -94,7 +64,7 @@ export class PublicRepository {
         .all<CollectionRow>(),
     ])
 
-    const sections: SectionSummary[] = sectionResult.results.map((row) => ({
+    const sections: SectionSummary[] = metrics.sections.map((row) => ({
       key: row.key,
       label: row.label_ko,
       description: sectionDescriptions[row.key] ?? `${row.label_ko} 영역에 활용하는 움직임`,
@@ -109,7 +79,7 @@ export class PublicRepository {
       const items = await this.collectionItems(collection.id)
       if (items.length) collections.push({ ...collection, items })
     }
-    const categories = categoryResult.results.map((row) => ({
+    const categories = metrics.categories.map((row) => ({
       key: row.key,
       label: row.label_ko,
       count: Number(row.count),
@@ -125,7 +95,7 @@ export class PublicRepository {
           "SELECT slug FROM animation_entries WHERE status = 'published' AND runtime_verified = 1 ORDER BY slug",
         )
         .all<{ slug: string }>(),
-      this.discovery(),
+      catalogMetrics(this.db),
     ])
     return {
       examples: examples.results.map((row) => row.slug),
@@ -146,10 +116,7 @@ export class PublicRepository {
       .bind(collectionId)
       .all<{ slug: string }>()
     const repository = new ExamplesRepository(this.db)
-    const items = await Promise.all(
-      entries.results.map((row) => repository.findPublishedBySlug(row.slug)),
-    )
-    return items.filter((item): item is NonNullable<typeof item> => item !== null)
+    return repository.publishedCards(entries.results.map((row) => row.slug))
   }
 }
 
