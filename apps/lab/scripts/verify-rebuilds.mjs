@@ -290,6 +290,9 @@ for (const name of process.argv.slice(2)) {
       'evening-css',
       'evening-sm',
       'evening-dev',
+      'dec23-css',
+      'dec23-motion',
+      'dec23-sm',
     ].includes(name),
   )
   items.push(
@@ -347,7 +350,10 @@ try {
 put(staging + '/failures-' + process.argv.slice(2).join('-') + '.json', JSON.stringify(failures))
 if (failures.length) process.exitCode = 1
 const catalogPath = 'server/rebuiltPreviewCatalog.json',
-  proofPath = '../../docs/evidence/REBUILT_PREVIEWS_2026-12-22.json'
+  proofPath =
+    '../../docs/evidence/REBUILT_PREVIEWS_' +
+    new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10) +
+    '.json'
 const catalog = json(catalogPath),
   proofs = fs.existsSync(proofPath) ? json(proofPath) : {}
 for (const item of selected) {

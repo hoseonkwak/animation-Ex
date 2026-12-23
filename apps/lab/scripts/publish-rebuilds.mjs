@@ -3,7 +3,7 @@ import console from 'node:console'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { sendSignedJson } from '../ingestion/client.ts'
 import { isGenericExampleTitle } from '../src/shared/codeClassification.ts'
@@ -17,6 +17,9 @@ import { examples as eveningCss } from './rebuild-evening-css.mjs'
 import { examples as eveningSm } from './rebuild-evening-sm.mjs'
 import { examples as eveningDev } from './rebuild-evening-dev.mjs'
 import { examples as smashing } from './rebuild-smashing.mjs'
+import { examples as css23 } from './rebuild-dec23-css.mjs'
+import { examples as motion23 } from './rebuild-dec23-motion.mjs'
+import { examples as sm23 } from './rebuild-dec23-sm.mjs'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const read = (p) => readFileSync(path.resolve(import.meta.dirname, '..', p))
@@ -26,6 +29,9 @@ const sources = [
   ...layouts,
   ...dependencies,
   ...references,
+  ...css23,
+  ...motion23,
+  ...sm23,
   ...[
     ...recovery,
     ...cssirl,
@@ -37,7 +43,15 @@ const sources = [
   ].filter((x) => catalog[x.slug]),
 ]
 assert.deepEqual(sources.map((x) => x.slug).sort(), Object.keys(catalog).sort())
-const proofs = json('../../docs/evidence/REBUILT_PREVIEWS_2026-12-22.json')
+const proofs = Object.create(null)
+const evidence = '../../docs/evidence'
+for (const name of readdirSync(path.resolve(import.meta.dirname, '..', evidence)).sort()) {
+  if (!/^REBUILT_PREVIEWS_\d{4}-\d{2}-\d{2}\.json$/.test(name)) continue
+  for (const [slug, proof] of Object.entries(json(evidence + '/' + name))) {
+    assert(!Object.hasOwn(proofs, slug), 'Duplicate reconstruction proof for ' + slug)
+    proofs[slug] = proof
+  }
+}
 const others = {
   ...json('server/automatedPreviewCatalog.json'),
   ...json('server/internalPreviewCatalog.json'),
@@ -120,8 +134,8 @@ for (const [slug, r] of Object.entries(catalog)) {
   for (const c of p.checks) {
     if (
       c.checkedSelector ||
-      [cssirl, bramus, smashing, eveningCss, eveningSm, eveningDev].some((list) =>
-        list.includes(source),
+      [cssirl, bramus, smashing, eveningCss, eveningSm, eveningDev, css23, motion23, sm23].some(
+        (list) => list.includes(source),
       )
     ) {
       assert(
