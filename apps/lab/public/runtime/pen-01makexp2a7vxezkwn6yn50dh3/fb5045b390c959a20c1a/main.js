@@ -1,0 +1,2 @@
+const groups=document.querySelectorAll('button')
+groups.forEach(g=>g.onclick=()=>{groups.forEach(el=>el.setAttribute('aria-pressed',String(el===g)));document.querySelector('output').textContent=g.getAttribute('aria-label')+' 그룹 · 3칸 선택'})

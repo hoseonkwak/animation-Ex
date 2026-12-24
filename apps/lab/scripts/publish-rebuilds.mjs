@@ -17,6 +17,10 @@ import { examples as eveningCss } from './rebuild-evening-css.mjs'
 import { examples as eveningSm } from './rebuild-evening-sm.mjs'
 import { examples as eveningDev } from './rebuild-evening-dev.mjs'
 import { examples as smashing } from './rebuild-smashing.mjs'
+import { examples as css24 } from './rebuild-dec24-css.mjs'
+import { examples as sm24 } from './rebuild-dec24-sm.mjs'
+import { examples as motion24 } from './rebuild-dec24-motion.mjs'
+import { examples as dev24 } from './rebuild-dec24-dev.mjs'
 import { examples as css23 } from './rebuild-dec23-css.mjs'
 import { examples as motion23 } from './rebuild-dec23-motion.mjs'
 import { examples as sm23 } from './rebuild-dec23-sm.mjs'
@@ -29,6 +33,10 @@ const sources = [
   ...layouts,
   ...dependencies,
   ...references,
+  ...css24,
+  ...motion24,
+  ...sm24,
+  ...dev24,
   ...css23,
   ...motion23,
   ...sm23,
@@ -134,9 +142,21 @@ for (const [slug, r] of Object.entries(catalog)) {
   for (const c of p.checks) {
     if (
       c.checkedSelector ||
-      [cssirl, bramus, smashing, eveningCss, eveningSm, eveningDev, css23, motion23, sm23].some(
-        (list) => list.includes(source),
-      )
+      [
+        cssirl,
+        bramus,
+        smashing,
+        eveningCss,
+        eveningSm,
+        eveningDev,
+        css23,
+        motion23,
+        sm23,
+        css24,
+        motion24,
+        sm24,
+        dev24,
+      ].some((list) => list.includes(source))
     ) {
       assert(
         source.expected?.selector &&

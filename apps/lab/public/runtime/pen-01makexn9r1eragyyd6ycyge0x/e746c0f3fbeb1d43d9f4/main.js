@@ -1,0 +1,2 @@
+const list=document.querySelectorAll('button')
+list.forEach((b,i)=>b.onclick=()=>{list.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('output').textContent='0'+(i+1)+' / '+['형태','공간','빛'][i]})
