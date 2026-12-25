@@ -52,9 +52,15 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        # Let checkout retry a stalled fetch before it consumes the 45-minute job.
+        timeout-minutes: 10
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: "1024"
+          GIT_HTTP_LOW_SPEED_TIME: "90"
         with:
           ref: master
-          fetch-depth: 0
+          # Conversion only rebases on master. Publish jobs verify full ancestry separately.
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -98,11 +104,10 @@ jobs:
         run: node --experimental-transform-types scripts/automatic-self-hosting.mjs run --limit "$TARGET_LIMIT" --push
       - name: Report conversion result
         if: always()
-        working-directory: apps/lab
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const file='.wrangler/automatic-self-hosting/report.json';
+          const file='apps/lab/.wrangler/automatic-self-hosting/report.json';
           const text=fs.existsSync(file) ? fs.readFileSync(file,'utf8') : '{"status":"stopped-before-report"}';
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## 자체 실행 변환\n\n```json\n'+text+'\n```\n');
           NODE
