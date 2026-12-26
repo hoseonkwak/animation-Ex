@@ -1,0 +1,86 @@
+export const examples = [
+  {
+    slug: 'pen-01mark6gkgd9bt113cbd8yrr08',
+    canonicalUrl: 'https://codepen.io/michellebarker/pen/vYRVbQX',
+    title: '선택한 칸이 넓어지는 그리드 갤러리',
+    section: 'gallery',
+    reason:
+      'CSS In Real Life의 개정 데모 설명을 따라 마우스를 올린 그리드 트랙을 넓히고 터치로도 고정할 수 있도록 구성했다.',
+    html: '<main><section><button>01</button><button>02</button><button>03</button></section><p>한 칸을 눌러 펼쳐보세요</p></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px}section{display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr;transition:grid-template-columns .38s}button{height:min(50vh,330px);border-radius:12px;background:radial-gradient(circle at 60% 35%,#ffdc93 0 38px,transparent 39px),linear-gradient(155deg,#da6f62 55%,#722f59 55%);color:white;font:bold 26px monospace;display:grid;align-items:end;padding:12px}button+button{filter:hue-rotate(120deg)}button:last-child{filter:hue-rotate(210deg)}section:has(:first-child:is(:hover,.picked)){grid-template-columns:3fr 1fr 1fr}section:has(:nth-child(2):is(:hover,.picked)){grid-template-columns:1fr 3fr 1fr}section:has(:last-child:is(:hover,.picked)){grid-template-columns:1fr 1fr 3fr}button.picked{outline:3px solid white}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');m.querySelectorAll('button').forEach(el=>el.onclick=()=>{let active=el.classList.contains('picked');m.querySelectorAll('button').forEach(t=>t.classList.remove('picked'));el.classList.toggle('picked',!active);m.classList.toggle('on',!active)})",
+    expected: { selector: 'main.on button.picked' },
+  },
+  {
+    slug: 'pen-01mark6h57vzygtxdc8mw7hswf',
+    canonicalUrl: 'https://codepen.io/michellebarker/pen/rNmBxpJ',
+    title: '호버와 터치에 반응하는 위치 툴팁',
+    section: 'button',
+    reason:
+      'CSS In Real Life의 입력 방식별 툴팁 설명을 바탕으로 터치 시 안내를 유지하고 안내 속 버튼으로 세부 정보를 펼친다.',
+    html: '<main><button aria-label="전망대 안내">＋</button><aside>북쪽 전망대 <button>정보</button></aside><output hidden>해발 630m · 도보 25분</output></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px}body{background:#e5efe3}main{position:relative;border-radius:20px;background:repeating-radial-gradient(ellipse at 40% 40%,#3c7d74 0 13px,#69a599 14px 15px);padding:140px 0}main>button{padding:12px 15px;font-size:23px}aside,output{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:#152b38;border-radius:10px;padding:10px;bottom:57%}aside{visibility:hidden}aside button{padding:6px 12px}output{bottom:19%}.on aside{visibility:visible}.on>button{background:#ffd275}@media(hover:hover){main:has(button:hover) aside,aside:hover{visibility:visible;transition:visibility 0s}aside{transition:visibility 0s .35s}}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>b.setAttribute('aria-pressed',m.classList.toggle('on'));const o=m.querySelector('output');m.querySelector('aside button').onclick=()=>o.hidden=!o.hidden;b.addEventListener('click',()=>o.hidden=true)",
+    expected: { selector: 'main.on aside' },
+  },
+  {
+    slug: 'pen-01mark6hwggvx13av9b7v2rsvh',
+    canonicalUrl: 'https://codepen.io/michellebarker/pen/mdRyYVP',
+    title: '글자에서 부드럽게 멀어지는 컬러 밑줄',
+    section: 'text',
+    reason:
+      'CSS In Real Life의 Houdini 밑줄 해설에 맞춰 등록한 길이 변수와 밑줄 색을 함께 전환한다.',
+    html: '<main><button>Underline</button><p>클릭해서 밑줄을 고정하세요</p></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px} @property --gap{syntax:"<length>";inherits:false;initial-value:3px}body{background:#f6eeda;color:#37344f}button{font:italic bold clamp(36px,10vw,84px) Georgia;background:none;text-decoration:underline .065em #5651c8;text-underline-offset:var(--gap);transition:--gap .35s,text-decoration-color .35s}button:hover,.on button{--gap:17px;text-decoration-color:#e75133}.on p{color:#953822}p{margin-top:38px}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>{m.querySelector('p').textContent=m.classList.toggle('on')?'밑줄 고정됨 · 다시 눌러 해제':'클릭해서 밑줄을 고정하세요'}",
+    expected: { selector: 'main.on button' },
+  },
+  {
+    slug: 'pen-01mark6k49hhgaz82q14fbcbs6',
+    canonicalUrl: 'https://codepen.io/michellebarker/pen/pojmdLq',
+    title: '아래에서 올라와 설명이 나타나는 풍경 카드',
+    section: 'card',
+    reason:
+      'CSS In Real Life의 캡션 이동과 지연된 본문 노출 효과를 그라디언트로 그린 풍경에 적용했다.',
+    html: '<main><button><strong>해 질 녘<span>바다를 물들이는 마지막 빛</span></strong></button></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px}button{display:block;width:100%;height:min(61vh,350px);position:relative;overflow:hidden;background:linear-gradient(transparent 59%,#36576c 59%,#123445),radial-gradient(circle at 62% 50%,#ffffc7 0 17%,transparent 17.5%),linear-gradient(#a879ac,#ffb674 58%)}strong{position:absolute;bottom:0;left:0;width:100%;padding:18px;text-align:left;transform:translateY(52px);background:#10172be6;color:white;font-size:24px;transition:transform .28s}span{display:block;font:16px system-ui;height:52px;padding-top:14px;opacity:0;transition:opacity .2s .16s}button:hover strong,.on strong{transform:none}button:hover span,.on span{opacity:1}.on strong{border-left:7px solid #ffb674}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>b.setAttribute('aria-pressed',m.classList.toggle('on'));",
+    expected: { selector: 'main.on strong span' },
+  },
+  {
+    slug: 'pen-01mark6kv2jx12mt4v41nh013m',
+    canonicalUrl: 'https://codepen.io/michellebarker/pen/BaoyZWY',
+    title: 'CSS 변수로 순차 등장하는 막대 리듬',
+    section: 'loading',
+    reason:
+      'CSS In Real Life의 사용자 지정 속성 강좌에서 각 요소의 순번에 따라 애니메이션 시작을 늦추는 방식을 재구성했다.',
+    html: '<main><section><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i></section><button>순차 전환</button></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px}body{background:#251946}section{height:170px;display:flex;justify-content:center;align-items:center;gap:3%;margin-bottom:30px}i{background:#fc95be;width:6%;height:100%;border-radius:50px;transform:scaleY(.18);transition:transform .32s calc(var(--n)*65ms),background .25s calc(var(--n)*65ms)}.on i{transform:scaleY(1);background:#83efd3}.on i:nth-child(even){transform:scaleY(.61)}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>b.setAttribute('aria-pressed',m.classList.toggle('on'));",
+    expected: { selector: 'main.on i:last-child' },
+  },
+  {
+    slug: 'pen-01mark6mhvnwh9ex0wr21tr3vz',
+    canonicalUrl: 'https://codepen.io/jh3y/pen/XWbLdVd',
+    title: '창 너비에 맞춰 굽이치는 롤러코스터 글자',
+    section: 'text',
+    reason:
+      'CSS In Real Life의 Typo-coaster 소개처럼 경로는 창 너비에 맞춰 재계산하고 글자의 크기는 유지한다.',
+    html: '<main><section></section><button>진행 방향 바꾸기</button></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px}body{background:#e2f6fc}section{height:230px;position:relative}i{position:absolute;left:0;top:0;font:900 21px monospace;color:#263b97;animation:ride 5s linear infinite;animation-delay:calc(var(--i)* -0.34s)}.on i{animation-direction:reverse;color:#c13047}@keyframes ride{to{offset-distance:100%}}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>b.setAttribute('aria-pressed',m.classList.toggle('on'));const s=m.querySelector('section');[...'COASTER'].forEach((letter,n)=>{const t=document.createElement('i');t.textContent=letter;t.style.setProperty('--i',n);s.append(t)});new ResizeObserver(()=>{const w=s.clientWidth;for(const t of s.children)t.style.offsetPath='path(\"M 0 110 C '+w*.36+' -180 '+w*.64+' 400 '+w+' 110\")'}).observe(s)",
+    expected: { selector: 'main.on i:last-child' },
+  },
+  {
+    slug: 'pen-01mark6n8nxm2n77gjx0jqz0pw',
+    canonicalUrl: 'https://codepen.io/michellebarker/pen/dyPeqQx',
+    title: '제자리에서 크기와 투명도가 파도치는 원형 점',
+    section: 'graphics',
+    reason:
+      'CSS In Real Life의 원형 경로 해설처럼 점의 위치를 고정하고 크기와 투명도에 시차를 주어 움직임을 표현한다.',
+    html: '<main><section><i style="offset-distance:0%;animation-delay:-0s"></i><i style="offset-distance:3.5714285714285716%;animation-delay:-0.09s"></i><i style="offset-distance:7.142857142857143%;animation-delay:-0.18s"></i><i style="offset-distance:10.714285714285714%;animation-delay:-0.27s"></i><i style="offset-distance:14.285714285714286%;animation-delay:-0.36s"></i><i style="offset-distance:17.857142857142858%;animation-delay:-0.44999999999999996s"></i><i style="offset-distance:21.428571428571427%;animation-delay:-0.54s"></i><i style="offset-distance:25%;animation-delay:-0.63s"></i><i style="offset-distance:28.571428571428573%;animation-delay:-0.72s"></i><i style="offset-distance:32.142857142857146%;animation-delay:-0.8099999999999999s"></i><i style="offset-distance:35.714285714285715%;animation-delay:-0.8999999999999999s"></i><i style="offset-distance:39.285714285714285%;animation-delay:-0.99s"></i><i style="offset-distance:42.857142857142854%;animation-delay:-1.08s"></i><i style="offset-distance:46.42857142857143%;animation-delay:-1.17s"></i><i style="offset-distance:50%;animation-delay:-1.26s"></i><i style="offset-distance:53.57142857142857%;animation-delay:-1.3499999999999999s"></i><i style="offset-distance:57.142857142857146%;animation-delay:-1.44s"></i><i style="offset-distance:60.714285714285715%;animation-delay:-1.53s"></i><i style="offset-distance:64.28571428571429%;animation-delay:-1.6199999999999999s"></i><i style="offset-distance:67.85714285714286%;animation-delay:-1.71s"></i><i style="offset-distance:71.42857142857143%;animation-delay:-1.7999999999999998s"></i><i style="offset-distance:75%;animation-delay:-1.89s"></i><i style="offset-distance:78.57142857142857%;animation-delay:-1.98s"></i><i style="offset-distance:82.14285714285714%;animation-delay:-2.07s"></i><i style="offset-distance:85.71428571428571%;animation-delay:-2.16s"></i><i style="offset-distance:89.28571428571429%;animation-delay:-2.25s"></i><i style="offset-distance:92.85714285714286%;animation-delay:-2.34s"></i><i style="offset-distance:96.42857142857143%;animation-delay:-2.4299999999999997s"></i></section><button>회전 방향 전환</button></main>',
+    css: '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10172b;color:#fff}main{text-align:center;width:min(86vw,560px)}button{cursor:pointer;font:inherit;border:none;background:#efefdf;color:#132036;padding:13px 20px;border-radius:28px}button:focus-visible{outline:3px solid #f85;outline-offset:5px}section{position:relative;width:min(65vw,46vh);aspect-ratio:1;margin:0 auto 34px}i{position:absolute;inset:0 auto auto 0;offset-path:circle(44% at center);width:9%;aspect-ratio:1;background:#46dacc;border-radius:50%;animation:pulse 2.52s linear infinite}.on i{animation-direction:reverse;background:#ff9f70}@keyframes pulse{0%,100%{transform:scale(.15);opacity:.2}50%{transform:scale(1);opacity:1}}',
+    js: "const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>b.setAttribute('aria-pressed',m.classList.toggle('on'));",
+    expected: { selector: 'main.on i:last-child' },
+  },
+]

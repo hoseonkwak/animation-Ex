@@ -1,0 +1,1 @@
+const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>{m.querySelector('p').textContent=m.classList.toggle('on')?'밑줄 고정됨 · 다시 눌러 해제':'클릭해서 밑줄을 고정하세요'}

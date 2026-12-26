@@ -1,0 +1,1 @@
+const m=document.querySelector('main'),b=m.querySelector('button');m.querySelectorAll('button').forEach(el=>el.onclick=()=>{let active=el.classList.contains('picked');m.querySelectorAll('button').forEach(t=>t.classList.remove('picked'));el.classList.toggle('picked',!active);m.classList.toggle('on',!active)})

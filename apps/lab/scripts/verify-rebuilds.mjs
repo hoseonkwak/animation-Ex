@@ -293,6 +293,7 @@ for (const name of process.argv.slice(2)) {
       'dec24-css',
       'dec25-css',
       'dec25-motion',
+      'dec26-css',
       'dec24-motion',
       'dec24-sm',
       'dec24-dev',

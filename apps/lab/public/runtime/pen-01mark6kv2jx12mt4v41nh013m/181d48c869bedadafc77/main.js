@@ -1,0 +1,1 @@
+const m=document.querySelector('main'),b=m.querySelector('button');b.onclick=()=>b.setAttribute('aria-pressed',m.classList.toggle('on'));

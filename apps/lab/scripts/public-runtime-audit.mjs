@@ -163,7 +163,14 @@ async function inspect(browser, row, record) {
     const frame = page.frames()[1]
     check(frame && (await frame.evaluate('globalThis.origin==="null"')), 'FRAME_NOT_ISOLATED')
     await page.waitForTimeout(550)
-    const screenshot = await page.locator('iframe').screenshot({ timeout: 4500 })
+    // Software WebGL rendering can delay the first composited frame on CI.
+    const screenshot = await page
+      .locator('iframe')
+      .screenshot({ timeout: 15000 })
+      .catch((error) => {
+        if (error.name === 'TimeoutError') throw Error('SCREENSHOT_TIMEOUT', { cause: error })
+        throw error
+      })
     return {
       slug,
       status: localErrors
