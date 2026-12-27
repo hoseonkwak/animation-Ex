@@ -251,6 +251,19 @@ describe('Editorial RSS 발견과 기사별 checkpoint', () => {
 })
 
 describe('Editorial 전송 실패 경계', () => {
+  it('415는 요청 단계만 남기고 재시도하거나 본문을 노출하지 않는다', async () => {
+    const source = getEditorialSource('csstricks')
+    const fetcher = vi.fn<typeof fetch>(async (_, init) => {
+      expect(new Headers(init?.headers).get('accept')).toContain('text/plain')
+      return new Response('private', { status: 415 })
+    })
+    await expect(
+      fetchEditorialDocument('csstricks', source.origin + '/robots.txt', 'robots', new Set(), {
+        fetcher,
+      }),
+    ).rejects.toMatchObject({ code: 'SOURCE_UNAVAILABLE', message: 'csstricks robots HTTP 415' })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
   it('피드는 XML 형식을 협상하고 HTML 매개변수에 포함된 xml은 거절한다', async () => {
     const feed = getEditorialSource('csstricks').feedUrl
     const fetcher = vi.fn<typeof fetch>(async (_, init) => {

@@ -415,9 +415,12 @@ export async function fetchEditorialDocument(
         redirect: 'manual',
         headers: {
           'user-agent': 'KwakMotionLab/0.1 (+https://github.com/hoseonkwak/animation-Ex)',
-          ...(purpose === 'feed'
-            ? { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }
-            : {}),
+          accept:
+            purpose === 'feed'
+              ? 'application/rss+xml, application/atom+xml, application/xml, text/xml'
+              : purpose === 'robots'
+                ? 'text/plain, */*;q=0.1'
+                : 'text/html, application/xhtml+xml',
         },
         signal: AbortSignal.timeout(20000),
       })
@@ -429,7 +432,7 @@ export async function fetchEditorialDocument(
         continue
       }
       if (r.status !== 200)
-        throw new CollectionStoppedError('SOURCE_UNAVAILABLE', `${id} HTTP ${r.status}`)
+        throw new CollectionStoppedError('SOURCE_UNAVAILABLE', `${id} ${purpose} HTTP ${r.status}`)
       const type = r.headers.get('content-type') ?? ''
       if (
         (purpose === 'article' && !/text\/html|application\/xhtml\+xml/i.test(type)) ||
