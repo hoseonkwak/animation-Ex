@@ -428,3 +428,8 @@ Cloudflare ASSETS binding도 HTML canonical 규칙을 적용하므로 runtime의
 ### D-094 탐색 허브 캐시
 
 GET /api/v1/discovery는 익명 data만 최대 60초 공유한다. X-Discovery-Cache 응답 헤더는 HIT, MISS, BYPASS로 Worker 캐시 조회 결과를 구분한다. HIT의 브라우저 max-age는 남은 유효시간이다. requestId는 매 요청마다 발급한다. 공개 변경 후 최대 60초 동안 이전 집계가 표시될 수 있다. 상세와 실행 파일은 여전히 공개 상태를 직접 검사한다.
+
+### Google 저장함
+
+GET /api/v1/library는 로그인 여부와 설정 상태를 반환한다. 로그인 시 두 목록과 세션별 CSRF 토큰도 포함한다. 응답은 공유 캐시에 저장하지 않는다.
+같은 경로 아래 POST /challenge에서 받은 nonce로 Google 버튼을 초기화하고 POST /google에 credential을 전달한다. POST /items는 add와 최대 50개의 list, slug 쌍을 받으며 POST /logout은 현재 세션만 폐기한다. 변경 요청에는 동일 출처 JSON과 세션에 연결된 X-Library-Token이 필요하다.

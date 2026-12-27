@@ -35,13 +35,13 @@ describe('신규 전체 본문 피드', () => {
   it('부족 영역이 앞서고, 저장되지 않은 후보와 한도 밖 후보는 다음 실행에 남는다', async () => {
     const [article] = await parseEditorialFeed(atom('https://css-irl.info/css/'), 'cssirl')
     const html = Array.from(
-      { length: 15 },
+      { length: 27 },
       (_, i) =>
         `<a href="https://codepen.io/example/pen/AbCdE${10 + i}">${i === 14 ? 'Hero transition' : 'Text pulse'}</a>`,
     ).join('')
     const articles = [parseEditorialArticle(article!, html)]
     const { items } = await buildEditorialCandidates('cssirl', articles)
-    expect(items).toHaveLength(15)
+    expect(items).toHaveLength(27)
     const { selected, deferred } = priorityWindow(items)
     expect(deferred).toBe(7)
     expect(selected[0]?.source.title).toBe('Hero transition')
@@ -51,11 +51,11 @@ describe('신규 전체 본문 피드', () => {
       articles,
       articles,
       undefined,
-      selected.slice(0, 7).map((a) => a.externalId),
+      selected.slice(0, 19).map((a) => a.externalId),
       new Date().toISOString(),
     )
     const retry = await buildEditorialCandidates('cssirl', articles, next)
     expect(retry.items).toHaveLength(8)
-    expect(retry.items).toContainEqual(selected[7])
+    expect(retry.items).toContainEqual(selected[19])
   })
 })

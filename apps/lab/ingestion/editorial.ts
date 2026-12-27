@@ -185,7 +185,7 @@ export function priorityWindow(items: IngestionCandidate[]) {
     if (/\b(backgrounds?|cards?|loaders?|loading|carousels?|sliders?)\b/i.test(hint)) return 1
     return 0
   }
-  const limit = items[0]?.discoveredVia.category === 'Editorial/cssirl' ? 8 : 6
+  const limit = items[0]?.discoveredVia.category === 'Editorial/cssirl' ? 20 : 10
   const motion = (item: IngestionCandidate) =>
     Number(
       /animat|transition|scroll|hover|keyframe|reveal|spring|motion|gsap|drag|bounce|rotate|transform/i.test(

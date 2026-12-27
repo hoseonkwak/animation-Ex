@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useLibraryLists, type LibraryList } from '@/features/library/useLibraryLists'
 import type { ApiSuccess, ExampleDetail } from '@/shared/examples'
 import { setPageMeta } from '@/app/pageMeta'
+import GoogleLibrary from '@/features/library/GoogleLibrary.vue'
 
 interface ResolvedItem {
   slug: string
@@ -18,19 +19,16 @@ const loading = ref(false)
 const sourceItems = computed(() => library.state[activeTab.value])
 
 onMounted(() => {
-  setPageMeta(
-    'Saved',
-    '이 브라우저에 저장한 예제와 나중에 연습할 예제를 확인하세요.',
-    '/saved',
-    false,
-  )
+  setPageMeta('Saved', '저장한 예제와 나중에 연습할 예제를 확인하세요.', '/saved', false)
 })
 watch([activeTab, sourceItems], load, { immediate: true, deep: true })
 
+let version = 0
 async function load(): Promise<void> {
+  const current = ++version
   loading.value = true
   const list = [...sourceItems.value].sort((a, b) => b.savedAt.localeCompare(a.savedAt))
-  items.value = await Promise.all(
+  const resolved = await Promise.all(
     list.map(async (stored) => {
       try {
         const response = await fetch(`/api/v1/examples/${encodeURIComponent(stored.slug)}`)
@@ -45,6 +43,8 @@ async function load(): Promise<void> {
       }
     }),
   )
+  if (current !== version) return
+  items.value = resolved
   loading.value = false
 }
 </script>
@@ -54,7 +54,7 @@ async function load(): Promise<void> {
     <header class="page-header">
       <p class="eyebrow">YOUR LIBRARY</p>
       <h1>저장한 목록</h1>
-      <p class="description">로그인 없이 현재 브라우저에 저장됩니다.</p>
+      <GoogleLibrary />
     </header>
     <div class="tab-list" role="tablist" aria-label="저장 목록">
       <button

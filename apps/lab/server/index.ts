@@ -5,6 +5,7 @@ import {
   bootstrapSelfHosting,
 } from './selfHosting'
 import { catalogMetrics } from './catalogMetrics'
+import { libraryApi } from './library'
 import { listReadySelfHosting, readSelfHostingSummary } from './selfHostingStatus'
 import { applyReviewedTemplateDisposition } from './reviewedTemplate'
 import { actorIdentityHash, AdminApiError, AdminRepository } from './admin'
@@ -41,6 +42,7 @@ import {
 interface Env {
   ASSETS: Fetcher
   DB: D1Database
+  GOOGLE_CLIENT_ID?: string
   ADMIN_GITHUB_USER_ID?: string
   ADMIN_SESSION_SECRET?: string
   GITHUB_CLIENT_ID?: string
@@ -123,6 +125,9 @@ export default {
       )
     }
 
+    if (url.pathname === '/api/v1/library' || url.pathname.startsWith('/api/v1/library/')) {
+      return libraryApi(request, env, requestId)
+    }
     if (request.method === 'GET' && url.pathname === '/api/v1/health') {
       return json({ data: { service: 'kwak-motion-lab', status: 'ok' }, meta: { requestId } })
     }

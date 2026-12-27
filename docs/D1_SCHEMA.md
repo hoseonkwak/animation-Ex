@@ -428,3 +428,7 @@ DELETE FROM daily_metrics WHERE metric_date=date('now') AND metric_key='catalog-
 ```
 
 대표 카테고리는 기존과 동일하게 confirmed, confidence 내림차순과 태그 key 오름차순으로 하나만 선택한다. 섹션은 중복 소속을 허용한다. 미확정 hero는 두 집계에서 제외한다. 기존 복합 기본 키와 역방향 태그 인덱스를 사용하고 새 스키마는 추가하지 않는다.
+
+### 0016 Google 저장함
+
+library_sessions는 임의 세션 토큰의 해시, 계정 식별 해시, 30일 만료 시각을 저장한다. 로그인할 때 만료된 행을 정리한다. library_items는 계정 식별 해시, 목록 종류, 예제 slug를 복합 기본 키로 사용한다. 공개 예제만 새로 추가할 수 있다.

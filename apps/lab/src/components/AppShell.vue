@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { useLibraryLists } from '@/features/library/useLibraryLists'
@@ -9,9 +9,19 @@ const menuOpen = ref(false)
 const library = useLibraryLists()
 
 onMounted(() => {
+  void library.refresh()
+  window.addEventListener('focus', library.refresh)
+  window.addEventListener('pageshow', restore)
   const stored = localStorage.getItem('kwak-motion:theme')
   theme.value = stored === 'dark' ? 'dark' : 'light'
   document.documentElement.dataset.theme = theme.value
+})
+function restore(e: PageTransitionEvent) {
+  if (e.persisted) void library.refresh()
+}
+onUnmounted(() => {
+  window.removeEventListener('focus', library.refresh)
+  window.removeEventListener('pageshow', restore)
 })
 
 function toggleTheme(): void {
@@ -53,7 +63,11 @@ function toggleTheme(): void {
       </div>
     </header>
     <slot />
-    <div v-if="library.state.showStorageNotice" class="storage-notice" role="status">
+    <div v-if="library.state.error" class="storage-notice" role="alert">
+      <p>{{ library.state.error }}</p>
+      <button type="button" @click="library.refresh">다시 확인</button>
+    </div>
+    <div v-else-if="library.state.showStorageNotice" class="storage-notice" role="status">
       <p>이 목록은 현재 브라우저에 저장됩니다. 브라우저 데이터를 삭제하면 함께 사라질 수 있어요.</p>
       <button type="button" @click="library.dismissNotice">확인</button>
     </div>

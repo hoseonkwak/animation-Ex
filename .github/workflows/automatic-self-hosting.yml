@@ -6,7 +6,7 @@ on:
       limit:
         description: Maximum queued examples to inspect (1-50)
         required: true
-        default: "20"
+        default: "30"
       bootstrap_existing:
         description: Queue the 102 existing CodePen examples without unpublishing
         type: boolean
@@ -100,7 +100,7 @@ jobs:
           INGESTION_KEY_ID: ${{ secrets.INGESTION_KEY_ID }}
           INGESTION_HMAC_SECRET: ${{ secrets.INGESTION_HMAC_SECRET }}
           GITHUB_TOKEN: ${{ github.token }}
-          TARGET_LIMIT: ${{ inputs.limit || '20' }}
+          TARGET_LIMIT: ${{ inputs.limit || '30' }}
         run: node --experimental-transform-types scripts/automatic-self-hosting.mjs run --limit "$TARGET_LIMIT" --push
       - name: Report conversion result
         if: always()

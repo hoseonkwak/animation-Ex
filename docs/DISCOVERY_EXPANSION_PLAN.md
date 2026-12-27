@@ -226,3 +226,7 @@ CodePen의 과거 Picks·Popular·Recent 및 Collection 피드는 이번 확인�
 ### 2026-12-22 첫 확장 피드 예약
 
 [예약·수동 수집 및 공개 증거](evidence/DAILY_INGESTION_2026-12-22.md)에 출처별 수치를 기록했다. CSS In Real Life 8건, Smashing Magazine 6건, DEV 8건이 초안으로 저장됐다. Bram.us와 CodePen Blog는 기처리였다. CSS-Tricks의 HTML 응답은 실패로 유지한다. RSS 한 곳이 실패해도 같은 저장소의 예약·수동 실행에서는 서명 API에 이미 저장된 후보의 변환을 시도한다. 실패한 실행의 파일은 읽지 않는다.
+
+### 일간 후보 처리량 조정
+
+CSS In Real Life는 실행당 최대 20개, Smashing Magazine과 Bram.us는 각각 10개를 선정한다. 예약 변환은 실행당 최대 30개를 처리한다. 읽는 기사 수, 원본 비교와 공개 조건은 유지한다. 한도 밖 후보와 저장에 실패한 후보는 다음 실행에 남긴다.
