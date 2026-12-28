@@ -1,0 +1,297 @@
+html {
+  --sky: #bfe3f2;
+  --grass: #7cc36b;
+  --grass-dark: #5aa04c;
+  --fur: #d9a066;
+  --fur-dark: #b37a42;
+  --ear: #7a4a24;
+  --ink: #2b1d12;
+  --tongue: #f27a8c;
+  --snout: #f1d3a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --sky: #1d2b3d;
+    --grass: #3f7a3a;
+    --grass-dark: #2e5c2b;
+  }
+}
+html[data-theme="dark"] {
+  --sky: #1d2b3d;
+  --grass: #3f7a3a;
+  --grass-dark: #2e5c2b;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--sky);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* The dog walks around the outisde of the box */
+.yard {
+  position: relative; /* makes it the containing block for the path */
+  width: min(70vw, 480px);
+  height: min(50vh, 280px);
+  border-radius: 48px; /* rounded corners = smooth turns */
+  background:
+    radial-gradient(circle at 20% 30%, #fff6 0 4px, transparent 5px),
+    radial-gradient(circle at 70% 60%, #ffe06688 0 4px, transparent 5px),
+    radial-gradient(circle at 45% 80%, #fff6 0 3px, transparent 4px),
+    var(--grass);
+  box-shadow: inset 0 -10px 0 var(--grass-dark);
+}
+
+/* The thing that rides the path (was .circle) */
+.dog {
+  position: absolute;
+  width: 80px;
+  height: 52px;
+  offset-path: border-box;
+  offset-anchor: 50% 100%; /* paws sit on the path, not the middle of the dog */
+  offset-rotate: auto; /* face the direction of travel */
+  offset-distance: 0%;
+  transition-property: offset-distance;
+  transition-timing-function: linear;
+}
+
+/* Inner wrapper flips to face backwards when walking the other way */
+.pup {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.3s ease;
+}
+.dog.flip .pup {
+  transform: scaleX(-1);
+}
+.dog.walking .pup {
+  animation: bob 0.3s ease-in-out infinite alternate;
+}
+
+.body {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 50px;
+  height: 26px;
+  background: var(--fur);
+  border-radius: 16px 14px 14px 18px;
+}
+.body::after {
+  /* belly patch */
+  content: "";
+  position: absolute;
+  left: 14px;
+  bottom: 2px;
+  width: 22px;
+  height: 10px;
+  background: var(--snout);
+  border-radius: 50%;
+}
+
+.leg {
+  position: absolute;
+  top: 34px;
+  width: 9px;
+  height: 18px;
+  background: var(--fur);
+  border-radius: 4px 4px 5px 5px;
+  transform-origin: 50% 2px;
+}
+.leg::after {
+  /* paw */
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -1px;
+  width: 11px;
+  height: 6px;
+  background: var(--snout);
+  border-radius: 6px 6px 4px 4px;
+}
+.leg.far {
+  background: var(--fur-dark);
+}
+.back.near {
+  left: 18px;
+}
+.back.far {
+  left: 25px;
+}
+.front.near {
+  left: 50px;
+}
+.front.far {
+  left: 57px;
+}
+
+.dog.walking .leg {
+  animation: step 0.3s ease-in-out infinite alternate;
+}
+.dog.walking .back.far,
+.dog.walking .front.near {
+  animation-delay: -0.3s;
+}
+
+.tail {
+  position: absolute;
+  left: 2px;
+  top: 14px;
+  width: 18px;
+  height: 7px;
+  background: var(--fur);
+  border-radius: 6px 2px 2px 6px;
+  transform-origin: 100% 50%;
+  animation: wag 0.35s ease-in-out infinite alternate;
+}
+.dog.walking .tail {
+  animation-duration: 0.2s;
+}
+
+.head {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  width: 30px;
+  height: 28px;
+  background: var(--fur);
+  border-radius: 50% 50% 45% 45%;
+}
+.ear {
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  width: 11px;
+  height: 20px;
+  background: var(--ear);
+  border-radius: 50% 40% 60% 60%;
+  transform-origin: 50% 0;
+  transform: rotate(18deg);
+}
+.dog.walking .ear {
+  animation: flop 0.3s ease-in-out infinite alternate;
+}
+.eye {
+  position: absolute;
+  left: 17px;
+  top: 9px;
+  width: 5px;
+  height: 6px;
+  background: var(--ink);
+  border-radius: 50%;
+  animation: blink 4s infinite;
+}
+.eye::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+}
+.snout {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  width: 16px;
+  height: 11px;
+  background: var(--snout);
+  border-radius: 50%;
+}
+.nose {
+  position: absolute;
+  right: -1px;
+  top: 12px;
+  width: 7px;
+  height: 6px;
+  background: var(--ink);
+  border-radius: 50% 50% 45% 45%;
+}
+.cheek {
+  position: absolute;
+  left: 12px;
+  top: 17px;
+  width: 6px;
+  height: 4px;
+  background: #f5a3a3aa;
+  border-radius: 50%;
+}
+.tongue {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  width: 6px;
+  height: 8px;
+  background: var(--tongue);
+  border-radius: 0 0 4px 4px;
+  transform-origin: 50% 0;
+  animation: pant 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes step {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+@keyframes bob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -2px;
+  }
+}
+@keyframes wag {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(25deg);
+  }
+}
+@keyframes flop {
+  from {
+    transform: rotate(10deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+@keyframes pant {
+  from {
+    transform: scaleY(0.8);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tail,
+  .tongue,
+  .eye {
+    animation: none;
+  }
+}
