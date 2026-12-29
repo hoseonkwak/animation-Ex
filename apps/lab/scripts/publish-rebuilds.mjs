@@ -28,6 +28,9 @@ import { examples as motion28 } from './rebuild-dec28-motion.mjs'
 import { examples as layout28 } from './rebuild-dec28-layout.mjs'
 import { examples as art28 } from './rebuild-dec28-art.mjs'
 import { examples as grid28 } from './rebuild-dec28-grid.mjs'
+import { examples as motion29 } from './rebuild-dec29-motion.mjs'
+import { examples as layout29 } from './rebuild-dec29-layout.mjs'
+import { examples as art29 } from './rebuild-dec29-art.mjs'
 import { examples as sm24 } from './rebuild-dec24-sm.mjs'
 import { examples as motion24 } from './rebuild-dec24-motion.mjs'
 import { examples as dev24 } from './rebuild-dec24-dev.mjs'
@@ -53,6 +56,9 @@ const sources = [
   ...layout28,
   ...art28,
   ...grid28,
+  ...motion29,
+  ...layout29,
+  ...art29,
   ...motion25,
   ...motion24,
   ...sm24,
@@ -182,6 +188,9 @@ for (const [slug, r] of Object.entries(catalog)) {
         layout28,
         art28,
         grid28,
+        motion29,
+        layout29,
+        art29,
         motion25,
         motion24,
         sm24,
