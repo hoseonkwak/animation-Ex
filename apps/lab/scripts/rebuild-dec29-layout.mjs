@@ -44,22 +44,25 @@ document.querySelector('button').onclick=e=>{
     title: '네이티브 대화상자 열기와 닫기 후 초점 복귀',
     section: 'modal',
     reason:
-      'CSS In Real Life에서 소개한 Una의 dialog 예제를 바탕으로 showModal과 dialog 폼을 이용해 초점 이동과 선택 결과를 확인한다.',
-    html: '<main><article><small>STUDIO / 12</small><h2>활판 인쇄 체험</h2><output>신청 전</output><button>신청 창 열기</button></article><dialog aria-labelledby="prompt"><form method="dialog"><h3 id="prompt">체험을 신청할까요?</h3><p>화요일 오후 2시 · 1명</p><button value="취소">취소</button> <button value="신청 완료">신청</button></form></dialog></main>',
+      'CSS In Real Life에서 소개한 Una의 dialog 예제를 바탕으로 showModal과 close을 이용해 초점 이동과 선택 결과를 확인한다.',
+    html: '<main><article><small>STUDIO / 12</small><h2>활판 인쇄 체험</h2><output>신청 전</output><button>신청 창 열기</button></article><dialog aria-labelledby="prompt"><div><h3 id="prompt">체험을 신청할까요?</h3><p>화요일 오후 2시 · 1명</p><button value="취소">취소</button> <button value="신청 완료">신청</button></div></dialog></main>',
     css:
       base +
-      'body{background:#162f42}article{margin:auto;background:radial-gradient(circle at 90% 0,#fc7456 0 23%,transparent 23.3%),#f8dc95;max-width:360px;padding:32px 22px;text-align:left;border-radius:15px}h2{margin:26px 0 10px}dialog{color:inherit;border:0;border-radius:18px;padding:26px;background:#fffbf1}dialog[open]{animation:rise .25s ease-out}dialog::backdrop{background:#0c233abd}form button:first-of-type{color:inherit;background:#efdfcd}@keyframes rise{from{transform:translateY(28px);opacity:.1}}',
+      'body{background:#162f42}article{margin:auto;background:radial-gradient(circle at 90% 0,#fc7456 0 23%,transparent 23.3%),#f8dc95;max-width:360px;padding:32px 22px;text-align:left;border-radius:15px}h2{margin:26px 0 10px}dialog{color:inherit;border:0;border-radius:18px;padding:26px;background:#fffbf1}dialog[open]{animation:rise .25s ease-out}dialog::backdrop{background:#0c233abd}dialog button:first-of-type{color:inherit;background:#efdfcd}@keyframes rise{from{transform:translateY(28px);opacity:.1}}',
     js: `const modal=document.querySelector('dialog')
 const opener=document.querySelector('article button')
 opener.onclick=()=>{
  modal.returnValue=''
  modal.showModal()
 }
+for(const choice of modal.querySelectorAll('button')){
+ choice.onclick=()=>modal.close(choice.value)
+}
 modal.onclose=()=>{
  document.querySelector('output').textContent=modal.returnValue||'창 닫음'
  opener.focus()
 }`,
-    expected: { selector: 'dialog[open] form' },
+    expected: { selector: 'dialog[open] div' },
   },
   {
     slug: 'pen-01mb0dz1xgdg2p9xqz1gafezya',

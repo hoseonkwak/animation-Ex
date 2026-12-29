@@ -252,11 +252,16 @@ if (process.argv[2] === '--publish') {
       else {
         assert(
           result.slug === slug &&
-            result.published &&
+            (result.published ||
+              (result.alreadyPublished && result.runtimeVerified && !result.idempotent)) &&
             result.version === r.version &&
             result.proofSha256 === proofSha256,
         )
-        results.push({ slug, status: 'published', version: r.version })
+        results.push({
+          slug,
+          status: result.published ? 'published' : 'replaced',
+          version: r.version,
+        })
       }
     } catch (e) {
       results.push({ slug, status: 'failed', code: e.code ?? 'REBUILD_FAILED' })
@@ -269,6 +274,7 @@ if (process.argv[2] === '--publish') {
       mode: 'publish-reconstructions',
       deploymentCommit: GITHUB_SHA,
       results,
+      replaced: results.filter((x) => x.status === 'replaced').length,
       published: results.filter((x) => x.status === 'published').length,
     }),
   )

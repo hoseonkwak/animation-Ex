@@ -549,16 +549,33 @@ async function verifiedRebuild(b: Record<string, unknown>, env: Env) {
       (i) =>
         i.slug === slug && i.canonicalUrl === row.canonical_url && i.previousTitle === row.title,
     )
+  // Only the signed dialog correction may replace this specific published proof.
+  const repair =
+    slug === 'pen-01mb0dz16rwszagxqwtrbnp1y3' &&
+    record.version === '980adaefee00ddc57a3b' &&
+    row.version === 4 &&
+    row.entry_status === 'published' &&
+    row.runtime_verified === 1 &&
+    row.candidate_status === 'approved' &&
+    !review &&
+    !record.reviewPolicy &&
+    previous?.state === 'published' &&
+    previous.kind === 'authored' &&
+    previous.version === 'df4f9f40847e80561c3a' &&
+    previous.proofSha256 === 'ad766197d2bfb5cdf0b8a1ef5b574dc8cd8ed033d3270db31f0f6f03adfe631c' &&
+    (previous.originalConversion as { failureCode?: string } | undefined)?.failureCode ===
+      record.failureCode
   if (
-    row.entry_status !== 'draft' ||
-    (!held && (row.candidate_status !== 'analyzing' || !!review || !!record.reviewPolicy)) ||
-    row.runtime_verified !== 0 ||
+    (!repair &&
+      (row.entry_status !== 'draft' ||
+        (!held && (row.candidate_status !== 'analyzing' || !!review || !!record.reviewPolicy)) ||
+        row.runtime_verified !== 0 ||
+        previous?.state !== 'blocked' ||
+        previous.failureCode !== record.failureCode)) ||
     row.license_code !== 'MIT' ||
     row.canonical_url !== record.canonicalUrl ||
     row.version !== record.publicationProof.sourceCandidateVersion ||
-    !previous?.required ||
-    previous.state !== 'blocked' ||
-    previous.failureCode !== record.failureCode
+    !previous?.required
   )
     fail(409, 'REBUILD_TARGET_CHANGED')
   sameTarget(row, held ? { ...previous, candidateVersion: row.version } : previous)
@@ -578,11 +595,13 @@ async function verifiedRebuild(b: Record<string, unknown>, env: Env) {
     proofSha256,
     commit,
     sourceCandidateVersion: row.version,
-    originalConversion: {
-      state: previous.state,
-      failureCode: previous.failureCode,
-      runId: previous.runId,
-    },
+    originalConversion: repair
+      ? previous.originalConversion
+      : {
+          state: previous.state,
+          failureCode: previous.failureCode,
+          runId: previous.runId,
+        },
     failureCode: null,
     failureDetail: null,
     referenceStatus: 'not-verified',

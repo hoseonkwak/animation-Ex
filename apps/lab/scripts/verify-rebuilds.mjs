@@ -43,7 +43,18 @@ const put = (file, data) => {
 }
 function bundle(item) {
   const { slug, canonicalUrl, title, html, css, js = '', section, reason } = item
-  const row = rows.find((x) => x.slug === slug)
+  const input = rows.find((x) => x.slug === slug)
+  const repair =
+    slug === 'pen-01mb0dz16rwszagxqwtrbnp1y3' &&
+    input?.hosting_version === 'df4f9f40847e80561c3a' &&
+    input.version === 4 &&
+    input.runtime_verified === 1 &&
+    input.entry_status === 'published' &&
+    input.hosting_state === 'published' &&
+    input.candidate_status === 'approved' &&
+    !input.quality_policy &&
+    input.cv === input.version
+  const row = repair ? { ...input, hosting_failure: 'SNAPSHOT_LEGACY_REFERER_REQUIRED' } : input
   const held =
     row?.quality_policy === hold.policyId &&
     row.cv === row.version - 1 &&
@@ -55,10 +66,13 @@ function bundle(item) {
     row &&
       /^pen-[a-z0-9]{26}$/.test(slug) &&
       row.canonical_url === canonicalUrl &&
-      row.entry_status === 'draft' &&
-      row.hosting_state === 'blocked' &&
-      (held ||
-        (!row.quality_policy && row.candidate_status === 'analyzing' && row.cv === row.version)) &&
+      (repair ||
+        (row.entry_status === 'draft' &&
+          row.hosting_state === 'blocked' &&
+          (held ||
+            (!row.quality_policy &&
+              row.candidate_status === 'analyzing' &&
+              row.cv === row.version)))) &&
       row.license_code === 'MIT',
   )
   assert(
@@ -237,6 +251,21 @@ async function check(browser, item, record, files, width, height, run, dir) {
       assert.equal(await frame.locator(item.expected.selector).count(), 1)
     }
     await shot()
+    if (item.slug === 'pen-01mb0dz16rwszagxqwtrbnp1y3') {
+      for (const name of ['신청', '취소']) {
+        await frame.getByRole('button', { name, exact: true }).click()
+        await frame.locator('article button:focus').waitFor({ timeout: 2000 })
+        await frame
+          .locator('output')
+          .filter({ hasText: name === '신청' ? '신청 완료' : '취소' })
+          .waitFor({ timeout: 2000 })
+        assert.equal(
+          await frame.locator('output').innerText(),
+          name === '신청' ? '신청 완료' : '취소',
+        )
+        if (name === '신청') await button.click()
+      }
+    }
     if (item.title.includes('높이 다시 측정')) {
       await button.click()
       await page.waitForTimeout(480)

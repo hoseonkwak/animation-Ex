@@ -252,6 +252,69 @@ describe('서명 라우터 뒤 자체 실행 큐·배포 게이트 계약', () =
       },
     })
   })
+  it('대화상자 수정은 지정된 공개 증거만 교체하고 원래 실패 기록을 유지한다', async () => {
+    const slug = 'pen-01mb0dz16rwszagxqwtrbnp1y3'
+    const r = rebuilds[slug]
+    const t = seed({ slug })
+    const db = migrated.sqlite
+    db.prepare(
+      'UPDATE sources SET canonical_url=? WHERE id=(SELECT source_id FROM candidates WHERE id=?)',
+    ).run(r.canonicalUrl, t.id)
+    db.prepare('UPDATE codepen_refs SET canonical_url=? WHERE animation_entry_id=?').run(
+      r.canonicalUrl,
+      t.entry,
+    )
+    db.prepare(
+      "UPDATE animation_entries SET status='published',runtime_verified=1,published_at=updated_at WHERE id=?",
+    ).run(t.entry)
+    const originalConversion = { state: 'blocked', failureCode: r.failureCode, runId: 'original' }
+    const setProof = (proofSha256: string) =>
+      db
+        .prepare("UPDATE candidates SET status='approved',version=4,metadata_json=? WHERE id=?")
+        .run(
+          JSON.stringify({
+            selfHosting: {
+              state: 'published',
+              kind: 'authored',
+              required: true,
+              attempts: 1,
+              entryId: t.entry,
+              slug,
+              canonicalUrl: r.canonicalUrl,
+              candidateVersion: 4,
+              version: 'df4f9f40847e80561c3a',
+              proofSha256,
+              originalConversion,
+            },
+          }),
+          t.id,
+        )
+    const payload = JSON.stringify({
+      reconstructionSlug: slug,
+      version: r.version,
+      proofSha256: r.publicationProof.proofSha256,
+    })
+    const e = env(async (req) => new Response(readFileSync('public' + new URL(req.url).pathname)))
+    setProof('0'.repeat(64))
+    await expect(publishSelfHosting(payload, e)).rejects.toMatchObject({
+      code: 'REBUILD_TARGET_CHANGED',
+    })
+    setProof('ad766197d2bfb5cdf0b8a1ef5b574dc8cd8ed033d3270db31f0f6f03adfe631c')
+    expect((await publishSelfHosting(payload, e)).items[0]).toMatchObject({
+      slug,
+      published: false,
+      alreadyPublished: true,
+      version: r.version,
+    })
+    const result = db.prepare('SELECT metadata_json FROM candidates WHERE id=?').get(t.id) as {
+      metadata_json: string
+    }
+    expect(JSON.parse(result.metadata_json).selfHosting).toMatchObject({
+      originalConversion,
+      version: r.version,
+    })
+    expect((await publishSelfHosting(payload, e)).items).toHaveLength(0)
+  })
   it('재구성은 배포 파일과 보류 버전이 일치하는 초안만 공개하고 재시도와 공개 중지를 보존한다', async () => {
     const [slug, r] = Object.entries(rebuilds)[0]!
     const t = seed({ slug })
